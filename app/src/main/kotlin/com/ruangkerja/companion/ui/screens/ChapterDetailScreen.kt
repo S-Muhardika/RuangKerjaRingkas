@@ -216,7 +216,7 @@ private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Mod
                         Text(
                             label,
                             modifier = Modifier.padding(start = 6.dp),
-                            fontSize = 12.5.sp,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = AppAccent,
                             maxLines = 1

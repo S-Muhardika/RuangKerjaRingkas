@@ -23,7 +23,15 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.134] - 2026-12-18 (BELUM DIKONFIRMASI BUILD)
+## [2.2.135] - 2026-12-18 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Detail bab (Fase 2 perbaikan UI, langkah kedua): tab Materi, Diskusi, Ringkasan, Flashcard, editor Materi, daftar blok, bilah alat format, editor tabel, dan penyaji markdown memakai lantai 12sp (11 dan 10,5sp kini 12sp) dan ukuran setengah dibulatkan (12,5 ke 13; 14,5 ke 14).
+- Sudut mengikuti token `Radius` (kartu galat, kartu materi, blok kode, tabel, dan gambar 8dp; tombol dan kotak kirim Diskusi 8dp, dulu 12dp). Gelembung percakapan dan penanda kutipan tidak berubah.
+- Tombol ikon lebih besar: kirim dan lampir di Diskusi 48dp (dulu 44dp), tombol Edit mode baca 48dp, tombol mode baca/urungkan/ulangi/simpan di header editor 40dp (dulu 30dp), hapus percakapan di riwayat Diskusi 40dp (dulu 22dp), hapus kartu flashcard 40dp (dulu 28dp).
+### Dokumen
+- K-58 (Fase 2b, termasuk target sentuh yang sengaja ditunda) dan `docs/audit/ui-17des2026.md` (kemajuan).
+
+## [2.2.134] - 2026-12-18
 ### Diubah
 - Beranda dan komponen bersama (Fase 2 perbaikan UI, langkah pertama): seluruh teks di bawah 12sp naik ke 12sp, dan ukuran setengah (12,5; 13,5; 14,5; 15,5) dibulatkan ke 13, 14, 14, dan 16sp. Cakupan: header dan daftar Ruang Kerja, lembar "Mulai sesuatu", kartu Jadwal Hari Ini, Akses Cepat, kartu Lanjutkan, laci Draft, serta label, hitung karakter, dan keadaan kosong di komponen bersama.
 - Sudut mengikuti token `Radius`: kartu dan kotak ikon 8dp (dulu 12dp), kolom isian 8dp (dulu 10dp), menu pop-up kecil 8dp, lencana hitungan di laci berbentuk kapsul penuh.

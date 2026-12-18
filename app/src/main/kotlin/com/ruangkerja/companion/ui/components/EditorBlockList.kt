@@ -249,10 +249,10 @@ internal fun EditorBlockList(
             ) {
                 if (aiLoading) {
                     androidx.compose.material3.CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp, color = AppAccent)
-                    Text("AI sedang menulis…", color = AppAccent, fontSize = 10.5.sp)
+                    Text("AI sedang menulis…", color = AppAccent, fontSize = 12.sp)
                 } else if (savedTick) {
                     Icon(RkrIcon.Success.vector(), null, tint = Success, modifier = Modifier.size(12.dp))
-                    Text("Disimpan otomatis", color = AppTextMuted, fontSize = 10.5.sp)
+                    Text("Disimpan otomatis", color = AppTextMuted, fontSize = 12.sp)
                 }
             }
         }

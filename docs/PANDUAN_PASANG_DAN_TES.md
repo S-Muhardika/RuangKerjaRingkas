@@ -4,7 +4,20 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.134 — Perbaikan UI Fase 2a: Beranda dan komponen bersama (BELUM DIKONFIRMASI BUILD)
+## v2.2.135 — Perbaikan UI Fase 2b: detail bab (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
+Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Titik rawan kompilasi: hampir tidak ada (hanya nilai literal, `Radius.*` yang sudah terimpor lewat `ui.theme.*`).
+Tes di HP (mode terang DAN gelap; kirim screenshot bila ada yang janggal):
+1. Buka sebuah bab. Tab Materi: daftar kartu materi, keterangan waktu ("2 jam lalu") dan cuplikan isi kini 12sp, kartu bersudut 8dp. Tahan satu materi untuk mode pilih; tombol di bilah atas masih muat.
+2. Editor Materi: header punya empat tombol (mode baca, urungkan, ulangi, simpan) yang lebih lebar. Judul materi masih terbaca cukup panjang di layar sempit. Hitung kata dan karakter di bawah terbaca.
+3. Mode baca Materi: ikon pensil lebih besar dan mudah diketuk. Teks isi tidak berubah ukuran (12sp, lantai).
+4. Bilah alat format (tebal, miring, judul, dan lain-lain): tulisan tombol teks kini 12sp; bilah masih bisa digulir dan tidak terpotong.
+5. Tabel dan blok kode di Materi dan mode baca: sudut 8dp, teks sel terbaca.
+6. Tab Diskusi: kolom ketik dan tombol kirim/lampir (48dp), chip mode berpikir, teks sambutan ("Tanyakan sesuatu tentang ..."), catatan kecil di bawah. Buka riwayat percakapan lalu hapus satu: tombol sampah lebih mudah ditekan dan tidak membuat baris menu terlalu tinggi.
+7. Tab Ringkasan dan Flashcard: pesan galat (bila ada), tombol "Bantu", kartu flashcard ("Ketuk untuk balik" kini 12sp), tombol hapus kartu di pojok kanan atas lebih besar dan tidak menimpa tulisan "Pertanyaan/Jawaban".
+Belum termasuk: bilah alat format (kotak 30dp) dan tombol hapus blok kutipan (26dp) masih kecil, ditunda karena melebarkan tata letak; Mind Map, Pengaturan, Jadwal/Tugas/Draf, dan layar lain menyusul.
+
+## v2.2.134 — Perbaikan UI Fase 2a: Beranda dan komponen bersama
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada langkah migrasi, tidak ada perubahan data.
 Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru (perubahan hanya ukuran, sudut, dan nilai literal tampilan). Titik rawan kompilasi: hampir tidak ada; `Radius.card`, `Radius.control`, `CircleShape`, dan `heightIn` sudah tercakup impor yang ada.
 Tes di HP (mode terang DAN gelap; kirim screenshot Beranda bila ada yang janggal, itu juga bahan Fase 3):

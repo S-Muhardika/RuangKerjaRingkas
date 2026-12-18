@@ -350,21 +350,21 @@ fun NotebookEditor(
             })
         ) {
             if (readMode) {
-                IconButton(onClick = { readMode = false }, modifier = Modifier.size(34.dp)) {
+                IconButton(onClick = { readMode = false }, modifier = Modifier.size(48.dp)) {
                     Icon(RkrIcon.Edit.vector(), "Edit", tint = AppAccent, modifier = Modifier.size(19.dp))
                 }
             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                IconButton(onClick = { enterReadMode() }, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = { enterReadMode() }, modifier = Modifier.size(40.dp)) {
                     Icon(RkrIcon.Eye.vector(), "Mode baca", tint = AppTextMuted, modifier = Modifier.size(17.dp))
                 }
-                IconButton(onClick = { performUndo() }, enabled = historyManager.canUndo, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = { performUndo() }, enabled = historyManager.canUndo, modifier = Modifier.size(40.dp)) {
                     Icon(RkrIcon.Undo.vector(), "Urungkan", tint = if (historyManager.canUndo) AppTextMuted else AppTextDim, modifier = Modifier.size(16.dp))
                 }
-                IconButton(onClick = { performRedo() }, enabled = historyManager.canRedo, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = { performRedo() }, enabled = historyManager.canRedo, modifier = Modifier.size(40.dp)) {
                     Icon(RkrIcon.Redo.vector(), "Ulangi", tint = if (historyManager.canRedo) AppTextMuted else AppTextDim, modifier = Modifier.size(16.dp))
                 }
                 Box(Modifier.width(1.dp).height(18.dp).background(AppBorder))
-                IconButton(onClick = { doSave(); Toast.makeText(ctx, "Tersimpan", Toast.LENGTH_SHORT).show() }, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = { doSave(); Toast.makeText(ctx, "Tersimpan", Toast.LENGTH_SHORT).show() }, modifier = Modifier.size(40.dp)) {
                     Icon(RkrIcon.Save.vector(), "Simpan", tint = AppAccent, modifier = Modifier.size(17.dp))
                 }
             }
@@ -422,8 +422,8 @@ fun NotebookEditor(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("$wordCount kata", color = AppTextMuted, fontSize = 10.5.sp)
-                Text("$charCount karakter", color = AppTextMuted, fontSize = 10.5.sp)
+                Text("$wordCount kata", color = AppTextMuted, fontSize = 12.sp)
+                Text("$charCount karakter", color = AppTextMuted, fontSize = 12.sp)
             }
         }
     }

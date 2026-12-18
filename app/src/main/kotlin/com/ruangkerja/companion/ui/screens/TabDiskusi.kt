@@ -143,7 +143,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                     Spacer(Modifier.width(4.dp))
                     Text(
                         threads.find { it.id == activeThreadId }?.title ?: "Percakapan baru",
-                        color = AppTextMuted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = AppTextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 130.dp)
                     )
                     Icon(RkrIcon.ChevronDown.vector(), null, modifier = Modifier.size(16.dp), tint = AppTextDim)
@@ -164,7 +164,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                             },
                             onClick = { diskusi.onSelectThread(t.id); showHistory = false },
                             trailingIcon = {
-                                IconButton(onClick = { diskusi.onDeleteThread(t.id) }, modifier = Modifier.size(22.dp)) {
+                                IconButton(onClick = { diskusi.onDeleteThread(t.id) }, modifier = Modifier.size(40.dp)) {
                                     Icon(RkrIcon.Delete.vector(), "Hapus percakapan", modifier = Modifier.size(15.dp), tint = AppTextDim)
                                 }
                             }
@@ -175,7 +175,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
             Box {
                 AssistChip(
                     onClick = { showThinkingMenu = true },
-                    label = { Text(thinkingLevelLabel(thinkingLevel), fontSize = 11.5.sp) },
+                    label = { Text(thinkingLevelLabel(thinkingLevel), fontSize = 12.sp) },
                     // [CATATAN] AutoAwesome dipilih (bukan ikon "otak"/psikologi yang kurang
                     // pasti ada di paket material-icons-extended) — juga konsisten sama ikon
                     // tombol "Bantu" AI yang sudah ada di TabFlashcard/TabRingkasan.
@@ -199,7 +199,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                     // begitu ai-proxy sudah forward field ini ke Gemini.
                     Text(
                         "Berlaku utk Gemini. Mode bawaan (tanpa API key sendiri): menyusul, menunggu update server.",
-                        color = AppTextDim, fontSize = 10.5.sp, lineHeight = 14.sp,
+                        color = AppTextDim, fontSize = 12.sp, lineHeight = 16.sp,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 220.dp)
                     )
                 }
@@ -211,10 +211,10 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp).emptyEntrance()) {
                     RkrIllustrationImage(RkrIllustration.EmptyChat, Modifier.size(150.dp, 120.dp))
                     Spacer(Modifier.height(14.dp))
-                    Text("Tanyakan sesuatu tentang ${ch.name}", color = AppText, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text("Tanyakan sesuatu tentang ${ch.name}", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(4.dp))
-                    if (ch.summary != null) Text("Ringkasan bab digunakan sebagai konteks jawaban.", color = AppTextMuted, fontSize = 12.5.sp, textAlign = TextAlign.Center)
-                    else Text("Buat ringkasan terlebih dahulu untuk jawaban yang lebih kontekstual.", color = AppTextMuted, fontSize = 12.5.sp, textAlign = TextAlign.Center)
+                    if (ch.summary != null) Text("Ringkasan bab digunakan sebagai konteks jawaban.", color = AppTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    else Text("Buat ringkasan terlebih dahulu untuk jawaban yang lebih kontekstual.", color = AppTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
                 }
             }
         } else {
@@ -286,14 +286,14 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
             if (loading) {
                 IconButton(
                     onClick = { diskusi.onCancel() },
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(AppBgMuted)
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(Radius.control)).background(AppBgMuted)
                 ) {
                     Icon(RkrIcon.Stop.vector(), "Hentikan", tint = MaterialTheme.colorScheme.onSurface)
                 }
             } else {
                 IconButton(
                     onClick = { if (input.isNotBlank()) { diskusi.onSend(input.trim(), ch.id, ch.summary); input = "" } },
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (input.isNotBlank()) AppAccent else AppBgMuted)
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(Radius.control)).background(if (input.isNotBlank()) AppAccent else AppBgMuted)
                 ) {
                     Icon(RkrIcon.Send.vector(), "Kirim", tint = if (input.isNotBlank()) MaterialTheme.colorScheme.onPrimary else AppTextDim)
                 }

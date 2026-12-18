@@ -65,8 +65,8 @@ internal fun TableGrid(rows: SnapshotStateList<SnapshotStateList<String>>, onDel
         Column(
             Modifier
                 .horizontalScroll(rememberScrollState())
-                .clip(RoundedCornerShape(10.dp))
-                .border(1.dp, AppBorder, RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(Radius.card))
+                .border(1.dp, AppBorder, RoundedCornerShape(Radius.card))
         ) {
             rows.forEachIndexed { rIdx, row ->
                 if (rIdx > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(AppBorder))
@@ -83,7 +83,7 @@ internal fun TableGrid(rows: SnapshotStateList<SnapshotStateList<String>>, onDel
                                 value = cell,
                                 onValueChange = { newVal -> row[cIdx] = newVal },
                                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
-                                textStyle = TextStyle(color = AppText, fontSize = 12.5.sp, fontWeight = if (rIdx == 0) FontWeight.Bold else FontWeight.Normal),
+                                textStyle = TextStyle(color = AppText, fontSize = 13.sp, fontWeight = if (rIdx == 0) FontWeight.Bold else FontWeight.Normal),
                                 cursorBrush = SolidColor(AppAccent),
                                 modifier = Modifier.fillMaxWidth().then(
                                     if (onFocus != null) Modifier.onFocusChanged { fs -> if (fs.isFocused) onFocus() } else Modifier
@@ -109,10 +109,10 @@ internal fun TableGrid(rows: SnapshotStateList<SnapshotStateList<String>>, onDel
 @Composable
 private fun TableGridAction(label: String, icon: ImageVector, color: Color = AppAccent, onClick: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 4.dp),
+        Modifier.clip(RoundedCornerShape(Radius.control)).clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Icon(icon, null, tint = color, modifier = Modifier.size(13.dp))
-        Text(label, color = color, fontSize = 11.sp)
+        Text(label, color = color, fontSize = 12.sp)
     }
 }

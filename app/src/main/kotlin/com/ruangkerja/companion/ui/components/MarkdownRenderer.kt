@@ -58,8 +58,8 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
                     i++
                     while (i < lines.size && !lines[i].trimStart().startsWith("```")) { codeLines.add(lines[i]); i++ }
                     if (i < lines.size) i++ // lewati fence penutup
-                    Box(Modifier.fillMaxWidth().background(AppBgMuted, RoundedCornerShape(8.dp)).padding(10.dp)) {
-                        Text(codeLines.joinToString("\n"), color = AppText, fontSize = 12.5.sp, fontFamily = FontFamily.Monospace, lineHeight = 18.sp)
+                    Box(Modifier.fillMaxWidth().background(AppBgMuted, RoundedCornerShape(Radius.card)).padding(10.dp)) {
+                        Text(codeLines.joinToString("\n"), color = AppText, fontSize = 13.sp, fontFamily = FontFamily.Monospace, lineHeight = 18.sp)
                     }
                 }
                 // tabel | a | b |
@@ -291,7 +291,7 @@ private fun MarkdownTable(rawRows: List<String>) {
     val rows = rawRows.map { r -> r.trim().trim('|').split("|").map { it.trim() } }
     val isSeparator: (List<String>) -> Boolean = { r -> r.isNotEmpty() && r.all { it.isBlank() || TABLE_SEPARATOR_CELL.matches(it) } }
     val dataRows = rows.filterIndexed { idx, r -> !(idx == 1 && isSeparator(r)) }
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(8.dp)).border(1.dp, AppAccent.copy(alpha = 0.4f), RoundedCornerShape(8.dp))) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(Radius.card)).border(1.dp, AppAccent.copy(alpha = 0.4f), RoundedCornerShape(Radius.card))) {
         dataRows.forEachIndexed { rIdx, row ->
             Row(Modifier.fillMaxWidth().then(if (rIdx == 0) Modifier.background(AppBgMuted) else Modifier)) {
                 row.forEach { cell ->
@@ -329,15 +329,15 @@ private fun MarkdownImage(path: String, onClick: ((String) -> Unit)?) {
         bitmap != null -> Image(
             bitmap = bitmap!!.asImageBitmap(), contentDescription = null,
             modifier = Modifier
-                .fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(10.dp))
+                .fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(Radius.card))
                 .then(if (onClick != null) Modifier.clickable { onClick(path) } else Modifier)
                 .padding(vertical = 4.dp),
             contentScale = ContentScale.Crop
         )
-        failed -> Box(Modifier.fillMaxWidth().height(100.dp).background(AppBgMuted, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        failed -> Box(Modifier.fillMaxWidth().height(100.dp).background(AppBgMuted, RoundedCornerShape(Radius.card)), contentAlignment = Alignment.Center) {
             Icon(RkrIcon.ImageBroken.vector(), null, tint = AppTextDim, modifier = Modifier.size(22.dp))
         }
-        else -> Box(Modifier.fillMaxWidth().height(100.dp).background(AppBgMuted, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        else -> Box(Modifier.fillMaxWidth().height(100.dp).background(AppBgMuted, RoundedCornerShape(Radius.card)), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = AppAccent)
         }
     }

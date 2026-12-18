@@ -248,7 +248,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         EyebrowLabel("Materi Tersimpan (${mats.size})")
                         if (!selectionMode) {
-                            Text("Tahan untuk memilih", color = AppTextDim, fontSize = 11.sp, modifier = Modifier.padding(end = 2.dp))
+                            Text("Tahan untuk memilih", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(end = 2.dp))
                         }
                     }
                 }
@@ -260,8 +260,8 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .background(AppBgMuted, RoundedCornerShape(12.dp))
-                            .then(if (isSelected) Modifier.border(2.dp, AppAccent, RoundedCornerShape(12.dp)) else Modifier)
+                            .background(AppBgMuted, RoundedCornerShape(Radius.card))
+                            .then(if (isSelected) Modifier.border(2.dp, AppAccent, RoundedCornerShape(Radius.card)) else Modifier)
                             .combinedClickable(
                                 onClick = {
                                     if (selectionMode) {
@@ -298,11 +298,11 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                             // jadi kalau materinya mulai dengan "# Judul"/"**bold**"/list/dst,
                             // syntax-nya nongol apa adanya di preview kartu ini.
                             Text(
-                                markdownToPlainPreview(mat.content).take(90), color = AppTextDim, fontSize = 11.5.sp,
+                                markdownToPlainPreview(mat.content).take(90), color = AppTextDim, fontSize = 12.sp,
                                 maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp
                             )
                             Spacer(Modifier.height(6.dp))
-                            Text(DateUtils.relativeTime(mat.updatedAt), color = AppTextMuted, fontSize = 10.sp)
+                            Text(DateUtils.relativeTime(mat.updatedAt), color = AppTextMuted, fontSize = 12.sp)
                         }
                     }
                 }

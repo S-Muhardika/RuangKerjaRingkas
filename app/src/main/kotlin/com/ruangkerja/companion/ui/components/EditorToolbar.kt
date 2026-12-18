@@ -138,15 +138,15 @@ internal fun EditorToolbar(
 private fun StyleChip(label: String, isHeading: Boolean, big: Boolean = true, active: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(7.dp))
+            .clip(RoundedCornerShape(Radius.control))
             .background(if (active) AppAccent.copy(alpha = 0.18f) else AppBgMuted)
-            .border(1.dp, if (active) AppAccent else AppBorder, RoundedCornerShape(7.dp))
+            .border(1.dp, if (active) AppAccent else AppBorder, RoundedCornerShape(Radius.control))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(
             label, color = if (isHeading) AppAccent else AppTextMuted,
-            fontSize = if (isHeading && big) 12.sp else 11.sp,
+            fontSize = 12.sp,
             fontWeight = if (isHeading) FontWeight.Bold else FontWeight.Normal
         )
     }
@@ -164,7 +164,7 @@ private fun AiMenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
 @Composable
 private fun ToolbarBtn(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
     Box(
-        Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(if (active) AppAccent else AppBgMuted).clickable(onClick = onClick),
+        Modifier.size(30.dp).clip(RoundedCornerShape(Radius.control)).background(if (active) AppAccent else AppBgMuted).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Icon(icon, label, tint = if (active) MaterialTheme.colorScheme.onPrimary else AppTextMuted, modifier = Modifier.size(16.dp)) }
 }

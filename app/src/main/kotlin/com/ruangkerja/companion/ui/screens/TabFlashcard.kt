@@ -48,7 +48,7 @@ internal fun TabFlashcard(
                 AppInput(back, { back = it }, "Belakang — jawaban atau definisi")
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     if (ch.summary != null) {
-                        OutlinedButton(onClick = onGenerate, modifier = Modifier.weight(1f), enabled = !loading, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTextMuted)) {
+                        OutlinedButton(onClick = onGenerate, modifier = Modifier.weight(1f), enabled = !loading, shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTextMuted)) {
                             if (loading) CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp, color = AppAccent)
                             else { Icon(RkrIcon.Sparkles.vector(), null, Modifier.size(13.dp)); Spacer(Modifier.width(5.dp)); Text("Bantu", fontSize = 12.sp) }
                         }
@@ -61,13 +61,13 @@ internal fun TabFlashcard(
         // ViewModel tapi tab ini tidak membacanya). Gaya & pola sama dengan TabRingkasan.
         cardsState.error?.let { err ->
             item {
-                Column(Modifier.fillMaxWidth().background(Danger.copy(alpha = 0.08f), RoundedCornerShape(12.dp)).border(1.dp, Danger.copy(alpha = 0.25f), RoundedCornerShape(12.dp)).padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth().background(Danger.copy(alpha = 0.08f), RoundedCornerShape(Radius.card)).border(1.dp, Danger.copy(alpha = 0.25f), RoundedCornerShape(Radius.card)).padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(RkrIcon.Error.vector(), null, tint = Danger, modifier = Modifier.size(14.dp))
                         Text("Tidak bisa membuat flashcard", color = AppDanger, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Text(err, color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp)
-                    TextButton(onClick = onClearError, modifier = Modifier.align(Alignment.End)) { Text("Tutup", color = AppTextDim, fontSize = 11.sp) }
+                    TextButton(onClick = onClearError, modifier = Modifier.align(Alignment.End)) { Text("Tutup", color = AppTextDim, fontSize = 12.sp) }
                 }
             }
         }
@@ -97,9 +97,9 @@ internal fun TabFlashcard(
                     // **istilah** dll — MarkdownInlineText (ui/components/MarkdownRenderer.kt)
                     // render bold/italic/strikethrough/kode-nya, bukan tampil mentah.
                     MarkdownInlineText(if (isFlipped) card.back else card.front, color = AppText, fontWeight = if (isFlipped) FontWeight.Normal else FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
-                    Text("Ketuk untuk ${if (isFlipped) "balik" else "lihat jawaban"}", color = AppTextDim, fontSize = 11.sp)
+                    Text("Ketuk untuk ${if (isFlipped) "balik" else "lihat jawaban"}", color = AppTextDim, fontSize = 12.sp)
                 }
-                IconButton(onClick = { onDelete(card.id) }, modifier = Modifier.align(Alignment.TopEnd).size(28.dp)) { Icon(RkrIcon.Close.vector(), "Hapus kartu", tint = AppTextDim, modifier = Modifier.size(14.dp)) }
+                IconButton(onClick = { onDelete(card.id) }, modifier = Modifier.align(Alignment.TopEnd).size(40.dp)) { Icon(RkrIcon.Close.vector(), "Hapus kartu", tint = AppTextDim, modifier = Modifier.size(14.dp)) }
             }
         }
     }
