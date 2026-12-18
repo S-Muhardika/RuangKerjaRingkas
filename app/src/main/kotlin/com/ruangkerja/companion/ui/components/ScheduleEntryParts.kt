@@ -47,7 +47,7 @@ internal fun JadwalEntryRow(entry: ScheduleEntry, onClick: () -> Unit) {
                 if (entry.endTime.isNotBlank()) append(" – ${entry.endTime}")
                 if (entry.location.isNotBlank()) { if (isNotEmpty()) append(" · "); append(entry.location) }
             }
-            if (sub.isNotBlank()) Text(sub, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+            if (sub.isNotBlank()) Text(sub, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
         }
         Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
     }
@@ -83,12 +83,12 @@ internal fun ScheduleEntryDialog(
 
     AppDialog(if (initial == null) "Jadwal Baru" else "Ubah Jadwal", onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column { EyebrowLabel("Nama", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(title, { title = it }, "cth: Kerja Kelompok") }
+            Column { EyebrowLabel("Nama", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(title, { title = it }, "cth: Kerja Kelompok", caps = TextCaps.Words) }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Column(Modifier.weight(1f)) { EyebrowLabel("Jam Mulai", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(startTime, { startTime = it }, "08:00") }
-                Column(Modifier.weight(1f)) { EyebrowLabel("Jam Selesai", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(endTime, { endTime = it }, "Opsional") }
+                Column(Modifier.weight(1f)) { EyebrowLabel("Jam Mulai", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(startTime, { startTime = it }, "08:00", caps = TextCaps.None) }
+                Column(Modifier.weight(1f)) { EyebrowLabel("Jam Selesai", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(endTime, { endTime = it }, "Opsional", caps = TextCaps.None) }
             }
-            Column { EyebrowLabel("Lokasi", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(location, { location = it }, "Opsional") }
+            Column { EyebrowLabel("Lokasi", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(location, { location = it }, "Opsional", caps = TextCaps.Words) }
             Column {
                 EyebrowLabel("Hari", modifier = Modifier.padding(bottom = 6.dp))
                 // [FIX, 24 Nov — laporan William: di dialog "Jadwal Baru", chip hari "Min"
@@ -115,7 +115,8 @@ internal fun ScheduleEntryDialog(
                         val selected = num in days
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .heightIn(min = 40.dp)
+                                .clip(RoundedCornerShape(Radius.control))
                                 .background(if (selected) AppAccent else AppBgMuted)
                                 .clickable { days = if (selected) days - num else days + num }
                                 .padding(horizontal = 9.dp, vertical = 7.dp),
@@ -124,7 +125,7 @@ internal fun ScheduleEntryDialog(
                             Text(
                                 label,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimary else AppTextMuted,
-                                fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold
+                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -137,7 +138,7 @@ internal fun ScheduleEntryDialog(
             if (onDelete != null) {
                 Text(
                     "Hapus jadwal ini",
-                    color = Danger, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    color = AppDanger, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onDelete).padding(top = 6.dp, bottom = 2.dp)
                 )

@@ -253,9 +253,17 @@ class AiEngine(private val context: Context, private val auth: AuthSession) :
     // Dulu penentunya pref lama `gemini_api_key`, bukan saklar. Kalau gagal, exception dilempar
     // apa adanya — pemanggil (ViewModel) menangkap & DIAMKAN (RAG cuma tidak aktif, fitur lain
     // tetap jalan).
+    // [UBAH, 14 Des — v2.2.130, audit keamanan N-1] Dulu SEMUA penyedia kunci sendiri selain Gemini jatuh ke ai-proxy (dan
+    // Gemini bawaan), sehingga pengguna Groq/Cerebras/Custom yang sudah masuk tetap mengirim isi Materinya ke server tanpa
+    // sadar. Kini penentunya `embeddingRoute` (EmbeddingRoute.kt): kunci sendiri non-Gemini → daftar KOSONG, tanpa panggilan
+    // jaringan apa pun. Pemanggil sudah menangani daftar kosong: reindexMaterial berhenti diam-diam (indeks lama tidak
+    // disentuh) dan buildRagContext kembali ke ringkasan bab.
     override suspend fun embed(texts: List<String>, taskType: String): List<List<Float>> {
         val cfg = customConfig()
-        return if (cfg != null && cfg.provider == AiProvider.GEMINI) GeminiDirectBackend(cfg.key).embed(texts, taskType)
-        else proxyClient.embed(texts, taskType)
+        return when (embeddingRoute(cfg?.provider)) {
+            EmbeddingRoute.GEMINI_DIRECT -> GeminiDirectBackend(requireNotNull(cfg).key).embed(texts, taskType)
+            EmbeddingRoute.PROXY -> proxyClient.embed(texts, taskType)
+            EmbeddingRoute.NONE -> emptyList()
+        }
     }
 }

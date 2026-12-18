@@ -53,7 +53,7 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
     val active = tasks.count { it.status != 2 }
     val completionRatio = if (tasks.isEmpty()) 0f else done.toFloat() / tasks.size
 
-    Scaffold(containerColor = AppBg, topBar = { AppHeader(title = "Progres Belajar", subtitle = "Pantau konsistensi belajarmu") }) { pad ->
+    Scaffold(containerColor = AppBg, topBar = { AppHeader(title = "Progres", subtitle = "Pantau konsistensi aktivitasmu") }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(Spacing.lg, Spacing.md, Spacing.lg, 32.dp), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
             item {
                 Row(

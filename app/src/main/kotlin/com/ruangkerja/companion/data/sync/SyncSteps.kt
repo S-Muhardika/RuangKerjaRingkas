@@ -2,6 +2,7 @@ package com.ruangkerja.companion.data.sync
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.flow.first
 import com.ruangkerja.companion.data.db.Chapter
 import com.ruangkerja.companion.data.db.Draft
@@ -62,14 +63,28 @@ internal inline fun <L : Any, reified R : Any> standardSyncStep(
 
     override suspend fun push(client: SupabaseClient, userId: String, watermark: Long, meta: SyncMeta) {
         val dirty = readLocal().filter { updatedAtOf(it) > watermark }
-        if (dirty.isNotEmpty()) client.from(tableName).upsert(dirty.map { toRemote(it, userId) })
+        // Dipecah per PUSH_CHUNK_SIZE baris supaya sinkron pertama dengan data besar tidak menjadi satu permintaan raksasa.
+        for (chunk in dirty.chunked(PUSH_CHUNK_SIZE)) client.from(tableName).upsert(chunk.map { toRemote(it, userId) })
     }
 
     override suspend fun pull(client: SupabaseClient, watermark: Long) {
-        val remote = client.from(tableName).select { filter { gt("updated_at", watermark) } }.decodeList<R>()
-        for (r in remote) {
-            if (remoteDeletedAt(r) != null) applyDelete(remoteId(r)) else applyUpsert(toLocal(r))
-        }
+        // Per halaman (lihat SyncPaging.kt): Data API membatasi baris per permintaan. Urutan updated_at naik lalu kolom kunci
+        // membuat halaman stabil, dan baris yang berubah selama penarikan jatuh di akhir.
+        forEachPage<R>(
+            fetchPage = { awal, akhir ->
+                client.from(tableName).select {
+                    filter { gt("updated_at", watermark) }
+                    order("updated_at", Order.ASCENDING)
+                    order(idColumn, Order.ASCENDING)
+                    range(awal..akhir)
+                }.decodeList<R>()
+            },
+            onPage = { page ->
+                for (r in page) {
+                    if (remoteDeletedAt(r) != null) applyDelete(remoteId(r)) else applyUpsert(toLocal(r))
+                }
+            }
+        )
     }
 }
 
@@ -106,12 +121,25 @@ internal class FlashcardSyncStep(
             toPush += RemoteFlashcardSet(chapterId = chapterId, userId = userId, cards = cards, updatedAt = stamp)
             if (known == null) syncMeta.touchFlashcardSet(chapterId, stamp) // mulai tracking dari sekarang
         }
-        if (toPush.isNotEmpty()) client.from("flashcard_sets").upsert(toPush)
+        for (chunk in toPush.chunked(PUSH_CHUNK_SIZE)) client.from("flashcard_sets").upsert(chunk)
     }
 
     override suspend fun pull(client: SupabaseClient, watermark: Long) {
-        val remote = client.from("flashcard_sets").select { filter { gt("updated_at", watermark) } }.decodeList<RemoteFlashcardSet>()
-        for (r in remote) {
+        forEachPage<RemoteFlashcardSet>(
+            fetchPage = { awal, akhir ->
+                client.from("flashcard_sets").select {
+                    filter { gt("updated_at", watermark) }
+                    order("updated_at", Order.ASCENDING)
+                    order(idColumn, Order.ASCENDING)
+                    range(awal..akhir)
+                }.decodeList<RemoteFlashcardSet>()
+            },
+            onPage = { page -> applyFlashcardPage(page) }
+        )
+    }
+
+    private suspend fun applyFlashcardPage(page: List<RemoteFlashcardSet>) {
+        for (r in page) {
             // Nggak ada "hapus satu flashcard set" tersendiri di LocalStorage — chapter yang jadi
             // induknya juga bakal ke-pull sebagai deleted lewat pull Bab (device asal
             // yang hapus SUDAH nyatet tombstone buat KEDUANYA, lihat AppRepository.deleteChapter).

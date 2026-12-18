@@ -144,7 +144,7 @@ private fun ProfilCard(profil: ProfilUi, email: String?) {
         var text by remember { mutableStateOf(name.orEmpty()) }
         AppDialog("Ubah Nama", { if (!saving) editing = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppInput(text, { text = it.take(DISPLAY_NAME_MAX) }, "Nama Anda")
+                AppInput(text, { text = it.take(DISPLAY_NAME_MAX) }, "Nama Anda", caps = TextCaps.Words)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.5.sp, lineHeight = 16.sp) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { editing = false }, Modifier.weight(1f), enabled = !saving)

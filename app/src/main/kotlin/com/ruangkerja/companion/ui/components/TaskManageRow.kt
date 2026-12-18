@@ -66,7 +66,7 @@ fun TaskManageRow(
             Box(Modifier.width(3.dp).fillMaxHeight().background(pColor))
             Row(Modifier.padding(vertical = Spacing.md, horizontal = Spacing.sm).weight(1f), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 IconButton(onClick = onToggle, modifier = Modifier.size(24.dp).padding(top = 2.dp)) {
-                    Icon(if (task.status == 2) RkrIcon.Success.vector() else RkrIcon.Radio.vector(), null, tint = if (task.status == 2) Success else AppBorder, modifier = Modifier.size(21.dp))
+                    Icon(if (task.status == 2) RkrIcon.Success.vector() else RkrIcon.Radio.vector(), if (task.status == 2) "Tandai belum selesai" else "Tandai selesai", tint = if (task.status == 2) Success else AppBorder, modifier = Modifier.size(21.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(task.title, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = if (task.status == 2) AppTextDim else AppText, textDecoration = if (task.status == 2) TextDecoration.LineThrough else TextDecoration.None)

@@ -1,6 +1,6 @@
 # Ruang Kerja Ringkas
 
-**AI Study Companion** — aplikasi Android untuk mengelola materi belajar, catatan, tugas, flashcard, mind map, dan diskusi dengan AI. Dibangun dengan Kotlin dan Jetpack Compose, dan sejak awal dikerjakan sepenuhnya dari ponsel Android (AndroidIDE/ACS + Termux), tanpa emulator.
+**Ruang Kerja Ringkas** — aplikasi Android untuk mengelola materi, tugas, flashcard, mind map, dan diskusi dengan AI. Dibangun dengan Kotlin dan Jetpack Compose, dan sejak awal dikerjakan sepenuhnya dari ponsel Android (AndroidIDE/ACS + Termux), tanpa emulator.
 
 - Package: `com.ruangkerja.companion`
 - Pengembang: Satrio Muhardika
@@ -23,13 +23,13 @@
 
 ## 1. Ringkasan
 
-Ruang Kerja Ringkas membantu seorang pelajar mengumpulkan materi (ketik, tempel, foto/OCR, PDF, URL), merapikannya dalam hierarki **Ruang Kerja → Bab → Materi**, lalu memanfaatkan AI untuk meringkas, membuat mind map dan flashcard, serta berdiskusi tentang isi materi sendiri.
+Ruang Kerja Ringkas membantu Anda mengumpulkan materi (ketik, tempel, foto/OCR, PDF, URL), merapikannya dalam hierarki **Ruang Kerja → Bab → Materi**, lalu memanfaatkan AI untuk meringkas, membuat mind map dan flashcard, serta berdiskusi tentang isi materi sendiri.
 
-Pilar fitur: materi, catatan, tugas, flashcard, mind map, dan diskusi AI.
+Pilar fitur: materi, tugas, flashcard, mind map, dan diskusi AI.
 
 ## 2. Filosofi desain
 
-1. **Local-first.** Fitur belajar inti selalu berfungsi tanpa internet. Fitur AI turun dengan mulus saat offline; fitur yang memang tidak bisa offline (misalnya Diskusi) boleh online-only.
+1. **Local-first.** Fitur inti selalu berfungsi tanpa internet. Fitur AI turun dengan mulus saat offline; fitur yang memang tidak bisa offline (misalnya Diskusi) boleh online-only.
 2. **AI sebagai infrastruktur, bukan karakter.** Tidak ada persona, tidak ada sapaan otomatis, semua pemanggilan AI dimulai pengguna, dan tombol AI bergaya sekunder (outline).
 3. **Mandiri dan hemat biaya.** Lebih memilih solusi gratis, modular, dan terkendali penuh. Contohnya penyimpanan JSON lokal, rantai fallback antarprovider AI, dan `AlarmManager` alih-alih FCM.
 4. **Antarmuka tenang.** Palet netral hangat (Stone), mode terang/gelap, 6 warna aksen, tanpa emoji, ikon Material.
@@ -39,7 +39,7 @@ Pilar fitur: materi, catatan, tugas, flashcard, mind map, dan diskusi AI.
 
 ### Inti (stabil)
 - Ruang Kerja dan Bab (CRUD), tampilan grid/list, pencarian universal **[CATATAN]**
-- Detail Bab dengan enam tab: Materi, Catatan, Ringkasan, Mind Map, Flashcard, Diskusi; tab dapat digeser (swipe), kecuali Mind Map karena konflik gestur (diimplementasikan di sesi 4; konfirmasi perangkat tidak tercatat khusus)
+- Detail Bab dengan lima tab: Materi, Ringkasan, Mind Map, Flashcard, Diskusi (tab Catatan dihapus di v2.2.127); tab dapat digeser (swipe), kecuali Mind Map karena konflik gestur (diimplementasikan di sesi 4; konfirmasi perangkat tidak tercatat khusus)
 - Impor materi: ketik/tempel, foto/galeri (OCR ML Kit), PDF (PdfRenderer), URL (via Jina Reader) **[TERKONFIRMASI sesi 1: CRUD, OCR, impor URL, dan panggilan Gemini berjalan di perangkat]**
 - Menu titik-tiga pada kartu; 14 aksi (pin, salin, bagikan, ekspor, duplikat, pindah, ganti nama, dll.) **[BELUM TERVERIFIKASI satu per satu]**
 - Dashboard progres, manajer tugas, pengaturan (Jam Tenang, Pengingat Harian, Ekspor Data)
@@ -54,7 +54,7 @@ Pilar fitur: materi, catatan, tugas, flashcard, mind map, dan diskusi AI.
 
 ### AI
 - Ringkasan, pembuatan Mind Map (AI maupun parser offline `MindMapParser`), Flashcard, pembuatan bab dari topik/teks, Diskusi (tanya jawab)
-- **Diskusi dengan RAG lokal**: materi dipecah menjadi potongan (~900 karakter), di-embed dengan Gemini `gemini-embedding-001` (768 dimensi), diambil 5 potongan terdekat (cosine, brute-force), dan selalu fallback ke ringkasan bab bila RAG gagal **[BELUM TERVERIFIKASI: tidak pernah di-build atau dijalankan di sumber yang tersedia]**
+- **Diskusi dengan RAG lokal**: materi dipecah menjadi potongan (~900 karakter), di-embed dengan Gemini `gemini-embedding-001` (768 dimensi) hanya bila memakai AI bawaan atau kunci Gemini sendiri (kunci sendiri non-Gemini tidak membuat indeks), diambil 5 potongan terdekat (cosine, brute-force), dan selalu fallback ke ringkasan bab bila RAG gagal **[BELUM TERVERIFIKASI: tidak pernah di-build atau dijalankan di sumber yang tersedia]**
 
 ### Lainnya
 - **Draft**: catatan cepat tanpa Ruang Kerja, lewat side drawer di Beranda; FAB berisi "Buat Draft" / "Buat Ruang Kerja". Fungsi dasar **[TERKONFIRMASI]**, polesan akhir v83 **[BELUM TERVERIFIKASI]**

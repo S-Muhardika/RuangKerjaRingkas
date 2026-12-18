@@ -183,7 +183,7 @@ internal fun NodeEditSheet(
             if (!isRoot) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     EyebrowLabel("Hubungan ke induk (opsional)")
-                    AppInput(relation, { relation = it.take(MindMapOps.MAX_RELATION) }, "Kosongkan untuk hubungan biasa (bagian dari)")
+                    AppInput(relation, { relation = it.take(MindMapOps.MAX_RELATION) }, "Kosongkan untuk hubungan biasa (bagian dari)", caps = TextCaps.None)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MindMapCategories.RELATIONS.forEach { r ->
                             Text(
@@ -236,12 +236,12 @@ internal fun NodeEditSheet(
 
             if (!isRoot) {
                 if (!confirmDelete) {
-                    GhostBtn("Hapus node ini", { confirmDelete = true }, Modifier.fillMaxWidth(), color = Danger)
+                    GhostBtn("Hapus node ini", { confirmDelete = true }, Modifier.fillMaxWidth(), color = AppDanger)
                 } else {
                     val extra = MindMapOps.count(node) - 1
                     Text(
                         "Hapus \"${node.label}\"" + (if (extra > 0) " beserta $extra sub-node-nya?" else "?"),
-                        color = Danger, fontSize = 12.5.sp, lineHeight = 18.sp
+                        color = AppDanger, fontSize = 12.5.sp, lineHeight = 18.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         GhostBtn("Batal", { confirmDelete = false }, Modifier.weight(1f))
@@ -336,7 +336,7 @@ internal fun LinkDialog(data: MindMapData, from: MindMapNode, onConfirm: (String
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             if (picked == null) {
                 Text("Pilih node tujuan untuk \"${from.label.take(30)}\". Hubungan silang paling berguna antar-cabang yang berbeda.", color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp)
-                AppInput(query, { query = it }, "Cari node…")
+                AppInput(query, { query = it }, "Cari node…", caps = TextCaps.None)
                 LazyColumn(Modifier.heightIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     items(candidates, key = { it.id }) { n ->
                         val where = remember(n.id) { MindMapOps.pathTo(data.root, n.id).dropLast(1).joinToString(" › ") { it.label } }
@@ -352,7 +352,7 @@ internal fun LinkDialog(data: MindMapData, from: MindMapNode, onConfirm: (String
                 GhostBtn("Batal", onDismiss, Modifier.fillMaxWidth())
             } else {
                 Text("${from.label.take(26)}  →  ${picked.label.take(26)}", color = AppText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                AppInput(relation, { relation = it.take(MindMapOps.MAX_RELATION) }, "mis. memengaruhi (boleh kosong)")
+                AppInput(relation, { relation = it.take(MindMapOps.MAX_RELATION) }, "mis. memengaruhi (boleh kosong)", caps = TextCaps.None)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MindMapCategories.RELATIONS.forEach { r ->
                         Text(
@@ -385,6 +385,7 @@ internal fun MindMapOutlineDialog(onConfirm: (String) -> Unit, onDismiss: () -> 
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
                 placeholder = { Text("Tempel outline di sini…", fontSize = 13.sp) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                 minLines = 6, maxLines = 12,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),

@@ -9,7 +9,10 @@ package com.ruangkerja.companion.auth
 //    dikonfirmasi testing beneran (abis SHA-1 debug didaftarin ke Google Cloud Console).
 // 4. "Account reauth failed" → daftarin SHA-1 debug sebagai OAuth client tipe Android di Google
 //    Cloud Console (terpisah dari yang tipe Web) — SUDAH JALAN, dikonfirmasi testing beneran.
-// 5. "Nonces mismatch" → nyalain "Skip nonce checks" di Supabase Dashboard — SUDAH JALAN.
+// 5. "Nonces mismatch" → dulu diatasi dengan menyalakan "Skip nonce checks" di Supabase Dashboard.
+//    [10 Des — audit keamanan A-1] Penyebab sebenarnya: nonce mentah dikirim ke Google. Kini ke Google dikirim
+//    hash SHA-256-nya dan ke Supabase nonce mentah (lihat GoogleNonce.kt). Setelah masuk dengan Google teruji
+//    di HP, "Skip nonce checks" HARUS dimatikan kembali (langkah di docs/PANDUAN_PASANG_DAN_TES.md).
 // 6. Bug auto-logout tiap app ditutup → currentUser sekarang diturunkan dari
 //    client.auth.sessionStatus (collect terus), bukan dicek sekali via currentUserOrNull() —
 //    ini BARU, belum sempat dites ulang di device beneran. Kalau masih ke-logout juga abis ini,
@@ -21,7 +24,6 @@ package com.ruangkerja.companion.auth
 // LANGSUNG dari source code resmi supabase-kt, bukan tebakan lagi.
 
 import android.content.Context
-import android.util.Base64
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -50,7 +52,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.CancellationException
-import java.security.SecureRandom
 
 /**
  * Login Google (opsional) + sesi Supabase. Dipakai lewat AppViewModel, JANGAN dipanggil
@@ -127,29 +128,20 @@ object SupabaseAuthManager {
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    // Nonce acak buat cegah replay attack — persis fungsi yang dicontohkan dokumentasi resmi
-    // Android buat dipasangkan ke GetGoogleIdOption/GetSignInWithGoogleOption.setNonce().
-    private fun generateSecureRandomNonce(byteLength: Int = 32): String {
-        val randomBytes = ByteArray(byteLength)
-        SecureRandom().nextBytes(randomBytes)
-        return Base64.encodeToString(randomBytes, Base64.NO_WRAP or Base64.URL_SAFE or Base64.NO_PADDING)
-    }
-
     /**
      * Alur: Credential Manager minta ID token Google (native, nggak buka browser) -> token itu
      * dikirim ke Supabase Auth buat mulai sesi. `context` HARUS activity context (bukan
      * application context) karena Credential Manager perlu nampilin bottom sheet UI.
      *
-     * CATATAN NONCE: kode di bawah kirim nonce MENTAH yang sama ke Google (setNonce) dan ke
-     * Supabase (nonce = nonce) — ini sesuai contoh resmi Android buat Credential Manager. Kalau
-     * pas testing muncul error nonce mismatch dari Supabase, itu tandanya auth-kt versi kamu
-     * expect format lain (mis. di-hash SHA-256 dulu kayak alur web Supabase) — escape hatch-nya
-     * ada di Supabase Dashboard: Authentication > Providers > Google > Skip Nonce Check
-     * (matiin HANYA kalau memang macet di sini, jangan default dimatiin dari awal).
+     * CATATAN NONCE [10 Des — audit keamanan A-1]: ke Google dikirim hash SHA-256 dari nonce
+     * (`setNonce(GoogleNonce.hashed(rawNonce))`), ke Supabase nonce MENTAH (`nonce = rawNonce`).
+     * Supabase meng-hash sendiri nonce mentah itu lalu mencocokkannya dengan klaim `nonce` di token.
+     * Dengan begitu "Skip Nonce Check" di Supabase Dashboard (Authentication > Providers > Google)
+     * TIDAK diperlukan dan harus dimatikan.
      */
     suspend fun signInWithGoogle(context: Context): Result<Unit> {
         return try {
-            val nonce = generateSecureRandomNonce()
+            val rawNonce = GoogleNonce.newRaw()
             // [PERCOBAAN] Ganti dari GetGoogleIdOption (bottom sheet otomatis, auto-filter akun)
             // ke GetSignInWithGoogleOption (tombol eksplisit, TANPA auto-filter) — beda jalur
             // pencarian kredensial di Google Play Services. Error TYPE_NO_CREDENTIAL yang kita
@@ -157,7 +149,7 @@ object SupabaseAuthManager {
             // beda. Kalau ini JUGA gagal dengan error yang sama, baru itu bukti kuat masalahnya
             // di level Play Services/akun, bukan di pilihan API kita.
             val googleIdOption = GetSignInWithGoogleOption.Builder(serverClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID)
-                .setNonce(nonce)
+                .setNonce(GoogleNonce.hashed(rawNonce))
                 .build()
 
             val request = GetCredentialRequest.Builder()
@@ -176,7 +168,7 @@ object SupabaseAuthManager {
             client.auth.signInWith(IDToken) {
                 idToken = googleIdTokenCredential.idToken
                 provider = Google
-                this.nonce = nonce
+                this.nonce = rawNonce
             }
             Result.success(Unit)
         } catch (e: GetCredentialException) {

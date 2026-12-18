@@ -128,7 +128,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissPasswordRecovery() = loginController.dismissRecovery()
     // [UBAH, 6 Des — v2.2.111] Sinkron juga menyegarkan profil (nama yang diubah di perangkat lain ikut masuk).
     fun syncNow() { accountSyncController.syncNow(); profileController.refresh() }
-    fun switchAccount() = accountSyncController.switchAccount()
+    // [UBAH, 11 Des — v2.2.124, laporan William: kartu "Lanjutkan" akun lama masih menyangkut setelah ganti akun] Sesudah
+    // pindah akun selesai (berhasil maupun gagal), data lokal sudah diganti, tapi StateFlow di memori (kartu "Lanjutkan",
+    // pop-up saran draf, state bab terbuka) masih memegang objek akun LAMA sampai aplikasi dimulai ulang. Di sini semuanya
+    // dibersihkan lewat resetStateBoundToAccount(). Pembungkus ini menjaga tipe kembalian (Job) tetap sama.
+    fun switchAccount() = accountSyncController.switchAccount().also { job ->
+        job.invokeOnCompletion { viewModelScope.launch { resetStateBoundToAccount() } }
+    }
 
     // [BARU, 7 Des — v2.2.116] Hapus akun (server + catatan sinkron + keluar); data lokal HP tetap.
     val accountDeleting: StateFlow<Boolean> = accountDeletionController.deleting
@@ -384,13 +390,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ── Editor Materi ─────────────────────────────────────────
     // [PECAH, 29 Nov — audit SOLID, domain Editor Materi] State target editor (`EditorTarget`, kini top-level)
     // pindah ke EditorController.kt beserta catatan panjang kenapa editor jadi destinasi navigasi.
-    // `saveNotes`/`saveSummary` ikut ChapterDetailController (keduanya memanggil refreshChapter() milik bab aktif).
+    // `saveSummary` ikut ChapterDetailController (memanggil refreshChapter() milik bab aktif).
     val editorTarget: StateFlow<EditorTarget?> = editorController.editorTarget
     fun openEditor(materialId: String, chapterId: String, title: String, content: String, createdAt: Long) =
         editorController.openEditor(materialId, chapterId, title, content, createdAt)
     fun closeEditor() = editorController.closeEditor()
 
-    fun saveNotes(ch: Chapter, notes: String) = chapterDetail.saveNotes(ch, notes)
     fun saveSummary(ch: Chapter, summary: String) = chapterDetail.saveSummary(ch, summary)
 
     // ── AI: Ringkasan ─────────────────────────────────────
@@ -528,6 +533,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * [BARU, 11 Des — v2.2.124] Bersihkan state memori yang terikat ke data akun sebelumnya (dipanggil sesudah pindah akun).
+     * Kartu "Lanjutkan" dikosongkan dan id bab terakhirnya dibuang dari SharedPreferences: seluruh data lokal akun lama sudah
+     * dihapus saat pindah akun, jadi id itu pasti tidak berlaku lagi. Kartu muncul lagi begitu pengguna membuka sebuah bab.
+     */
+    private fun resetStateBoundToAccount() {
+        draftSuggestions.resetForAccountSwitch()
+        clearTransientState()
+        _lastChapterCard.value = null
+        prefs.edit().remove("last_chapter_id").apply()
+    }
+
     // ── Fitur "Favorit" (BARU, 18 Nov — redesain Beranda tahap 2) ────────────────────────────
     // Lintas-jenis (Workspace/Chapter/Material/Task/Draft) — field `favorited` ditambah di
     // masing-masing entity (Entities.kt). Layar Favorit sendiri yang filter `.favorited` dari
@@ -560,6 +577,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Activity), nunggu data inti kebaca (repo.isReady()) terus cek draft mana yang udah
     // "didiemin" cukup lama buat akhirnya ditunjukin — lihat checkDormantMatches() di bawah.
     init {
+        // [BARU, 11 Des — v2.2.124] Kartu "Lanjutkan" menyimpan salinan Bab dan Ruang Kerja di memori. Tarikan sinkron bisa
+        // menghapus atau mengganti keduanya (mis. dihapus di HP lain), jadi dihitung ulang setiap sinkron selesai
+        // (syncLoading turun dari true ke false). Murah dan idempoten; mencakup sinkron manual, otomatis sesudah login, dan pindah akun.
+        viewModelScope.launch {
+            var sebelumnya = false
+            accountSyncController.syncLoading.collect { sekarang ->
+                if (sebelumnya && !sekarang) {
+                    try { resolveLastChapterCard(prefs.getString("last_chapter_id", null)) } catch (e: Exception) { /* non-fatal */ }
+                }
+                sebelumnya = sekarang
+            }
+        }
         viewModelScope.launch {
             repo.isReady().first { it }
             // [BARU, 16 Nov — kartu "Lanjutkan"/akses-cepat "AI" di Beranda] Pulihin bab terakhir

@@ -272,6 +272,19 @@ internal class DraftSuggestionController(
      *  yang beda, tetep bisa disaranin lagi. UI yang manggil ini JUGA yang buka draft-nya. */
     fun clearDraftMatchPopup() { _draftMatch.value = null }
 
+    /**
+     * [BARU, 11 Des — v2.2.124] Dipanggil sesudah "Pindah ke Akun Ini": semua pop-up dan dialog yang masih terbuka memegang
+     * objek Draft/Ruang Kerja/Bab milik akun LAMA di memori (data lokalnya sudah dihapus, tapi StateFlow ini tidak ikut
+     * berubah), jadi dikosongkan supaya tidak muncul di akun yang baru. Pasangan dari `suggestionsStore.clear()` (D-01) di
+     * LocalStorage.wipeAllLocalData, yang hanya membersihkan berkas.
+     */
+    fun resetForAccountSwitch() {
+        _draftMatch.value = null
+        _chapterPicker.value = null
+        _manualMoveWorkspacePicker.value = null
+        _newChapterPrompt.value = null
+    }
+
     /** "Nanti" (snooze) — BEDA dari Abaikan: ini nunda SEMUA saran buat draft ini (bukan cuma
      *  pasangan sama workspace ini) selama beberapa jam, karena user lagi gak mau mikirin
      *  soal ini dulu — bukan berarti sarannya salah (lihat Draft.snoozedMatchUntil). */

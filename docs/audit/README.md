@@ -38,5 +38,10 @@ Arsip di [`../riwayat/`](../riwayat/) menyebut sebagian laporan dengan awalan `c
 | [patch-ai-proxy-v58-thinking-29nov2026.md](patch-ai-proxy-v58-thinking-29nov2026.md) | Patch `ai-proxy` untuk tingkat thinking |
 | [audit-changelog-dokumentasi-30nov2026.md](audit-changelog-dokumentasi-30nov2026.md) | Audit changelog dan dokumentasi |
 | [pra-rilis-08des2026.md](pra-rilis-08des2026.md) | Audit pra-rilis: login baru, hapus akun, server produksi |
+| [keamanan-menyeluruh-10des2026.md](keamanan-menyeluruh-10des2026.md) | Audit keamanan menyeluruh v2.2.121: klien, data dan sinkron, `ai-proxy`, dependensi |
+| [kesiapan-skala-dan-gerbang-akses-11des2026.md](kesiapan-skala-dan-gerbang-akses-11des2026.md) | Batas kapasitas dan gerbang akses saat pengguna bertambah: Meta, Google, Discord, Supabase, kuota AI, sinkron tanpa paginasi |
+| [kata-belajar-dan-penghapusan-fitur-12des2026.md](kata-belajar-dan-penghapusan-fitur-12des2026.md) | Sebaran kata "belajar" di aplikasi dan dokumen, nama "AIStudyCompanion", dan dampak menghapus flashcard serta catatan |
+| [solid-14des2026.md](solid-14des2026.md) | Audit SOLID v2.2.130: tanpa temuan SEDANG atau TINGGI; enam catatan RENDAH opsional (AuthSession, keadaan global, StartupDiagnostics) |
+| [ui-17des2026.md](ui-17des2026.md) | Audit UI v2.2.132 (baca kode): tipografi tidak memakai skala, kontras di bawah AA, radius dan bentuk tidak seragam, target sentuh dan deskripsi ikon; rencana tiga fase |
 
 Laporan ditulis pada saat kejadian dan tidak diperbarui; bila berbeda dengan `ARSITEKTUR.md`, yang terakhir berlaku.

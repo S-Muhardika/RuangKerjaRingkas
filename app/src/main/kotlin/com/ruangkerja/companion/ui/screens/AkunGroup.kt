@@ -5,7 +5,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.ruangkerja.companion.ui.components.*
@@ -22,21 +21,15 @@ internal const val DELETE_KEYWORD = "HAPUS"
 // ── Grup: Akun & Sinkronisasi (opsional, V2.0.1) ───────────
 @Composable
 internal fun AkunGroup(akun: AkunUi) {
-    val context = LocalContext.current
     val user by akun.currentUser.collectAsState()
-    val loading by akun.authLoading.collectAsState()
-    val error by akun.authError.collectAsState()
     val syncLoading by akun.syncLoading.collectAsState()
     val syncError by akun.syncError.collectAsState()
     val lastSyncedAt by akun.lastSyncedAt.collectAsState()
     val accountMismatchEmail by akun.accountMismatchEmail.collectAsState()
     var showSwitchConfirm by remember { mutableStateOf(false) }
-    // [BARU, 8 Des — v2.2.118, login baru] Email + kata sandi, Discord, Facebook.
-    val masukLoading by akun.masuk.loading.collectAsState()
-    val masukError by akun.masuk.error.collectAsState()
-    val masukNotice by akun.masuk.notice.collectAsState()
+    // [UBAH, 12 Des — v2.2.125] Tampilan "belum masuk" pindah ke AkunMasukHero.kt (status memuat/galat/pemberitahuan ikut ke sana);
+    // di sini tinggal status lembar form email.
     var showEmailDialog by remember { mutableStateOf(false) }
-    val busy = loading || masukLoading
     // [BARU, 7 Des — v2.2.116, hapus akun]
     val deleteLoading by akun.deleteLoading.collectAsState()
     val deleteError by akun.deleteError.collectAsState()
@@ -45,53 +38,12 @@ internal fun AkunGroup(akun: AkunUi) {
     // Berhasil dihapus -> pengguna otomatis keluar (user jadi null): tutup dialog dan kosongkan isian.
     LaunchedEffect(user) { if (user == null) { showDeleteConfirm = false; deleteKeyword = "" } else { showEmailDialog = false } }
 
-    SettingsGroup(title = Str.groupAkunTitle, subtitle = Str.groupAkunSubtitle) {
-        if (user == null) {
-            // [UBAH, 27 Okt] Desc disebutin dua alasan — sync (lama) + AI bawaan (baru, sejak
-            // ai-proxy wajib login, lihat SupabaseAuthManager.kt). BYOK di Pengaturan > Lanjutan
-            // sengaja TIDAK disebut di sini biar deskripsinya tetap singkat — penjelasan lengkap
-            // soal BYOK-gak-perlu-login baru muncul kalau fitur AI-nya sendiri ditolak (pesan error
-            // dari AiProxyClient.buildRequest sudah menyebut opsi itu).
-            SettingsRow(icon = RkrIcon.CloudOff.vector(), title = "Belum Masuk", desc = "Masuk untuk menyinkronkan data ke cloud & memakai fitur AI bawaan") {}
-            SettingsDivider()
-            // [UBAH, 8 Des — v2.2.119] Semua cara masuk memakai tombol seragam berlogo (lihat LoginBrandButton.kt).
-            LoginBrandButton(
-                text = if (loading) "Menghubungkan…" else "Masuk dengan Google",
-                brand = LoginBrand.Google,
-                onClick = { akun.masuk.clearMessages(); akun.signInWithGoogle(context) },
-                enabled = !busy,
-                loading = loading
-            )
-            // [BARU, 8 Des — v2.2.118] Cara masuk lain. Tombol sosial membuka peramban lalu kembali lewat AuthCallbackActivity.
-            com.ruangkerja.companion.auth.SocialProvider.values().forEach { provider ->
-                LoginBrandButton(
-                    text = "Masuk dengan ${provider.label}",
-                    brand = when (provider) {
-                        com.ruangkerja.companion.auth.SocialProvider.Discord -> LoginBrand.Discord
-                        com.ruangkerja.companion.auth.SocialProvider.Facebook -> LoginBrand.Facebook
-                    },
-                    onClick = { akun.masuk.signInWithSocial(provider) },
-                    modifier = Modifier.padding(top = Spacing.sm),
-                    enabled = !busy
-                )
-            }
-            LoginBrandButton(
-                text = "Masuk dengan Email",
-                brand = LoginBrand.Email,
-                onClick = { akun.masuk.clearMessages(); showEmailDialog = true },
-                modifier = Modifier.padding(top = Spacing.sm),
-                enabled = !busy
-            )
-            if (masukLoading) {
-                Text("Menunggu proses masuk… Selesaikan di peramban, lalu kembali ke aplikasi.", color = AppTextMuted, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
-            }
-            masukNotice?.let {
-                Text(it, color = AppTextMuted, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
-            }
-            (masukError ?: error)?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
-            }
-        } else {
+    // [UBAH, 12 Des — v2.2.125] Belum masuk = tampilan penuh AkunMasukHero (bukan lagi kartu pengaturan); sudah masuk = kartu
+    // Akun & Sinkronisasi seperti sebelumnya.
+    if (user == null) {
+        AkunMasukHero(akun = akun, onEmail = { akun.masuk.clearMessages(); showEmailDialog = true })
+    } else {
+        SettingsGroup(title = Str.groupAkunTitle, subtitle = Str.groupAkunSubtitle) {
             SettingsRow(icon = RkrIcon.CloudDone.vector(), title = user?.email ?: "Tersambung", desc = "Akun cloud RKR") {}
             SettingsDivider()
             // [BARU] Akun beda dari yang terakhir disinkron di HP ini -> JANGAN nampilin tombol
@@ -109,7 +61,7 @@ internal fun AkunGroup(akun: AkunUi) {
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                     icon = if (!syncLoading) RkrIcon.Sync.vector() else null,
                     enabled = !syncLoading,
-                    color = Danger
+                    color = AppDanger
                 )
             } else {
                 SettingsRow(
@@ -142,13 +94,13 @@ internal fun AkunGroup(akun: AkunUi) {
                 { akun.clearDeleteError(); deleteKeyword = ""; showDeleteConfirm = true },
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                 icon = RkrIcon.Delete.vector(),
-                color = Danger
+                color = AppDanger
             )
         }
     }
 
     if (showEmailDialog && user == null) {
-        EmailAuthDialog(masuk = akun.masuk, onClose = { showEmailDialog = false })
+        EmailAuthSheet(masuk = akun.masuk, onClose = { showEmailDialog = false })
     }
 
     // Konfirmasi eksplisit SEBELUM data lokal kehapus — pola sama kayak dialog hapus workspace
@@ -169,7 +121,7 @@ internal fun AkunGroup(akun: AkunUi) {
             },
             confirmButton = {
                 TextButton(onClick = { akun.switchAccount(); showSwitchConfirm = false }) {
-                    Text("Backup, Lalu Pindah", color = Danger, fontWeight = FontWeight.Bold)
+                    Text("Backup, Lalu Pindah", color = AppDanger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = { TextButton(onClick = { showSwitchConfirm = false }) { Text("Batal", color = AppTextMuted) } }
@@ -189,7 +141,7 @@ internal fun AkunGroup(akun: AkunUi) {
             text = {
                 Column {
                     Text(
-                        "Akun ${user?.email ?: "ini"} dan SEMUA datanya di cloud (ruang kerja, bab, materi, tugas, kartu belajar, " +
+                        "Akun ${user?.email ?: "ini"} dan SEMUA datanya di cloud (ruang kerja, bab, materi, tugas, flashcard, " +
                             "draf, profil) akan dihapus selamanya dan TIDAK bisa dikembalikan. Perangkat lain tidak akan bisa lagi mengakses data tersebut.\n\n" +
                             "Data yang sudah ada di perangkat ini tetap tersimpan. Event yang pernah dibuat di Google Calendar tidak ikut dihapus.",
                         color = AppTextMuted, lineHeight = 20.sp
@@ -197,7 +149,7 @@ internal fun AkunGroup(akun: AkunUi) {
                     Spacer(Modifier.height(Spacing.md))
                     Text("Ketik $DELETE_KEYWORD untuk melanjutkan:", color = AppText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(Spacing.sm))
-                    AppInput(value = deleteKeyword, onChange = { if (!deleteLoading) deleteKeyword = it }, placeholder = DELETE_KEYWORD)
+                    AppInput(value = deleteKeyword, onChange = { if (!deleteLoading) deleteKeyword = it }, placeholder = DELETE_KEYWORD, caps = TextCaps.None)
                     deleteError?.let {
                         Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
                     }
@@ -205,7 +157,7 @@ internal fun AkunGroup(akun: AkunUi) {
             },
             confirmButton = {
                 TextButton(onClick = { akun.deleteAccount() }, enabled = keywordOk && !deleteLoading) {
-                    Text(if (deleteLoading) "Menghapus…" else "Hapus Akun Saya", color = if (keywordOk && !deleteLoading) Danger else AppTextDim, fontWeight = FontWeight.Bold)
+                    Text(if (deleteLoading) "Menghapus…" else "Hapus Akun Saya", color = if (keywordOk && !deleteLoading) AppDanger else AppTextDim, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

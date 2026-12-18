@@ -308,9 +308,12 @@ class LocalStorage(context: Context) : LocalDataSource {
     override fun allMaterialsFlow(): Flow<List<Material>> = _materials
     override fun materialsFlow(chId: String): Flow<List<Material>> = _materials.map { it.filter { m -> m.chapterId == chId }.sortedWith(compareByDescending<Material> { m -> m.pinned }.thenBy { m -> m.createdAt }) }
     override suspend fun materialsOnce(chId: String): List<Material> { ready(); return _materials.value.filter { it.chapterId == chId }.sortedBy { it.createdAt } }
+    // [FIX, 10 Des — audit keamanan D-03] Dulu append() tanpa memeriksa id, sehingga memulihkan cadangan di HP yang
+    // sudah memuat materi yang sama membuat materi dobel berid sama (dan batch sinkron berisi id kembar). Kini pola
+    // yang sama dengan insertWorkspace/insertChapter: id yang sudah ada diganti, bukan ditambah.
     override suspend fun insertMaterial(m: Material) = mutate {
         ready()
-        materialsStore.append(m)
+        materialsStore.insertReplacing(m)
     }
     override suspend fun updateMaterial(m: Material) = mutate {
         ready()
@@ -383,9 +386,10 @@ class LocalStorage(context: Context) : LocalDataSource {
 
     // Task
     override fun tasksFlow(): Flow<List<Task>> = _tasks
+    // [FIX, 10 Des — audit keamanan D-03] Sama seperti insertMaterial: id yang sudah ada diganti, bukan digandakan.
     override suspend fun insertTask(t: Task) = mutate {
         ready()
-        tasksStore.append(t)
+        tasksStore.insertReplacing(t)
     }
     override suspend fun updateTask(t: Task) = mutate {
         ready()
@@ -474,5 +478,8 @@ class LocalStorage(context: Context) : LocalDataSource {
         // (persis kelas bug yang jadi alasan fungsi wipeAllLocalData() ini ada sama sekali).
         chatThreadsStore.clear()
         chatMessagesStore.clear()
+        // [FIX, 10 Des — audit keamanan D-01] Saran draf menyimpan judul dan cuplikan isi draf akun lama; dulu satu-satunya
+        // store yang terlewat, sehingga tampil di Notification Center akun yang baru masuk di HP yang sama.
+        suggestionsStore.clear()
     }
 }

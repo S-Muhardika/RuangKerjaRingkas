@@ -4,13 +4,18 @@ import androidx.compose.ui.graphics.Color
 // ── Accent options — 5 pilihan sesuai referensi, + Terracotta (diadaptasi dari foto referensi
 // warna yang dikasih user: merah bata gelap → krem, tapi dicerahin/redupin dikit di sini biar
 // tetep kebaca sebagai aksen di layar gelap tanpa jadi seneon 5 pilihan lain) ──────────
+// [UBAH, 17 Des — audit UI U-2, disetujui William] Shade aksen yang gagal kontras WCAG AA (4,5:1)
+// digeser, hue tetap: terang Indigo 6366F1->4F46E5, Teal 0D9488->0F766E, Emerald 059669->047857
+// (putih di atasnya dulu 4,47 / 3,74 / 3,77, sekarang 6,29 / 5,47 / 5,48); gelap Terracotta
+// C2552D->DE7550 (teks gelap di atasnya dulu 3,88, sekarang 5,66). Blue dan Violet sudah lolos.
+// Dikunci tes ThemeContrastTest.
 enum class AccentChoice(val label: String, val dark: Color, val light: Color) {
-    INDIGO     ("Indigo",     Color(0xFF818CF8), Color(0xFF6366F1)),
-    TEAL       ("Teal",       Color(0xFF2DD4BF), Color(0xFF0D9488)),
+    INDIGO     ("Indigo",     Color(0xFF818CF8), Color(0xFF4F46E5)),
+    TEAL       ("Teal",       Color(0xFF2DD4BF), Color(0xFF0F766E)),
     BLUE       ("Blue",       Color(0xFF60A5FA), Color(0xFF2563EB)),
     VIOLET     ("Violet",     Color(0xFFA78BFA), Color(0xFF7C3AED)),
-    EMERALD    ("Emerald",    Color(0xFF34D399), Color(0xFF059669)),
-    TERRACOTTA ("Terracotta", Color(0xFFC2552D), Color(0xFF953C1C)),
+    EMERALD    ("Emerald",    Color(0xFF34D399), Color(0xFF047857)),
+    TERRACOTTA ("Terracotta", Color(0xFFDE7550), Color(0xFF953C1C)),
 }
 
 // ── DARK — Netral (bukan Stone/warm lagi) ──────────────────
@@ -42,10 +47,21 @@ val LightTextMuted = Color(0xFF57534E)  // stone-600
 val LightBorder    = Color(0xFFE7E5E4)  // stone-200
 
 // ── Semantic — sama di semua tema ─────────────────────────
+// Danger/Success/Warn = warna ISIAN (ikon, titik, garis, latar tint): cukup 3:1. JANGAN dipakai
+// sebagai warna TEKS — di mode terang kontrasnya 3,5 / 2,4 / 2,1:1. Untuk teks pakai AppDanger /
+// AppSuccess / AppWarn (Theme.kt), yang memilih varian terbaca per tema.
 val Danger       = Color(0xFFF43F5E)
 val DangerDark   = Color(0xFFFB7185)
 val Success      = Color(0xFF10B981)
 val Warn         = Color(0xFFF59E0B)
+
+// [BARU, 17 Des — audit UI U-2] Varian TEKS mode terang (>= 4,5:1 di latar, kartu, dan BgMuted).
+// Mode gelap memakai DangerDark / Success / Warn apa adanya (sudah >= 5,6:1).
+// DangerLight = warna `error` skema terang (putih di atasnya 4,70:1; dulu F43F5E 3,67:1).
+val DangerLight       = Color(0xFFE11D48)
+val DangerTextLight   = Color(0xFFBE123C)  // rose-700: 5,76 sampai 6,29:1
+val SuccessTextLight  = Color(0xFF047857)  // emerald-700: 5,03 sampai 5,48:1
+val WarnTextLight     = Color(0xFFB45309)  // amber-700: 4,60 sampai 5,02:1
 
 // Identity colors untuk workspace/chapter — 6 pilihan calm
 val IdentitySpectrum = listOf(

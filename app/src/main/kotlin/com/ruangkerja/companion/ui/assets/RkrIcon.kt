@@ -135,7 +135,9 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     Sliders(R.drawable.ic_sliders),
     Scan(R.drawable.ic_scan),
     FolderMove(R.drawable.ic_folder_move),
-    Mail(R.drawable.ic_mail);
+    Mail(R.drawable.ic_mail),
+    // v2.2.125 — gembok untuk kolom kata sandi di form masuk dengan email
+    Lock(R.drawable.ic_lock);
 }
 
 /** ImageVector dari resource ikon — dipakai langsung oleh `Icon(...)` atau parameter bertipe ImageVector yang sudah ada. */

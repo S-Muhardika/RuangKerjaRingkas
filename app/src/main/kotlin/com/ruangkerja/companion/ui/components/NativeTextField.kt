@@ -95,6 +95,12 @@ internal fun NativeTextField(
         modifier = modifier.fillMaxWidth(),
         factory = { ctx ->
             SelectionAwareEditText(ctx).apply {
+                // [BARU, 14 Des — v2.2.130] Huruf kapital di awal kalimat. Diatur SEBELUM setText supaya tidak memicu apa pun.
+                // Bendera MULTI_LINE ikut dipasang agar tombol Enter tetap membuat baris baru dan EditText tetap multi-baris
+                // (sama dengan perilaku bawaan sebelumnya).
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                    android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 setPadding(0, 0, 0, 0)
                 minHeight = 0

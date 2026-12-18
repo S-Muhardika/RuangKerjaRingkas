@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 // [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP)] State "target editor materi" — materi mana yang sedang
 // dibuka di layar editor — DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar & logic nol
 // diubah). `EditorTarget` tadinya nested di AppViewModel; kini top-level di paket ini.
-// `saveNotes`/`saveSummary` TIDAK ikut pindah (butuh refreshChapter() milik Chapter detail).
+// `saveSummary` TIDAK ikut pindah (butuh refreshChapter() milik Chapter detail).
 // Kelas ini `internal`, tanpa blok init.
 // ════════════════════════════════════════════════════════════════════════════════════════════
 // ── Editor Materi — dulu Dialog (window mengambang terpisah, `windowIsFloating=true`),

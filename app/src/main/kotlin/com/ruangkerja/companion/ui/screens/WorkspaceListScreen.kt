@@ -45,7 +45,7 @@ private fun HeaderProfileBtn(profil: ProfilRingkas, onClick: () -> Unit) {
     val user by profil.currentUser.collectAsStateWithLifecycle()
     val profile by profil.profile.collectAsStateWithLifecycle()
     val avatar by profil.avatar.collectAsStateWithLifecycle()
-    IconButton(onClick = onClick, modifier = Modifier.size(38.dp).semantics { contentDescription = "Akun" }) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = "Akun" }) {
         ProfileAvatar(avatar, profile?.displayName, user?.email, size = 28.dp)
     }
 }
@@ -289,13 +289,13 @@ fun WorkspaceListScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
-                                .clip(RoundedCornerShape(12.dp)).background(Danger.copy(alpha = 0.12f)).padding(horizontal = 14.dp, vertical = 11.dp),
+                                .clip(RoundedCornerShape(Radius.card)).background(Danger.copy(alpha = 0.12f)).padding(horizontal = 14.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
                             Icon(RkrIcon.Warning.vector(), null, tint = Danger, modifier = Modifier.size(17.dp))
                             Text(
                                 if (overdueTasks == 1) "1 tugas telah melewati deadline" else "$overdueTasks tugas telah melewati deadline",
-                                color = Danger, fontSize = 12.5.sp, fontWeight = FontWeight.Medium
+                                color = AppDanger, fontSize = 13.sp, fontWeight = FontWeight.Medium
                             )
                         }
                     }
@@ -343,7 +343,7 @@ fun WorkspaceListScreen(
                                     EmptyView(
                                         RkrIcon.Folder.vector(),
                                         "Belum ada ruang kerja",
-                                        "Ruang kerja membantumu mengelompokkan bab dan materi per topik atau mata kuliah.",
+                                        "Ruang kerja membantumu mengelompokkan bab dan materi per topik atau proyek.",
                                         actionLabel = "Buat Ruang Kerja",
                                         actionIcon = RkrIcon.Add.vector(),
                                         onAction = { showCreate = true },
@@ -465,8 +465,8 @@ fun WorkspaceListScreen(
         var desc by remember { mutableStateOf("") }
         AppDialog("Ruang Kerja Baru", { showCreate = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column { EyebrowLabel("Nama", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(name, { name = it }, "cth: Kuliah Semester 5") }
-                Column { EyebrowLabel("Deskripsi (Opsional)", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(desc, { desc = it }, "Topik atau tujuan belajar...", singleLine = false, minLines = 2) }
+                Column { EyebrowLabel("Nama", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(name, { name = it }, "cth: Akuntansi Dasar", caps = TextCaps.Words) }
+                Column { EyebrowLabel("Deskripsi (Opsional)", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(desc, { desc = it }, "Topik atau tujuan ruang kerja ini...", singleLine = false, minLines = 2) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { showCreate = false }, Modifier.weight(1f))
                     PrimaryBtn("Buat", { if (name.isNotBlank()) { ruangKerja.add(name.trim(), desc.trim()); showCreate = false } }, Modifier.weight(2f), enabled = name.isNotBlank())
@@ -553,7 +553,7 @@ fun WorkspaceListScreen(
         var name by remember(ws.id) { mutableStateOf(ws.name) }
         AppDialog("Ubah Nama", { renameTarget = null }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppInputFlat(name, { name = it }, "Nama ruang kerja")
+                AppInputFlat(name, { name = it }, "Nama ruang kerja", caps = TextCaps.Words)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { renameTarget = null }, Modifier.weight(1f))
                     PrimaryBtn("Simpan", {
@@ -572,7 +572,7 @@ fun WorkspaceListScreen(
             icon             = { Icon(RkrIcon.Delete.vector(), null, tint = Danger) },
             title            = { Text("Hapus Ruang Kerja?", color = AppText, fontWeight = FontWeight.Bold) },
             text             = { Text("\"${ws.name}\" beserta semua bab dan materi di dalamnya akan dihapus permanen.", color = AppTextMuted, lineHeight = 20.sp) },
-            confirmButton    = { TextButton(onClick = { ruangKerja.delete(ws.id); confirmDel = null }) { Text("Hapus", color = Danger, fontWeight = FontWeight.Bold) } },
+            confirmButton    = { TextButton(onClick = { ruangKerja.delete(ws.id); confirmDel = null }) { Text("Hapus", color = AppDanger, fontWeight = FontWeight.Bold) } },
             dismissButton    = { TextButton(onClick = { confirmDel = null }) { Text("Batal", color = AppTextMuted) } }
         )
     }

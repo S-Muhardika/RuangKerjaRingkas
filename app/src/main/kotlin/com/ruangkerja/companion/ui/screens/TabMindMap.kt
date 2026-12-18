@@ -91,7 +91,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             Text("Mind map ini menunjukkan struktur pengetahuan materi (konsep, bagian-bagiannya, dan hubungan antar-konsep), bukan alur pengerjaan.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Spacing.md))
             mmState.error?.let {
                 Spacer(Modifier.height(Spacing.sm))
-                Text(it, color = Danger, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Text(it, color = AppDanger, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(Spacing.lg))
 
@@ -218,7 +218,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 }
             }
             mmState.error?.let {
-                Text(it, color = Danger, fontSize = 11.5.sp, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = Spacing.lg, vertical = 4.dp))
+                Text(it, color = AppDanger, fontSize = 11.5.sp, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = Spacing.lg, vertical = 4.dp))
             }
         }
 

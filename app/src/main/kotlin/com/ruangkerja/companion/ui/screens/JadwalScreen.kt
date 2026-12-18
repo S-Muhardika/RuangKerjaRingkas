@@ -405,7 +405,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                                 EmptyView(
                                     RkrIcon.TodoList.vector(),
                                     "Belum ada tugas",
-                                    "Catat tugas kuliah dan tenggatnya di sini, lengkap dengan pengingat dan sinkron kalender.",
+                                    "Catat tugas dan tenggatnya di sini, lengkap dengan pengingat dan sinkron kalender.",
                                     actionLabel = "Tambah Tugas",
                                     actionIcon = RkrIcon.Add.vector(),
                                     onAction = { showAddTask = true },

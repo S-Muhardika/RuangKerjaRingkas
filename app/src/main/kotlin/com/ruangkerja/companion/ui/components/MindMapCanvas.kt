@@ -361,11 +361,11 @@ fun MindMapZoomBar(zoomPercent: Int, onZoomOut: () -> Unit, onZoomIn: () -> Unit
         modifier.clip(RoundedCornerShape(Radius.card)).background(AppBgCard).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        IconButton(onClick = onZoomOut, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Minus.vector(), null, tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onZoomOut, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Minus.vector(), "Perkecil", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
         Text("$zoomPercent%", color = AppText, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.widthIn(min = 36.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        IconButton(onClick = onZoomIn, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Add.vector(), null, tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onZoomIn, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Add.vector(), "Perbesar", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
         Box(Modifier.width(1.dp).height(20.dp).background(AppBorder))
-        IconButton(onClick = onFit, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Fullscreen.vector(), null, tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onFit, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Fullscreen.vector(), "Sesuaikan ke layar", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
     }
 }
 

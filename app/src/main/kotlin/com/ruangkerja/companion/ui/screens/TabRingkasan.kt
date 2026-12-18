@@ -61,7 +61,7 @@ internal fun TabRingkasan(
                 Column(Modifier.fillMaxWidth().background(Danger.copy(alpha = 0.08f), RoundedCornerShape(12.dp)).border(1.dp, Danger.copy(alpha = 0.25f), RoundedCornerShape(12.dp)).padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(RkrIcon.Error.vector(), null, tint = Danger, modifier = Modifier.size(14.dp))
-                        Text("Tidak bisa membuat ringkasan", color = Danger, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Tidak bisa membuat ringkasan", color = AppDanger, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Text(state.error!!, color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp)
                     TextButton(onClick = onClearError, modifier = Modifier.align(Alignment.End)) { Text("Tutup", color = AppTextDim, fontSize = 11.sp) }

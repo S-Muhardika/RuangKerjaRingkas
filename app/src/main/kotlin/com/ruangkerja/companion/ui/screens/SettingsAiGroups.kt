@@ -96,7 +96,7 @@ internal fun JinaKeySection(ai: AiSettings) {
             value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("API key...", color = AppTextDim) },
             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = { IconButton(onClick = { showKey = !showKey }) { Icon(if (showKey) RkrIcon.EyeOff.vector() else RkrIcon.Eye.vector(), null, tint = AppTextMuted) } },
+            trailingIcon = { IconButton(onClick = { showKey = !showKey }) { Icon(if (showKey) RkrIcon.EyeOff.vector() else RkrIcon.Eye.vector(), if (showKey) "Sembunyikan kunci" else "Tampilkan kunci", tint = AppTextMuted) } },
             shape = RoundedCornerShape(10.dp), singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder, focusedContainerColor = AppBgMuted, unfocusedContainerColor = AppBgMuted, focusedTextColor = AppText, unfocusedTextColor = AppText, cursorColor = AppAccent)
         )
@@ -194,7 +194,7 @@ internal fun ApiConfigSection(ai: AiSettings) {
             value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("API key...", color = AppTextDim) },
             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = { IconButton(onClick = { showKey = !showKey }) { Icon(if (showKey) RkrIcon.EyeOff.vector() else RkrIcon.Eye.vector(), null, tint = AppTextMuted) } },
+            trailingIcon = { IconButton(onClick = { showKey = !showKey }) { Icon(if (showKey) RkrIcon.EyeOff.vector() else RkrIcon.Eye.vector(), if (showKey) "Sembunyikan kunci" else "Tampilkan kunci", tint = AppTextMuted) } },
             shape = RoundedCornerShape(10.dp), singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder, focusedContainerColor = AppBgMuted, unfocusedContainerColor = AppBgMuted, focusedTextColor = AppText, unfocusedTextColor = AppText, cursorColor = AppAccent)
         )

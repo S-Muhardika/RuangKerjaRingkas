@@ -25,8 +25,9 @@ interface SyncMetaStore {
     suspend fun touchFlashcardSet(chapterId: String, updatedAt: Long = System.currentTimeMillis())
 }
 
-class FileSyncMetaStore(context: Context) : SyncMetaStore {
-    private val file = File(context.filesDir, "sync_meta.json")
+class FileSyncMetaStore(private val file: File) : SyncMetaStore {
+    constructor(context: Context) : this(File(context.filesDir, "sync_meta.json"))
+
     private val json = AppJson
 
     // Lock biar dua pemanggil beruntun cepat (mis. saveFlashcards dipanggil berkali-kali saat
@@ -34,14 +35,46 @@ class FileSyncMetaStore(context: Context) : SyncMetaStore {
     // yang sama kayak race condition initJob yang pernah diperbaiki di LocalStorage.kt.
     private val mutex = Mutex()
 
+    // [FIX, 10 Des — audit keamanan D-07] Dulu berkas ditulis langsung (writeText) dan berkas yang gagal dibaca dianggap
+    // kosong lalu ditimpa pada penyimpanan berikutnya. Berkas terpotong (proses dimatikan, disk penuh) mengosongkan
+    // syncedAccountId sehingga pengaman akun-berbeda mati. Kini: tulis ke berkas sementara lalu rename (atomik, sama
+    // seperti JsonFileStore), dan berkas yang gagal dibaca dipindahkan ke "<nama>.corrupt-<waktu>" (maksimal 3 disimpan)
+    // alih-alih ditimpa.
     private suspend fun load(): SyncMeta = withContext(Dispatchers.IO) {
+        if (!file.exists()) return@withContext SyncMeta()
         try {
-            if (file.exists()) json.decodeFromString(file.readText()) else SyncMeta()
-        } catch (_: Exception) { SyncMeta() }
+            val loaded: SyncMeta = json.decodeFromString(file.readText())
+            loaded
+        } catch (_: Exception) {
+            quarantineCorruptFile()
+            SyncMeta()
+        }
+    }
+
+    private fun quarantineCorruptFile() {
+        try {
+            val dir = file.absoluteFile.parentFile ?: return
+            file.renameTo(File(dir, "${file.name}$CORRUPT_INFIX${System.currentTimeMillis()}"))
+            val old = dir.listFiles { f -> f.name.startsWith("${file.name}$CORRUPT_INFIX") }
+                ?.sortedByDescending { it.name }
+                ?.drop(MAX_QUARANTINED)
+                .orEmpty()
+            old.forEach { it.delete() }
+        } catch (_: Exception) {}
     }
 
     private suspend fun save(meta: SyncMeta) = withContext(Dispatchers.IO) {
-        try { file.writeText(json.encodeToString(meta)) } catch (_: Exception) {}
+        try {
+            val text = json.encodeToString(meta)
+            val tmp = File(file.absoluteFile.parentFile, "${file.name}.tmp")
+            tmp.writeText(text)
+            if (!tmp.renameTo(file)) { file.writeText(text); tmp.delete() }
+        } catch (_: Exception) {}
+    }
+
+    private companion object {
+        const val CORRUPT_INFIX = ".corrupt-"
+        const val MAX_QUARANTINED = 3
     }
 
     /** Dipakai SyncManager di awal syncNow() — baca snapshot saat ini, di luar lock (aman,

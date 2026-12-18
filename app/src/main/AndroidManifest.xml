@@ -21,7 +21,7 @@
         android:label="Ruang Kerja Ringkas"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/Theme.AIStudyCompanion">
+        android:theme="@style/Theme.RuangKerjaRingkas">
 
         <activity
             android:name=".MainActivity"

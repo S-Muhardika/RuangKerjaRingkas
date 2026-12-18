@@ -135,7 +135,7 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
                     EmptyView(
                         RkrIcon.BookOpen.vector(),
                         "Belum ada bab",
-                        "Bab membagi materi dalam ruang kerja ini jadi bagian-bagian yang lebih mudah dipelajari.",
+                        "Bab membagi materi dalam ruang kerja ini jadi bagian-bagian yang lebih mudah dikelola.",
                         actionLabel = "Tambah Bab",
                         actionIcon = RkrIcon.Add.vector(),
                         onAction = { showCreate = true },
@@ -186,8 +186,8 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
                                 Text("AI menyusun bab...", color = AppTextMuted, fontSize = 12.sp)
                             }
                         }
-                        if (ocrError != null) Text(ocrError!!, color = Danger, fontSize = 12.sp)
-                        if (chapterGenState.error != null) Text(chapterGenState.error!!, color = Danger, fontSize = 12.sp)
+                        if (ocrError != null) Text(ocrError!!, color = AppDanger, fontSize = 12.sp)
+                        if (chapterGenState.error != null) Text(chapterGenState.error!!, color = AppDanger, fontSize = 12.sp)
                     }
                 }
             }
@@ -208,8 +208,8 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
         var desc by remember { mutableStateOf("") }
         AppDialog("Bab Baru", { showCreate = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column { EyebrowLabel("Nama Bab", modifier = Modifier.padding(bottom = 6.dp)); AppInput(name, { name = it }, "cth: Sistem Basis Data") }
-                Column { EyebrowLabel("Deskripsi (Opsional)", modifier = Modifier.padding(bottom = 6.dp)); AppInput(desc, { desc = it }, "Topik yang dipelajari...", singleLine = false, minLines = 2) }
+                Column { EyebrowLabel("Nama Bab", modifier = Modifier.padding(bottom = 6.dp)); AppInput(name, { name = it }, "cth: Sistem Basis Data", caps = TextCaps.Words) }
+                Column { EyebrowLabel("Deskripsi (Opsional)", modifier = Modifier.padding(bottom = 6.dp)); AppInput(desc, { desc = it }, "Topik atau isi singkat bab ini...", singleLine = false, minLines = 2) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { showCreate = false }, Modifier.weight(1f))
                     PrimaryBtn("Tambah", { if (name.isNotBlank()) { daftar.add(wsId, name.trim(), desc.trim()); showCreate = false } }, Modifier.weight(2f), enabled = name.isNotBlank())
@@ -225,7 +225,7 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column {
                     EyebrowLabel("Tempel Daftar Judul", modifier = Modifier.padding(bottom = 6.dp))
-                    AppInput(pasteText, { pasteText = it; if (it.isNotBlank()) quickN = null }, "Satu judul per baris...\nBab 1\nBab 2\nBab 3", singleLine = false, minLines = 4)
+                    AppInput(pasteText, { pasteText = it; if (it.isNotBlank()) quickN = null }, "Satu judul per baris...\nBab 1\nBab 2\nBab 3", singleLine = false, minLines = 4, caps = TextCaps.Words)
                 }
                 Text("— atau buat otomatis bernomor —", color = AppTextDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -258,7 +258,7 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
         var quickCount by remember { mutableStateOf<Int?>(null) }
         AppDialog("Buat Otomatis (AI)", { showAiGenerate = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column { EyebrowLabel("Topik", modifier = Modifier.padding(bottom = 6.dp)); AppInput(topic, { topic = it }, "cth: Kalkulus 2, Sejarah Indonesia Kolonial") }
+                Column { EyebrowLabel("Topik", modifier = Modifier.padding(bottom = 6.dp)); AppInput(topic, { topic = it }, "cth: Kalkulus 2, Sejarah Indonesia Kolonial", caps = TextCaps.Words) }
                 Column {
                     EyebrowLabel("Jumlah Bab", modifier = Modifier.padding(bottom = 6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -318,8 +318,8 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
         var desc by remember(ch.id) { mutableStateOf(ch.description) }
         AppDialog("Edit Bab", { editChapter = null }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column { EyebrowLabel("Nama Bab", modifier = Modifier.padding(bottom = 6.dp)); AppInput(name, { name = it }, "cth: Sistem Basis Data") }
-                Column { EyebrowLabel("Deskripsi (Opsional)", modifier = Modifier.padding(bottom = 6.dp)); AppInput(desc, { desc = it }, "Topik yang dipelajari...", singleLine = false, minLines = 2) }
+                Column { EyebrowLabel("Nama Bab", modifier = Modifier.padding(bottom = 6.dp)); AppInput(name, { name = it }, "cth: Sistem Basis Data", caps = TextCaps.Words) }
+                Column { EyebrowLabel("Deskripsi (Opsional)", modifier = Modifier.padding(bottom = 6.dp)); AppInput(desc, { desc = it }, "Topik atau isi singkat bab ini...", singleLine = false, minLines = 2) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { editChapter = null }, Modifier.weight(1f))
                     PrimaryBtn("Simpan", {
@@ -357,7 +357,7 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
             icon             = { Icon(RkrIcon.Delete.vector(), null, tint = Danger) },
             title            = { Text("Hapus Bab?", color = AppText, fontWeight = FontWeight.Bold) },
             text             = { Text("\"${ch.name}\" beserta semua materi, ringkasan, dan mind map di dalamnya akan dihapus permanen.", color = AppTextMuted, lineHeight = 20.sp) },
-            confirmButton    = { TextButton(onClick = { daftar.delete(ch.id); confirmDel = null }) { Text("Hapus", color = Danger, fontWeight = FontWeight.Bold) } },
+            confirmButton    = { TextButton(onClick = { daftar.delete(ch.id); confirmDel = null }) { Text("Hapus", color = AppDanger, fontWeight = FontWeight.Bold) } },
             dismissButton    = { TextButton(onClick = { confirmDel = null }) { Text("Batal", color = AppTextMuted) } }
         )
     }
@@ -413,10 +413,9 @@ private fun ChapterCardGrid(ch: Chapter, idx: Int, menu: BabMenuActions, onClick
         if (ch.description.isNotBlank()) {
             Text(ch.description, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
-        if (ch.summary != null || ch.notes.isNotBlank()) {
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (ch.summary != null) Pill("Ringkasan", Success, RkrIcon.Success.vector())
-                if (ch.notes.isNotBlank()) Pill("Catatan", AppAccent, RkrIcon.ContentCatatan.vector())
+        if (ch.summary != null) {
+            Row(Modifier.padding(top = 6.dp)) {
+                Pill("Ringkasan", AppSuccess, RkrIcon.Success.vector())
             }
         }
     }
@@ -446,10 +445,9 @@ private fun ChapterRow(ch: Chapter, idx: Int, menu: BabMenuActions, onClick: () 
             Column(Modifier.weight(1f)) {
                 Text(ch.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp, maxLines = 1)
                 if (ch.description.isNotBlank()) Text(ch.description, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
-                if (ch.summary != null || ch.notes.isNotBlank()) {
-                    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (ch.summary != null) Pill("Ringkasan", Success, RkrIcon.Success.vector())
-                        if (ch.notes.isNotBlank()) Pill("Catatan", AppAccent, RkrIcon.ContentCatatan.vector())
+                if (ch.summary != null) {
+                    Row(Modifier.padding(top = 6.dp)) {
+                        Pill("Ringkasan", AppSuccess, RkrIcon.Success.vector())
                     }
                 }
             }

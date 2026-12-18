@@ -48,7 +48,7 @@ fun HomeDrawerContent(drafts: List<Draft>, pendingSuggestionCount: Int, onOpenDr
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(Radius.card))
                     .background(AppAccentSoft)
                     .clickable(onClick = onNewDraft)
                     .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -56,7 +56,7 @@ fun HomeDrawerContent(drafts: List<Draft>, pendingSuggestionCount: Int, onOpenDr
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(RkrIcon.Add.vector(), null, tint = AppAccent, modifier = Modifier.size(18.dp))
-                Text("Draft Baru", color = AppAccent, fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
+                Text("Draft Baru", color = AppAccent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
 
             Spacer(Modifier.height(14.dp))
@@ -90,9 +90,9 @@ fun HomeDrawerContent(drafts: List<Draft>, pendingSuggestionCount: Int, onOpenDr
                 Text("Notifikasi", color = AppTextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 if (pendingSuggestionCount > 0) {
                     Box(
-                        Modifier.clip(RoundedCornerShape(10.dp)).background(AppAccentSoft).padding(horizontal = 7.dp, vertical = 2.dp)
+                        Modifier.clip(CircleShape).background(AppAccentSoft).padding(horizontal = 7.dp, vertical = 2.dp)
                     ) {
-                        Text("$pendingSuggestionCount", color = AppAccent, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        Text("$pendingSuggestionCount", color = AppAccent, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -131,10 +131,10 @@ private fun HomeDrawerRow(d: Draft, onClick: () -> Unit, onDelete: () -> Unit, o
         Icon(RkrIcon.Edit.vector(), null, tint = AppTextMuted, modifier = Modifier.size(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                preview, color = AppText, fontSize = 13.5.sp, maxLines = 1,
+                preview, color = AppText, fontSize = 14.sp, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
-            Text(editedDate, color = AppTextDim, fontSize = 10.5.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(editedDate, color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
         CardOverflowMenu(
             expanded = menuExpanded,
@@ -182,9 +182,9 @@ private fun DrawerProfileRow(profil: ProfilRingkas, onClick: () -> Unit) {
     ) {
         ProfileAvatar(avatar, profile?.displayName, email, size = 32.dp)
         Column(Modifier.weight(1f)) {
-            Text(title, color = AppText, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null && subtitle != title) {
-                Text(subtitle, color = AppTextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, color = AppTextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

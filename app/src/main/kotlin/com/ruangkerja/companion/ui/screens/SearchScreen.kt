@@ -62,7 +62,7 @@ fun SearchOverlay(
                 ) {
                     IconButton(onClick = onDismiss) { Icon(RkrIcon.Back.vector(), "Tutup", tint = AppText) }
                     AppInput(
-                        query, { query = it }, "Cari materi, bab, atau ruang kerja…",
+                        query, { query = it }, "Cari materi, bab, atau ruang kerja…", caps = TextCaps.None,
                         modifier = Modifier.weight(1f).focusRequester(focusRequester)
                     )
                 }

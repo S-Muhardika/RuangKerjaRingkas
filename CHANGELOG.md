@@ -18,8 +18,137 @@ Catatan:
 ### Diubah
 - `CHANGELOG.md` ditulis ulang mengikuti Keep a Changelog 1.1.0: bagian `[Unreleased]`, tanggal ISO, kategori standar, satu entri per versi, bahasa formal, dan tautan ke arsip untuk versi lama.
 - `README.md` bagian 13 (dokumentasi) diperbaiki agar menunjuk ke berkas yang benar-benar ada.
+- Tes unit memakai `mock-maker-subclass` (`app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`). Mockito 5 bawaan (inline) tidak dapat memasang agennya di JVM AndroidIDE, sehingga 18 tes yang memakai `mock()` gagal di perangkat; semua yang di-mock (`Context`, antarmuka sinkron) tidak final, jadi mock subclass cukup.
 
-## [2.2.120] - 2026-12-08 (BELUM DIKONFIRMASI BUILD)
+### Dokumen
+- `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
+
+## [2.2.134] - 2026-12-18 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Beranda dan komponen bersama (Fase 2 perbaikan UI, langkah pertama): seluruh teks di bawah 12sp naik ke 12sp, dan ukuran setengah (12,5; 13,5; 14,5; 15,5) dibulatkan ke 13, 14, 14, dan 16sp. Cakupan: header dan daftar Ruang Kerja, lembar "Mulai sesuatu", kartu Jadwal Hari Ini, Akses Cepat, kartu Lanjutkan, laci Draft, serta label, hitung karakter, dan keadaan kosong di komponen bersama.
+- Sudut mengikuti token `Radius`: kartu dan kotak ikon 8dp (dulu 12dp), kolom isian 8dp (dulu 10dp), menu pop-up kecil 8dp, lencana hitungan di laci berbentuk kapsul penuh.
+- Tombol ikon di header Beranda, tombol "Tambah Jadwal", tombol tampilan Daftar/Grid, dan tombol bilah alat Draft berukuran 48dp (dulu 38dp). Bilah alat Draft menjadi sekitar 10dp lebih tinggi. Pilihan hari pada pengingat jadwal setinggi minimal 40dp.
+### Dokumen
+- K-57 (Fase 2: pembulatan ukuran teks, bukan pemetaan ke gaya Material) dan `docs/audit/ui-17des2026.md` (kemajuan Fase 2).
+
+## [2.2.133] - 2026-12-17
+### Diubah
+- Kontras warna memenuhi WCAG 2.1 AA: shade aksen terang Indigo, Teal, Emerald dan aksen gelap Terracotta digeser (hue tetap), teks redup (`AppTextDim`) dinaikkan, dan warna `error` mode terang diperbaiki.
+- Teks galat, peringatan, dan berhasil memakai varian terbaca per tema (`AppDanger`, `AppWarn`, `AppSuccess`) di 12 berkas layar; warna ikon, titik, dan latar tint tidak berubah.
+- Bentuk komponen Material (menu, chip, snackbar, pemilih tanggal) dan tombol utama/ghost mengikuti token `Radius` (8dp; tombol dulu 10dp). Dialog dan lembar bawah tidak berubah.
+- Peran warna wadah Material (`surfaceContainer*`) dipetakan ke palet netral, sehingga menu dan sakelar tidak lagi memakai nuansa bawaan Material.
+- Gaya `labelSmall` dan `Pill` dinaikkan dari 11 dan 11,5sp ke 12sp (lantai ukuran teks).
+### Diperbaiki
+- Tujuh tombol ikon (zoom dan pas layar Mind Map, tampil/sembunyi kunci API, centang tugas, hapus kartu) kini punya deskripsi untuk pembaca layar.
+### Ditambahkan
+- Tes unit `ThemeContrastTest` (8 tes) yang mengunci kontras pasangan warna tema.
+### Dokumen
+- K-56 (Fase 1 perbaikan UI) dan `docs/audit/ui-17des2026.md`.
+
+## [2.2.132] - 2026-12-15
+### Diperbaiki
+- Aplikasi berhenti mendadak (force close) saat membuka materi yang isinya teks panjang dari halaman web. Penyebabnya parser markdown editor: penanda tebal, miring, coret, garis bawah, atau kode yang pembukanya tidak punya penutup di baris yang sama dipasangkan dengan penutup di baris lain, sehingga daftar awal baris menjadi lebih pendek dari jumlah baris dan `IndexOutOfBoundsException` terlempar saat memetakan baris judul. Sekarang penutup harus berada di baris yang sama; tanpa itu, penanda dibiarkan sebagai teks biasa. Pemetaan baris judul juga tidak lagi dapat melempar galat.
+- Garis bawah di dalam kata (`nama_berkas`, `snake_case`, alamat URL) tidak lagi dianggap cetak miring. Sebelumnya garis bawah itu dibuang dari tampilan dan, setelah materi disimpan dari editor, ditulis ulang sebagai `*...*` sehingga alamat gambar dan tautan rusak. Cetak miring dengan `_kata_` di batas kata tetap berfungsi. Aturan yang sama dipakai di tampilan baca.
+### Ditambahkan
+- Tes unit `MarkdownStyleCodecTest` (7 tes).
+### Dokumen
+- K-55 (aturan penutup gaya inline dan garis bawah).
+
+## [2.2.131] - 2026-12-15
+### Ditambahkan
+- Mode baca untuk Materi dan Draf. Materi atau draf yang sudah berisi dibuka dalam mode baca: isi dirender rapi (judul, daftar, checklist, tabel, kutipan, gambar), tanpa toolbar dan tanpa papan ketik. Di Materi, ikon pensil di header membuka mode edit, dan di mode edit ikon mata kembali ke mode baca. Di Draf, tombol "Edit" membuka mode edit (kursor di akhir teks), dan ikon mata di mode edit kembali ke mode baca. Materi dan draf yang masih kosong langsung dibuka dalam mode edit.
+- Tes unit `ReadModeTest`.
+### Diubah
+- Editor Materi hanya menyimpan bila judul atau isi berbeda dari yang tersimpan terakhir. Sebelumnya cukup membuka materi sudah menyimpannya ulang: `updatedAt` naik, sinkron terpicu, dan teks materi dikirim lagi untuk indeks pencarian.
+### Dokumen
+- K-54 (mode baca).
+
+## [2.2.130] - 2026-12-14
+### Ditambahkan
+- Kapitalisasi otomatis pada kolom ketik. Kolom judul dan nama (judul tugas, nama ruang kerja, nama bab, topik, judul materi dan draf, nama dan lokasi jadwal, nama tampilan) memakai huruf kapital di awal tiap kata. Kolom isi (deskripsi, kartu flashcard, input Diskusi, label dan catatan mind map, isi editor Materi dan Draf, sel tabel) memakai huruf kapital di awal kalimat. Email, kata sandi, URL, pencarian, jam, dan kata kunci hapus akun tidak dikapitalkan. Enum `TextCaps` (`ui/components/TextCaps.kt`), parameter `caps` pada `AppInput` dan `AppInputFlat`, dan flag `TYPE_TEXT_FLAG_CAP_SENTENCES` pada kolom ketik asli (`NativeTextField`).
+- Tes unit `EmbeddingRouteTest`.
+### Diubah
+- Audit keamanan N-1: kunci sendiri non-Gemini (Groq, Cerebras, Custom) tidak lagi memanggil `ai-proxy` untuk embedding indeks pencarian. `AiEngine.embed` kini menentukan jalur lewat `embeddingRoute` (`network/EmbeddingRoute.kt`) dan mengembalikan daftar kosong untuk kasus itu; pemanggil sudah menangani daftar kosong (indeks tidak dibuat, Diskusi memakai ringkasan bab).
+### Dokumen
+- `docs/privasi.html`, `docs/PLAY_DATA_SAFETY.md`, dan `README.md` diselaraskan dengan N-1. K-53 (kapitalisasi, N-1, N-9 dipertahankan, Progres dan pengingat harian dipertahankan).
+- Label build v2.2.129 dicabut (build sukses). Laporan audit SOLID 14 Desember ditambahkan di `docs/audit/`.
+
+## [2.2.129] - 2026-12-13
+### Ditambahkan
+- Laporan galat otomatis. Saat aplikasi crash, atau komposisi pertama belum selesai dalam 6 detik, laporan teknis (jenis kejadian, versi aplikasi dan Android, model perangkat, waktu, ID acak khusus laporan, serta nama kelas dan baris tumpukan tanpa pesan galat) disimpan di `files/diagnostics/` dan dikirim ke fungsi `submit_crash_report` di Supabase pada peluncuran berikutnya. Berkas baru: `util/CrashReport.kt`, `util/CrashReportStore.kt`, `util/DiagnosticsPrefs.kt`, `network/CrashReportUploader.kt`; klien `HttpClients.diagnostics`.
+- Pengaturan > Data & Privasi: saklar "Laporan Galat Otomatis" (bawaan menyala, tanpa dialog persetujuan) dan tombol "Contoh Laporan" yang menjelaskan apa yang dikirim, ke mana, dan lama penyimpanannya.
+- Tombol "Kirim laporan uji" di dialog "Contoh Laporan", hanya pada build debug, untuk membuktikan jalur kirim ke Supabase.
+- Tes unit: `CrashReportTest`, `CrashReportStoreTest`, `CrashReportUploaderTest`, dan satu tes baru di `HttpClientsTest`.
+- Server (migrasi `crash_reports_dan_submit_crash_report`): tabel `crash_reports` dengan RLS tanpa kebijakan, dan fungsi `submit_crash_report` (security definer, `search_path` kosong) dengan batas ukuran, 5 laporan per ID per hari, 300 per hari secara global, 2000 baris total, dan retensi 90 hari.
+### Dihapus
+- Berkas `rkr-diagnostik-*.txt` di folder Unduhan (MediaStore) tidak ditulis lagi. Berkas yang sudah ada di perangkat tidak dihapus otomatis.
+### Diubah
+- `backup_rules.xml` dan `data_extraction_rules.xml` mengecualikan `files/diagnostics/` dari Auto Backup dan transfer perangkat.
+### Dokumen
+- `docs/privasi.html` dan `docs/PLAY_DATA_SAFETY.md` diselaraskan (baris laporan galat, butir N-5 selesai); K-52; label build v2.2.128 dicabut (build sukses).
+
+## [2.2.128] - 2026-12-12
+### Diubah
+- Navigasi tab di detail bab pindah dari baris tab di atas menjadi pil mengambang di bawah (`FloatingTabBar` di `ChapterDetailScreen.kt`). Tab terpilih menampilkan ikon dan label, tab lain hanya ikon. Papan ketik terbuka: pil disembunyikan dan ruang cadangannya dilepas, sehingga kolom ketik Diskusi menempel di papan ketik. Halaman tab menyisakan 80 dp di bawah untuk pil, supaya tombol mengambang Materi, kontrol kanvas Mind Map, dan kolom ketik Diskusi tidak tertutup (K-51).
+
+## [2.2.127] - 2026-12-12
+### Dihapus
+- Fitur Catatan pada detail bab (keputusan pemilik proyek, K-50). Tab Catatan, `TabCatatan.kt`, dan aksi `saveNotes` (di `ChapterDetailUi`, `AppNavRoutes`, `AppViewModel`, `ChapterDetailController`) dibuang. Detail bab kini memiliki lima tab: Materi, Ringkasan, Mind Map, Flashcard, Diskusi; indeks halaman Mind Map menjadi 2.
+- Penanda "Catatan" pada kartu bab di daftar ruang kerja, dan aktivitas "Memperbarui catatan bab" di layar Aktivitas (kini hanya ringkasan yang tercatat sebagai aktivitas bab).
+### Diubah
+- Bidang `Chapter.notes` dan kolom `chapters.notes` sengaja dipertahankan (tidak ada migrasi): catatan lama tidak tampil lagi di aplikasi, tetapi tetap ada di berkas JSON, ekspor, dan cloud. Flashcard tidak dihapus.
+- Nama repositori dirancang menjadi `RuangKerjaRingkas`: `LegalLinks.BASE`, tautan di `docs/`, `rootProject.name`, dan nama tema (`Theme.RuangKerjaRingkas`) disesuaikan. Urutan pergantian di sisi GitHub, Supabase, dan Meta ada di `docs/PANDUAN_PASANG_DAN_TES.md`.
+- Teks di halaman privasi, hapus akun, beranda, README, dan bahan Data Safety tidak lagi menyebut Catatan sebagai fitur.
+
+## [2.2.126] - 2026-12-12
+### Diubah
+- Penamaan: kata "belajar" tidak lagi menjadi identitas aplikasi. Teks yang terlihat pengguna di layar Akun, Beranda, Progres, Pengaturan, notifikasi pengingat harian, laporan PDF, halaman web (beranda dan kebijakan privasi), README, dan bahan Data Safety serta verifikasi OAuth Google diganti dengan sebutan netral (ruang kerja, aktivitas, data). "Progres Belajar" menjadi "Progres", notifikasi "Belum belajar hari ini" menjadi "Belum ada aktivitas hari ini", dan "Laporan Belajar" menjadi "Laporan Ruang Kerja". Perilaku fitur tidak berubah.
+- `app_name` di `strings.xml` kini "Ruang Kerja Ringkas" (sebelumnya "AIStudyCompanion"; nilai ini tidak dipakai label peluncur, yang sudah memakai nama yang benar).
+### Dokumen
+- Laporan `docs/audit/kata-belajar-dan-penghapusan-fitur-12des2026.md` (sebaran kata, dampak menghapus flashcard dan catatan, dan keputusan yang menunggu William).
+
+## [2.2.125] - 2026-12-12
+### Diubah
+- Halaman Akun saat belum masuk: ikon besar, judul "Belum Masuk", daftar manfaat, tombol Google putih berbentuk pil, pembatas "atau gunakan metode lain", lalu tombol Discord, Facebook, dan Email, dengan catatan kaki dan tautan Kebijakan Privasi (`ui/screens/AkunMasukHero.kt`). Aksi dan status masuk tidak berubah.
+- Form "Masuk dengan Email" kini berupa lembar dari bawah (`EmailAuthSheet`, sebelumnya dialog `EmailAuthDialog`): judul dan tombol tutup, kolom berikon surat dan gembok, "Lupa kata sandi?" di kanan, tombol aksi selebar lembar, dan tautan ganti mode di bawahnya. Tiga mode (masuk, daftar, atur ulang) dan logikanya tidak berubah.
+- `LoginBrandButton` berbentuk pil tinggi 52 dp; parameter `light` untuk tombol Google.
+- `AppInput` mendapat parameter opsional `leading` dan `shape` (bawaan sama dengan sebelumnya).
+### Ditambahkan
+- Ikon `ic_lock` (`RkrIcon.Lock`); tes `RkrAssetResourcesTest` kini mengharapkan 99 ikon.
+### Dokumen
+- Label build v2.2.124 dicabut (build sukses).
+
+## [2.2.124] - 2026-12-11
+### Diperbaiki
+- Kartu "Lanjutkan" di Beranda tidak lagi menampilkan bab akun sebelumnya sesudah pindah akun. Sesudah "Pindah ke Akun Ini" selesai, kartu dikosongkan dan id bab terakhir dibuang; pop-up dan dialog saran draf yang masih terbuka serta state bab yang sedang dibuka ikut dibersihkan (K-48).
+- Kartu "Lanjutkan" dihitung ulang setiap sinkron selesai, sehingga bab yang dihapus atau diganti lewat tarikan sinkron tidak lagi tersisa di kartu.
+
+## [2.2.123] - 2026-12-11
+### Diperbaiki
+- Sinkron: penarikan data dari server kini dipecah per halaman 500 baris, berurutan menurut `updated_at` lalu kolom kunci (`data/sync/SyncPaging.kt`, `SyncSteps.kt`). Sebelumnya satu permintaan tanpa batas: pengguna dengan baris lebih banyak daripada batas "Max rows" server (bawaan 1000) hanya menerima sebagian data di perangkat baru, dan penanda sinkron tetap maju sehingga sisanya tidak pernah ditarik (audit kesiapan skala S-1). Tes: `SyncPagingTest`.
+- Sinkron: pengiriman (upsert) dipecah per 200 baris supaya sinkron pertama dengan data besar tidak menjadi satu permintaan raksasa.
+
+### Dokumen
+- Laporan `docs/audit/kesiapan-skala-dan-gerbang-akses-11des2026.md` (batas kapasitas dan gerbang akses Meta, Google, Discord, Supabase, kuota AI) dan keputusan K-47.
+
+## [2.2.122] - 2026-12-10
+### Keamanan
+- Masuk dengan Google: ke Google kini dikirim hash SHA-256 dari nonce dan ke Supabase nonce mentah (`auth/GoogleNonce.kt`), sehingga opsi "Skip nonce checks" di dashboard Supabase tidak lagi diperlukan dan harus dimatikan (audit keamanan A-1). Tes: `GoogleNonceTest`.
+- `AuthUser.toString()` menyamarkan token sesi (A-4).
+- Pindah akun di HP yang sama kini juga mengosongkan saran draf akun lama; sebelumnya judul dan cuplikan isi draf akun lama tampil di akun baru (D-01). Tes: `LocalStorageAuditFixTest`.
+### Diperbaiki
+- Pemulihan cadangan tidak lagi menggandakan materi dan tugas yang idnya sudah ada; `insertMaterial` dan `insertTask` kini mengganti entitas ber-id sama (D-03, K-46). Tes: `LocalStorageAuditFixTest`.
+- `sync_meta.json` ditulis atomik, dan berkas yang rusak dipindahkan ke `sync_meta.json.corrupt-<waktu>` (maksimal 3 disimpan) alih-alih ditimpa (D-07). Tes: `FileSyncMetaStoreTest`.
+### Dokumen
+- Laporan audit `docs/audit/keamanan-menyeluruh-10des2026.md`; K-45 dan K-46; label build v2.2.121 dicabut (build sukses).
+
+## [2.2.121] - 2026-12-09
+### Keamanan
+- Impor cadangan membatasi `data.json` hingga 64 MB (`util/BoundedRead.kt`); zip yang lebih besar ditolak dengan pesan jelas, bukan membuat aplikasi kehabisan memori (audit pra-rilis S-4). Tes: `BoundedReadTest`.
+### Dokumen
+- Label build v2.2.120 dicabut (build sukses).
+
+## [2.2.120] - 2026-12-08
 ### Keamanan
 - Login memakai alur PKCE (`flowType = FlowType.PKCE`). Sebelumnya (alur implicit) tautan `com.ruangkerja.companion://login-callback#access_token=...` dari aplikasi atau halaman web lain bisa memasukkan aplikasi ke akun penyerang. Dialog kata sandi baru kini dikenali lewat jendela waktu `RecoveryRequest` (dibuka saat permintaan atur ulang terkirim), bukan `type=recovery` di tautan.
 - Aturan backup Android juga mengecualikan berkas preferensi bawaan library Supabase (lokasi penyimpanan sesi, belum diverifikasi di perangkat).

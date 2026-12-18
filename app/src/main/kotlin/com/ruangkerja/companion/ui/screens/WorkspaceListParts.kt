@@ -54,7 +54,7 @@ internal fun CreateMenuSheet(onDismiss: () -> Unit, onCreateWorkspace: () -> Uni
                 Icon(RkrIcon.Edit.vector(), null, tint = AppText, modifier = Modifier.size(22.dp))
                 Column {
                     Text("Mulai sesuatu", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Pilih apa yang ingin Anda buat.", color = AppTextMuted, fontSize = 12.5.sp, modifier = Modifier.padding(top = 1.dp))
+                    Text("Pilih apa yang ingin Anda buat.", color = AppTextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 1.dp))
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(AppBgMuted)) {
@@ -81,7 +81,7 @@ internal fun CreateMenuSheet(onDismiss: () -> Unit, onCreateWorkspace: () -> Uni
                 ) {
                     Icon(RkrIcon.Close.vector(), null, tint = AppTextMuted, modifier = Modifier.size(13.dp))
                 }
-                Text("Batal", color = AppText, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                Text("Batal", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -96,7 +96,7 @@ internal fun CreateMenuRow(icon: ImageVector, title: String, desc: String, onCli
     ) {
         Icon(icon, null, tint = AppAccent, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = AppText, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(desc, color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
         }
         Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
@@ -165,10 +165,10 @@ internal fun WorkspaceCardGrid(ws: Workspace, menu: WorkspaceMenuActions, onOpen
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (ws.pinned) Icon(RkrIcon.Pin.vector(), null, tint = AppAccent, modifier = Modifier.size(10.dp))
-            Text(ws.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(ws.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         if (ws.description.isNotBlank()) {
-            Text(ws.description, color = AppTextMuted, fontSize = 11.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+            Text(ws.description, color = AppTextMuted, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -198,7 +198,7 @@ internal fun WorkspaceCard(ws: Workspace, menu: WorkspaceMenuActions, onOpen: (S
                     if (ws.pinned) Icon(RkrIcon.Pin.vector(), null, tint = AppAccent, modifier = Modifier.size(11.dp))
                     Text(ws.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
                 }
-                if (ws.description.isNotBlank()) Text(ws.description, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
+                if (ws.description.isNotBlank()) Text(ws.description, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
             }
             CardOverflowMenu(
                 expanded = menuExpanded,

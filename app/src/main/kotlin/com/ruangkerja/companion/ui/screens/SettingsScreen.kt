@@ -111,7 +111,7 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
         SettingsRow(
             icon = if (darkActive) RkrIcon.Moon.vector() else RkrIcon.Sun.vector(),
             title = if (darkActive) "Mode Gelap" else "Mode Terang",
-            desc  = "Kurangi ketegangan mata saat belajar malam"
+            desc  = "Kurangi ketegangan mata di malam hari"
         ) {
             Switch(
                 checked = darkActive,
@@ -235,9 +235,9 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
                 Column {
                     Text(
                         "Izin notifikasi belum aktif — pengingat sudah dijadwalkan, tetapi tidak akan muncul sampai izin diberikan.",
-                        color = Warn, fontSize = 11.sp, lineHeight = 15.sp
+                        color = AppWarn, fontSize = 11.sp, lineHeight = 15.sp
                     )
-                    Text("Ketuk untuk membuka Pengaturan Izin →", color = Warn, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
+                    Text("Ketuk untuk membuka Pengaturan Izin →", color = AppWarn, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         }

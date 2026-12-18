@@ -148,7 +148,6 @@ internal fun NavGraphBuilder.chapterRoute(vm: AppViewModel, nav: NavHostControll
                         toggleFavorite = { mat -> vm.toggleFavoriteMaterial(mat) },
                         delete = { matId -> vm.deleteMaterial(matId) }
                     ),
-                    saveNotes = { c, notes -> vm.saveNotes(c, notes) },
                     ringkasan = RingkasanUi(
                         state = vm.sumState,
                         summarize = { c -> vm.summarize(c) },

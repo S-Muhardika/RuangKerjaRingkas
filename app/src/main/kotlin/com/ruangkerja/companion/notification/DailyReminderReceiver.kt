@@ -19,11 +19,11 @@ class DailyReminderReceiver : BroadcastReceiver() {
         if (!NotificationHelper.hasNotificationPermission(context)) return
 
         val today = DateUtils.todayDateString()
-        if (prefs.getString("last_active_date", null) == today) return // udah belajar hari ini
+        if (prefs.getString("last_active_date", null) == today) return // udah aktif hari ini
 
         NotificationHelper.createChannel(context)
         val notif = NotificationHelper.buildNotification(
-            context, "Belum belajar hari ini",
+            context, "Belum ada aktivitas hari ini",
             "Sempatkan membuka salah satu bab, walau hanya sebentar."
         )
         NotificationManagerCompat.from(context).notify(NotificationHelper.DAILY_NOTIF_ID, notif)

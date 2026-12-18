@@ -82,6 +82,7 @@ internal fun TableGrid(rows: SnapshotStateList<SnapshotStateList<String>>, onDel
                             BasicTextField(
                                 value = cell,
                                 onValueChange = { newVal -> row[cIdx] = newVal },
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                                 textStyle = TextStyle(color = AppText, fontSize = 12.5.sp, fontWeight = if (rIdx == 0) FontWeight.Bold else FontWeight.Normal),
                                 cursorBrush = SolidColor(AppAccent),
                                 modifier = Modifier.fillMaxWidth().then(

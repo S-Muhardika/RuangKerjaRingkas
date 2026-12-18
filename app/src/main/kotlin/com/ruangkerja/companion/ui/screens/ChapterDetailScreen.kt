@@ -1,15 +1,30 @@
 package com.ruangkerja.companion.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,11 +40,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Host/scaffold layar detail bab — cuma ngatur header + tab row + pindah
+ * Host/scaffold layar detail bab — cuma ngatur header + pil navigasi mengambang + pindah
  * antar tab. Isi tiap tab ada di file terpisah biar nggak numpuk jadi satu
  * file raksasa:
  *   - TabMateri.kt     → tab Materi (+ editor notebook, import OCR/URL/PDF)
- *   - TabCatatan.kt    → tab Catatan
  *   - TabRingkasan.kt  → tab Ringkasan
  *   - TabMindMap.kt    → tab Mind Map (+ dialog edit, outline, kategori)
  *   - TabFlashcard.kt  → tab Flashcard
@@ -40,7 +54,6 @@ import kotlinx.coroutines.launch
  */
 private val TABS = listOf(
     "Materi"    to RkrIcon.ContentMateri,
-    "Catatan"   to RkrIcon.ContentCatatan,
     "Ringkasan" to RkrIcon.ContentRingkasan,
     "Mind Map"  to RkrIcon.ContentMindMap,
     "Flashcard" to RkrIcon.ContentFlashcard,
@@ -51,7 +64,12 @@ private val TABS = listOf(
 // kalau swipe pager tetep nyala pas lagi di tab ini, geser buat mindahin kanvas malah
 // ke-tangkep pager jadi ganti tab. Tab lain aman: scroll horizontal tabel di NotebookEditor
 // ngikutin nested-scroll standar Compose, jadi nggak konflik kayak gesture custom kanvas.
-private const val MINDMAP_PAGE = 3
+private const val MINDMAP_PAGE = 2
+
+// Ruang di bawah halaman tab yang disisakan untuk pil navigasi mengambang: tinggi pil 56 dp (item 48 dp + padding 4 dp
+// di dua sisi), jarak ke tepi 12 dp, dan napas 12 dp. Berlaku untuk SEMUA tab agar tidak ada yang tertutup pil
+// (tombol mengambang di tab Materi, kontrol kanvas Mind Map, dan kolom ketik Diskusi ada di bagian bawah).
+private val FloatingTabBarSpace = 80.dp
 
 /**
  * [BARU, 3 Des — audit SOLID ISP batch 3, langkah 7] Yang dibutuhkan tab Ringkasan dari luar: satu aliran state dan dua aksi.
@@ -77,14 +95,14 @@ internal class FlashcardUi(
 
 /**
  * [BARU, 3 Des — audit SOLID ISP batch 3, langkah 7] Seluruh yang dibutuhkan layar detail Bab dari luar: Bab aktif, daftar
- * Materi, dan satu paket per tab ([MateriActions], aksi simpan Catatan, [RingkasanUi], [MindMapUi], [FlashcardUi], [DiskusiUi]).
- * Dibuat dari AppViewModel di MainActivity; layar ini dan keenam tabnya tidak mengenal AppViewModel.
+ * Materi, dan satu paket per tab ([MateriActions], [RingkasanUi], [MindMapUi], [FlashcardUi], [DiskusiUi]).
+ * Dibuat dari AppViewModel di MainActivity; layar ini dan kelima tabnya tidak mengenal AppViewModel.
+ * [UBAH, 12 Des — v2.2.127] Tab Catatan dihapus (keputusan pemilik proyek, K-50); aksi simpan Catatan ikut dibuang.
  */
 internal class ChapterDetailUi(
     val chapter: StateFlow<Chapter?>,
     val materials: StateFlow<List<Material>>,
     val materi: MateriActions,
-    val saveNotes: (Chapter, notes: String) -> Unit,
     val ringkasan: RingkasanUi,
     val mindMap: MindMapUi,
     val flashcard: FlashcardUi,
@@ -109,60 +127,100 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
         containerColor = AppBg,
         topBar = { AppHeader(title = ch?.name ?: "Bab", subtitle = ch?.description?.takeIf { it.isNotBlank() }, onBack = onBack) }
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).background(AppBg)) {
-            ScrollableTabRow(
-                selectedTabIndex = pagerState.currentPage,
-                containerColor = AppBg,
-                contentColor = AppAccent,
-                edgePadding = Spacing.md,
-                indicator = { tabPositions ->
-                    if (pagerState.currentPage < tabPositions.size) {
-                        val pos = tabPositions[pagerState.currentPage]
-                        Box(
-                            Modifier.wrapContentSize(Alignment.BottomStart)
-                                .offset(x = pos.left).width(pos.width).height(2.dp)
-                                .background(AppAccent, RoundedCornerShape(topStart = 1.dp, topEnd = 1.dp))
-                        )
-                    }
-                },
-                divider = { HorizontalDivider(color = AppBorder, thickness = 1.dp) }
-            ) {
-                TABS.forEachIndexed { i, (label, icon) ->
-                    Tab(
-                        selected = pagerState.currentPage == i,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
-                        modifier = Modifier.height(46.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-                            Icon(icon.vector(), null, modifier = Modifier.size(14.dp), tint = if (pagerState.currentPage == i) AppAccent else AppTextDim)
-                            Text(label, fontSize = 12.5.sp, color = if (pagerState.currentPage == i) AppAccent else AppTextDim, fontWeight = if (pagerState.currentPage == i) FontWeight.SemiBold else FontWeight.Normal)
-                        }
-                    }
-                }
-            }
-
+        Box(Modifier.fillMaxSize().padding(pad).background(AppBg)) {
             val chapter = ch
             if (chapter == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = AppAccent)
                 }
             } else {
+                // [UBAH, 12 Des — v2.2.128] Pil navigasi mengambang menggantikan baris tab di atas. Papan ketik terbuka
+                // → pil disembunyikan dan ruang cadangannya dilepas, supaya kolom ketik Diskusi menempel di papan ketik.
+                val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+                val reserve by animateDpAsState(if (imeVisible) 0.dp else FloatingTabBarSpace, label = "tabBarReserve")
                 HorizontalPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(bottom = reserve),
                     userScrollEnabled = pagerState.currentPage != MINDMAP_PAGE
                 ) { page ->
                     when (page) {
                         0 -> TabMateri(chapter, mats, ui.materi, onOpenEditor)
-                        1 -> TabCatatan(chapter) { notes -> ui.saveNotes(chapter, notes) }
-                        2 -> TabRingkasan(chapter, mats, ui.ringkasan.state, { ui.ringkasan.summarize(chapter) }, { ui.ringkasan.clearError() })
-                        3 -> TabMindMap(chapter, ui.mindMap)
-                        4 -> TabFlashcard(
+                        1 -> TabRingkasan(chapter, mats, ui.ringkasan.state, { ui.ringkasan.summarize(chapter) }, { ui.ringkasan.clearError() })
+                        2 -> TabMindMap(chapter, ui.mindMap)
+                        3 -> TabFlashcard(
                             chapter, ui.flashcard.cards, ui.flashcard.loading, ui.flashcard.state,
                             { ui.flashcard.generate(chapter) }, { front, back -> ui.flashcard.add(front, back) },
                             { ui.flashcard.clearError() }, { cardId -> ui.flashcard.delete(cardId) }
                         )
-                        5 -> TabDiskusi(chapter, ui.diskusi)
+                        4 -> TabDiskusi(chapter, ui.diskusi)
+                    }
+                }
+                AnimatedVisibility(
+                    visible = !imeVisible,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                    enter = fadeIn() + slideInVertically { it / 2 },
+                    exit = fadeOut() + slideOutVertically { it / 2 }
+                ) {
+                    FloatingTabBar(
+                        selected = pagerState.currentPage,
+                        onSelect = { i -> scope.launch { pagerState.animateScrollToPage(i) } }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * [BARU, 12 Des — v2.2.128] Pil navigasi mengambang di bawah layar detail Bab, menggantikan `ScrollableTabRow` di atas.
+ * Tab terpilih menampilkan ikon + label, tab lain hanya ikon (label tetap dibaca pembaca layar lewat deskripsi ikon).
+ * Tiap item setinggi 48 dp supaya sasaran sentuhnya memadai; lebar total sekitar 320 dp, muat di layar 360 dp.
+ */
+@Composable
+private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = AppBgCard,
+        shadowElevation = 10.dp,
+        border = BorderStroke(1.dp, AppBorder)
+    ) {
+        Row(
+            Modifier.padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TABS.forEachIndexed { i, (label, icon) ->
+                val isSelected = i == selected
+                val bg by animateColorAsState(if (isSelected) AppAccentSoft else Color.Transparent, label = "tabBarItemBg")
+                Row(
+                    Modifier
+                        .height(48.dp)
+                        .clip(CircleShape)
+                        .background(bg)
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(i) })
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        icon.vector(),
+                        contentDescription = if (isSelected) null else label,
+                        modifier = Modifier.size(20.dp),
+                        tint = if (isSelected) AppAccent else AppTextDim
+                    )
+                    AnimatedVisibility(
+                        visible = isSelected,
+                        enter = fadeIn() + expandHorizontally(),
+                        exit = fadeOut() + shrinkHorizontally()
+                    ) {
+                        Text(
+                            label,
+                            modifier = Modifier.padding(start = 6.dp),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = AppAccent,
+                            maxLines = 1
+                        )
                     }
                 }
             }

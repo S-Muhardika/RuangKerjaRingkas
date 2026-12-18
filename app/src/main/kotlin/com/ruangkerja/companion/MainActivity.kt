@@ -26,8 +26,9 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // [BARU, 26 Nov — app v2.2.60 nyangkut di splash lalu ditendang keluar, logcat tidak ada]
-        // Pencatat diagnostik startup (util/StartupDiagnostics.kt): kalau crash/macet, tulis file
-        // `rkr-diagnostik-*.txt` di folder Unduh. Buang 3 baris StartupDiagnostics di file ini kalau tak perlu lagi.
+        // Pencatat diagnostik startup (util/StartupDiagnostics.kt): kalau crash/macet, laporan teknis disimpan di folder
+        // privat aplikasi dan dikirim pada peluncuran berikutnya (mengikuti saklar "Laporan Galat Otomatis" di Pengaturan).
+        // [DIUBAH, 13 Des — v2.2.129] Tidak ada lagi berkas di folder Unduh.
         com.ruangkerja.companion.util.StartupDiagnostics.install(this)
         // [DIKEMBALIKAN, 27 Nov] Dugaan "state tersimpan" (v2.2.62) SALAH — penyebab asli crash startup
         // ketemu lewat rkr-diagnostik-*.txt (init-order AppViewModel), jadi pemulihan state normal dikembalikan.

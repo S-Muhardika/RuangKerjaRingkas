@@ -80,8 +80,8 @@ fun CardOverflowMenu(actions: List<CardMenuAction>, modifier: Modifier = Modifie
                             )
                             Text(
                                 action.label,
-                                color = if (!action.enabled) AppTextDim else if (action.danger) Danger else AppText,
-                                fontSize = 14.5.sp,
+                                color = if (!action.enabled) AppTextDim else if (action.danger) AppDanger else AppText,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -129,7 +129,7 @@ fun AppCard(
 
 // ── IconBox — accent-soft bg ──────────────────────────────
 @Composable
-fun IconBox(icon: ImageVector, tint: Color = AppAccent, bg: Color = AppAccentSoft, size: Int = 44, shape: Shape = RoundedCornerShape(12.dp)) {
+fun IconBox(icon: ImageVector, tint: Color = AppAccent, bg: Color = AppAccentSoft, size: Int = 44, shape: Shape = RoundedCornerShape(Radius.card)) {
     Box(
         Modifier.size(size.dp).clip(shape).background(bg),
         contentAlignment = Alignment.Center
@@ -150,7 +150,7 @@ fun Pill(text: String, color: Color, icon: ImageVector? = null) {
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(11.dp))
-        Text(text, color = color, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -158,7 +158,7 @@ fun Pill(text: String, color: Color, icon: ImageVector? = null) {
 @Composable
 fun EyebrowLabel(text: String, color: Color = AppTextMuted, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(), color = color, fontSize = 11.sp,
+        text.uppercase(), color = color, fontSize = 12.sp,
         fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
         modifier = modifier
     )
@@ -173,7 +173,7 @@ fun EyebrowLabel(text: String, color: Color = AppTextMuted, modifier: Modifier =
 fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, loading: Boolean = false, trailingIcon: Boolean = false) {
     Button(
         onClick = onClick, modifier = modifier.height(44.dp), enabled = enabled && !loading,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(Radius.control),
         colors = ButtonDefaults.buttonColors(
             containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = AppAccent.copy(alpha = 0.3f), disabledContentColor = MaterialTheme.colorScheme.onPrimary
@@ -181,7 +181,7 @@ fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     ) {
         if (loading) { CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary); Spacer(Modifier.width(8.dp)) }
         else if (icon != null && !trailingIcon) { Icon(icon, null, Modifier.size(15.dp)); Spacer(Modifier.width(6.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         if (!loading && icon != null && trailingIcon) { Spacer(Modifier.width(6.dp)); Icon(icon, null, Modifier.size(15.dp)) }
     }
 }
@@ -191,12 +191,12 @@ fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 fun GhostBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = AppText, icon: ImageVector? = null) {
     OutlinedButton(
         onClick = onClick, modifier = modifier.height(44.dp), enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(Radius.control),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
         border = BorderStroke(1.dp, AppBorder)
     ) {
         if (icon != null) { Icon(icon, null, Modifier.size(14.dp)); Spacer(Modifier.width(5.dp)) }
-        Text(text, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -207,15 +207,20 @@ fun AppInput(
     // [BARU, 8 Des — v2.2.118, login baru] Untuk kolom email dan kata sandi. Bawaan = perilaku lama (tidak ada pemakai lama yang berubah).
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
+    // [BARU, 12 Des — v2.2.125, form masuk email] Ikon di kiri kolom dan sudut yang bisa diubah. Bawaan = perilaku lama.
+    leading: (@Composable () -> Unit)? = null,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(Radius.control),
+    // [BARU, 14 Des — v2.2.130] Huruf kapital otomatis. Bawaan = awal kalimat; judul/nama memakai Words; email, kata sandi, URL, pencarian memakai None.
+    caps: TextCaps = TextCaps.Sentences
 ) {
     OutlinedTextField(
         value = value, onValueChange = onChange,
         modifier = modifier.fillMaxWidth(),
         placeholder = { Text(placeholder, color = AppTextDim, fontSize = 14.sp) },
         singleLine = singleLine, minLines = minLines,
-        keyboardOptions = keyboardOptions, visualTransformation = visualTransformation, trailingIcon = trailing,
-        shape = RoundedCornerShape(10.dp),
+        keyboardOptions = keyboardOptions.copy(capitalization = caps.toKeyboard()), visualTransformation = visualTransformation, trailingIcon = trailing, leadingIcon = leading,
+        shape = shape,
         textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = AppText),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor    = AppAccent,
@@ -238,7 +243,7 @@ fun AppInput(
 // bawah tiap field (bukan kotak PENUH) — biar tetap ada pemisah antar-field tanpa
 // balik jadi "kotak-kotak numpuk". ──
 @Composable
-fun AppInputFlat(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, singleLine: Boolean = true, minLines: Int = 1, maxLength: Int? = null) {
+fun AppInputFlat(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, singleLine: Boolean = true, minLines: Int = 1, maxLength: Int? = null, caps: TextCaps = TextCaps.Sentences) {
     Column(modifier) {
         BasicTextField(
             value = value, onValueChange = { if (maxLength == null || it.length <= maxLength) onChange(it) },
@@ -246,12 +251,13 @@ fun AppInputFlat(value: String, onChange: (String) -> Unit, placeholder: String,
             textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, color = AppText),
             cursorBrush = SolidColor(AppAccent),
             singleLine = singleLine, minLines = minLines,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = caps.toKeyboard()),
             decorationBox = { inner ->
                 Box { if (value.isEmpty()) Text(placeholder, color = AppTextDim, fontSize = 13.sp); inner() }
             }
         )
         if (maxLength != null) {
-            Text("${value.length}/$maxLength", color = AppTextDim, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End).padding(top = 2.dp))
+            Text("${value.length}/$maxLength", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End).padding(top = 2.dp))
         }
         HorizontalDivider(color = AppBorder, thickness = 1.dp, modifier = Modifier.padding(top = 7.dp))
     }
@@ -314,7 +320,7 @@ fun EmptyView(
     ) {
         if (illustration != null) RkrIllustrationImage(illustration) else EmptyIconBadge(icon)
         Spacer(Modifier.height(18.dp))
-        Text(title, color = AppText, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Text(title, color = AppText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         if (sub.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             Text(sub, color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
@@ -335,7 +341,7 @@ fun EmptyView(
 fun EmptyHint(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Icon(icon, null, tint = AppTextDim, modifier = Modifier.size(14.dp))
-        Text(text, color = AppTextDim, fontSize = 12.5.sp)
+        Text(text, color = AppTextDim, fontSize = 13.sp)
     }
 }
 
@@ -452,7 +458,7 @@ fun SpeedDialFab(items: List<SpeedDialItem>, mainIcon: ImageVector? = null, modi
             items.forEachIndexed { i, item ->
                 AnimatedVisibility(visible = expanded, enter = fadeIn(tween(120, i * 35)) + slideInVertically(tween(160, i * 35)) { it / 2 }, exit = fadeOut(tween(80)) + slideOutVertically(tween(100)) { it / 2 }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.background(AppBgCard, RoundedCornerShape(8.dp)).border(1.dp, AppBorder, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                        Box(Modifier.background(AppBgCard, RoundedCornerShape(Radius.control)).border(1.dp, AppBorder, RoundedCornerShape(Radius.control)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                             Text(item.label, color = AppText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                         SmallFloatingActionButton(onClick = { item.onClick(); expanded = false }, containerColor = AppBgCard, contentColor = AppAccent, shape = RoundedCornerShape(12.dp)) {
@@ -476,7 +482,7 @@ fun SpeedDialFab(items: List<SpeedDialItem>, mainIcon: ImageVector? = null, modi
  */
 @Composable
 fun IconActionBtn(icon: ImageVector, contentDescription: String, iconSize: Dp, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(38.dp)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
         Icon(icon, contentDescription, tint = AppTextMuted, modifier = Modifier.size(iconSize))
     }
 }

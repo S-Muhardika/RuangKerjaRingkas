@@ -146,15 +146,9 @@ private fun buildActivityEvents(
 
     for (c in chapters) {
         if (c.updatedAt < cutoff || c.updatedAt - c.createdAt <= ACT_EDIT_THRESHOLD_MS) continue
-        val hasNotes = c.notes.isNotBlank()
-        val hasSummary = !c.summary.isNullOrBlank()
-        val type: ActType
-        val action: String
-        if (hasNotes && !hasSummary) { type = ActType.CATATAN; action = "Memperbarui catatan bab" }
-        else if (hasSummary && !hasNotes) { type = ActType.RINGKASAN; action = "Memperbarui ringkasan" }
-        else if (hasNotes && hasSummary) { type = ActType.LAINNYA; action = "Memperbarui catatan/ringkasan" }
-        else continue
-        out.add(ActEvent("c-${c.id}", type, c.updatedAt, chapterName(c), joinSub(action, wsName[c.workspaceId]), ActTarget.CHAPTER, c.id))
+        // [UBAH, 12 Des — v2.2.127] Catatan bab dihapus (K-50): hanya ringkasan yang tercatat sebagai aktivitas bab.
+        if (c.summary.isNullOrBlank()) continue
+        out.add(ActEvent("c-${c.id}", ActType.RINGKASAN, c.updatedAt, chapterName(c), joinSub("Memperbarui ringkasan", wsName[c.workspaceId]), ActTarget.CHAPTER, c.id))
     }
 
     for (d in drafts) {

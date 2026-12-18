@@ -99,6 +99,8 @@ fun DraftEditorOverlay(
     // dianggap eksis begitu autosave pertama kali beneran kesimpen (isinya udah nggak kosong).
     var exists by remember(initial?.id) { mutableStateOf(initial != null) }
     var menuExpanded by remember { mutableStateOf(false) }
+    // [BARU, 15 Des] Draf yang sudah berisi dibuka dalam mode baca (rapi, tanpa papan ketik); draf baru langsung mode edit.
+    var readMode by remember(initial?.id) { mutableStateOf(initial != null && opensInReadMode(originalContent)) }
     val transformation = rememberDraftRichTextTransformation()
     val keyboardController = LocalSoftwareKeyboardController.current
     val view = LocalView.current
@@ -154,6 +156,12 @@ fun DraftEditorOverlay(
         blocks.add(idx + 1, DraftBlock.Tbl(nextDraftBlockId(), listOf(listOf("Kolom 1", "Kolom 2"), listOf("", ""))))
         blocks.add(idx + 2, afterBlock)
         requestFocusOnBlock(afterBlock.id)
+    }
+
+    fun enterReadMode() {
+        keyboardController?.hide()
+        (view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(view.windowToken, 0)
+        readMode = true
     }
 
     fun commitAndClose() {
@@ -230,6 +238,7 @@ fun DraftEditorOverlay(
     // sama SHOW_IMPLICIT (bisa diabaikan sistem abis user nutup manual), panggilan tegas ini
     // yang mastiin keyboard beneran muncul.
     LaunchedEffect(focusRequestSeq) {
+        if (readMode) return@LaunchedEffect // mode baca: tidak ada kolom ketik yang bisa difokuskan
         val target = blocks.firstOrNull { it.id == focusedBlockId } as? DraftBlock.Txt ?: return@LaunchedEffect
         delay(120)
         target.focusRequester.requestFocus()
@@ -278,17 +287,46 @@ fun DraftEditorOverlay(
                             )
                         )
                     }
-                    TextButton(onClick = { commitAndClose() }) {
-                        Text("Selesai", color = AppAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    if (readMode) {
+                        TextButton(onClick = { readMode = false; focusEndOrCreateTrailingBlock() }) {
+                            Text("Edit", color = AppAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
+                    } else {
+                        // Ikon mata hanya muncul bila ada isi yang bisa dibaca.
+                        if (flatContent.isNotBlank()) {
+                            IconButton(onClick = { enterReadMode() }) {
+                                Icon(RkrIcon.Eye.vector(), contentDescription = "Mode baca", tint = AppTextMuted)
+                            }
+                        }
+                        TextButton(onClick = { commitAndClose() }) {
+                            Text("Selesai", color = AppAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
                     }
                 }
             }
 
+            if (readMode) {
+                Text(
+                    title.ifBlank { "Tanpa Judul" }, color = if (title.isBlank()) AppTextDim else AppText,
+                    fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl)
+                )
+                Spacer(Modifier.height(Spacing.md))
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.xl)) {
+                    if (flatContent.isBlank()) {
+                        Text("Draf ini masih kosong. Ketuk Edit untuk mulai menulis.", color = AppTextDim, fontSize = 13.sp, lineHeight = 20.sp)
+                    } else {
+                        MarkdownText(flatContent)
+                    }
+                    Spacer(Modifier.height(48.dp))
+                }
+            } else {
             BasicTextField(
                 value = title,
                 onValueChange = { title = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl),
                 textStyle = TextStyle(color = AppText, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
                 cursorBrush = SolidColor(AppAccent),
                 singleLine = true,
                 decorationBox = { inner ->
@@ -341,6 +379,7 @@ fun DraftEditorOverlay(
                             is DraftBlock.Txt -> BasicTextField(
                                 value = block.tfv,
                                 onValueChange = { block.tfv = it },
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     // [FIX7]+[FIX8] Blok TERAKHIR dikasih tinggi minimum = SISA
@@ -369,6 +408,8 @@ fun DraftEditorOverlay(
                 }
             }
 
+            } // akhir cabang mode edit (judul + kolom ketik)
+
             val wordCount = flatContent.trim().split(Regex("\\s+")).count { it.isNotBlank() }
             Text(
                 buildString {
@@ -390,7 +431,7 @@ fun DraftEditorOverlay(
             // tombol lebih eksplisit: taruh kursor di baris yang mau diubah, baru tap tombolnya.
             // Semua tombol format lewat applyToFocusedText() sekarang (no-op kalau fokus lagi di
             // cell tabel), Tabel lewat insertTableBlock() (lihat [FIX2] di atasnya).
-            Row(
+            if (!readMode) Row(
                 Modifier
                     .fillMaxWidth()
                     .background(AppBgCard)

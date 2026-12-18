@@ -174,7 +174,7 @@ fun AddTaskSheet(
 
             item {
                 AddTaskFieldRow(RkrIcon.Heading.vector(), "Judul") {
-                    AppInputFlat(title, { title = it }, "Contoh: Ringkasan Bab 2 Fisika", maxLength = 100)
+                    AppInputFlat(title, { title = it }, "Contoh: Ringkasan Bab 2 Fisika", maxLength = 100, caps = TextCaps.Words)
                 }
             }
 

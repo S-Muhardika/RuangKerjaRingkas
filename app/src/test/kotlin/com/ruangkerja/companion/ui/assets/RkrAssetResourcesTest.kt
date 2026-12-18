@@ -20,8 +20,8 @@ class RkrAssetResourcesTest {
     private fun assetFiles(prefix: String) =
         drawable.listFiles { f -> f.name.startsWith(prefix) && f.extension == "xml" }.orEmpty().sortedBy { it.name }
 
-    @Test fun `ada 98 ikon (31 dasar + 54 tambahan + 12 sisa + 1 surat), 13 ilustrasi, 9 preview`() {
-        assertEquals(98, assetFiles("ic_").size)
+    @Test fun `ada 99 ikon (31 dasar + 54 tambahan + 12 sisa + 1 surat + 1 gembok), 13 ilustrasi, 9 preview`() {
+        assertEquals(99, assetFiles("ic_").size)
         assertEquals(13, assetFiles("es_").size)
         val tiles = File(res, "drawable-xhdpi").listFiles { f -> f.name.startsWith("tile_") }.orEmpty()
         assertEquals(9, tiles.size)

@@ -7,6 +7,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
@@ -15,6 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import android.content.Context
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -130,9 +135,12 @@ fun NotebookEditor(
     onClose: () -> Unit,
     onPickImage: suspend (Uri) -> String?,
     onAIAction: (suspend (action: String, text: String) -> String?)? = null,
+    // [BARU, 15 Des] true = materi dibuka dalam mode baca (tampilan rapi, tanpa papan ketik); ikon pensil di header pindah ke mode edit.
+    startInReadMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var title by remember { mutableStateOf(initialTitle) }
+    var readMode by remember { mutableStateOf(startInReadMode) }
     val blocks = remember { parseBlocks(initialContent).toMutableStateList() }
     // [FIX7] Kalau materi diakhiri Tabel/Kotak Contoh (bukan Teks), tambahin satu Block.Text
     // kosong di akhir — LOKAL di sini doang, parseBlocks() di BlockManager.kt gak disentuh
@@ -143,6 +151,11 @@ fun NotebookEditor(
         blocks.add(textBlock(""))
     }
     var liveText by remember { mutableStateOf(blocksToText(blocks)) }
+    // [BARU, 15 Des] Isi yang TERAKHIR tersimpan. Dulu autosave menyimpan tanpa membandingkan, sehingga cukup membuka
+    // materi (tanpa mengetik apa pun) sudah menaikkan updatedAt, memicu sinkron, dan mengirim ulang teks untuk indeks
+    // pencarian. Kini simpan hanya jika judul atau isi benar-benar berbeda dari yang tersimpan.
+    var lastSavedText by remember { mutableStateOf(liveText) }
+    var lastSavedTitle by remember { mutableStateOf(initialTitle) }
     val focusedBlockIndexState = remember { mutableIntStateOf((blocks.size - 1).coerceAtLeast(0)) }
     var focusedBlockIndex by focusedBlockIndexState
     val blockManager = remember { BlockManager(blocks, focusedBlockIndexState) }
@@ -192,7 +205,23 @@ fun NotebookEditor(
         restoreSnapshot(snap)
     }
 
-    fun doSave() = onSave(title, liveText)
+    /** @return true jika ada yang disimpan (judul atau isi berbeda dari yang tersimpan terakhir). */
+    fun doSave(): Boolean {
+        val now = blocksToText(blocks)
+        if (now == lastSavedText && title == lastSavedTitle) return false
+        liveText = now
+        onSave(title, now)
+        lastSavedText = now
+        lastSavedTitle = title
+        return true
+    }
+
+    val view = LocalView.current
+    fun enterReadMode() {
+        liveText = blocksToText(blocks)
+        (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(view.windowToken, 0)
+        readMode = true
+    }
 
     // ── PENTING: sebelumnya pakai derivedStateOf { blocksToText(blocks) } buat ngedeteksi
     // perubahan, TERNYATA nggak ke-trigger pas ngetik di RichTextEditor (undo/redo & auto-save
@@ -222,10 +251,11 @@ fun NotebookEditor(
             if (stableTicks == 2) {
                 if (!suppressHistoryPush) historyManager.pushIfChanged(now)
                 suppressHistoryPush = false
-                doSave()
-                savedTick = true
-                delay(1000)
-                savedTick = false
+                if (doSave()) {
+                    savedTick = true
+                    delay(1000)
+                    savedTick = false
+                }
             }
         }
     }
@@ -305,20 +335,28 @@ fun NotebookEditor(
         AppHeader(
             title = title.ifBlank { "Tanpa Judul" },
             onBack = { doSave(); onClose() },
-            titleContent = {
+            titleContent = if (readMode) null else ({
                 BasicTextField(
                     value = title, onValueChange = { v -> title = v },
                     modifier = Modifier.fillMaxWidth(),
                     textStyle = TextStyle(color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
                     cursorBrush = SolidColor(AppAccent), singleLine = true,
                     decorationBox = { inner ->
                         if (title.isEmpty()) Text("Tanpa Judul", color = AppTextDim, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                         inner()
                     }
                 )
-            }
+            })
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (readMode) {
+                IconButton(onClick = { readMode = false }, modifier = Modifier.size(34.dp)) {
+                    Icon(RkrIcon.Edit.vector(), "Edit", tint = AppAccent, modifier = Modifier.size(19.dp))
+                }
+            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                IconButton(onClick = { enterReadMode() }, modifier = Modifier.size(30.dp)) {
+                    Icon(RkrIcon.Eye.vector(), "Mode baca", tint = AppTextMuted, modifier = Modifier.size(17.dp))
+                }
                 IconButton(onClick = { performUndo() }, enabled = historyManager.canUndo, modifier = Modifier.size(30.dp)) {
                     Icon(RkrIcon.Undo.vector(), "Urungkan", tint = if (historyManager.canUndo) AppTextMuted else AppTextDim, modifier = Modifier.size(16.dp))
                 }
@@ -335,13 +373,15 @@ fun NotebookEditor(
         // ── Toolbar format. Status format diturunkan di sini (dibaca LANGSUNG tiap recomposition,
         // lihat toolbarFormatStateOf di EditorToolbar.kt) dan digambar oleh EditorToolbar. [PECAH, 4 Des — SRP] ──
         val runAiMenuAction: (String) -> Unit = { action -> applyAIAction(action) }
-        EditorToolbar(
-            format = toolbarFormatStateOf(blockManager.focusedBlock()),
-            onCommand = { command -> dispatcher.dispatch(command) },
-            onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onAiAction = if (onAIAction != null) runAiMenuAction else null
-        )
-        Box(Modifier.fillMaxWidth().height(1.dp).background(AppBorder))
+        if (!readMode) {
+            EditorToolbar(
+                format = toolbarFormatStateOf(blockManager.focusedBlock()),
+                onCommand = { command -> dispatcher.dispatch(command) },
+                onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onAiAction = if (onAIAction != null) runAiMenuAction else null
+            )
+            Box(Modifier.fillMaxWidth().height(1.dp).background(AppBorder))
+        }
 
         // ── Konten — nggak pakai card lagi, langsung nempel di background halaman ──
         Column(Modifier.weight(1f).fillMaxWidth()) {
@@ -351,7 +391,22 @@ fun NotebookEditor(
             // isinya (bukan seluruh state NotebookEditor), biar Compose bisa nge-skip manggil
             // ulang seluruh isi EditorBlockList pas activeState.currentSpanStyle/dst di toolbar
             // (bawah dikit dari sini, atas file) berubah tiap drag seleksi. ──
-            EditorBlockList(
+            if (readMode) {
+                // [BARU, 15 Des] Mode baca: isi dirender rapi oleh MarkdownText (judul, daftar, tabel, kutipan, gambar),
+                // tanpa kolom ketik sehingga papan ketik tidak muncul. Blok editor tetap hidup di memori, jadi kembali ke
+                // mode edit tidak kehilangan apa pun.
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 16.dp)
+                ) {
+                    if (liveText.isBlank()) {
+                        Text("Materi ini masih kosong. Ketuk ikon pensil untuk mulai menulis.", color = AppTextDim, fontSize = 13.sp, lineHeight = 20.sp)
+                    } else {
+                        MarkdownText(liveText)
+                    }
+                    Spacer(Modifier.height(48.dp))
+                }
+            } else EditorBlockList(
                 blocks = blocks,
                 focusedBlockIndex = focusedBlockIndex,
                 onFocusBlock = onFocusBlock,

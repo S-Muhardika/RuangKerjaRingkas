@@ -19,9 +19,12 @@
   <cloud-backup>
     <exclude domain="sharedpref" path="app_prefs.xml" />
     <exclude domain="sharedpref" path="com.ruangkerja.companion_preferences.xml" />
+    <!-- [BARU, 13 Des — v2.2.129] Antrean laporan galat yang belum terkirim (files/diagnostics/). -->
+    <exclude domain="file" path="diagnostics" />
   </cloud-backup>
   <device-transfer>
     <exclude domain="sharedpref" path="app_prefs.xml" />
     <exclude domain="sharedpref" path="com.ruangkerja.companion_preferences.xml" />
+    <exclude domain="file" path="diagnostics" />
   </device-transfer>
 </data-extraction-rules>

@@ -83,7 +83,7 @@ internal class ExportController(
             java.util.zip.ZipInputStream(input).use { zis ->
                 var entry = zis.nextEntry
                 while (entry != null) {
-                    if (entry.name == "data.json") { jsonText = zis.bufferedReader(Charsets.UTF_8).readText(); break }
+                    if (entry.name == "data.json") { jsonText = com.ruangkerja.companion.util.BoundedRead.readText(zis, com.ruangkerja.companion.util.BoundedRead.MAX_IMPORT_BYTES); break }
                     entry = zis.nextEntry
                 }
             }

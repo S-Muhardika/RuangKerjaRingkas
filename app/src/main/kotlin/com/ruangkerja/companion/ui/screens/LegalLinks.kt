@@ -7,7 +7,7 @@ package com.ruangkerja.companion.ui.screens
  * Bila alamat Pages berubah, cukup ubah di sini dan di tiga tempat itu.
  */
 internal object LegalLinks {
-    const val BASE = "https://s-muhardika.github.io/AIStudyCompanion/"
+    const val BASE = "https://s-muhardika.github.io/RuangKerjaRingkas/"
     const val PRIVACY_POLICY = BASE + "privasi.html"
     const val ACCOUNT_DELETION = BASE + "hapus-akun.html"
 }

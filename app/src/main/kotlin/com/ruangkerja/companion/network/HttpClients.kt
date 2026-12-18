@@ -52,4 +52,13 @@ internal object HttpClients {
             .readTimeout(40, TimeUnit.SECONDS)
             .build()
     }
+
+    /** [BARU, 13 Des — v2.2.129] Laporan galat ke Supabase milik pengembang: connect 10 s, read 15 s, seluruh panggilan 25 s. */
+    val diagnostics: OkHttpClient by lazy {
+        root.newBuilder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .build()
+    }
 }

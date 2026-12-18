@@ -8,4 +8,6 @@
   <exclude domain="sharedpref" path="app_prefs.xml" />
   <!-- [BARU, 8 Des — audit pra-rilis] Berkas bawaan tempat library Supabase kemungkinan menyimpan sesi login (token). BELUM DIVERIFIKASI di perangkat; aturan ini tidak berbahaya bila berkasnya tidak ada. -->
   <exclude domain="sharedpref" path="com.ruangkerja.companion_preferences.xml" />
+  <!-- [BARU, 13 Des — v2.2.129] Antrean laporan galat yang belum terkirim (files/diagnostics/). -->
+  <exclude domain="file" path="diagnostics" />
 </full-backup-content>

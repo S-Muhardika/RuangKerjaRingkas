@@ -134,7 +134,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
         AppDialog("Impor dari URL", { showUrlDialog = false; urlInput = "" }) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 EyebrowLabel("URL Halaman Web", modifier = Modifier.padding(bottom = 4.dp))
-                AppInput(urlInput, { urlInput = it }, "https://elearning.kampus.ac.id/materi/...")
+                AppInput(urlInput, { urlInput = it }, "https://contoh.com/artikel/...", caps = TextCaps.None)
                 Text("Konten teks akan diekstraksi otomatis dan disimpan sebagai materi.", color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp)
                 if (urlLoading) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -225,7 +225,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                 Text(ocrProgress, color = AppTextMuted, fontSize = 12.sp)
                             }
                         }
-                        if (ocrError != null) Text(ocrError!!, color = Danger, fontSize = 12.sp)
+                        if (ocrError != null) Text(ocrError!!, color = AppDanger, fontSize = 12.sp)
                     }
                 }
             }
@@ -391,7 +391,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                             selectedIds.forEach { id -> actions.delete(id) }
                             showBulkDeleteConfirm = false; selectionMode = false; selectedIds = emptySet()
                         },
-                        Modifier.weight(1f), color = Danger, icon = RkrIcon.Delete.vector()
+                        Modifier.weight(1f), color = AppDanger, icon = RkrIcon.Delete.vector()
                     )
                 }
             }
@@ -429,6 +429,7 @@ fun NotebookEditorScreen(editor: EditorUi, onBack: () -> Unit) {
             onClose = { editor.onClose(); onBack() },
             onPickImage = { uri -> copyImageToLocal(context, uri) },
             onAIAction = { action, text -> editor.onTextAction(action, text) },
+            startInReadMode = opensInReadMode(t.content),
             modifier = Modifier.fillMaxSize()
         )
     }

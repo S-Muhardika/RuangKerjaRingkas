@@ -50,4 +50,13 @@ class HttpClientsTest {
         assertSame(HttpClients.ai.connectionPool, HttpClients.image.connectionPool)
         assertSame(HttpClients.ai.dispatcher, HttpClients.image.dispatcher)
     }
+
+    @Test
+    fun `klien diagnostik punya batas waktu 10-15-25 detik dan berbagi connection pool`() {
+        assertEquals(10_000, HttpClients.diagnostics.connectTimeoutMillis)
+        assertEquals(15_000, HttpClients.diagnostics.readTimeoutMillis)
+        assertEquals(25_000, HttpClients.diagnostics.callTimeoutMillis)
+        assertSame(HttpClients.ai.connectionPool, HttpClients.diagnostics.connectionPool)
+        assertSame(HttpClients.ai.dispatcher, HttpClients.diagnostics.dispatcher)
+    }
 }

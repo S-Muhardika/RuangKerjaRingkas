@@ -12,7 +12,11 @@ import kotlinx.coroutines.flow.StateFlow
  * `accessToken` adalah JWT sesi Supabase Auth (bukan token Google); dipakai `AiProxyClient` untuk header
  * "Authorization: Bearer" ke ai-proxy. Nilainya ikut diperbarui otomatis tiap sesi di-refresh.
  */
-data class AuthUser(val id: String, val email: String?, val accessToken: String)
+data class AuthUser(val id: String, val email: String?, val accessToken: String) {
+    // [BARU, 10 Des — audit keamanan A-4] Data class mencetak semua field di toString(); JWT sesi tidak boleh ikut
+    // bila objek ini suatu saat masuk log atau pesan galat.
+    override fun toString(): String = "AuthUser(id=$id, email=$email, accessToken=***)"
+}
 
 /**
  * [BARU, 4 Des — audit SOLID DIP, langkah 5] Yang dibutuhkan aplikasi dari sistem akun: siapa yang sedang masuk, masuk

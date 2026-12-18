@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,21 +50,30 @@ internal fun LoginBrandIcon(brand: LoginBrand, modifier: Modifier = Modifier.siz
     }
 }
 
-/** Tombol seragam untuk semua cara masuk: logo di kiri, teks di tengah-kiri. Gaya garis (sama dengan GhostBtn). */
+/**
+ * Tombol seragam untuk semua cara masuk: bentuk pil, logo di kiri teks, isi di tengah.
+ * [UBAH, 12 Des — v2.2.125, tampilan baru halaman Akun] Dulu persegi bergaris tinggi 44dp. `light` = isi putih dengan teks
+ * gelap (dipakai tombol Google, mengikuti tampilan tombol masuk Google); lainnya berisi warna kartu dengan garis tipis.
+ */
 @Composable
 internal fun LoginBrandButton(
     text: String, brand: LoginBrand, onClick: () -> Unit,
-    modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false
+    modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, light: Boolean = false
 ) {
+    val container = if (light) Color.White else AppBgCard
+    val content = if (light) Color(0xFF1F1F1F) else AppText
     OutlinedButton(
-        onClick = onClick, modifier = modifier.fillMaxWidth().height(44.dp), enabled = enabled && !loading,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText),
-        border = BorderStroke(1.dp, AppBorder)
+        onClick = onClick, modifier = modifier.fillMaxWidth().height(52.dp), enabled = enabled && !loading,
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = container, contentColor = content,
+            disabledContainerColor = container, disabledContentColor = content.copy(alpha = 0.55f)
+        ),
+        border = if (light) null else BorderStroke(1.dp, AppBorder)
     ) {
-        if (loading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = AppAccent)
-        else LoginBrandIcon(brand)
-        Spacer(Modifier.width(10.dp))
-        Text(text, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+        if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AppAccent)
+        else LoginBrandIcon(brand, Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(text, fontWeight = FontWeight.Medium, fontSize = 16.sp)
     }
 }

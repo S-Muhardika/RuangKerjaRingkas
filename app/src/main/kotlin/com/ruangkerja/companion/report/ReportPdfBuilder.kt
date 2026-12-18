@@ -184,7 +184,7 @@ object ReportPdfBuilder {
 
         // ── Header ──
         drawParagraph(ws.name, 22f, Color.BLACK, bold = true, spaceAfter = 4f)
-        drawParagraph("Laporan Belajar  •  ${DateUtils.formatDisplayDateLong(System.currentTimeMillis())}", 11f, Color.DKGRAY, spaceAfter = if (ws.description.isNotBlank()) 10f else 14f)
+        drawParagraph("Laporan Ruang Kerja  •  ${DateUtils.formatDisplayDateLong(System.currentTimeMillis())}", 11f, Color.DKGRAY, spaceAfter = if (ws.description.isNotBlank()) 10f else 14f)
         if (ws.description.isNotBlank()) drawParagraph(ws.description, 12f, Color.rgb(70, 70, 70), spaceAfter = 14f)
         drawDivider()
 

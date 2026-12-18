@@ -29,6 +29,7 @@ interface AiChatService {
 }
 
 interface AiEmbedder {
+    /** Daftar KOSONG berarti embedding tidak tersedia pada konfigurasi sekarang (kunci sendiri non-Gemini); pemanggil melewatinya. */
     suspend fun embed(texts: List<String>, taskType: String): List<List<Float>>
 }
 

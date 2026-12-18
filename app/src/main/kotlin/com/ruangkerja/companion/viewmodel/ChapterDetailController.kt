@@ -51,7 +51,6 @@ internal class ChapterDetailController(
 
     private fun refreshChapter() = scope.launch { _chId.value?.let { _chapter.value = chapterStore.chapter(it) } }
 
-    fun saveNotes(ch: Chapter, notes: String) = scope.launch { chapterStore.updateChapter(ch.copy(notes = notes)); refreshChapter() }
     fun saveSummary(ch: Chapter, summary: String) = scope.launch { chapterStore.updateChapter(ch.copy(summary = summary)); refreshChapter() }
 
     private val _sumState = MutableStateFlow(AiState())

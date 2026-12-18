@@ -24,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.*
+import com.ruangkerja.companion.editor.core.underscoreCanClose
+import com.ruangkerja.companion.editor.core.underscoreCanOpen
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.ui.assets.*
 
@@ -237,11 +239,13 @@ private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
                 // bedain "*emphasis*" dari "2 * 3" (perkalian). Penting di sini soalnya fungsi
                 // ini BENERAN ngilangin karakter penandanya dari hasil tampilan (bukan cuma
                 // nyembunyiin kayak di editor) — kalau ke-anggep italic, tanda kalinya lenyap.
-                val validOpen = idx + 1 < raw.length && !raw[idx + 1].isWhitespace()
+                val validOpen = idx + 1 < raw.length && !raw[idx + 1].isWhitespace() &&
+                    (marker != '_' || underscoreCanOpen(raw, idx))
                 if (!validOpen) { append(raw[idx]); idx++; }
                 else {
                     val end = raw.indexOf(marker, idx + 1)
-                    val validClose = end != -1 && end > idx + 1 && !raw[end - 1].isWhitespace()
+                    val validClose = end != -1 && end > idx + 1 && !raw[end - 1].isWhitespace() &&
+                        (marker != '_' || underscoreCanClose(raw, end))
                     if (!validClose) { append(raw[idx]); idx++ }
                     else { withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(raw.substring(idx + 1, end)) }; idx = end + 1 }
                 }

@@ -31,6 +31,14 @@ package com.ruangkerja.companion.editor.core
 
 internal enum class InlineStyle { Bold, Italic, Underline, Strikethrough, Code }
 
+// [FIX, 15 Des — crash IndexOutOfBounds saat membuka materi hasil impor halaman web; laporan galat v2.2.131]
+// Aturan CommonMark untuk garis bawah: `_` hanya boleh MEMBUKA cetak miring bila karakter sebelumnya BUKAN huruf/angka,
+// dan hanya boleh MENUTUP bila karakter sesudahnya BUKAN huruf/angka. Tanpa aturan ini `snake_case_name`, nama berkas,
+// dan URL dengan garis bawah dianggap cetak miring: garis bawahnya DIBUANG dari teks dan, saat disimpan, ditulis ulang
+// sebagai `*...*` (URL rusak diam-diam). Tanda `*` tidak dibatasi (CommonMark mengizinkan `*` di dalam kata).
+internal fun underscoreCanOpen(text: String, i: Int): Boolean = i == 0 || !text[i - 1].isLetterOrDigit()
+internal fun underscoreCanClose(text: String, close: Int): Boolean = close + 1 >= text.length || !text[close + 1].isLetterOrDigit()
+
 internal data class InlineStyleRange(val start: Int, val end: Int, val style: InlineStyle)
 
 /** [FIX15] Satu baris penuh (dari [start] sampai [end], EKSKLUSIF newline pembatasnya) yang
@@ -71,6 +79,17 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
     val out = StringBuilder()
     val styles = mutableListOf<InlineStyleRange>()
     val lineStartOffsets = mutableListOf(0) // lineStartOffsets[k] = offset awal baris ke-k di [out]
+    // [FIX, 15 Des] Penutup gaya inline HARUS berada di baris yang sama dengan pembukanya. Sebelumnya pasangan yang
+    // tertutup di baris LEBIH BAWAH menelan karakter '\n' tanpa mencatat awal baris di [lineStartOffsets], sehingga
+    // daftar itu lebih pendek dari jumlah baris mentah dan `lineStartOffsets[lineIdx]` untuk baris heading di bawahnya
+    // melempar IndexOutOfBoundsException (force close saat materi dibuka). Tanpa penutup di baris yang sama, penanda
+    // dianggap teks biasa dan tetap tersimpan utuh.
+    fun closeOnLine(token: String, from: Int): Int {
+        val close = markdown.indexOf(token, from)
+        if (close == -1) return -1
+        val nl = markdown.indexOf('\n', from)
+        return if (nl != -1 && nl < close) -1 else close
+    }
     var i = 0
     while (i < markdown.length) {
         when {
@@ -79,7 +98,7 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
                 lineStartOffsets.add(out.length)
             }
             markdown.startsWith("**", i) -> {
-                val close = markdown.indexOf("**", i + 2)
+                val close = closeOnLine("**", i + 2)
                 if (close == -1) { out.append(markdown[i]); i++; continue }
                 val s = out.length
                 out.append(markdown, i + 2, close)
@@ -87,7 +106,7 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
                 i = close + 2
             }
             markdown.startsWith("<u>", i) -> {
-                val close = markdown.indexOf("</u>", i + 3)
+                val close = closeOnLine("</u>", i + 3)
                 if (close == -1) { out.append(markdown[i]); i++; continue }
                 val s = out.length
                 out.append(markdown, i + 3, close)
@@ -95,7 +114,7 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
                 i = close + 4
             }
             markdown.startsWith("~~", i) -> {
-                val close = markdown.indexOf("~~", i + 2)
+                val close = closeOnLine("~~", i + 2)
                 if (close == -1) { out.append(markdown[i]); i++; continue }
                 val s = out.length
                 out.append(markdown, i + 2, close)
@@ -103,7 +122,7 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
                 i = close + 2
             }
             markdown.startsWith("`", i) -> {
-                val close = markdown.indexOf("`", i + 1)
+                val close = closeOnLine("`", i + 1)
                 if (close == -1) { out.append(markdown[i]); i++; continue }
                 val s = out.length
                 out.append(markdown, i + 1, close)
@@ -114,10 +133,12 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
                 val marker = markdown[i]
                 // Syarat markdown standar: gak ada spasi nempel di dalam pembuka/penutup —
                 // ini yang bedain "*emphasis*" dari "2 * 3" (tanda kali rumus fisika/matematika).
-                val validOpen = i + 1 < markdown.length && !markdown[i + 1].isWhitespace()
+                val validOpen = i + 1 < markdown.length && !markdown[i + 1].isWhitespace() &&
+                    (marker != '_' || underscoreCanOpen(markdown, i))
                 if (!validOpen) { out.append(markdown[i]); i++; continue }
-                val close = markdown.indexOf(marker, i + 1)
-                val validClose = close != -1 && close > i + 1 && !markdown[close - 1].isWhitespace()
+                val close = closeOnLine(marker.toString(), i + 1)
+                val validClose = close != -1 && close > i + 1 && !markdown[close - 1].isWhitespace() &&
+                    (marker != '_' || underscoreCanClose(markdown, close))
                 if (!validClose) { out.append(markdown[i]); i++; continue }
                 val s = out.length
                 out.append(markdown, i + 1, close)
@@ -128,8 +149,9 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
         }
     }
     val text = out.toString()
-    val headingLines = headingLevelByLineIndex.map { (lineIdx, level) ->
-        val start = lineStartOffsets[lineIdx]
+    val headingLines = headingLevelByLineIndex.mapNotNull { (lineIdx, level) ->
+        // Lapis pengaman kedua: indeks di luar daftar (seharusnya mustahil sesudah closeOnLine) dilewati, bukan crash.
+        val start = lineStartOffsets.getOrNull(lineIdx) ?: return@mapNotNull null
         val end = if (lineIdx + 1 < lineStartOffsets.size) lineStartOffsets[lineIdx + 1] - 1 else text.length
         HeadingLineMarker(start, end, level)
     }

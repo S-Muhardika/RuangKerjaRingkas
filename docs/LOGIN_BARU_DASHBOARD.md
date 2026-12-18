@@ -5,10 +5,11 @@ Disusun 8 Desember 2026. Kode login email, Discord, dan Facebook sudah ada di ap
 Tiga nilai yang dipakai berulang:
 - **Alamat callback Supabase** (dipasang di Discord dan Facebook): `https://idjzudpdbhmrwyxrjqec.supabase.co/auth/v1/callback`
 - **Alamat kembali ke aplikasi** (dipasang di Supabase): `com.ruangkerja.companion://login-callback`
-- **Alamat petunjuk hapus data** (dipasang di Facebook): `https://s-muhardika.github.io/AIStudyCompanion/hapus-akun.html`
+- **Alamat petunjuk hapus data** (dipasang di Facebook): `https://s-muhardika.github.io/RuangKerjaRingkas/hapus-akun.html`
 
 ## 1. Supabase (wajib untuk ketiganya)
-1. Authentication > URL Configuration > **Redirect URLs** > Add URL: `com.ruangkerja.companion://login-callback` (persis, tanpa garis miring di akhir). Tanpa ini, tautan konfirmasi email, tautan atur ulang kata sandi, dan login Discord/Facebook tidak bisa kembali ke aplikasi.
+0. Authentication > URL Configuration > **Site URL**: ganti `http://localhost:3000` (bawaan) ke `https://s-muhardika.github.io/RuangKerjaRingkas/`. Site URL dipakai sebagai alamat cadangan; bila Redirect URLs belum benar, login Discord/Facebook mendarat di sini, bukan di aplikasi.
+1. Authentication > URL Configuration > **Redirect URLs** > Add URL: `com.ruangkerja.companion://login-callback` (persis, tanpa garis miring di akhir). Tanpa ini, tautan konfirmasi email, tautan atur ulang kata sandi, dan login Discord/Facebook tidak bisa kembali ke aplikasi. Klik **Add URL**, lalu **Save changes**. Terverifikasi lewat log autentikasi pada 10 Des 2026: alamat ini diterima dan login Discord kembali ke aplikasi.
 2. Authentication > Sign In / Providers > **Email**: aktifkan. Biarkan **Confirm email** menyala. Atur **Minimum password length** = 8 (sama dengan aplikasi).
 3. Authentication > **SMTP Settings**: pasang SMTP sendiri (misalnya Resend, Brevo, atau SMTP Gmail dengan sandi aplikasi). Email bawaan Supabase dibatasi sangat ketat (hanya beberapa email per jam dan hanya ke anggota tim), sehingga pendaftaran dan atur ulang kata sandi akan gagal bagi pengguna biasa.
 4. Authentication > **Email Templates**: tinjau templat "Confirm signup" dan "Reset password". Pastikan tautannya memakai `{{ .ConfirmationURL }}` (bawaan sudah benar) dan ubah teks ke bahasa Indonesia bila mau.
@@ -26,9 +27,9 @@ Tiga nilai yang dipakai berulang:
 ## 3. Facebook
 1. https://developers.facebook.com > My Apps > Create App (tipe Consumer atau "Authenticate and request data from users with Facebook Login").
 2. Tambahkan produk **Facebook Login** > Settings > **Valid OAuth Redirect URIs**: alamat callback Supabase di atas.
-3. Permissions: `email` dan `public_profile` (keduanya tersedia tanpa App Review).
-4. Settings > Basic: isi **Privacy Policy URL** = `https://s-muhardika.github.io/AIStudyCompanion/privasi.html` dan **User Data Deletion** = alamat petunjuk hapus data di atas, ikon aplikasi, dan kategori.
-5. Salin **App ID** dan **App Secret**; Supabase > Providers > Facebook: aktifkan dan tempel, simpan.
+3. Izin email: di menu kiri buka **Use Cases** > **Authentication and Account Creation** > **Edit**; pastikan `public_profile` dan `email` ada (bila `email` belum ada, klik **Add**). Tanpa izin `email`, Facebook tidak mengembalikan alamat email dan Supabase menolak login. Periksa statusnya: bila hanya "Ready for testing", akun di luar peran aplikasi mungkin baru bisa masuk setelah App Review.
+4. Settings > Basic: isi **Privacy Policy URL** = `https://s-muhardika.github.io/RuangKerjaRingkas/privasi.html` dan **User Data Deletion** = alamat petunjuk hapus data di atas, ikon aplikasi, dan kategori.
+5. **Settings > Basic** (menu kiri, bagian App settings): **App ID** tertulis di atas halaman; **App Secret** disembunyikan, klik **Show** (Facebook mungkin meminta kata sandi akunmu). Salin keduanya; Supabase > Providers > Facebook: aktifkan dan tempel, simpan.
 6. Aplikasi Facebook baru berstatus **Development**: hanya akun yang tercatat sebagai Admin/Developer/Tester yang bisa masuk. Untuk pengguna umum, ubah ke **Live** (toggle di bagian atas dashboard); ini mensyaratkan butir 4 terisi.
 
 Catatan v2.2.120: aplikasi memakai alur PKCE. Tautan konfirmasi email dan atur ulang kata sandi hanya membuat sesi bila dibuka di HP yang sama dengan yang memintanya (email tetap terkonfirmasi di perangkat lain, tetapi pengguna harus masuk manual).

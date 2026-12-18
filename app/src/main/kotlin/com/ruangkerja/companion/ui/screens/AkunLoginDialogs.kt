@@ -1,6 +1,9 @@
 package com.ruangkerja.companion.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -15,37 +18,48 @@ import com.ruangkerja.companion.ui.assets.*
 import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
 
-// [BARU, 8 Des — v2.2.118, login baru] Dua dialog untuk cara masuk selain Google. Seluruh logika (validasi, panggilan
+// [BARU, 8 Des — v2.2.118, login baru] Lembar dan dialog untuk cara masuk selain Google (sejak v2.2.125 form email berupa lembar dari bawah). Seluruh logika (validasi, panggilan
 // server, pesan galat) ada di LoginController; berkas ini hanya tampilan, sehingga tidak ada aturan yang tertulis dua kali.
 
-private enum class EmailMode(val title: String, val action: String) {
-    SignIn("Masuk dengan Email", "Masuk"),
-    SignUp("Daftar dengan Email", "Daftar"),
-    Reset("Atur Ulang Kata Sandi", "Kirim Tautan")
+private enum class EmailMode(val title: String, val action: String, val subtitle: String) {
+    SignIn("Masuk dengan Email", "Masuk", "Masukkan email dan kata sandi akun Anda untuk menyinkronkan data Anda."),
+    SignUp("Daftar dengan Email", "Daftar", "Buat akun dengan email dan kata sandi (minimal 8 karakter) untuk menyinkronkan data Anda."),
+    Reset("Atur Ulang Kata Sandi", "Kirim Tautan", "Masukkan email akun Anda. Bila terdaftar, tautan untuk membuat kata sandi baru akan dikirim ke sana.")
 }
 
-/** Kolom kata sandi dengan tombol tampil/sembunyi. Tidak menyimpan apa pun selain status tampil di dalam komposisi. */
+/** Sudut kolom isian di lembar dan dialog ini (lebih membulat daripada kolom isian bawaan aplikasi). */
+private val FieldShape = RoundedCornerShape(14.dp)
+
+/** Kolom kata sandi dengan gembok di kiri dan tombol tampil/sembunyi di kanan. Tidak menyimpan apa pun selain status tampil di dalam komposisi. */
 @Composable
 private fun PasswordField(value: String, onChange: (String) -> Unit, placeholder: String) {
     var visible by remember { mutableStateOf(false) }
     AppInput(
         value = value, onChange = onChange, placeholder = placeholder,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), caps = TextCaps.None,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        shape = FieldShape,
+        leading = { Icon(RkrIcon.Lock.vector(), null, tint = AppTextMuted, modifier = Modifier.size(20.dp)) },
         trailing = {
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     (if (visible) RkrIcon.EyeOff else RkrIcon.Eye).vector(),
                     contentDescription = if (visible) "Sembunyikan kata sandi" else "Tampilkan kata sandi",
-                    tint = AppTextMuted, modifier = Modifier.size(18.dp)
+                    tint = AppTextMuted, modifier = Modifier.size(20.dp)
                 )
             }
         }
     )
 }
 
+/**
+ * [UBAH, 12 Des — v2.2.125] Dulu `EmailAuthDialog` (dialog tengah dengan tombol teks). Kini lembar dari bawah: judul besar dan
+ * tombol tutup, kolom berikon, "Lupa kata sandi?" di kanan, satu tombol aksi selebar lembar, dan tautan ganti mode di bawahnya.
+ * Tiga mode (masuk, daftar, atur ulang) dan seluruh logikanya TIDAK berubah; hanya bentuk tampilannya.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun EmailAuthDialog(masuk: MasukUi, onClose: () -> Unit) {
+internal fun EmailAuthSheet(masuk: MasukUi, onClose: () -> Unit) {
     val loading by masuk.loading.collectAsState()
     val error by masuk.error.collectAsState()
     val notice by masuk.notice.collectAsState()
@@ -53,6 +67,14 @@ internal fun EmailAuthDialog(masuk: MasukUi, onClose: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    // Selama permintaan berjalan, lembar tidak boleh ditutup (geser ke bawah ditolak), sama seperti dialog lamanya.
+    val loadingNow by rememberUpdatedState(loading)
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { target -> target != SheetValue.Hidden || !loadingNow }
+    )
+
+    fun close() { masuk.clearMessages(); onClose() }
     fun switchTo(next: EmailMode) { masuk.clearMessages(); mode = next }
     fun submit() {
         when (mode) {
@@ -61,51 +83,90 @@ internal fun EmailAuthDialog(masuk: MasukUi, onClose: () -> Unit) {
             EmailMode.Reset -> masuk.sendPasswordReset(email)
         }
     }
+    val canSubmit = !loading && email.isNotBlank() && (mode == EmailMode.Reset || password.isNotEmpty())
 
-    AlertDialog(
-        onDismissRequest = { if (!loading) { masuk.clearMessages(); onClose() } },
-        containerColor = AppBgCard,
-        shape = RoundedCornerShape(Radius.dialog),
-        title = { Text(mode.title, color = AppText, fontWeight = FontWeight.Bold) },
-        text = {
-            Column {
-                if (mode == EmailMode.Reset) {
-                    Text("Masukkan email akun Anda. Bila terdaftar, tautan untuk membuat kata sandi baru akan dikirim ke sana.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp)
-                    Spacer(Modifier.height(Spacing.md))
+    ModalBottomSheet(
+        onDismissRequest = { if (!loading) close() },
+        sheetState = sheetState,
+        containerColor = AppBgCard, contentColor = AppText,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = AppBorder) }
+    ) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.xxl).padding(bottom = Spacing.xl)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(mode.title, color = AppText, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = { if (!loading) close() }, enabled = !loading) {
+                    Icon(RkrIcon.Close.vector(), "Tutup", tint = AppTextMuted, modifier = Modifier.size(22.dp))
                 }
-                AppInput(
-                    value = email, onChange = { if (!loading) email = it }, placeholder = "Email",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-                )
-                if (mode != EmailMode.Reset) {
-                    Spacer(Modifier.height(Spacing.sm))
-                    PasswordField(password, { if (!loading) password = it }, if (mode == EmailMode.SignUp) "Kata sandi (minimal 8 karakter)" else "Kata sandi")
-                }
-                notice?.let {
-                    Text(it, color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
-                }
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
-                }
-                Spacer(Modifier.height(Spacing.sm))
-                when (mode) {
-                    EmailMode.SignIn -> {
-                        TextButton(onClick = { switchTo(EmailMode.Reset) }, enabled = !loading) { Text("Lupa kata sandi?", color = AppAccent, fontSize = 12.5.sp) }
-                        TextButton(onClick = { switchTo(EmailMode.SignUp) }, enabled = !loading) { Text("Belum punya akun? Daftar", color = AppAccent, fontSize = 12.5.sp) }
+            }
+            Text(mode.subtitle, color = AppTextMuted, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = Spacing.xs))
+            Spacer(Modifier.height(Spacing.xl))
+
+            AppInput(
+                value = email, onChange = { if (!loading) email = it }, placeholder = "Email Anda",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), caps = TextCaps.None,
+                shape = FieldShape,
+                leading = { Icon(RkrIcon.Mail.vector(), null, tint = AppTextMuted, modifier = Modifier.size(20.dp)) }
+            )
+            if (mode != EmailMode.Reset) {
+                Spacer(Modifier.height(Spacing.md))
+                PasswordField(password, { if (!loading) password = it }, if (mode == EmailMode.SignUp) "Kata sandi (minimal 8 karakter)" else "Kata sandi")
+            }
+
+            notice?.let {
+                Text(it, color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
+            }
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
+            }
+
+            if (mode == EmailMode.SignIn) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                    TextButton(onClick = { switchTo(EmailMode.Reset) }, enabled = !loading) {
+                        Text("Lupa kata sandi?", color = AppAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    EmailMode.SignUp -> TextButton(onClick = { switchTo(EmailMode.SignIn) }, enabled = !loading) { Text("Sudah punya akun? Masuk", color = AppAccent, fontSize = 12.5.sp) }
-                    EmailMode.Reset -> TextButton(onClick = { switchTo(EmailMode.SignIn) }, enabled = !loading) { Text("Kembali ke Masuk", color = AppAccent, fontSize = 12.5.sp) }
+                }
+            } else {
+                Spacer(Modifier.height(Spacing.sm))
+            }
+            Spacer(Modifier.height(Spacing.sm))
+
+            Button(
+                onClick = { submit() }, enabled = canSubmit,
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = AppAccent.copy(alpha = 0.3f), disabledContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    Spacer(Modifier.width(Spacing.sm))
+                }
+                Text(if (loading) "Memproses…" else mode.action, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+
+            Row(Modifier.fillMaxWidth().padding(top = Spacing.lg), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                when (mode) {
+                    EmailMode.SignIn -> SwitchModeLine("Belum punya akun? ", "Daftar", !loading) { switchTo(EmailMode.SignUp) }
+                    EmailMode.SignUp -> SwitchModeLine("Sudah punya akun? ", "Masuk", !loading) { switchTo(EmailMode.SignIn) }
+                    EmailMode.Reset -> SwitchModeLine("", "Kembali ke Masuk", !loading) { switchTo(EmailMode.SignIn) }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { submit() }, enabled = !loading && email.isNotBlank() && (mode == EmailMode.Reset || password.isNotEmpty())) {
-                Text(if (loading) "Memproses…" else mode.action, color = if (loading) AppTextDim else AppAccent, fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { masuk.clearMessages(); onClose() }, enabled = !loading) { Text("Batal", color = AppTextMuted) }
         }
+    }
+}
+
+/** Baris kecil di dasar lembar: teks biasa lalu tautan aksen untuk berpindah mode. */
+@Composable
+private fun SwitchModeLine(prefix: String, action: String, enabled: Boolean, onClick: () -> Unit) {
+    if (prefix.isNotEmpty()) Text(prefix, color = AppTextMuted, fontSize = 14.sp)
+    Text(
+        action, color = if (enabled) AppAccent else AppTextDim, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clickable(enabled = enabled, onClick = onClick).padding(vertical = Spacing.sm)
     )
 }
 

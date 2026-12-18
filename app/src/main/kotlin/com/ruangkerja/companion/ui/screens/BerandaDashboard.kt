@@ -101,7 +101,7 @@ internal data class MateriTerbaruRow(val material: Material, val chapterName: St
 @Composable
 private fun GreetingHeader(greeting: String) {
     Column(Modifier.fillMaxWidth()) {
-        Text(greeting, color = AppTextMuted, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+        Text(greeting, color = AppTextMuted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         Text(
             "Ini ringkasan aktivitasmu hari ini.", color = AppText, fontSize = 19.sp, fontWeight = FontWeight.Bold,
             letterSpacing = (-0.3).sp, modifier = Modifier.padding(top = 1.dp)
@@ -169,10 +169,10 @@ private fun ProgresRingRow(done: Int, active: Int, ratio: Float) {
         ) {
             CompletionRing(ratio, size = 64.dp, stroke = 6.dp, fontSize = 14.sp)
             Column {
-                Text("Selesai", color = AppTextDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Selesai", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text("$done Tugas", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Black)
                 Spacer(Modifier.height(4.dp))
-                Text("Aktif", color = AppTextDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Aktif", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text("$active Tugas", color = AppAccent, fontSize = 13.sp, fontWeight = FontWeight.Black)
             }
         }
@@ -227,7 +227,7 @@ private fun AksesCepatItem(icon: ImageVector, label: String, modifier: Modifier 
     ) {
         Icon(icon, null, tint = if (enabled) AppAccent else AppTextDim, modifier = Modifier.size(18.dp))
         Spacer(Modifier.height(4.dp))
-        Text(label, color = if (enabled) AppText else AppTextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (enabled) AppText else AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -254,12 +254,12 @@ private fun LanjutkanCard(chapter: Chapter, workspace: Workspace, tasks: List<Ta
         // Akses Cepat), jarak antar teks dirapatkan, judul 16→14sp, bar progres 6→4dp. Isi/logic
         // NOL diubah. [CATATAN JUJUR] ukuran tebakan proporsional, belum diukur di device.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("LANJUTKAN", color = AppAccent, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+            Text("LANJUTKAN", color = AppAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
             Icon(RkrIcon.ChevronRight.vector(), null, tint = AppAccent, modifier = Modifier.size(16.dp))
         }
         Spacer(Modifier.height(2.dp))
         Text(chapter.name, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        Text(workspace.name, color = AppTextMuted, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
+        Text(workspace.name, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
         if (wsTotal > 0) {
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(
@@ -267,7 +267,7 @@ private fun LanjutkanCard(chapter: Chapter, workspace: Workspace, tasks: List<Ta
                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
                 color = AppAccent, trackColor = AppBg
             )
-            Text("$wsDone/$wsTotal tugas selesai di ruang kerja ini", color = AppTextDim, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+            Text("$wsDone/$wsTotal tugas selesai di ruang kerja ini", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
         }
     }
 }
@@ -301,7 +301,7 @@ private fun MateriTerbaruRowItem(row: MateriTerbaruRow, onClick: () -> Unit) {
         Icon(RkrIcon.ContentMateri.vector(), null, tint = AppAccent, modifier = Modifier.size(18.dp))
         Column(Modifier.weight(1f)) {
             Text(row.material.title.ifBlank { "(Tanpa Judul Materi)" }, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text("${row.chapterName} · ${row.workspaceName}", color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+            Text("${row.chapterName} · ${row.workspaceName}", color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
         }
         Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
     }
@@ -356,7 +356,7 @@ private fun JadwalTimelineRow(entry: ScheduleEntry, isLast: Boolean, onClick: ()
                         if (entry.endTime.isNotBlank()) append(" – ${entry.endTime}")
                         if (entry.location.isNotBlank()) { if (isNotEmpty()) append(" · "); append(entry.location) }
                     }
-                    if (sub.isNotBlank()) Text(sub, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+                    if (sub.isNotBlank()) Text(sub, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
                 }
                 Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
             }
