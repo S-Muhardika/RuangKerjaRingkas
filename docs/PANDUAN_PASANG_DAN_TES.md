@@ -4,7 +4,20 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.135 — Perbaikan UI Fase 2b: detail bab (BELUM DIKONFIRMASI BUILD)
+## v2.2.136 — Perbaikan UI Fase 2c: Mind Map (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
+Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Titik rawan kompilasi: hampir tidak ada (nilai literal; `Radius.*` sudah terimpor lewat `ui.theme.*`).
+Tes di HP (mode terang DAN gelap; sebaiknya pakai bab yang punya mind map besar, kirim screenshot bila ada yang janggal):
+1. Tab Mind Map dengan peta yang sudah ada: tulisan node, label hubungan kecil di garis, nomor langkah, dan angka node tersembunyi kini minimal 12sp. Peta terlihat lebih besar; tekan "Sesuaikan ke layar" dan cek tidak ada node saling menimpa atau label hubungan yang menimpa node.
+2. Bilah zoom di kanan bawah: tiga tombol lebih lebar (40dp), tidak menutupi kartu Kategori di kiri bawah pada layar sempit, ketuk "+" dan "-" lebih mudah.
+3. Kartu Kategori (legenda) dibuka: teks 12sp, baris kategori bisa diketuk.
+4. Layar kosong (belum ada mind map): tiga tombol (Susun Otomatis, Tempel Outline, Buat dengan AI) bersudut 8dp, keterangan kecil di bawahnya 12sp tidak terpotong; tautan "Atau susun manual dari kosong".
+5. Lembar detail node: jalur induk, kategori, catatan, daftar sub-node, hubungan silang terbaca.
+6. Mode Edit: ketuk node, lembar edit (Sub-node, Hubungkan, Naik, Turun) tombolnya muat satu baris; pilihan hubungan dan kategori; hapus hubungan silang (ikon sampah 40dp) tidak menekan baris lain.
+7. Lembar "Hubungkan" dan "Tempel Outline": daftar node tujuan dan kolom outline terbaca.
+Belum termasuk: Pengaturan, Jadwal/Tugas/Draf, dan layar lain menyusul.
+
+## v2.2.135 — Perbaikan UI Fase 2b: detail bab
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
 Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Titik rawan kompilasi: hampir tidak ada (hanya nilai literal, `Radius.*` yang sudah terimpor lewat `ui.theme.*`).
 Tes di HP (mode terang DAN gelap; kirim screenshot bila ada yang janggal):

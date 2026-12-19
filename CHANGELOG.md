@@ -23,7 +23,15 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.135] - 2026-12-18 (BELUM DIKONFIRMASI BUILD)
+## [2.2.136] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Mind Map (Fase 2 perbaikan UI, langkah ketiga): semua teks di bawah 12sp naik ke 12sp, termasuk label di kanvas (label hubungan, nomor langkah, jumlah node tersembunyi), dan ukuran setengah dibulatkan (12,5 ke 13; 13,5 ke 14; 15,5 ke 16). Akibatnya peta tampil sedikit lebih besar pada zoom yang sama; ukuran kotak node menyesuaikan isi secara otomatis.
+- Sudut tombol, kolom isian, dan chip di layar Mind Map dan lembar edit node mengikuti token `Radius` (8dp, dulu 10 dan 12dp).
+- Tombol zoom (perkecil, perbesar, sesuaikan) 40dp (dulu 32dp) dan tombol hapus hubungan silang 40dp (dulu 32dp). Bilah zoom dirapatkan sehingga lebarnya hampir sama dengan sebelumnya.
+### Dokumen
+- K-59 (Fase 2c) dan `docs/audit/ui-17des2026.md` (kemajuan).
+
+## [2.2.135] - 2026-12-18
 ### Diubah
 - Detail bab (Fase 2 perbaikan UI, langkah kedua): tab Materi, Diskusi, Ringkasan, Flashcard, editor Materi, daftar blok, bilah alat format, editor tabel, dan penyaji markdown memakai lantai 12sp (11 dan 10,5sp kini 12sp) dan ukuran setengah dibulatkan (12,5 ke 13; 14,5 ke 14).
 - Sudut mengikuti token `Radius` (kartu galat, kartu materi, blok kode, tabel, dan gambar 8dp; tombol dan kotak kirim Diskusi 8dp, dulu 12dp). Gelembung percakapan dan penanda kutipan tidak berubah.

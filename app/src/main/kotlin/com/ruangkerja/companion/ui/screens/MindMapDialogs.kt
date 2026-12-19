@@ -43,38 +43,38 @@ internal fun NodeDetailSheet(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             if (path.size > 1) {
-                Text(path.dropLast(1).joinToString(" › ") { it.label }, color = AppTextDim, fontSize = 11.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(path.dropLast(1).joinToString(" › ") { it.label }, color = AppTextDim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Text(node.label, color = AppText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (node.category.isNotBlank()) {
                     val c = categoryColor(node.category)
                     Row(
-                        Modifier.clip(RoundedCornerShape(8.dp)).background(c.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 4.dp),
+                        Modifier.clip(RoundedCornerShape(Radius.control)).background(c.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(c))
-                        Text(node.category, color = c, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+                        Text(node.category, color = c, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                 }
                 if (node.ordered) InfoChip("Langkah berurutan")
             }
             if (node.relation.isNotBlank()) {
-                Text("Hubungan ke induk: ${node.relation}", color = AppTextMuted, fontSize = 12.5.sp)
+                Text("Hubungan ke induk: ${node.relation}", color = AppTextMuted, fontSize = 13.sp)
             }
             if (node.note.isNotBlank()) {
                 // [FIX, 12 Nov — Tahap 1 arsitektur, audit "markdown mentah kelihatan"] note
                 // bisa hasil "Buat dengan AI"/"Lengkapi dengan AI" — MarkdownInlineText render
                 // bold/italic/strikethrough/kode-nya, bukan tampil mentah.
-                MarkdownInlineText(node.note, color = AppText, fontSize = 13.5.sp, lineHeight = 20.sp)
+                MarkdownInlineText(node.note, color = AppText, fontSize = 14.sp, lineHeight = 20.sp)
             }
             if (node.children.isNotEmpty()) {
                 EyebrowLabel("Sub-node (${node.children.size})")
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     node.children.take(12).forEachIndexed { i, c ->
-                        Text((if (node.ordered) "${i + 1}. " else "• ") + c.label, color = AppTextMuted, fontSize = 12.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text((if (node.ordered) "${i + 1}. " else "• ") + c.label, color = AppTextMuted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    if (node.children.size > 12) Text("+ ${node.children.size - 12} lainnya", color = AppTextDim, fontSize = 11.5.sp)
+                    if (node.children.size > 12) Text("+ ${node.children.size - 12} lainnya", color = AppTextDim, fontSize = 12.sp)
                 }
             }
             if (nodeLinks.isNotEmpty()) {
@@ -83,7 +83,7 @@ internal fun NodeDetailSheet(
                     nodeLinks.forEach { l ->
                         val outgoing = l.from == node.id
                         val other = labelOf[if (outgoing) l.to else l.from] ?: "?"
-                        Text(linkText(outgoing, l.relation, other), color = AppTextMuted, fontSize = 12.5.sp)
+                        Text(linkText(outgoing, l.relation, other), color = AppTextMuted, fontSize = 13.sp)
                     }
                 }
             }
@@ -107,8 +107,8 @@ internal fun linkText(outgoing: Boolean, relation: String, other: String): Strin
 @Composable
 internal fun InfoChip(text: String) {
     Text(
-        text, color = AppTextMuted, fontSize = 11.5.sp,
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(AppBgMuted).padding(horizontal = 8.dp, vertical = 4.dp)
+        text, color = AppTextMuted, fontSize = 12.sp,
+        modifier = Modifier.clip(RoundedCornerShape(Radius.control)).background(AppBgMuted).padding(horizontal = 8.dp, vertical = 4.dp)
     )
 }
 
@@ -151,24 +151,24 @@ internal fun NodeEditSheet(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             EyebrowLabel(if (isRoot) "Ubah judul utama" else "Ubah node")
-            if (path.size > 1) Text(path.dropLast(1).joinToString(" › ") { it.label }, color = AppTextDim, fontSize = 11.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (path.size > 1) Text(path.dropLast(1).joinToString(" › ") { it.label }, color = AppTextDim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             // Struktur di ATAS (tambah sub-node, hubungkan, geser) supaya mudah ditemukan — sub-node bisa punya sub-node lagi.
             EyebrowLabel("Struktur")
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                OutlinedButton(onClick = onAddChild, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
-                    Icon(RkrIcon.Add.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)); Text("Sub-node", fontSize = 12.5.sp)
+                OutlinedButton(onClick = onAddChild, shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
+                    Icon(RkrIcon.Add.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)); Text("Sub-node", fontSize = 13.sp)
                 }
-                OutlinedButton(onClick = onLink, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
-                    Icon(RkrIcon.Link.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)); Text("Hubungkan", fontSize = 12.5.sp)
+                OutlinedButton(onClick = onLink, shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
+                    Icon(RkrIcon.Link.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)); Text("Hubungkan", fontSize = 13.sp)
                 }
             }
             if (!isRoot) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    OutlinedButton(onClick = { onMove(-1) }, enabled = canUp, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
-                        Icon(RkrIcon.ChevronUp.vector(), null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Naik", fontSize = 12.5.sp)
+                    OutlinedButton(onClick = { onMove(-1) }, enabled = canUp, shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
+                        Icon(RkrIcon.ChevronUp.vector(), null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Naik", fontSize = 13.sp)
                     }
-                    OutlinedButton(onClick = { onMove(1) }, enabled = canDown, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
-                        Icon(RkrIcon.ChevronDown.vector(), null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Turun", fontSize = 12.5.sp)
+                    OutlinedButton(onClick = { onMove(1) }, enabled = canDown, shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
+                        Icon(RkrIcon.ChevronDown.vector(), null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Turun", fontSize = 13.sp)
                     }
                 }
             }
@@ -187,8 +187,8 @@ internal fun NodeEditSheet(
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MindMapCategories.RELATIONS.forEach { r ->
                             Text(
-                                r, color = if (relation == r) AppAccent else AppTextMuted, fontSize = 11.5.sp,
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                                r, color = if (relation == r) AppAccent else AppTextMuted, fontSize = 12.sp,
+                                modifier = Modifier.clip(RoundedCornerShape(Radius.control))
                                     .background(if (relation == r) AppAccent.copy(alpha = 0.14f) else AppBgMuted)
                                     .clickable { relation = if (relation == r) "" else r }
                                     .padding(horizontal = 9.dp, vertical = 5.dp)
@@ -201,7 +201,7 @@ internal fun NodeEditSheet(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("Sub-node adalah langkah berurutan", color = if (canOrder) AppText else AppTextDim, fontSize = 13.sp)
-                    Text(if (canOrder) "Ditampilkan bernomor (prosedur, tahapan, siklus)" else "Perlu minimal 2 sub-node", color = AppTextDim, fontSize = 11.sp)
+                    Text(if (canOrder) "Ditampilkan bernomor (prosedur, tahapan, siklus)" else "Perlu minimal 2 sub-node", color = AppTextDim, fontSize = 12.sp)
                 }
                 Switch(checked = ordered && canOrder, onCheckedChange = { ordered = it }, enabled = canOrder)
             }
@@ -226,8 +226,8 @@ internal fun NodeEditSheet(
                     val outgoing = l.from == node.id
                     val other = labelOf[if (outgoing) l.to else l.from] ?: "?"
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(linkText(outgoing, l.relation, other), color = AppTextMuted, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { onDeleteLink(l.from, l.to) }, modifier = Modifier.size(32.dp)) {
+                        Text(linkText(outgoing, l.relation, other), color = AppTextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { onDeleteLink(l.from, l.to) }, modifier = Modifier.size(40.dp)) {
                             Icon(RkrIcon.Close.vector(), "Hapus hubungan", tint = AppTextDim, modifier = Modifier.size(16.dp))
                         }
                     }
@@ -241,7 +241,7 @@ internal fun NodeEditSheet(
                     val extra = MindMapOps.count(node) - 1
                     Text(
                         "Hapus \"${node.label}\"" + (if (extra > 0) " beserta $extra sub-node-nya?" else "?"),
-                        color = AppDanger, fontSize = 12.5.sp, lineHeight = 18.sp
+                        color = AppDanger, fontSize = 13.sp, lineHeight = 18.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         GhostBtn("Batal", { confirmDelete = false }, Modifier.weight(1f))
@@ -260,8 +260,8 @@ internal fun CategoryPicker(selected: String, onSelect: (String) -> Unit) {
     var custom by remember { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(AppBgMuted)
-                .border(1.dp, AppBorder, RoundedCornerShape(10.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(AppBgMuted)
+                .border(1.dp, AppBorder, RoundedCornerShape(Radius.card))
                 .clickable { open = !open }.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -277,15 +277,15 @@ internal fun CategoryPicker(selected: String, onSelect: (String) -> Unit) {
                             val isSel = cat.equals(selected, ignoreCase = true)
                             val c = categoryColor(cat)
                             Row(
-                                Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                                Modifier.weight(1f).clip(RoundedCornerShape(Radius.control))
                                     .background(if (isSel) c.copy(alpha = 0.15f) else AppBgMuted)
-                                    .border(1.dp, if (isSel) c else AppBorder, RoundedCornerShape(10.dp))
+                                    .border(1.dp, if (isSel) c else AppBorder, RoundedCornerShape(Radius.control))
                                     .clickable { onSelect(cat); open = false }
                                     .padding(horizontal = 8.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 Box(Modifier.size(7.dp).clip(CircleShape).background(c))
-                                Text(cat.ifBlank { "Tanpa" }, color = if (isSel) AppText else AppTextMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(cat.ifBlank { "Tanpa" }, color = if (isSel) AppText else AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -341,10 +341,10 @@ internal fun LinkDialog(data: MindMapData, from: MindMapNode, onConfirm: (String
                     items(candidates, key = { it.id }) { n ->
                         val where = remember(n.id) { MindMapOps.pathTo(data.root, n.id).dropLast(1).joinToString(" › ") { it.label } }
                         Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { target = n }.padding(horizontal = 8.dp, vertical = 7.dp)
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.control)).clickable { target = n }.padding(horizontal = 8.dp, vertical = 7.dp)
                         ) {
                             Text(n.label, color = AppText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (where.isNotBlank()) Text(where, color = AppTextDim, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (where.isNotBlank()) Text(where, color = AppTextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -356,8 +356,8 @@ internal fun LinkDialog(data: MindMapData, from: MindMapNode, onConfirm: (String
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MindMapCategories.RELATIONS.forEach { r ->
                         Text(
-                            r, color = if (relation == r) AppAccent else AppTextMuted, fontSize = 11.5.sp,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                            r, color = if (relation == r) AppAccent else AppTextMuted, fontSize = 12.sp,
+                            modifier = Modifier.clip(RoundedCornerShape(Radius.control))
                                 .background(if (relation == r) AppAccent.copy(alpha = 0.14f) else AppBgMuted)
                                 .clickable { relation = if (relation == r) "" else r }
                                 .padding(horizontal = 9.dp, vertical = 5.dp)
@@ -380,7 +380,7 @@ internal fun MindMapOutlineDialog(onConfirm: (String) -> Unit, onDismiss: () -> 
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Text(
                 "Contoh format (kedalaman bebas, ikuti indentasi):\nKomputer\n  Hardware\n    CPU\n    RAM\n  Software\n    Sistem Operasi\n    Aplikasi",
-                color = AppTextDim, fontSize = 11.sp
+                color = AppTextDim, fontSize = 12.sp
             )
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
@@ -388,7 +388,7 @@ internal fun MindMapOutlineDialog(onConfirm: (String) -> Unit, onDismiss: () -> 
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                 minLines = 6, maxLines = 12,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Radius.control),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder,
                     focusedContainerColor = AppBgCard, unfocusedContainerColor = AppBgCard

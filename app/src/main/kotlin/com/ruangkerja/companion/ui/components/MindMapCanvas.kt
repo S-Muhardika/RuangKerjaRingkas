@@ -301,7 +301,7 @@ private fun MindMapNodeView(
         ) {
             if (stepNo > 0) StepBadge(stepNo, color) else Box(Modifier.size(8.dp).clip(CircleShape).background(color))
             Text(
-                node.label, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp,
+                node.label, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
                 maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp)
             )
             if (hasKids) CollapseToggle(hidden, color, onToggle)
@@ -328,7 +328,7 @@ private fun MindMapNodeView(
 @Composable
 private fun StepBadge(no: Int, color: Color) {
     Box(Modifier.size(18.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-        Text("$no", color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text("$no", color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -341,7 +341,7 @@ private fun CollapseToggle(hidden: Int, color: Color, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Icon(if (hidden > 0) RkrIcon.ChevronRight.vector() else RkrIcon.ChevronDown.vector(), null, tint = color, modifier = Modifier.size(14.dp))
-        if (hidden > 0) Text("$hidden", color = color, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+        if (hidden > 0) Text("$hidden", color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -349,7 +349,7 @@ private fun CollapseToggle(hidden: Int, color: Color, onToggle: () -> Unit) {
 @Composable
 private fun MindMapEdgeLabel(text: String, color: Color = AppTextMuted) {
     Text(
-        text, color = color, fontSize = 9.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        text, color = color, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.background(AppBg.copy(alpha = 0.92f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
     )
 }
@@ -358,14 +358,14 @@ private fun MindMapEdgeLabel(text: String, color: Color = AppTextMuted) {
 @Composable
 fun MindMapZoomBar(zoomPercent: Int, onZoomOut: () -> Unit, onZoomIn: () -> Unit, onFit: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(RoundedCornerShape(Radius.card)).background(AppBgCard).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+        modifier.clip(RoundedCornerShape(Radius.card)).background(AppBgCard).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        IconButton(onClick = onZoomOut, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Minus.vector(), "Perkecil", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onZoomOut, modifier = Modifier.size(40.dp)) { Icon(RkrIcon.Minus.vector(), "Perkecil", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
         Text("$zoomPercent%", color = AppText, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.widthIn(min = 36.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        IconButton(onClick = onZoomIn, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Add.vector(), "Perbesar", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onZoomIn, modifier = Modifier.size(40.dp)) { Icon(RkrIcon.Add.vector(), "Perbesar", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
         Box(Modifier.width(1.dp).height(20.dp).background(AppBorder))
-        IconButton(onClick = onFit, modifier = Modifier.size(32.dp)) { Icon(RkrIcon.Fullscreen.vector(), "Sesuaikan ke layar", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onFit, modifier = Modifier.size(40.dp)) { Icon(RkrIcon.Fullscreen.vector(), "Sesuaikan ke layar", tint = AppTextMuted, modifier = Modifier.size(16.dp)) }
     }
 }
 
@@ -411,7 +411,7 @@ fun MindMapLegend(categories: List<String>, selected: String?, onSelect: (String
                     val active = selected != null && selected.equals(cat, ignoreCase = true)
                     val c = categoryColor(cat)
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.control))
                             .background(if (active) c.copy(alpha = 0.16f) else Color.Transparent)
                             .clickable { onSelect(if (active) null else cat) }
                             .padding(horizontal = 6.dp, vertical = 5.dp),

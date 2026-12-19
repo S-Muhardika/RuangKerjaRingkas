@@ -86,7 +86,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
         ) {
             RkrIllustrationImage(RkrIllustration.EmptyMindMap)
             Spacer(Modifier.height(Spacing.md))
-            Text("Belum ada mind map untuk bab ini", color = AppText, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text("Belum ada mind map untuk bab ini", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text("Mind map ini menunjukkan struktur pengetahuan materi (konsep, bagian-bagiannya, dan hubungan antar-konsep), bukan alur pengerjaan.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Spacing.md))
             mmState.error?.let {
@@ -99,50 +99,50 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             OutlinedButton(
                 onClick = { mindMapUi.generateFromSummary(ch) },
                 enabled = ch.summary != null,
-                shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder),
+                shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText),
                 modifier = Modifier.fillMaxWidth(0.85f)
             ) {
                 Icon(RkrIcon.ContentMindMap.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(8.dp))
                 Text("Susun Otomatis dari Ringkasan", fontSize = 13.sp)
             }
-            Text("Algoritma, tanpa AI — hierarki heading/bullet ringkasan dipertahankan sedalam teksnya", color = AppTextDim, fontSize = 10.5.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
+            Text("Algoritma, tanpa AI — hierarki heading/bullet ringkasan dipertahankan sedalam teksnya", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
 
             // Jalur 2: algoritma dari outline yang diketik sendiri
             OutlinedButton(
                 onClick = { outlineDialog = true },
-                shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder),
+                shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText),
                 modifier = Modifier.fillMaxWidth(0.85f)
             ) {
                 Icon(RkrIcon.ListBullet.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(8.dp))
                 Text("Tempel/Ketik Outline Sendiri", fontSize = 13.sp)
             }
-            Text("Algoritma, tanpa AI — cocok untuk struktur dari buku panduan", color = AppTextDim, fontSize = 10.5.sp, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
+            Text("Algoritma, tanpa AI — cocok untuk struktur dari buku panduan", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
 
             // Jalur 3: AI (butuh internet)
             OutlinedButton(
                 onClick = { mindMapUi.generate(ch) },
                 enabled = !loading && ch.summary != null,
-                shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder),
+                shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTextMuted),
                 modifier = Modifier.fillMaxWidth(0.85f)
             ) {
                 if (loading) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = AppAccent); Spacer(Modifier.width(8.dp)); Text("Membuat mind map…", fontSize = 13.sp) }
                 else { Icon(RkrIcon.Sparkles.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(8.dp)); Text("Buat dengan AI", fontSize = 13.sp) }
             }
-            Text("Butuh internet — AI menyusun struktur adaptif, kategori, urutan, dan hubungan antar-konsep", color = AppTextDim, fontSize = 10.5.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
+            Text("Butuh internet — AI menyusun struktur adaptif, kategori, urutan, dan hubungan antar-konsep", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
 
             if (ch.summary == null) {
                 Spacer(Modifier.height(2.dp))
-                Text("Tips: buat ringkasan terlebih dahulu di tab Ringkasan supaya opsi otomatis & AI dapat digunakan.", color = AppTextDim, fontSize = 11.sp, textAlign = TextAlign.Center)
+                Text("Tips: buat ringkasan terlebih dahulu di tab Ringkasan supaya opsi otomatis & AI dapat digunakan.", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(Spacing.sm))
             }
 
             // Jalur 4: manual sepenuhnya
             TextButton(onClick = { mindMapUi.startManual(ch); editMode = true }) {
                 Icon(RkrIcon.Edit.vector(), null, Modifier.size(13.dp), tint = AppTextDim); Spacer(Modifier.width(6.dp))
-                Text("Atau susun manual dari kosong", color = AppTextDim, fontSize = 12.5.sp)
+                Text("Atau susun manual dari kosong", color = AppTextDim, fontSize = 13.sp)
             }
         }
         return
@@ -174,7 +174,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             ) {
                 Column {
                     EyebrowLabel("Mind Map")
-                    Text("$nodeCount node" + if (data.links.isNotEmpty()) " · ${data.links.size} hubungan silang" else "", color = AppTextDim, fontSize = 10.5.sp)
+                    Text("$nodeCount node" + if (data.links.isNotEmpty()) " · ${data.links.size} hubungan silang" else "", color = AppTextDim, fontSize = 12.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = { editMode = !editMode }) {
@@ -188,9 +188,9 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 Modifier.fillMaxWidth().padding(horizontal = Spacing.md).padding(bottom = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = { collapsed = MindMapOps.collapseAll(displayRoot) }) { Text("Ciutkan semua", color = AppTextDim, fontSize = 11.5.sp) }
-                TextButton(onClick = { collapsed = emptySet() }) { Text("Buka semua", color = AppTextDim, fontSize = 11.5.sp) }
-                if (editMode) Text("Ketuk node untuk mengubah", color = AppAccent, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp))
+                TextButton(onClick = { collapsed = MindMapOps.collapseAll(displayRoot) }) { Text("Ciutkan semua", color = AppTextDim, fontSize = 12.sp) }
+                TextButton(onClick = { collapsed = emptySet() }) { Text("Buka semua", color = AppTextDim, fontSize = 12.sp) }
+                if (editMode) Text("Ketuk node untuk mengubah", color = AppAccent, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
             }
             if (focusNode != null) {
                 // Navigasi antar-level: ketuk salah satu tingkat di jalur untuk naik ke sana; "Seluruh peta" = kembali ke root.
@@ -200,25 +200,25 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        "Seluruh peta", color = AppAccent, fontSize = 11.5.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(AppAccent.copy(alpha = 0.12f))
+                        "Seluruh peta", color = AppAccent, fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clip(RoundedCornerShape(Radius.control)).background(AppAccent.copy(alpha = 0.12f))
                             .clickable { focusId = null }.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                     trail.forEachIndexed { i, step ->
                         Text("›", color = AppTextDim, fontSize = 12.sp)
                         if (i == trail.size - 1) {
-                            Text(step.label, color = AppText, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp))
+                            Text(step.label, color = AppText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp))
                         } else {
                             Text(
-                                step.label, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.widthIn(max = 120.dp).clip(RoundedCornerShape(8.dp)).clickable { focusId = step.id }.padding(horizontal = 6.dp, vertical = 4.dp)
+                                step.label, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 120.dp).clip(RoundedCornerShape(Radius.control)).clickable { focusId = step.id }.padding(horizontal = 6.dp, vertical = 4.dp)
                             )
                         }
                     }
                 }
             }
             mmState.error?.let {
-                Text(it, color = AppDanger, fontSize = 11.5.sp, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = Spacing.lg, vertical = 4.dp))
+                Text(it, color = AppDanger, fontSize = 12.sp, lineHeight = 15.sp, modifier = Modifier.padding(horizontal = Spacing.lg, vertical = 4.dp))
             }
         }
 
@@ -248,7 +248,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             OutlinedButton(
                 onClick = { addParentId = displayRoot.id },
                 modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.md),
-                shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AppBorder),
+                shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTextMuted, containerColor = AppBgCard)
             ) {
                 Icon(RkrIcon.Add.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(7.dp)); Text("Tambah Cabang", fontSize = 13.sp)
