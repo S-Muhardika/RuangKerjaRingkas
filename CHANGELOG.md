@@ -23,6 +23,12 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
+## [2.2.138] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Pengaturan > Tampilan: baris "Warna Aksen" kini berpola sama dengan baris "Konfigurasi API": satu baris berisi judul, keterangan, bulatan warna yang sedang dipakai, dan panah; ketuk barisnya untuk membuka pilihan warna (tiga per baris, label 12sp). Ini menggantikan baris yang bisa digeser ke samping pada v2.2.137.
+### Dokumen
+- K-61 (pengganti butir b K-60 untuk warna aksen).
+
 ## [2.2.137] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
 ### Diubah
 - Pengaturan, Jadwal, Tugas, dan Draf (Fase 2 perbaikan UI, langkah keempat dan kelima digabung): teks di bawah 12sp naik ke 12sp dan ukuran setengah dibulatkan (12,5 ke 13; 13,5 dan 14,5 ke 14) pada layar Pengaturan (umum, AI, data), Jadwal (kalender dan daftar), lembar Tugas Baru, baris tugas, dan editor Draf.

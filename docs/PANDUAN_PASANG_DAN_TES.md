@@ -4,7 +4,14 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.137 — Perbaikan UI Fase 2d+2e: Pengaturan, Jadwal, Tugas, Draf (BELUM DIKONFIRMASI BUILD)
+## v2.2.138 — Warna Aksen jadi baris yang bisa dibuka (BELUM DIKONFIRMASI BUILD)
+Hanya `SettingsScreen.kt` yang berubah kodenya; v2.2.137 harus sudah terpasang (zip ini menimpa berkas yang sama, aman dipasang di atasnya). Perintah: `./gradlew assembleDebug`. Titik rawan kompilasi: `remember` di dalam isi grup Pengaturan (sudah ada pola yang sama di baris Bahasa), `RkrIcon.ChevronUp`.
+Tes di HP:
+1. Pengaturan > Tampilan: baris "Warna Aksen" tertutup menampilkan bulatan warna aktif dan panah ke bawah. Ketuk barisnya: enam warna muncul dua baris tiga-tiga dengan label 12sp (Terracotta tidak terpotong). Pilih satu: warna aplikasi berubah dan tanda centang pindah. Ketuk lagi: menutup.
+2. Mode terang dan gelap: bulatan di baris tertutup ikut berganti warna.
+Tes v2.2.137 di bawah tetap berlaku, kecuali butir 1 (digantikan di atas).
+
+## v2.2.137 — Perbaikan UI Fase 2d+2e: Pengaturan, Jadwal, Tugas, Draf
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
 Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Titik rawan kompilasi: `AiProvider.CUSTOM` di `SettingsAiGroups.kt` (impor `network.AiProvider` sudah ada); selebihnya nilai literal.
 Tes di HP (mode terang DAN gelap; kirim screenshot bila ada yang janggal):

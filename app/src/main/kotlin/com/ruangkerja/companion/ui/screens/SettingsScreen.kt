@@ -120,20 +120,39 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
             )
         }
         SettingsDivider()
+        var accentOpen by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxWidth().padding(vertical = Spacing.md)) {
-            Text("Warna Aksen", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-            Text("Pilih warna utama antarmuka", color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.md))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                AccentChoice.entries.forEach { choice ->
-                    val isSelected = accent == choice
-                    val circleColor = if (darkActive) choice.dark else choice.light
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.clickable { tampilan.onSetAccent(choice) }) {
-                        Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(circleColor)
-                                .border(width = if (isSelected) 2.5.dp else 0.dp, color = if (isSelected) AppText.copy(alpha = 0.5f) else Color.Transparent, shape = CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) { if (isSelected) Icon(RkrIcon.Check.vector(), null, tint = Color.White, modifier = Modifier.size(15.dp)) }
-                        Text(choice.label, color = AppTextMuted, fontSize = 12.sp)
+            Row(
+                Modifier.fillMaxWidth().clickable { accentOpen = !accentOpen },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Warna Aksen", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                    Text("Pilih warna utama antarmuka", color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
+                }
+                Box(Modifier.size(24.dp).clip(CircleShape).background(if (darkActive) accent.dark else accent.light))
+                Icon(if (accentOpen) RkrIcon.ChevronUp.vector() else RkrIcon.ChevronDown.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
+            }
+            if (accentOpen) {
+                Spacer(Modifier.height(Spacing.md))
+                AccentChoice.entries.chunked(3).forEachIndexed { rowIndex, rowChoices ->
+                    if (rowIndex > 0) Spacer(Modifier.height(Spacing.md))
+                    Row(Modifier.fillMaxWidth()) {
+                        rowChoices.forEach { choice ->
+                            val isSelected = accent == choice
+                            val circleColor = if (darkActive) choice.dark else choice.light
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.weight(1f).clickable { tampilan.onSetAccent(choice) }
+                            ) {
+                                Box(
+                                    Modifier.size(36.dp).clip(CircleShape).background(circleColor)
+                                        .border(width = if (isSelected) 2.5.dp else 0.dp, color = if (isSelected) AppText.copy(alpha = 0.5f) else Color.Transparent, shape = CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) { if (isSelected) Icon(RkrIcon.Check.vector(), null, tint = Color.White, modifier = Modifier.size(15.dp)) }
+                                Text(choice.label, color = AppTextMuted, fontSize = 12.sp)
+                            }
+                        }
                     }
                 }
             }
