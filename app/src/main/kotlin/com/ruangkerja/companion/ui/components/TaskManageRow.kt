@@ -80,7 +80,7 @@ fun TaskManageRow(
                         if (task.deadline.isNotBlank()) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Icon(RkrIcon.Clock.vector(), null, tint = AppTextDim, modifier = Modifier.size(11.dp))
-                                Text(DateUtils.formatDeadlineDisplay(task.deadline), color = AppTextDim, fontSize = 11.sp)
+                                Text(DateUtils.formatDeadlineDisplay(task.deadline), color = AppTextDim, fontSize = 12.sp)
                             }
                         }
                         if (task.googleCalendarEventId != null) Icon(RkrIcon.Calendar.vector(), "Tersinkron ke Google Calendar", tint = AppAccent, modifier = Modifier.size(13.dp))

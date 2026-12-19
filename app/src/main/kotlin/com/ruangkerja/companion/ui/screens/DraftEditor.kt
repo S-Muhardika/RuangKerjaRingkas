@@ -416,7 +416,7 @@ fun DraftEditorOverlay(
                     if (wordCount > 0) append("$wordCount kata")
                     if (initial != null) { if (wordCount > 0) append("  •  "); append("Diubah ${DateUtils.relativeTime(initial.updatedAt)}") }
                 },
-                color = AppTextDim, fontSize = 10.5.sp,
+                color = AppTextDim, fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.End).padding(horizontal = Spacing.xl, vertical = Spacing.sm)
             )
 

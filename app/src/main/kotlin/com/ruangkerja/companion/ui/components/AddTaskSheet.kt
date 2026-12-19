@@ -160,7 +160,7 @@ fun AddTaskSheet(
         ) {
             item {
                 Box(Modifier.fillMaxWidth()) {
-                    IconButton(onClick = { closeAddSheet() }, modifier = Modifier.size(24.dp).align(Alignment.CenterStart)) {
+                    IconButton(onClick = { closeAddSheet() }, modifier = Modifier.size(48.dp).align(Alignment.CenterStart)) {
                         Icon(RkrIcon.Close.vector(), "Tutup", tint = AppTextMuted, modifier = Modifier.size(19.dp))
                     }
                 }
@@ -182,7 +182,7 @@ fun AddTaskSheet(
                 AddTaskFieldRow(RkrIcon.ContentMateri.vector(), "Deskripsi (Opsional)") {
                     Column {
                         AppInput(desc, { if (it.length <= 500) desc = it }, "Tambahkan detail tugas di sini...", singleLine = false, minLines = 2)
-                        Text("${desc.length}/500", color = AppTextDim, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End).padding(top = 3.dp))
+                        Text("${desc.length}/500", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End).padding(top = 3.dp))
                     }
                 }
             }
@@ -195,7 +195,7 @@ fun AddTaskSheet(
                             color = if (deadline.isBlank()) AppTextDim else AppText, fontSize = 13.sp, modifier = Modifier.weight(1f)
                         )
                         if (deadline.isNotBlank()) {
-                            IconButton(onClick = { deadline = ""; syncCalendar = false; googleCalToken = null; reminderOn = false }, modifier = Modifier.size(18.dp)) {
+                            IconButton(onClick = { deadline = ""; syncCalendar = false; googleCalToken = null; reminderOn = false }, modifier = Modifier.size(40.dp)) {
                                 Icon(RkrIcon.Close.vector(), "Hapus tanggal", tint = AppTextDim, modifier = Modifier.size(14.dp))
                             }
                         } else {
@@ -262,7 +262,7 @@ fun AddTaskSheet(
                             AddTaskReminderPresets.forEach { (m, l) ->
                                 FilterChip(
                                     selected = reminderMinutes == m, onClick = { reminderMinutes = m },
-                                    label = { Text(l, fontSize = 10.sp) },
+                                    label = { Text(l, fontSize = 12.sp) },
                                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = AppAccent.copy(alpha = 0.15f), selectedLabelColor = AppAccent, containerColor = AppBgMuted, labelColor = AppTextMuted),
                                     border = FilterChipDefaults.filterChipBorder(enabled = true, selected = reminderMinutes == m, borderColor = AppBorder, selectedBorderColor = AppAccent),
                                     modifier = Modifier.height(28.dp)
@@ -272,7 +272,7 @@ fun AddTaskSheet(
                     } else if (syncCalendar && !isLoggedIn) {
                         Text(
                             "Kalender HP tidak selalu menampilkan pengingat tepat waktu. Aktifkan ini juga apabila membutuhkan notifikasi yang pasti muncul.",
-                            color = AppTextDim, fontSize = 10.5.sp, lineHeight = 13.sp,
+                            color = AppTextDim, fontSize = 12.sp, lineHeight = 16.sp,
                             modifier = Modifier.padding(top = 6.dp, start = 27.dp)
                         )
                     }
@@ -339,7 +339,7 @@ private fun AddTaskFieldRow(icon: ImageVector, label: String, caption: String? =
                 Text(label, color = AppText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(5.dp))
                 content()
-                if (caption != null) Text(caption, color = AppTextDim, fontSize = 10.5.sp, modifier = Modifier.padding(top = 3.dp))
+                if (caption != null) Text(caption, color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
             }
         }
         if (showDivider) HorizontalDivider(color = AppBorder, thickness = 1.dp, modifier = Modifier.padding(top = 10.dp))
@@ -391,8 +391,8 @@ private fun AddTaskSyncToggleRow(
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = Spacing.sm)) {
                     Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = AppText)
-                    Text(desc, fontSize = 11.sp, color = AppTextMuted, lineHeight = 14.sp)
-                    if (!enabled && disabledHint != null) Text(disabledHint, fontSize = 10.sp, color = AppTextDim, modifier = Modifier.padding(top = 2.dp))
+                    Text(desc, fontSize = 12.sp, color = AppTextMuted, lineHeight = 16.sp)
+                    if (!enabled && disabledHint != null) Text(disabledHint, fontSize = 12.sp, color = AppTextDim, modifier = Modifier.padding(top = 2.dp))
                 }
                 Switch(
                     checked = checked, enabled = enabled, onCheckedChange = onCheckedChange,

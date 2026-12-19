@@ -54,7 +54,7 @@ internal fun JadwalCreateMenuSheet(onDismiss: () -> Unit, onCreateAgenda: () -> 
                 Icon(RkrIcon.Edit.vector(), null, tint = AppText, modifier = Modifier.size(22.dp))
                 Column {
                     Text("Buat Baru", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Pilih apa yang ingin Anda buat.", color = AppTextMuted, fontSize = 12.5.sp, modifier = Modifier.padding(top = 1.dp))
+                    Text("Pilih apa yang ingin Anda buat.", color = AppTextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 1.dp))
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(AppBgMuted)) {
@@ -81,7 +81,7 @@ internal fun JadwalCreateMenuSheet(onDismiss: () -> Unit, onCreateAgenda: () -> 
                 ) {
                     Icon(RkrIcon.Close.vector(), null, tint = AppTextMuted, modifier = Modifier.size(13.dp))
                 }
-                Text("Batal", color = AppText, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                Text("Batal", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -96,7 +96,7 @@ internal fun JadwalCreateMenuRow(icon: androidx.compose.ui.graphics.vector.Image
     ) {
         Icon(icon, null, tint = AppAccent, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = AppText, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(desc, color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
         }
         Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
@@ -123,21 +123,21 @@ internal fun CalendarMonthCard(
         Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.md)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevMonth, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onPrevMonth, modifier = Modifier.size(48.dp)) {
                 Icon(RkrIcon.ChevronLeft.vector(), "Bulan sebelumnya", tint = AppTextMuted, modifier = Modifier.size(20.dp))
             }
             Text(
                 visibleMonth.atDay(1).format(MONTH_YEAR_FMT).replaceFirstChar { it.uppercase() },
                 color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold
             )
-            IconButton(onClick = onNextMonth, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onNextMonth, modifier = Modifier.size(48.dp)) {
                 Icon(RkrIcon.ChevronRight.vector(), "Bulan berikutnya", tint = AppTextMuted, modifier = Modifier.size(20.dp))
             }
         }
         Spacer(Modifier.height(Spacing.sm))
         Row(Modifier.fillMaxWidth()) {
             WEEKDAY_HEADERS.forEach { d ->
-                Text(d, color = AppTextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Text(d, color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -237,12 +237,12 @@ internal fun UpcomingRow(item: UpcomingItem, onClick: () -> Unit) {
             null, tint = if (item.isTask) Warn else Success, modifier = Modifier.size(16.dp)
         )
         Column(Modifier.width(54.dp)) {
-            Text(item.date.format(SHORT_DATE_FMT), color = AppText, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-            Text(item.date.dayOfWeek.getDisplayName(TextStyle.SHORT, ID_LOCALE), color = AppTextDim, fontSize = 10.sp)
+            Text(item.date.format(SHORT_DATE_FMT), color = AppText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(item.date.dayOfWeek.getDisplayName(TextStyle.SHORT, ID_LOCALE), color = AppTextDim, fontSize = 12.sp)
         }
         Column(Modifier.weight(1f)) {
-            Text(item.title, color = AppText, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(item.sub, color = AppTextMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+            Text(item.title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.sub, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
         }
         if (!item.isTask) Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
     }

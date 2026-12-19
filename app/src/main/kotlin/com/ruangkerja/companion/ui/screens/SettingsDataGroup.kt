@@ -114,7 +114,7 @@ internal fun DataGroup(dataOps: SettingsData) {
         SettingsDivider()
         Text(
             "Semua data Anda (materi, tugas, draf, dan lainnya) tersimpan lokal di perangkat Anda secara default. Apabila Anda masuk, sebagian data disinkronkan ke akun cloud milik Anda sendiri. Selain itu, data hanya terkirim ke server saat Anda menggunakan fitur AI, dan laporan galat teknis bila saklar di atas menyala.",
-            color = AppTextDim, fontSize = 11.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm)
+            color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm)
         )
     }
 
@@ -151,27 +151,27 @@ private fun CrashReportSampleDialog(onDismiss: () -> Unit) {
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             Text(
                 "Laporan hanya dibuat bila aplikasi crash, atau belum selesai tampil dalam 6 detik saat dibuka. Laporan dikirim saat aplikasi dibuka berikutnya, selama saklar menyala.",
-                color = AppTextMuted, fontSize = 12.5.sp, lineHeight = 18.sp
+                color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp
             )
             Text("Dikirim ke", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = Spacing.md))
             Text(
                 "Basis data Supabase milik pengembang aplikasi, bukan layanan pihak ketiga. Disimpan 90 hari, lalu dihapus otomatis.",
-                color = AppTextMuted, fontSize = 12.5.sp, lineHeight = 18.sp
+                color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp
             )
             Text("Isi laporan", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = Spacing.md))
             Text(
                 "Jenis kejadian, versi aplikasi, versi Android, produsen dan model perangkat, waktu kejadian, ID acak khusus laporan galat, serta daftar nama kelas dan fungsi yang sedang berjalan. Pesan galat tidak ikut dikirim.",
-                color = AppTextMuted, fontSize = 12.5.sp, lineHeight = 18.sp
+                color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp
             )
             Text("Tidak dikirim", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = Spacing.md))
             Text(
                 "Materi, tugas, draf, percakapan, email, nama, dan ID akun. Laporan tidak ditautkan ke akun Anda. Seperti setiap permintaan internet, alamat IP terlihat oleh penyedia infrastruktur.",
-                color = AppTextMuted, fontSize = 12.5.sp, lineHeight = 18.sp
+                color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp
             )
             Text("Contoh (jejak hanya karangan)", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = Spacing.md))
             Text(
                 sample,
-                color = AppTextDim, fontSize = 11.sp, lineHeight = 16.sp, fontFamily = FontFamily.Monospace,
+                color = AppTextDim, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = FontFamily.Monospace,
                 modifier = Modifier.padding(top = Spacing.xs)
             )
         }

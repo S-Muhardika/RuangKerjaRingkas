@@ -4,7 +4,20 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.136 — Perbaikan UI Fase 2c: Mind Map (BELUM DIKONFIRMASI BUILD)
+## v2.2.137 — Perbaikan UI Fase 2d+2e: Pengaturan, Jadwal, Tugas, Draf (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
+Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Titik rawan kompilasi: `AiProvider.CUSTOM` di `SettingsAiGroups.kt` (impor `network.AiProvider` sudah ada); selebihnya nilai literal.
+Tes di HP (mode terang DAN gelap; kirim screenshot bila ada yang janggal):
+1. Pengaturan > Tampilan: baris pilihan warna aksen. Enam bulatan dengan label (Indigo ... Terracotta) kini 12sp dan bisa digeser ke samping; semua label terbaca tidak terpotong. Pilih satu warna dan cek berubah.
+2. Pengaturan > AI: buka "Konfigurasi API". Empat tombol penyedia (Gemini, Groq, Cerebras, Lainnya (custom)) muat satu baris; "Lainnya (custom)" tidak terpotong. Kolom API key dan Base URL bersudut 8dp.
+3. Pengaturan > Data dan Privasi: paragraf keterangan, saklar Laporan Galat, dan teks izin (kuning) terbaca dan tidak saling menimpa.
+4. Jadwal: kalender bulanan. Panah bulan sebelumnya/berikutnya lebih besar. Nama hari (Sen, Sel, ...) 12sp. Ketuk satu tanggal; daftar di bawah menampilkan tanggal dan hari dengan rapi (kolom tanggal 54dp tidak terpotong).
+5. Tugas: lembar "Tugas Baru" (tombol +). Tombol tutup (X) lebih besar; isi tanggal lalu hapus dengan tombol X kecil di sebelah tanggal (kini 40dp). Cek hitung karakter "n/500", catatan kecil, dan chip pengingat terbaca.
+6. Daftar Tugas: baris tugas (judul, tanggal tenggat, pil prioritas) terbaca. Tombol bulat tandai selesai masih 24dp (ditunda).
+7. Editor Draf: keterangan di bawah (hitungan kata) 12sp.
+Belum termasuk: Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, detail Ruang Kerja (Fase 2f); tombol bulat tandai selesai di baris tugas masih 24dp.
+
+## v2.2.136 — Perbaikan UI Fase 2c: Mind Map
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
 Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Titik rawan kompilasi: hampir tidak ada (nilai literal; `Radius.*` sudah terimpor lewat `ui.theme.*`).
 Tes di HP (mode terang DAN gelap; sebaiknya pakai bab yang punya mind map besar, kirim screenshot bila ada yang janggal):

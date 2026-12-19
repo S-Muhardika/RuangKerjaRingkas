@@ -23,7 +23,16 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.136] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
+## [2.2.137] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Pengaturan, Jadwal, Tugas, dan Draf (Fase 2 perbaikan UI, langkah keempat dan kelima digabung): teks di bawah 12sp naik ke 12sp dan ukuran setengah dibulatkan (12,5 ke 13; 13,5 dan 14,5 ke 14) pada layar Pengaturan (umum, AI, data), Jadwal (kalender dan daftar), lembar Tugas Baru, baris tugas, dan editor Draf.
+- Sudut kolom isian dan pilihan penyedia AI 8dp (dulu 10dp), baris izin dan kotak ikon di Pengaturan 8dp.
+- Pilihan warna aksen kini bisa digeser ke samping karena label warna (Terracotta, Emerald) di 12sp tidak muat dalam satu baris pada layar sempit. Pilihan penyedia AI memberi ruang lebih untuk "Lainnya (custom)".
+- Tombol ikon lebih besar: tombol bulan sebelumnya/berikutnya di kalender 48dp (dulu 32dp), tombol tutup di lembar Tugas Baru 48dp (dulu 24dp), tombol hapus tanggal 40dp (dulu 18dp).
+### Dokumen
+- K-60 (Fase 2d dan 2e, termasuk yang sengaja ditunda) dan `docs/audit/ui-17des2026.md` (kemajuan).
+
+## [2.2.136] - 2026-12-19
 ### Diubah
 - Mind Map (Fase 2 perbaikan UI, langkah ketiga): semua teks di bawah 12sp naik ke 12sp, termasuk label di kanvas (label hubungan, nomor langkah, jumlah node tersembunyi), dan ukuran setengah dibulatkan (12,5 ke 13; 13,5 ke 14; 15,5 ke 16). Akibatnya peta tampil sedikit lebih besar pada zoom yang sama; ukuran kotak node menyesuaikan isi secara otomatis.
 - Sudut tombol, kolom isian, dan chip di layar Mind Map dan lembar edit node mengikuti token `Radius` (8dp, dulu 10 dan 12dp).

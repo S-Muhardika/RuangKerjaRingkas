@@ -80,24 +80,24 @@ internal fun JinaKeySection(ai: AiSettings) {
     ) {
         Icon(if (expanded) RkrIcon.ChevronDown.vector() else RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
         Column(Modifier.weight(1f)) {
-            Text("Pengambilan Konten Web", color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
-            Text("API key Jina untuk impor materi dari URL (opsional)", color = AppTextDim, fontSize = 11.sp)
+            Text("Pengambilan Konten Web", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Text("API key Jina untuk impor materi dari URL (opsional)", color = AppTextDim, fontSize = 12.sp)
         }
     }
 
     if (expanded) {
         Spacer(Modifier.height(Spacing.sm))
-        Text("Jina API Key", color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
+        Text("Jina API Key", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
         Text(
             "Opsional. Dapatkan gratis di jina.ai. Dengan key, batas permintaan lebih longgar dan impor dari URL lebih stabil.",
-            color = AppTextMuted, fontSize = 11.5.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.sm)
+            color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.sm)
         )
         OutlinedTextField(
             value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("API key...", color = AppTextDim) },
             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = { IconButton(onClick = { showKey = !showKey }) { Icon(if (showKey) RkrIcon.EyeOff.vector() else RkrIcon.Eye.vector(), if (showKey) "Sembunyikan kunci" else "Tampilkan kunci", tint = AppTextMuted) } },
-            shape = RoundedCornerShape(10.dp), singleLine = true,
+            shape = RoundedCornerShape(Radius.control), singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder, focusedContainerColor = AppBgMuted, unfocusedContainerColor = AppBgMuted, focusedTextColor = AppText, unfocusedTextColor = AppText, cursorColor = AppAccent)
         )
         Spacer(Modifier.height(Spacing.sm))
@@ -138,8 +138,8 @@ internal fun ApiConfigSection(ai: AiSettings) {
     ) {
         Icon(if (expanded) RkrIcon.ChevronDown.vector() else RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
         Column(Modifier.weight(1f)) {
-            Text("Konfigurasi API", color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
-            Text("Gunakan API key sendiri untuk memilih provider atau model AI", color = AppTextDim, fontSize = 11.sp)
+            Text("Konfigurasi API", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Text("Gunakan API key sendiri untuk memilih provider atau model AI", color = AppTextDim, fontSize = 12.sp)
         }
     }
 
@@ -149,14 +149,14 @@ internal fun ApiConfigSection(ai: AiSettings) {
             AiProvider.entries.forEach { p ->
                 val isSelected = selectedProvider == p
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                    Modifier.weight(if (p == AiProvider.CUSTOM) 1.6f else 1f).clip(RoundedCornerShape(Radius.control))
                         .background(if (isSelected) AppAccent else AppBgMuted)
-                        .border(1.dp, if (isSelected) AppAccent else AppBorder, RoundedCornerShape(10.dp))
+                        .border(1.dp, if (isSelected) AppAccent else AppBorder, RoundedCornerShape(Radius.control))
                         .clickable { selectedProvider = p }
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(p.label, color = if (isSelected) MaterialTheme.colorScheme.onPrimary else AppTextMuted, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                    Text(p.label, color = if (isSelected) MaterialTheme.colorScheme.onPrimary else AppTextMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                 }
             }
         }
@@ -168,19 +168,19 @@ internal fun ApiConfigSection(ai: AiSettings) {
             OutlinedTextField(
                 value = baseUrl, onValueChange = { baseUrl = it }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = Spacing.sm),
                 placeholder = { Text("https://api.contoh.com/v1", color = AppTextDim) },
-                shape = RoundedCornerShape(10.dp), singleLine = true,
+                shape = RoundedCornerShape(Radius.control), singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder, focusedContainerColor = AppBgMuted, unfocusedContainerColor = AppBgMuted, focusedTextColor = AppText, unfocusedTextColor = AppText, cursorColor = AppAccent)
             )
             Text("Nama Model", color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.sp)
             OutlinedTextField(
                 value = model, onValueChange = { model = it }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = Spacing.sm),
                 placeholder = { Text("gpt-4o-mini", color = AppTextDim) },
-                shape = RoundedCornerShape(10.dp), singleLine = true,
+                shape = RoundedCornerShape(Radius.control), singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder, focusedContainerColor = AppBgMuted, unfocusedContainerColor = AppBgMuted, focusedTextColor = AppText, unfocusedTextColor = AppText, cursorColor = AppAccent)
             )
         }
 
-        Text("${selectedProvider.label} API Key", color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
+        Text("${selectedProvider.label} API Key", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
         Text(
             when (selectedProvider) {
                 AiProvider.GEMINI -> "Dapatkan gratis di aistudio.google.com/apikey"
@@ -188,14 +188,14 @@ internal fun ApiConfigSection(ai: AiSettings) {
                 AiProvider.CEREBRAS -> "Dapatkan gratis di cloud.cerebras.ai"
                 AiProvider.CUSTOM -> "Sesuai key dari provider OpenAI-compatible pilihan Anda"
             },
-            color = AppTextMuted, fontSize = 11.5.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.sm)
+            color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.sm)
         )
         OutlinedTextField(
             value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("API key...", color = AppTextDim) },
             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = { IconButton(onClick = { showKey = !showKey }) { Icon(if (showKey) RkrIcon.EyeOff.vector() else RkrIcon.Eye.vector(), if (showKey) "Sembunyikan kunci" else "Tampilkan kunci", tint = AppTextMuted) } },
-            shape = RoundedCornerShape(10.dp), singleLine = true,
+            shape = RoundedCornerShape(Radius.control), singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AppAccent, unfocusedBorderColor = AppBorder, focusedContainerColor = AppBgMuted, unfocusedContainerColor = AppBgMuted, focusedTextColor = AppText, unfocusedTextColor = AppText, cursorColor = AppAccent)
         )
         Spacer(Modifier.height(Spacing.sm))

@@ -121,9 +121,9 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
         }
         SettingsDivider()
         Column(Modifier.fillMaxWidth().padding(vertical = Spacing.md)) {
-            Text("Warna Aksen", color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
-            Text("Pilih warna utama antarmuka", color = AppTextMuted, fontSize = 11.5.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.md))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+            Text("Warna Aksen", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Text("Pilih warna utama antarmuka", color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.md))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 AccentChoice.entries.forEach { choice ->
                     val isSelected = accent == choice
                     val circleColor = if (darkActive) choice.dark else choice.light
@@ -133,15 +133,15 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
                                 .border(width = if (isSelected) 2.5.dp else 0.dp, color = if (isSelected) AppText.copy(alpha = 0.5f) else Color.Transparent, shape = CircleShape),
                             contentAlignment = Alignment.Center
                         ) { if (isSelected) Icon(RkrIcon.Check.vector(), null, tint = Color.White, modifier = Modifier.size(15.dp)) }
-                        Text(choice.label, color = AppTextMuted, fontSize = 9.5.sp)
+                        Text(choice.label, color = AppTextMuted, fontSize = 12.sp)
                     }
                 }
             }
         }
         SettingsDivider()
         Column(Modifier.fillMaxWidth().padding(vertical = Spacing.md)) {
-            Text(Str.languageRowTitle, color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
-            Text(Str.languageRowDesc, color = AppTextMuted, fontSize = 11.5.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.md))
+            Text(Str.languageRowTitle, color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Text(Str.languageRowDesc, color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp, bottom = Spacing.md))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 val currentLang by tampilan.language.collectAsState()
                 AppLanguage.entries.forEach { lang ->
@@ -156,7 +156,7 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (isSelected) Icon(RkrIcon.Check.vector(), null, tint = AppAccent, modifier = Modifier.size(14.dp))
-                        Text(lang.label, color = if (isSelected) AppAccent else AppTextMuted, fontSize = 12.5.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
+                        Text(lang.label, color = if (isSelected) AppAccent else AppTextMuted, fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }
             }
@@ -228,16 +228,16 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
         }
         if (dailyReminder && permWarning) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { openAppSettings() }.padding(top = 4.dp, bottom = 4.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.control)).clickable { openAppSettings() }.padding(top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(RkrIcon.Warning.vector(), null, tint = Warn, modifier = Modifier.size(14.dp))
                 Column {
                     Text(
                         "Izin notifikasi belum aktif — pengingat sudah dijadwalkan, tetapi tidak akan muncul sampai izin diberikan.",
-                        color = AppWarn, fontSize = 11.sp, lineHeight = 15.sp
+                        color = AppWarn, fontSize = 12.sp, lineHeight = 16.sp
                     )
-                    Text("Ketuk untuk membuka Pengaturan Izin →", color = AppWarn, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
+                    Text("Ketuk untuk membuka Pengaturan Izin →", color = AppWarn, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         }
@@ -262,12 +262,12 @@ internal fun SettingsGroup(title: String, subtitle: String, content: @Composable
 @Composable
 internal fun SettingsRow(icon: ImageVector, title: String, desc: String, action: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(AppAccentSoft), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(Radius.control)).background(AppAccentSoft), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = AppAccent, modifier = Modifier.size(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, color = AppText, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
-            if (desc.isNotBlank()) Text(desc, color = AppTextMuted, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 1.dp))
+            Text(title, color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            if (desc.isNotBlank()) Text(desc, color = AppTextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 1.dp))
         }
         action()
     }

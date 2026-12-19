@@ -316,7 +316,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                     ) {
                         if (filterType == 1) {
                             Text("Semua Tugas", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text("${tasks.count { it.status != 2 }} aktif", color = AppTextMuted, fontSize = 11.5.sp)
+                            Text("${tasks.count { it.status != 2 }} aktif", color = AppTextMuted, fontSize = 12.sp)
                         } else {
                             Text(
                                 selectedDate.format(FULL_DATE_FMT).replaceFirstChar { it.uppercase() },
@@ -324,7 +324,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                             )
                             val itemCount = if (filterType == 0) selectedAgenda.size else selectedAgenda.size + selectedTasks.size
-                            Text("$itemCount item", color = AppTextMuted, fontSize = 11.5.sp)
+                            Text("$itemCount item", color = AppTextMuted, fontSize = 12.sp)
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
