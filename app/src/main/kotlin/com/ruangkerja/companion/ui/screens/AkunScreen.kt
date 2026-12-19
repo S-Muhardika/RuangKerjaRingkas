@@ -131,12 +131,12 @@ private fun ProfilCard(profil: ProfilUi, email: String?) {
             name ?: "Belum ada nama", color = if (name != null) AppText else AppTextMuted, fontSize = 18.sp,
             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = Spacing.xs)
         )
-        if (email != null) Text(email, color = AppTextMuted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (email != null) Text(email, color = AppTextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         GhostBtn("Ubah Nama", { profil.clearError(); editing = true }, icon = RkrIcon.Edit.vector(), modifier = Modifier.padding(top = Spacing.sm))
         Text(
             "Nama dipakai untuk sapaan di Beranda dan agar jawaban AI di Diskusi terasa lebih personal. " +
                 "Nama tersimpan di akun cloud Anda dan ikut ke semua perangkat.",
-            color = AppTextDim, fontSize = 11.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.xs)
+            color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.xs)
         )
     }
 
@@ -145,7 +145,7 @@ private fun ProfilCard(profil: ProfilUi, email: String?) {
         AppDialog("Ubah Nama", { if (!saving) editing = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppInput(text, { text = it.take(DISPLAY_NAME_MAX) }, "Nama Anda", caps = TextCaps.Words)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.5.sp, lineHeight = 16.sp) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 16.sp) }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { editing = false }, Modifier.weight(1f), enabled = !saving)
                     PrimaryBtn(

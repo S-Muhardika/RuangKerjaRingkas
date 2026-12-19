@@ -72,7 +72,7 @@ fun NotificationCenterScreen(
                         Tab(
                             selected = pagerState.currentPage == i,
                             onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
-                            text = { Text(if (count > 0) "$label ($count)" else label, fontSize = 12.5.sp) }
+                            text = { Text(if (count > 0) "$label ($count)" else label, fontSize = 13.sp) }
                         )
                     }
                 }
@@ -161,7 +161,7 @@ private fun SuggestionRow(s: DraftSuggestion, onClick: () -> Unit) {
                 Text(desc, color = if (actionable) AppText else AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp)
                 Text(
                     "\"${draftDisplayTitle(s.draftTitleSnapshot, s.draftContentSnapshot)}\"",
-                    color = AppTextDim, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp)
+                    color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }

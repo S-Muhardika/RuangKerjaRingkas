@@ -100,7 +100,7 @@ private fun SearchHint(text: String, icon: ImageVector, muted: Boolean = false, 
                 size = 56
             )
             Spacer(Modifier.height(14.dp))
-            Text(text, color = AppTextMuted, fontSize = 13.5.sp, textAlign = TextAlign.Center)
+            Text(text, color = AppTextMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -119,8 +119,8 @@ private fun SearchResultRow(r: SearchResult, onClick: () -> Unit) {
                 Text(r.title, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(r.subtitle, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
-            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(tint.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 3.dp)) {
-                Text(label, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+            Box(Modifier.clip(RoundedCornerShape(Radius.control)).background(tint.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 3.dp)) {
+                Text(label, color = tint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
         }
     }

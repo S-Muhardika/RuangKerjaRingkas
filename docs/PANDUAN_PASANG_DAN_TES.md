@@ -4,7 +4,21 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.138 — Warna Aksen jadi baris yang bisa dibuka (BELUM DIKONFIRMASI BUILD)
+## v2.2.139 — Perbaikan UI Fase 2f: Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, Lisensi, detail Ruang Kerja (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
+Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Perubahan hanya nilai literal (ukuran teks, sudut, ukuran tombol, jarak baris), jadi risiko kompilasi rendah; satu-satunya pemakaian simbol yang perlu dilihat adalah `Radius.control` di `ProgressScreen.kt` dan `SearchScreen.kt` (keduanya sudah mengimpor `ui.theme.*`).
+Tes di HP (mode terang DAN gelap; kirim screenshot bila ada yang janggal):
+1. Akun: kartu akun, teks galat merah (coba login dengan sandi salah), dan keterangan kecil di bawahnya terbaca 12sp tanpa terpotong.
+2. Aktivitas: tiga angka ringkasan dengan label di bawahnya (2 baris bila panjang) tidak saling menumpuk; teks pada daftar kejadian terbaca.
+3. Progres: kartu stat (label di bawah ikon), daftar ruang kerja dengan "n/m Selesai" berwarna, dan kotak ikon stat kini bersudut 8dp.
+4. Cari: ketik kata yang ada. Pada tiap hasil, label "Ruang Kerja"/"Bab"/"Materi" 12sp di pil kecil di kanan tidak mendorong judul sampai terpotong parah.
+5. Favorit: tombol hati lebih mudah diketuk (40dp); baris tetap rapi, subjudul 12sp.
+6. Notifikasi: label tab dan teks waktu/keterangan terbaca.
+7. Detail Ruang Kerja: chip, teks bantuan "Ambil teks dari foto atau PDF…", dan dialog/baris bab terbaca; judul panjang tidak menabrak tombol.
+8. Pengaturan > Lisensi: daftar pustaka dan keterangan bawah terbaca.
+Belum termasuk: Fase 3 (tinjauan visual dari screenshot). Pengecualian yang masih tersisa dari fase sebelumnya (kotak toolbar editor 30dp, tombol hapus kutipan 26dp, tombol tandai selesai tugas 24dp, label bilah navigasi 11sp) dicatat di K-58 sampai K-60.
+
+## v2.2.138 — Warna Aksen jadi baris yang bisa dibuka
 Hanya `SettingsScreen.kt` yang berubah kodenya; v2.2.137 harus sudah terpasang (zip ini menimpa berkas yang sama, aman dipasang di atasnya). Perintah: `./gradlew assembleDebug`. Titik rawan kompilasi: `remember` di dalam isi grup Pengaturan (sudah ada pola yang sama di baris Bahasa), `RkrIcon.ChevronUp`.
 Tes di HP:
 1. Pengaturan > Tampilan: baris "Warna Aksen" tertutup menampilkan bulatan warna aktif dan panah ke bawah. Ketuk barisnya: enam warna muncul dua baris tiga-tiga dengan label 12sp (Terracotta tidak terpotong). Pilih satu: warna aplikasi berubah dan tanda centang pindah. Ketuk lagi: menutup.

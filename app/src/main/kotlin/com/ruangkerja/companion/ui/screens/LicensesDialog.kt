@@ -44,7 +44,7 @@ internal fun LicensesDialog(onDismiss: () -> Unit) {
                 Text("Ruang Kerja Ringkas", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(
                     "Dilisensikan di bawah MIT License. Hak cipta © 2026 S-Muhardika. Teks lengkap ada pada berkas LICENSE di repositori aplikasi.",
-                    color = AppTextMuted, fontSize = 12.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = Spacing.xs)
+                    color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = Spacing.xs)
                 )
                 Spacer(Modifier.height(Spacing.lg))
                 Text("Pustaka pihak ketiga", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -56,7 +56,7 @@ internal fun LicensesDialog(onDismiss: () -> Unit) {
                 }
                 Text(
                     "Pustaka turunan yang ikut terbawa oleh pustaka di atas tunduk pada lisensinya masing-masing. Teks Apache License 2.0 tersedia di apache.org/licenses/LICENSE-2.0 dan teks MIT License di opensource.org/license/mit.",
-                    color = AppTextDim, fontSize = 11.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.lg)
+                    color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.lg)
                 )
             }
         },

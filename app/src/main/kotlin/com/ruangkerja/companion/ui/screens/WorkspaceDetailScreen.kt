@@ -227,13 +227,13 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
                     EyebrowLabel("Tempel Daftar Judul", modifier = Modifier.padding(bottom = 6.dp))
                     AppInput(pasteText, { pasteText = it; if (it.isNotBlank()) quickN = null }, "Satu judul per baris...\nBab 1\nBab 2\nBab 3", singleLine = false, minLines = 4, caps = TextCaps.Words)
                 }
-                Text("— atau buat otomatis bernomor —", color = AppTextDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text("— atau buat otomatis bernomor —", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(5, 10, 15, 20).forEach { n ->
                         FilterChip(
                             selected = quickN == n,
                             onClick = { quickN = if (quickN == n) null else n; if (quickN != null) pasteText = "" },
-                            label = { Text("$n Bab", fontSize = 11.sp) },
+                            label = { Text("$n Bab", fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = AppAccent.copy(alpha = 0.15f), selectedLabelColor = AppAccent, containerColor = AppBgMuted, labelColor = AppTextMuted),
                             border = FilterChipDefaults.filterChipBorder(enabled = true, selected = quickN == n, borderColor = AppBorder, selectedBorderColor = AppAccent)
                         )
@@ -266,7 +266,7 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
                             FilterChip(
                                 selected = quickCount == v,
                                 onClick = { quickCount = v },
-                                label = { Text(l, fontSize = 11.sp) },
+                                label = { Text(l, fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = AppAccent.copy(alpha = 0.15f), selectedLabelColor = AppAccent, containerColor = AppBgMuted, labelColor = AppTextMuted),
                                 border = FilterChipDefaults.filterChipBorder(enabled = true, selected = quickCount == v, borderColor = AppBorder, selectedBorderColor = AppAccent)
                             )
@@ -294,7 +294,7 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
     if (showScanChooser) {
         AppDialog("Scan Daftar Isi", { showScanChooser = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Ambil teks dari foto atau PDF daftar isi/silabus — AI akan susun jadi bab otomatis.", color = AppTextMuted, fontSize = 12.5.sp, lineHeight = 18.sp)
+                Text("Ambil teks dari foto atau PDF daftar isi/silabus — AI akan susun jadi bab otomatis.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp)
                 GhostBtn("Foto dari Galeri", {
                     showScanChooser = false
                     photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -409,9 +409,9 @@ private fun ChapterCardGrid(ch: Chapter, idx: Int, menu: BabMenuActions, onClick
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text(ch.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(ch.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (ch.description.isNotBlank()) {
-            Text(ch.description, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            Text(ch.description, color = AppTextMuted, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
         if (ch.summary != null) {
             Row(Modifier.padding(top = 6.dp)) {
@@ -443,8 +443,8 @@ private fun ChapterRow(ch: Chapter, idx: Int, menu: BabMenuActions, onClick: () 
                 Text("$idx", color = AppTextMuted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }
             Column(Modifier.weight(1f)) {
-                Text(ch.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp, maxLines = 1)
-                if (ch.description.isNotBlank()) Text(ch.description, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                Text(ch.name, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+                if (ch.description.isNotBlank()) Text(ch.description, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 if (ch.summary != null) {
                     Row(Modifier.padding(top = 6.dp)) {
                         Pill("Ringkasan", AppSuccess, RkrIcon.Success.vector())

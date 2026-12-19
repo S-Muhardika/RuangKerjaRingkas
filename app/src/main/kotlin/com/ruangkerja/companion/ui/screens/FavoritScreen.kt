@@ -240,12 +240,12 @@ private fun FavoriteRow(
         Icon(icon, null, tint = AppTextMuted, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, color = AppTextMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+            if (!subtitle.isNullOrBlank()) Text(subtitle, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
         }
         // [CATATAN] Bukan IconActionBtn biasa (tint-nya SELALU AppTextMuted, lihat
         // CommonComponents.kt) — hati di layar ini perlu kelihatan "aktif" (merah/Danger) biar
         // jelas beda dari ikon biasa, konsisten sama makna universal ikon hati ke-isi.
-        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(32.dp)) {
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(40.dp)) {
             Icon(
                 RkrIcon.Favorite.vector(),
                 if (favorited) "Hapus dari Favorit" else "Tandai Favorit",

@@ -78,7 +78,7 @@ internal fun AkunGroup(akun: AkunUi) {
                 }
             }
             syncError?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
+                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
             }
             SettingsDivider()
             GhostBtn("Keluar", { akun.signOut() }, modifier = Modifier.fillMaxWidth(), icon = RkrIcon.Logout.vector())
@@ -151,7 +151,7 @@ internal fun AkunGroup(akun: AkunUi) {
                     Spacer(Modifier.height(Spacing.sm))
                     AppInput(value = deleteKeyword, onChange = { if (!deleteLoading) deleteKeyword = it }, placeholder = DELETE_KEYWORD, caps = TextCaps.None)
                     deleteError?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
+                        Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm))
                     }
                 }
             },

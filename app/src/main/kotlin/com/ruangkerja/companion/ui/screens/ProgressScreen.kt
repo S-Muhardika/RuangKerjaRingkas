@@ -63,10 +63,10 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                 ) {
                     CompletionRing(completionRatio)
                     Column {
-                        Text("Selesai", color = AppTextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Selesai", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text("$done Tugas", color = AppText, fontSize = 18.sp, fontWeight = FontWeight.Black)
                         Spacer(Modifier.height(6.dp))
-                        Text("Sisa Aktif", color = AppTextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Sisa Aktif", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text("$active Tugas", color = AppAccent, fontSize = 15.sp, fontWeight = FontWeight.Black)
                     }
                 }
@@ -115,7 +115,7 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                                     Text(ws.name, color = AppText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                     Text(
                                         if (wsTotal > 0) "$wsDone/$wsTotal Selesai" else "Belum ada tugas",
-                                        color = identity, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                        color = identity, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(start = Spacing.sm)
                                     )
                                 }
@@ -124,7 +124,7 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                             }
                         }
                         if (workspaces.size > 5) {
-                            Text("Menampilkan 5 ruang kerja teratas", color = AppTextDim, fontSize = 10.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
+                            Text("Menampilkan 5 ruang kerja teratas", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
                         }
                     }
                 }
@@ -167,11 +167,11 @@ private fun StatTile(icon: ImageVector, label: String, value: Int, modifier: Mod
     // penuh kartu (arahan terbaru: Progres jangan terlalu ngandelin card). Badge ikon kecil
     // di atas cukup buat identitas visual per stat, tanpa bingkai di sekeliling tile-nya.
     Column(modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(30.dp).background(AppAccentSoft, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(30.dp).background(AppAccentSoft, RoundedCornerShape(Radius.control)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = AppAccent, modifier = Modifier.size(15.dp))
         }
         Spacer(Modifier.height(8.dp))
         Text("$value", color = AppText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = AppTextDim, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(label, color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }

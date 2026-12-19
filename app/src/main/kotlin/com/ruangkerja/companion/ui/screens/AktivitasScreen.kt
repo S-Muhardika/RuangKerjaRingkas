@@ -299,7 +299,7 @@ fun AktivitasScreen(
                 item(key = "footer") {
                     Text(
                         "Menampilkan aktivitas $ACT_WINDOW_DAYS hari terakhir",
-                        color = AppTextDim, fontSize = 11.sp, textAlign = TextAlign.Center,
+                        color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.lg)
                     )
                 }
@@ -326,7 +326,7 @@ private fun ActStatCard(type: ActType, value: Int, label: String, onClick: () ->
             Icon(actIcon(type), null, tint = color, modifier = Modifier.size(16.dp))
         }
         Text(value.toString(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppText)
-        Text(label, fontSize = 10.5.sp, color = AppTextMuted, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+        Text(label, fontSize = 12.sp, color = AppTextMuted, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 16.sp)
     }
 }
 
@@ -362,7 +362,7 @@ private fun ActivityRow(e: ActEvent, isLastInDay: Boolean, timeText: String, onC
                 Text(e.title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(e.subtitle, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(timeText, color = AppTextDim, fontSize = 11.sp)
+            Text(timeText, color = AppTextDim, fontSize = 12.sp)
             if (canOpen) Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
         }
     }

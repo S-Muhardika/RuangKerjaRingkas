@@ -9,6 +9,7 @@ Catatan:
 - Berkas ini hanya memuat ringkasan standar tiap versi. Narasi kerja yang lebih panjang untuk versi 2.2.16 sampai 2.2.64 disimpan apa adanya di [`docs/riwayat/`](docs/riwayat/); tiap entri menautkan ke bagian aslinya. Laporan audit untuk versi yang lebih baru ada di [`docs/audit/`](docs/audit/).
 - Status build dan hasil uji di perangkat tidak dicatat di sini. Cara memasang dan menguji tiap versi ada di [`docs/PANDUAN_PASANG_DAN_TES.md`](docs/PANDUAN_PASANG_DAN_TES.md). Versi yang belum dikonfirmasi dibangun oleh pemilik proyek diberi penanda "(BELUM DIKONFIRMASI BUILD)" pada judulnya.
 - Versi 2.2.55 dan 2.2.56 tidak dicatat. Perubahan sebelum 2.2.16 tidak direkonstruksi; riwayatnya hanya ada sebagai komentar di dalam kode.
+- Seri perbaikan UI (2.2.133 sampai 2.2.139) memakai satu aturan yang ditulis sekali di sini dan tidak diulang di tiap entri: teks tidak lebih kecil dari 12sp; ukuran setengah (12,5; 13,5; 14,5; 15,5) dibulatkan ke 13, 14, 14, dan 16sp; sudut kartu, kolom isian, dan tombol memakai `Radius` 8dp; tombol ikon dibesarkan ke 48dp bila tata letak muat, bila tidak 40dp. Alasan dan pengecualian tiap langkah ada di `docs/KEPUTUSAN.md` (K-56 sampai K-61) dan `docs/audit/ui-17des2026.md`.
 - Tautan pembanding antarversi (`[2.2.89]: https://...compare/...`) akan ditambahkan setelah tag git `v<versi>` dibuat.
 
 ## [Unreleased]
@@ -23,58 +24,59 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.138] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
+## [2.2.139] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
 ### Diubah
-- Pengaturan > Tampilan: baris "Warna Aksen" kini berpola sama dengan baris "Konfigurasi API": satu baris berisi judul, keterangan, bulatan warna yang sedang dipakai, dan panah; ketuk barisnya untuk membuka pilihan warna (tiga per baris, label 12sp). Ini menggantikan baris yang bisa digeser ke samping pada v2.2.137.
+- Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, Lisensi, dan detail Ruang Kerja mengikuti aturan seri UI (28 ukuran teks diseragamkan di sembilan berkas).
+- Tombol hati di daftar Favorit 40dp (sebelumnya 32dp). Label stat di Aktivitas dan Progres diberi jarak baris 16sp agar tidak menumpuk pada 12sp.
 ### Dokumen
-- K-61 (pengganti butir b K-60 untuk warna aksen).
+- K-62.
 
-## [2.2.137] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
-### Diubah
-- Pengaturan, Jadwal, Tugas, dan Draf (Fase 2 perbaikan UI, langkah keempat dan kelima digabung): teks di bawah 12sp naik ke 12sp dan ukuran setengah dibulatkan (12,5 ke 13; 13,5 dan 14,5 ke 14) pada layar Pengaturan (umum, AI, data), Jadwal (kalender dan daftar), lembar Tugas Baru, baris tugas, dan editor Draf.
-- Sudut kolom isian dan pilihan penyedia AI 8dp (dulu 10dp), baris izin dan kotak ikon di Pengaturan 8dp.
-- Pilihan warna aksen kini bisa digeser ke samping karena label warna (Terracotta, Emerald) di 12sp tidak muat dalam satu baris pada layar sempit. Pilihan penyedia AI memberi ruang lebih untuk "Lainnya (custom)".
-- Tombol ikon lebih besar: tombol bulan sebelumnya/berikutnya di kalender 48dp (dulu 32dp), tombol tutup di lembar Tugas Baru 48dp (dulu 24dp), tombol hapus tanggal 40dp (dulu 18dp).
+## [2.2.138] - 2026-12-19
+### Diperbaiki
+- Pengaturan > Tampilan: "Warna Aksen" kini baris yang dibuka dengan diketuk (enam warna, tiga per baris), sama seperti "Konfigurasi API". Baris yang bisa digeser ke samping pada 2.2.137 diganti.
+- Kenapa baris yang sama berubah dua versi berturut-turut: teks 12sp membuat label warna (mis. "Terracotta") tidak muat satu baris, jadi 2.2.137 harus mengubahnya. Bentuk yang dipilih di sana tidak sesuai pola layar Pengaturan, dan 2.2.138 mengoreksinya.
 ### Dokumen
-- K-60 (Fase 2d dan 2e, termasuk yang sengaja ditunda) dan `docs/audit/ui-17des2026.md` (kemajuan).
+- K-61.
+
+## [2.2.137] - 2026-12-19
+### Diubah
+- Pengaturan, Jadwal, Tugas, dan Draf mengikuti aturan seri UI. Pilihan penyedia AI memberi ruang lebih untuk "Lainnya (custom)"; pilihan warna aksen dibuat bisa digeser (diganti di 2.2.138).
+- Tombol ikon: panah bulan kalender dan tombol tutup Tugas Baru 48dp, hapus tanggal 40dp. Tombol "tandai selesai" di baris tugas tetap 24dp (membesarkannya menggeser tata letak baris).
+### Dokumen
+- K-60.
 
 ## [2.2.136] - 2026-12-19
 ### Diubah
-- Mind Map (Fase 2 perbaikan UI, langkah ketiga): semua teks di bawah 12sp naik ke 12sp, termasuk label di kanvas (label hubungan, nomor langkah, jumlah node tersembunyi), dan ukuran setengah dibulatkan (12,5 ke 13; 13,5 ke 14; 15,5 ke 16). Akibatnya peta tampil sedikit lebih besar pada zoom yang sama; ukuran kotak node menyesuaikan isi secara otomatis.
-- Sudut tombol, kolom isian, dan chip di layar Mind Map dan lembar edit node mengikuti token `Radius` (8dp, dulu 10 dan 12dp).
-- Tombol zoom (perkecil, perbesar, sesuaikan) 40dp (dulu 32dp) dan tombol hapus hubungan silang 40dp (dulu 32dp). Bilah zoom dirapatkan sehingga lebarnya hampir sama dengan sebelumnya.
+- Mind Map mengikuti aturan seri UI, termasuk label di kanvas; peta tampil sedikit lebih besar pada zoom yang sama.
+- Tombol zoom dan hapus hubungan silang 40dp; bilah zoom dirapatkan agar tidak menabrak kartu Kategori.
 ### Dokumen
-- K-59 (Fase 2c) dan `docs/audit/ui-17des2026.md` (kemajuan).
+- K-59.
 
 ## [2.2.135] - 2026-12-18
 ### Diubah
-- Detail bab (Fase 2 perbaikan UI, langkah kedua): tab Materi, Diskusi, Ringkasan, Flashcard, editor Materi, daftar blok, bilah alat format, editor tabel, dan penyaji markdown memakai lantai 12sp (11 dan 10,5sp kini 12sp) dan ukuran setengah dibulatkan (12,5 ke 13; 14,5 ke 14).
-- Sudut mengikuti token `Radius` (kartu galat, kartu materi, blok kode, tabel, dan gambar 8dp; tombol dan kotak kirim Diskusi 8dp, dulu 12dp). Gelembung percakapan dan penanda kutipan tidak berubah.
-- Tombol ikon lebih besar: kirim dan lampir di Diskusi 48dp (dulu 44dp), tombol Edit mode baca 48dp, tombol mode baca/urungkan/ulangi/simpan di header editor 40dp (dulu 30dp), hapus percakapan di riwayat Diskusi 40dp (dulu 22dp), hapus kartu flashcard 40dp (dulu 28dp).
+- Detail bab (Materi, Diskusi, Ringkasan, Flashcard, editor, tabel, penyaji markdown) mengikuti aturan seri UI. Gelembung percakapan dan penanda kutipan tidak berubah.
+- Tombol ikon: kirim/lampir Diskusi dan Edit mode baca 48dp; header editor, hapus percakapan, dan hapus kartu 40dp. Bilah alat format (30dp) dan hapus blok kutipan (26dp) ditunda karena melebarkan tata letak.
 ### Dokumen
-- K-58 (Fase 2b, termasuk target sentuh yang sengaja ditunda) dan `docs/audit/ui-17des2026.md` (kemajuan).
+- K-58.
 
 ## [2.2.134] - 2026-12-18
 ### Diubah
-- Beranda dan komponen bersama (Fase 2 perbaikan UI, langkah pertama): seluruh teks di bawah 12sp naik ke 12sp, dan ukuran setengah (12,5; 13,5; 14,5; 15,5) dibulatkan ke 13, 14, 14, dan 16sp. Cakupan: header dan daftar Ruang Kerja, lembar "Mulai sesuatu", kartu Jadwal Hari Ini, Akses Cepat, kartu Lanjutkan, laci Draft, serta label, hitung karakter, dan keadaan kosong di komponen bersama.
-- Sudut mengikuti token `Radius`: kartu dan kotak ikon 8dp (dulu 12dp), kolom isian 8dp (dulu 10dp), menu pop-up kecil 8dp, lencana hitungan di laci berbentuk kapsul penuh.
-- Tombol ikon di header Beranda, tombol "Tambah Jadwal", tombol tampilan Daftar/Grid, dan tombol bilah alat Draft berukuran 48dp (dulu 38dp). Bilah alat Draft menjadi sekitar 10dp lebih tinggi. Pilihan hari pada pengingat jadwal setinggi minimal 40dp.
+- Beranda, laci Draft, dan komponen bersama mengikuti aturan seri UI; lencana hitungan di laci berbentuk kapsul.
+- Tombol ikon di header Beranda, "Tambah Jadwal", Daftar/Grid, dan bilah alat Draft 48dp (bilah alat jadi sekitar 10dp lebih tinggi); pilihan hari pengingat jadwal minimal 40dp.
 ### Dokumen
-- K-57 (Fase 2: pembulatan ukuran teks, bukan pemetaan ke gaya Material) dan `docs/audit/ui-17des2026.md` (kemajuan Fase 2).
+- K-57 (kenapa ukuran teks dibulatkan, bukan dipetakan ke gaya Material).
 
 ## [2.2.133] - 2026-12-17
 ### Diubah
-- Kontras warna memenuhi WCAG 2.1 AA: shade aksen terang Indigo, Teal, Emerald dan aksen gelap Terracotta digeser (hue tetap), teks redup (`AppTextDim`) dinaikkan, dan warna `error` mode terang diperbaiki.
-- Teks galat, peringatan, dan berhasil memakai varian terbaca per tema (`AppDanger`, `AppWarn`, `AppSuccess`) di 12 berkas layar; warna ikon, titik, dan latar tint tidak berubah.
-- Bentuk komponen Material (menu, chip, snackbar, pemilih tanggal) dan tombol utama/ghost mengikuti token `Radius` (8dp; tombol dulu 10dp). Dialog dan lembar bawah tidak berubah.
-- Peran warna wadah Material (`surfaceContainer*`) dipetakan ke palet netral, sehingga menu dan sakelar tidak lagi memakai nuansa bawaan Material.
-- Gaya `labelSmall` dan `Pill` dinaikkan dari 11 dan 11,5sp ke 12sp (lantai ukuran teks).
+- Kontras warna memenuhi WCAG 2.1 AA: aksen terang Indigo, Teal, Emerald dan aksen gelap Terracotta digeser (hue tetap), teks redup dinaikkan, warna `error` mode terang diperbaiki.
+- Teks galat, peringatan, dan berhasil memakai varian yang terbaca per tema di 12 berkas layar.
+- Bentuk komponen Material dan tombol utama/ghost 8dp; warna wadah Material dipetakan ke palet netral; `labelSmall` dan `Pill` naik ke 12sp.
 ### Diperbaiki
-- Tujuh tombol ikon (zoom dan pas layar Mind Map, tampil/sembunyi kunci API, centang tugas, hapus kartu) kini punya deskripsi untuk pembaca layar.
+- Tujuh tombol ikon kini punya deskripsi untuk pembaca layar.
 ### Ditambahkan
-- Tes unit `ThemeContrastTest` (8 tes) yang mengunci kontras pasangan warna tema.
+- Tes unit `ThemeContrastTest` (8 tes) untuk kontras pasangan warna tema.
 ### Dokumen
-- K-56 (Fase 1 perbaikan UI) dan `docs/audit/ui-17des2026.md`.
+- K-56 dan `docs/audit/ui-17des2026.md`.
 
 ## [2.2.132] - 2026-12-15
 ### Diperbaiki
