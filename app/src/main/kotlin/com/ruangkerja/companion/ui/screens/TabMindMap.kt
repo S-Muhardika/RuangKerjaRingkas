@@ -21,6 +21,7 @@ import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.util.MindMapOps
 import com.ruangkerja.companion.viewmodel.AiState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
@@ -131,7 +132,22 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 if (loading) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = AppAccent); Spacer(Modifier.width(8.dp)); Text("Membuat mind map…", fontSize = 13.sp) }
                 else { Icon(RkrIcon.Sparkles.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(8.dp)); Text("Buat dengan AI", fontSize = 13.sp) }
             }
-            Text("Butuh internet — AI menyusun struktur adaptif, kategori, urutan, dan hubungan antar-konsep", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
+            // [UBAH, 20 Des — v2.2.140] Selama AI bekerja (bisa sampai sekitar 60 dtk) keterangan di bawah tombol
+            // berganti jadi pesan tunggu, lalu pesan "masih bekerja" setelah 20 dtk. Pola teks keterangan yang sama.
+            var waitSeconds by remember { mutableStateOf(0) }
+            LaunchedEffect(loading) {
+                waitSeconds = 0
+                while (loading) { delay(1000); waitSeconds++ }
+            }
+            Text(
+                when {
+                    !loading -> "Butuh internet — AI menyusun struktur adaptif, kategori, urutan, dan hubungan antar-konsep"
+                    waitSeconds < 20 -> "AI sedang menyusun mind map, harap tunggu beberapa saat. Biasanya 15–60 detik."
+                    else -> "Masih disusun — materi yang panjang butuh waktu lebih lama. Biarkan aplikasi tetap terbuka sampai selesai."
+                },
+                color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm)
+            )
 
             if (ch.summary == null) {
                 Spacer(Modifier.height(2.dp))

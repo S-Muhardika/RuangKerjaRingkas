@@ -50,6 +50,10 @@ internal class MindMapController(
 
     private fun persistMindMap(data: MindMapData) {
         val chId = chapterId() ?: return
+        persistMindMapFor(chId, data)
+    }
+    // [BARU, 20 Des — v2.2.140] Simpan ke bab tertentu (bukan bab yang sedang terbuka saat ini).
+    private fun persistMindMapFor(chId: String, data: MindMapData) {
         val json = MindMapCodec.encode(data)
         scope.launch { chapterStore.chapter(chId)?.let { chapterStore.updateChapter(it.copy(mindMapJson = json)) } }
     }
@@ -71,8 +75,17 @@ internal class MindMapController(
             // Ringkasan (kerangka) + materi sumber (rincian): peta bisa lebih rinci daripada ringkasannya sendiri.
             val source = MindMapSource.build(summary, materialStore.materialsOnce(ch.id).map { it.title to it.content })
             val parsed = MindMapCodec.decodeAi(mindMapService.mindMap(source))
-            if (parsed != null) updateMindMap(parsed) else _mindMapState.value = AiState(error = "Format respons tidak valid. Coba lagi.")
-        } catch (e: Exception) { _mindMapState.value = AiState(error = e.message) }
+            if (parsed == null) {
+                if (chapterId() == ch.id) _mindMapState.value = AiState(error = "Format respons tidak valid. Coba lagi.")
+            } else if (chapterId() == ch.id) {
+                updateMindMap(parsed)
+            } else {
+                // [PERBAIKAN, 20 Des] Pengguna berpindah bab selama AI bekerja (bisa sampai 60 detik): hasil
+                // disimpan ke bab ASALNYA. Dulu `updateMindMap` memakai bab yang sedang terbuka sehingga peta
+                // bab A bisa menimpa peta bab B.
+                persistMindMapFor(ch.id, parsed)
+            }
+        } catch (e: Exception) { if (chapterId() == ch.id) _mindMapState.value = AiState(error = e.message) }
         finally { _mindMapLoading.value = false }
     }
 
@@ -89,7 +102,9 @@ internal class MindMapController(
         try {
             val (tree, idByShort) = MindMapOps.toPromptTree(current)
             val meta = MindMapCodec.decodeEnrichment(mindMapService.enrichMindMap(tree, maxOf(3, idByShort.size / 5)))
-            if (meta != null) {
+            if (chapterId() != ch.id) {
+                // Pengguna sudah berpindah bab: peta yang terbuka bukan milik permintaan ini, jangan digabung.
+            } else if (meta != null) {
                 // Gabungkan ke peta TERBARU (pengguna mungkin mengedit selama AI bekerja); id yang sudah hilang diabaikan.
                 updateMindMap(MindMapOps.enrich(_mindMap.value ?: current, meta, idByShort))
             } else {

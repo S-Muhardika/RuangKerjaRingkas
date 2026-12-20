@@ -4,7 +4,26 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.139 — Perbaikan UI Fase 2f: Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, Lisensi, detail Ruang Kerja (BELUM DIKONFIRMASI BUILD)
+## v2.2.141 — Seleksi teks di dokumen panjang
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Satu konstanta berubah (`PARAGRAPH_SPLIT_THRESHOLD` di `BlockManager.kt`), tanpa migrasi atau perubahan data. Zip ini TIDAK memuat berkas kode v2.2.140; pasang zip v2.2.140 lebih dulu bila belum (CHANGELOG dan panduan di zip ini sudah mencakup keduanya).
+Tes di HP:
+1. Buka Materi yang berisi teks panjang (sekitar 29 ribu karakter, mis. hasil ekspor yang tadi). Tekan lama pada satu kata, lalu geser pegangan seleksi ke bawah/atas: seleksi harus bisa terus memanjang sampai ujung dokumen tanpa tertahan.
+2. Ketik beberapa huruf di tengah dokumen panjang itu dan perhatikan jeda tampil huruf. Bila terasa tersendat (lebih dari sekejap), beri tahu: angka batas bisa diturunkan.
+3. Simpan, tutup, buka lagi: isi sama persis, jumlah kata dan karakter sama seperti sebelum disimpan.
+4. Materi yang berisi tabel atau kotak contoh: tabel/kotak tetap tampil sebagai komponen sendiri (seleksi memang tidak menyeberanginya).
+Catatan: "Pilih Semua" bawaan Android hanya memilih satu kotak teks; pada dokumen dengan tabel atau kutipan, seleksi tetap terbatas per kotak.
+
+## v2.2.140 — Pesan tunggu Mind Map AI dan perbaikan hasil salah bab
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Tidak ada berkas baru, migrasi, atau perubahan data. Server ai-proxy v62 sebaiknya sudah terpasang (anggaran Mind Map 60 detik), tetapi aplikasi ini tetap jalan dengan versi server sebelumnya.
+Titik rawan kompilasi: `import kotlinx.coroutines.delay` dan `LaunchedEffect` di `TabMindMap.kt`; perbandingan `chapterId() == ch.id` di `MindMapController.kt` (String? dengan String).
+Tes di HP:
+1. Buka bab yang sudah punya ringkasan dan belum punya mind map, ketuk "Buat dengan AI". Keterangan di bawah tombol harus berubah menjadi "AI sedang menyusun mind map, harap tunggu beberapa saat…"; bila lebih dari 20 detik berganti menjadi pesan "Masih disusun…". Setelah selesai keterangan kembali ke teks semula dan peta muncul.
+2. Ketuk "Buat dengan AI", lalu segera pindah ke bab lain (bab B). Bab B tidak boleh berubah menjadi peta bab A. Kembali ke bab A setelah beberapa saat: petanya sudah ada.
+3. Matikan internet lalu ketuk "Buat dengan AI": pesan galat merah tampil seperti biasa di bab itu.
+4. Ketuk "Lengkapi dengan AI" pada peta yang ada: perilaku seperti sebelumnya.
+Catatan: bila aplikasi dimatikan paksa sistem (mis. penghemat baterai HP) saat AI bekerja, hasilnya hilang dan harus diulang; v2.2.140 tidak mengubah itu.
+
+## v2.2.139 — Perbaikan UI Fase 2f: Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, Lisensi, detail Ruang Kerja
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Tidak ada berkas baru, tidak ada migrasi, tidak ada perubahan data.
 Perintah: `./gradlew assembleDebug`. Tidak ada tes unit baru. Perubahan hanya nilai literal (ukuran teks, sudut, ukuran tombol, jarak baris), jadi risiko kompilasi rendah; satu-satunya pemakaian simbol yang perlu dilihat adalah `Radius.control` di `ProgressScreen.kt` dan `SearchScreen.kt` (keduanya sudah mengimpor `ui.theme.*`).
 Tes di HP (mode terang DAN gelap; kirim screenshot bila ada yang janggal):

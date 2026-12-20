@@ -234,7 +234,13 @@ internal fun quoteBlock(markdown: String): Block.Quote {
  * (lihat NativeLiveStyle.kt), gak peduli di blok mana dia berakhir. Tabel & Kotak Contoh TETAP
  * jadi batas blok tersendiri (alasan beda: itu emang UI/struktur yang beda total, bukan soal
  * ukuran/performa). */
-private const val PARAGRAPH_SPLIT_THRESHOLD = 4000
+private const val PARAGRAPH_SPLIT_THRESHOLD = 60_000
+// [UBAH, 20 Des — v2.2.141, laporan William: seleksi teks berhenti di "batas tak terlihat".] Angka 4000 di atas
+// membuat teks 29 ribu karakter terpecah jadi 8 EditText terpisah saat dibuka; seleksi (long-press/drag) tidak bisa
+// menyeberang antar EditText, jadi tertahan tiap ±4000 karakter (batas blok persis di awal "TINGKAT 67" pada
+// tangkapan layarnya). Dinaikkan ke 60.000 supaya dokumen panjang normal tetap SATU blok. Mekanisme pemecahan tetap
+// ada sebagai pengaman: applyLiveSpans() memindai seluruh isi blok tiap ketukan, jadi biayanya naik sebanding panjang
+// blok. Belum diukur di perangkat; bila mengetik di dokumen panjang terasa berat, turunkan angka ini.
 
 /** Pecah teks markdown mentah jadi urutan blok Teks/Quote/Tabel. Round-trip aman ke [blocksToText]. */
 internal fun parseBlocks(text: String): List<Block> {

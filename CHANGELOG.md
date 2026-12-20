@@ -24,7 +24,19 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.139] - 2026-12-19 (BELUM DIKONFIRMASI BUILD)
+## [2.2.141] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+### Diperbaiki
+- Editor Materi: seleksi teks pada dokumen panjang tidak lagi berhenti di "batas tak terlihat". Dokumen kini dipecah menjadi kotak teks terpisah hanya bila satu kotak melebihi 60.000 karakter (sebelumnya 4.000), sehingga teks sekitar 29 ribu karakter menjadi satu kotak dan bisa diseleksi utuh.
+### Catatan
+- Seleksi tetap tidak bisa menyeberangi tabel, kotak contoh (kutipan), atau dokumen yang lebih panjang dari 60.000 karakter karena itu kotak terpisah.
+
+## [2.2.140] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Tab Mind Map: selama AI menyusun peta, keterangan di bawah tombol "Buat dengan AI" berganti menjadi "AI sedang menyusun mind map, harap tunggu beberapa saat. Biasanya 15–60 detik.", lalu setelah 20 detik menjadi pesan bahwa proses masih berjalan dan aplikasi sebaiknya tetap terbuka.
+### Diperbaiki
+- Mind Map AI: bila pengguna berpindah bab saat AI masih bekerja, hasilnya kini disimpan ke bab asalnya. Sebelumnya hasil ditulis ke bab yang sedang terbuka. Hal yang sama berlaku untuk pesan galat dan "Lengkapi dengan AI".
+
+## [2.2.139] - 2026-12-19
 ### Diubah
 - Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, Lisensi, dan detail Ruang Kerja mengikuti aturan seri UI (28 ukuran teks diseragamkan di sembilan berkas).
 - Tombol hati di daftar Favorit 40dp (sebelumnya 32dp). Label stat di Aktivitas dan Progres diberi jarak baris 16sp agar tidak menumpuk pada 12sp.
