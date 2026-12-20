@@ -9,6 +9,10 @@ import com.ruangkerja.companion.util.MindMapCategories
  * provider mana yang lagi aktif. Isi persis sama dengan prompt asli di GeminiService lama (kini AiProxyClient/GeminiDirectBackend).
  */
 object AiPrompts {
+    /** Panjang maksimal teks yang dikirim ke aksi AI editor (Lanjutkan, Tulis Ulang, dst). Editor memakai angka yang sama
+     *  untuk menolak teks yang lebih panjang, supaya tidak ada bagian yang diam-diam terpotong lalu tertimpa. */
+    const val TEXT_ACTION_MAX_CHARS = 3000
+
     // ── Aturan format markdown SPESIFIK app ini — dipisah jadi konstanta sendiri biar bisa
     // dipakai bareng di SYSTEM (summarize/chat) MAUPUN textAction (tombol Lanjutkan/Perluas/
     // dkk di toolbar), yang sebelumnya masing-masing punya system prompt SENDIRI-SENDIRI dan
@@ -164,7 +168,7 @@ $structure
         // flashcards) karena tugas ini FULL-FIDELITY (bukan meringkas), jadi makin banyak yang
         // "dilihat" AI makin presisi hasilnya — tapi tetap dibatasi (bukan tanpa batas) buat jaga
         // durasi request & kuota API key tetap wajar.
-        val limit = if (action == "structureCleanup") 12000 else 3000
+        val limit = if (action == "structureCleanup") 12000 else TEXT_ACTION_MAX_CHARS
         val prompt = "$instruction\n\nTeks:\n${text.take(limit)}"
         val sys = "Balas HANYA dengan hasil teksnya saja — tanpa basa-basi pembuka/penutup, tanpa tanda kutip pembungkus, tanpa markdown code fence.\n$MARKDOWN_RULES"
         // [FIX NYATA] SEBELUMNYA maxTokens buat SEMUA action di-hardcode 2000 di kedua backend

@@ -4,6 +4,18 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.142 — Menu AI editor: teks yang ditandai, Lanjutkan menambah, batas 3.000 karakter
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Tidak ada berkas baru, migrasi, atau perubahan data. Server ai-proxy tidak berubah.
+Titik rawan kompilasi: `AiPrompts.TEXT_ACTION_MAX_CHARS` (const di dalam object) dipakai sebagai nilai const di `EditorAiImageActions.kt`; `NativeTextState.replaceRange` memakai `InlineStyleRange.copy` dan `HeadingLineMarker.copy`; `when` dengan `return` di tiap cabang pada `focusedAiSource` dan `writeAiResultToBlock`.
+Tes di HP (di Materi, buka editor):
+1. Ketik tiga kalimat, tandai SATU kalimat, menu AI > Tulis Ulang. Hanya kalimat yang ditandai berubah; dua kalimat lainnya tetap, dan huruf tebal di luar bagian yang ditandai tidak hilang.
+2. Tanpa menandai apa pun, pada teks pendek, menu AI > Perbaiki: seluruh kotak teks diproses.
+3. Menu AI > Lanjutkan pada teks pendek: teks asli tetap, kalimat lanjutan muncul di bawahnya.
+4. Buka teks panjang (di atas 3.000 karakter), tanpa tanda, menu AI > Tulis Ulang: muncul pesan "Teks terlalu panjang untuk AI…" dan isi tidak berubah. Tandai satu paragraf lalu ulangi: berhasil.
+5. Pada teks panjang yang sama, menu AI > Lanjutkan tanpa tanda: lanjutan ditambahkan di akhir kotak; teks lain tidak berubah.
+6. Mulai aksi AI, lalu saat menunggu ketik/hapus teks di bagian yang ditandai: hasil tidak diterapkan dan muncul pesan "Teks berubah selama AI bekerja…". Tombol urungkan tetap mengembalikan perubahan.
+Belum teruji di perangkat: tanda (seleksi) tetap terbaca saat menu AI terbuka. Bila aksi AI selalu memproses seluruh kotak walau ada yang ditandai, laporkan.
+
 ## v2.2.141 — Seleksi teks di dokumen panjang
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Satu konstanta berubah (`PARAGRAPH_SPLIT_THRESHOLD` di `BlockManager.kt`), tanpa migrasi atau perubahan data. Zip ini TIDAK memuat berkas kode v2.2.140; pasang zip v2.2.140 lebih dulu bila belum (CHANGELOG dan panduan di zip ini sudah mencakup keduanya).
 Tes di HP:

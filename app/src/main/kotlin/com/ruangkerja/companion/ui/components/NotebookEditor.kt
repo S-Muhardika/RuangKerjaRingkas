@@ -32,7 +32,8 @@ import com.ruangkerja.companion.editor.controller.HistoryManager
 import com.ruangkerja.companion.editor.controller.parseBlocks
 import com.ruangkerja.companion.editor.controller.blocksToText
 import com.ruangkerja.companion.editor.controller.textBlock
-import com.ruangkerja.companion.editor.controller.focusedBlockSourceText
+import com.ruangkerja.companion.editor.controller.AI_ACTION_MAX_CHARS
+import com.ruangkerja.companion.editor.controller.focusedAiSource
 import com.ruangkerja.companion.editor.controller.writeAiResultToBlock
 import com.ruangkerja.companion.editor.controller.appendImageMarkdownToFocusedBlock
 import kotlinx.coroutines.delay
@@ -272,14 +273,20 @@ fun NotebookEditor(
     // scope.launch), nol ubahan perilaku. ──
     fun applyAIAction(action: String) {
         if (onAIAction == null || aiLoading) return
-        val (focused, source) = focusedBlockSourceText(blockManager) ?: return
+        val source = focusedAiSource(blockManager, action) ?: return
+        // [BARU, 20 Des — v2.2.142] Aksi selain "Lanjutkan" mengganti teks sumbernya, dan AI hanya membaca
+        // AI_ACTION_MAX_CHARS karakter pertama; jadi teks yang lebih panjang ditolak, bukan dipotong diam-diam.
+        if (action != "continue" && source.text.length > AI_ACTION_MAX_CHARS) {
+            Toast.makeText(ctx, "Teks terlalu panjang untuk AI (${source.text.length} karakter). Tandai bagian teks maksimal $AI_ACTION_MAX_CHARS karakter, lalu pilih aksi AI.", Toast.LENGTH_LONG).show()
+            return
+        }
         aiLoading = true
         scope.launch {
             // [FIX] Dulu kegagalan AI = hasil null = tidak ada umpan balik sama sekali. Sekarang
             // pesan kegagalannya (koneksi / server / API) tampil lewat Toast.
             var failure: String? = null
             val result = try {
-                onAIAction(action, source)
+                onAIAction(action, source.text)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 aiLoading = false
                 throw e
@@ -291,7 +298,9 @@ fun NotebookEditor(
             if (result.isNullOrBlank()) {
                 Toast.makeText(ctx, failure ?: "AI tidak mengembalikan teks. Coba lagi.", Toast.LENGTH_LONG).show()
             } else {
-                writeAiResultToBlock(focused, result)
+                if (!writeAiResultToBlock(source, action, result)) {
+                    Toast.makeText(ctx, "Teks berubah selama AI bekerja, hasil tidak diterapkan. Coba lagi.", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

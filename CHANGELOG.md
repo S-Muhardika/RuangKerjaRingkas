@@ -24,6 +24,14 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
+## [2.2.142] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Menu AI di editor Materi (Lanjutkan, Tulis Ulang, Perluas, Persingkat, Perbaiki, Ubah Nada) kini bekerja pada teks yang ditandai. Bila tidak ada teks yang ditandai, aksi berlaku pada seluruh kotak teks yang sedang aktif. Hanya bagian yang ditandai yang diganti; gaya teks di luarnya tetap.
+- "Lanjutkan" menambahkan hasilnya di bawah teks asli. Sebelumnya hasil menggantikan seluruh kotak teks.
+### Diperbaiki
+- Aksi AI yang menggantikan teks ditolak dengan pesan bila teks yang diproses lebih dari 3.000 karakter. Sebelumnya AI hanya membaca 3.000 karakter pertama tetapi hasilnya menggantikan seluruh kotak, sehingga sisa teks hilang; sejak 2.2.141 satu kotak bisa sampai 60.000 karakter sehingga risikonya membesar.
+- Bila teks berubah saat AI bekerja dan bagian sumbernya tidak ditemukan lagi, hasil tidak diterapkan dan muncul pesan.
+
 ## [2.2.141] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
 ### Diperbaiki
 - Editor Materi: seleksi teks pada dokumen panjang tidak lagi berhenti di "batas tak terlihat". Dokumen kini dipecah menjadi kotak teks terpisah hanya bila satu kotak melebihi 60.000 karakter (sebelumnya 4.000), sehingga teks sekitar 29 ribu karakter menjadi satu kotak dan bisa diseleksi utuh.

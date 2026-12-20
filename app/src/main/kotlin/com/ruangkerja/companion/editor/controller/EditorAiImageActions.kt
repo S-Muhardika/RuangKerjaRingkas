@@ -1,6 +1,7 @@
 package com.ruangkerja.companion.editor.controller
 
 import com.ruangkerja.companion.editor.core.Block
+import com.ruangkerja.companion.network.AiPrompts
 
 /**
  * [PECAH, 23 Nov — Kelompok B audit SOLID, item #2] Logic "ambil teks blok yang lagi fokus" +
@@ -46,32 +47,77 @@ import com.ruangkerja.companion.editor.core.Block
  * memanggilnya tanpa masalah, satu modul `app` yang sama.
  */
 
+/** Teks yang dikirim ke AI beserta tempatnya di blok. [start]..[end] adalah rentang di teks polos blok. */
+internal class AiSource(val block: Block, val text: String, val start: Int, val end: Int, val hasSelection: Boolean)
+
+/** Batas karakter yang bisa diproses satu aksi AI (sama dengan yang dipakai AiPrompts). */
+internal const val AI_ACTION_MAX_CHARS = AiPrompts.TEXT_ACTION_MAX_CHARS
+
 /**
- * Blok yang lagi fokus + teks sumbernya, APA ADANYA dari badan `applyAIAction()` lama di
- * NotebookEditor.kt — null kalau tidak ada blok yang fokus, tipe bloknya bukan Text/Quote
- * (Table tidak didukung aksi AI), atau isinya kosong/blank.
+ * [UBAH, 20 Des — v2.2.142] Ambil sumber untuk aksi AI dari blok yang fokus: TEKS YANG DITANDAI bila ada; bila tidak
+ * ada tanda, seluruh blok. Khusus "continue" memakai paling banyak [AI_ACTION_MAX_CHARS] karakter TERAKHIR sebagai
+ * konteks (lanjutan bergantung pada ujung tulisan). null bila tidak ada blok teks yang fokus atau isinya kosong.
+ * Blok Tabel tidak didukung.
  */
-internal fun focusedBlockSourceText(blockManager: BlockManager): Pair<Block, String>? {
+internal fun focusedAiSource(blockManager: BlockManager, action: String): AiSource? {
     val focused = blockManager.focusedBlock() ?: return null
-    val source = when (focused) {
-        is Block.Text -> focused.nativeState.text
-        is Block.Quote -> focused.state.toMarkdown()
+    when (focused) {
+        is Block.Text -> {
+            val state = focused.nativeState
+            val full = state.text
+            val a = minOf(state.selectionStart, state.selectionEnd).coerceIn(0, full.length)
+            val b = maxOf(state.selectionStart, state.selectionEnd).coerceIn(0, full.length)
+            val selected = if (b > a) full.substring(a, b) else ""
+            val hasSelection = selected.isNotBlank()
+            var start = if (hasSelection) a else 0
+            val end = if (hasSelection) b else full.length
+            if (end - start <= 0 || full.substring(start, end).isBlank()) return null
+            if (action == "continue" && end - start > AI_ACTION_MAX_CHARS) start = end - AI_ACTION_MAX_CHARS
+            return AiSource(focused, full.substring(start, end), start, end, hasSelection)
+        }
+        is Block.Quote -> {
+            val markdown = focused.state.toMarkdown()
+            if (markdown.isBlank()) return null
+            val start = if (action == "continue" && markdown.length > AI_ACTION_MAX_CHARS) markdown.length - AI_ACTION_MAX_CHARS else 0
+            return AiSource(focused, markdown.substring(start), start, markdown.length, false)
+        }
         else -> return null
     }
-    if (source.isBlank()) return null
-    return focused to source
 }
 
 /**
- * Tulis hasil AI balik ke [focused] — referensi blok yang SAMA dari [focusedBlockSourceText] di
- * atas, diambil SEBELUM suspend (lihat catatan kelas di atas) — APA ADANYA dari badan
- * `applyAIAction()` lama.
+ * Tulis hasil AI balik ke blok asalnya (referensi [AiSource.block] diambil SEBELUM suspend, jadi hasil tetap
+ * menempel ke blok yang benar walau fokus berpindah). Aksi "continue" MENAMBAH hasil setelah teks sumber
+ * (teks asli tetap utuh); aksi lain mengganti HANYA bagian sumber (teks yang ditandai, atau seluruh blok bila tidak
+ * ada tanda). Mengembalikan false bila teks sumber sudah berubah selama AI bekerja dan tempatnya tidak ditemukan
+ * lagi: hasil tidak diterapkan supaya tidak menimpa teks yang salah.
  */
-internal fun writeAiResultToBlock(focused: Block, result: String) {
-    when (focused) {
-        is Block.Text -> focused.nativeState.setMarkdown(result)
-        is Block.Quote -> focused.state.setMarkdown(result)
-        else -> {}
+internal fun writeAiResultToBlock(source: AiSource, action: String, result: String): Boolean {
+    val isContinue = action == "continue"
+    when (val block = source.block) {
+        is Block.Text -> {
+            val state = block.nativeState
+            val full = state.text
+            var start = source.start
+            if (!(start >= 0 && start + source.text.length <= full.length && full.regionMatches(start, source.text, 0, source.text.length))) {
+                start = full.indexOf(source.text)
+                if (start < 0) return false
+            }
+            val end = start + source.text.length
+            if (isContinue) {
+                val tail = if (end < full.length && full[end] != '\n') "\n\n" else ""
+                state.replaceRange(end, end, "\n\n" + result.trim() + tail)
+            } else {
+                state.replaceRange(start, end, result)
+            }
+            return true
+        }
+        is Block.Quote -> {
+            val markdown = block.state.toMarkdown()
+            block.state.setMarkdown(if (isContinue) markdown.trimEnd() + "\n\n" + result.trim() else result)
+            return true
+        }
+        else -> return false
     }
 }
 
