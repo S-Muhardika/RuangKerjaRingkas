@@ -9,9 +9,10 @@ import com.ruangkerja.companion.util.MindMapCategories
  * provider mana yang lagi aktif. Isi persis sama dengan prompt asli di GeminiService lama (kini AiProxyClient/GeminiDirectBackend).
  */
 object AiPrompts {
-    /** Panjang maksimal teks yang dikirim ke aksi AI editor (Lanjutkan, Tulis Ulang, dst). Editor memakai angka yang sama
-     *  untuk menolak teks yang lebih panjang, supaya tidak ada bagian yang diam-diam terpotong lalu tertimpa. */
-    const val TEXT_ACTION_MAX_CHARS = 3000
+    /** Panjang maksimal teks dalam SATU permintaan aksi AI editor (Lanjutkan, Tulis Ulang, dst). Editor memecah teks yang
+     *  lebih panjang menjadi beberapa permintaan sepanjang angka ini (lihat AiTextChunker), jadi tidak ada bagian yang
+     *  diam-diam terpotong lalu tertimpa. [UBAH, 21 Des — v2.2.144] 3000 → 10000. */
+    const val TEXT_ACTION_MAX_CHARS = 10000
 
     // ── Aturan format markdown SPESIFIK app ini — dipisah jadi konstanta sendiri biar bisa
     // dipakai bareng di SYSTEM (summarize/chat) MAUPUN textAction (tombol Lanjutkan/Perluas/
@@ -146,7 +147,7 @@ $structure
      *  sendiri-sendiri yang gampang saling gak sinkron. */
     fun textAction(action: String, text: String): Triple<String, String, Int> {
         val instruction = when (action) {
-            "continue" -> "Lanjutkan tulisan berikut dengan gaya dan konteks yang sama, tambahkan sekitar 2-4 kalimat baru. Balas HANYA lanjutannya saja, JANGAN mengulang teks asli."
+            "continue" -> "Lanjutkan tulisan berikut dengan gaya dan konteks yang sama, tambahkan sekitar 1-2 paragraf baru (kira-kira 120-200 kata). Balas HANYA lanjutannya saja, JANGAN mengulang teks asli."
             "rewrite" -> "Tulis ulang teks berikut supaya lebih jelas dan enak dibaca, makna & panjang kira-kira tetap sama."
             "expand" -> "Perluas teks berikut dengan detail dan contoh tambahan yang relevan."
             "shorten" -> "Ringkas teks berikut jadi lebih singkat, pertahankan poin-poin pentingnya."
@@ -161,7 +162,7 @@ $structure
         }
         // structureCleanup beroperasi di HASIL IMPOR UTUH (bisa satu artikel penuh) — beda dari
         // action lain di atas yang beroperasi di potongan teks yang diseleksi user lewat toolbar
-        // editor (biasanya jauh lebih pendek dari 3000 karakter). Kalau dipaksa pakai limit yang
+        // editor (editor memecah per bagian sepanjang TEXT_ACTION_MAX_CHARS). Kalau dipaksa pakai limit yang
         // sama, artikel panjang bakal keptotong SEBELUM sempat dirapikan — bertentangan langsung
         // sama permintaan "jangan banyak ubah detail" (detail ilang duluan kalau separuh dokumen
         // gak pernah kelihat AI). 12000 dipilih lebih longgar dari baseline 6000 (mindMap/
@@ -181,7 +182,10 @@ $structure
         // ada headroom yang cukup lebar di atas limit input 12000 char (~3-4 karakter per token
         // buat teks Indonesia, jadi 12000 char kira-kira butuh ~3000-4000 token buat direproduksi
         // utuh + tambahan karakter dari sintaks nomor/tabel yang ditambahkan).
-        val maxTokens = if (action == "structureCleanup") 8000 else 2000
+        // [UBAH, 21 Des — v2.2.144] Aksi editor non-structureCleanup 2000 → 6000: teks sampai 10000 karakter
+        // (~3000 token) yang ditulis ulang atau diperluas butuh ruang jawaban lebih besar dari 2000 token,
+        // kalau tidak hasilnya terpotong di tengah kalimat. Ini hanya batas atas; jawaban pendek (Lanjutkan) tetap pendek.
+        val maxTokens = if (action == "structureCleanup") 8000 else 6000
         return Triple(prompt, sys, maxTokens)
     }
 

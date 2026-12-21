@@ -33,6 +33,9 @@ import com.ruangkerja.companion.editor.controller.parseBlocks
 import com.ruangkerja.companion.editor.controller.blocksToText
 import com.ruangkerja.companion.editor.controller.textBlock
 import com.ruangkerja.companion.editor.controller.AI_ACTION_MAX_CHARS
+import com.ruangkerja.companion.editor.controller.AI_ACTION_TOTAL_MAX_CHARS
+import com.ruangkerja.companion.editor.controller.AiPiece
+import com.ruangkerja.companion.editor.controller.splitForAi
 import com.ruangkerja.companion.editor.controller.focusedAiSource
 import com.ruangkerja.companion.editor.controller.writeAiResultToBlock
 import com.ruangkerja.companion.editor.controller.appendImageMarkdownToFocusedBlock
@@ -174,6 +177,7 @@ fun NotebookEditor(
 
     var savedTick by remember { mutableStateOf(false) }
     var aiLoading by remember { mutableStateOf(false) }
+    var aiProgress by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     val wordCount = remember(liveText) { liveText.trim().let { t -> if (t.isBlank()) 0 else t.split(Regex("\\s+")).size } }
@@ -274,27 +278,54 @@ fun NotebookEditor(
     fun applyAIAction(action: String) {
         if (onAIAction == null || aiLoading) return
         val source = focusedAiSource(blockManager, action) ?: return
-        // [BARU, 20 Des — v2.2.142] Aksi selain "Lanjutkan" mengganti teks sumbernya, dan AI hanya membaca
-        // AI_ACTION_MAX_CHARS karakter pertama; jadi teks yang lebih panjang ditolak, bukan dipotong diam-diam.
-        if (action != "continue" && source.text.length > AI_ACTION_MAX_CHARS) {
-            Toast.makeText(ctx, "Teks terlalu panjang untuk AI (${source.text.length} karakter). Tandai bagian teks maksimal $AI_ACTION_MAX_CHARS karakter, lalu pilih aksi AI.", Toast.LENGTH_LONG).show()
+        // [UBAH, 21 Des — v2.2.144] Teks lebih panjang dari satu permintaan (AI_ACTION_MAX_CHARS) dipecah per bagian dan
+        // diproses berurutan; hanya teks di atas AI_ACTION_TOTAL_MAX_CHARS yang ditolak (bukan dipotong diam-diam).
+        // "Lanjutkan" selalu satu permintaan (konteks sudah dibatasi di focusedAiSource).
+        if (action != "continue" && source.text.length > AI_ACTION_TOTAL_MAX_CHARS) {
+            Toast.makeText(ctx, "Teks terlalu panjang untuk AI (${source.text.length} karakter). Tandai bagian teks maksimal $AI_ACTION_TOTAL_MAX_CHARS karakter, lalu pilih aksi AI.", Toast.LENGTH_LONG).show()
             return
         }
+        val pieces = if (action == "continue") listOf(AiPiece(source.text, "")) else splitForAi(source.text, AI_ACTION_MAX_CHARS)
+        if (pieces.isEmpty()) return
+        if (pieces.size > 1) {
+            Toast.makeText(ctx, "Teks panjang, diproses dalam ${pieces.size} bagian. Harap tunggu.", Toast.LENGTH_SHORT).show()
+        }
         aiLoading = true
+        aiProgress = ""
         scope.launch {
             // [FIX] Dulu kegagalan AI = hasil null = tidak ada umpan balik sama sekali. Sekarang
             // pesan kegagalannya (koneksi / server / API) tampil lewat Toast.
             var failure: String? = null
-            val result = try {
-                onAIAction(action, source.text)
+            var result: String? = null
+            try {
+                val parts = ArrayList<String>(pieces.size)
+                for ((index, piece) in pieces.withIndex()) {
+                    if (pieces.size > 1) aiProgress = "(${index + 1}/${pieces.size})"
+                    val part = onAIAction(action, piece.text)
+                    if (part.isNullOrBlank()) {
+                        failure = if (pieces.size > 1) "AI tidak mengembalikan teks untuk bagian ${index + 1} dari ${pieces.size}. Tidak ada yang diubah." else null
+                        parts.clear()
+                        break
+                    }
+                    parts.add(part)
+                }
+                if (parts.size == pieces.size) {
+                    // Satu bagian: hasil dipakai apa adanya (perilaku lama). Beberapa bagian: tiap hasil dirapikan
+                    // ujungnya lalu disambung dengan pemisah asli (paragraf/baris) dari teks sumber.
+                    result = if (pieces.size == 1) parts[0] else buildString {
+                        for ((index, part) in parts.withIndex()) append(part.trim()).append(pieces[index].trailing)
+                    }
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 aiLoading = false
+                aiProgress = ""
                 throw e
             } catch (e: Exception) {
-                failure = e.message ?: "AI tidak dapat memproses teks ini. Coba lagi."
-                null
+                failure = if (pieces.size > 1) "${e.message ?: "AI tidak dapat memproses teks ini."} Tidak ada yang diubah." else (e.message ?: "AI tidak dapat memproses teks ini. Coba lagi.")
+                result = null
             }
             aiLoading = false
+            aiProgress = ""
             if (result.isNullOrBlank()) {
                 Toast.makeText(ctx, failure ?: "AI tidak mengembalikan teks. Coba lagi.", Toast.LENGTH_LONG).show()
             } else {
@@ -424,7 +455,8 @@ fun NotebookEditor(
                 liveText = liveText,
                 aiLoading = aiLoading,
                 savedTick = savedTick,
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                aiProgress = aiProgress
             )
             Box(Modifier.fillMaxWidth().height(1.dp).background(AppBorder))
             Row(

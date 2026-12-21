@@ -50,12 +50,22 @@ import com.ruangkerja.companion.network.AiPrompts
 /** Teks yang dikirim ke AI beserta tempatnya di blok. [start]..[end] adalah rentang di teks polos blok. */
 internal class AiSource(val block: Block, val text: String, val start: Int, val end: Int, val hasSelection: Boolean)
 
-/** Batas karakter yang bisa diproses satu aksi AI (sama dengan yang dipakai AiPrompts). */
+/** Batas karakter satu PERMINTAAN AI (sama dengan yang dipakai AiPrompts). Teks yang lebih panjang dipecah per bagian. */
 internal const val AI_ACTION_MAX_CHARS = AiPrompts.TEXT_ACTION_MAX_CHARS
 
 /**
+ * [BARU, 21 Des — v2.2.144] Batas total teks untuk satu aksi AI (selain Lanjutkan). Teks dipecah menjadi bagian
+ * sepanjang [AI_ACTION_MAX_CHARS], jadi 30000 karakter = paling banyak 3 permintaan. Tiap permintaan memakai satu jatah
+ * harian akun (batas 60 per hari), maka angka ini sengaja tidak lebih besar.
+ */
+internal const val AI_ACTION_TOTAL_MAX_CHARS = 30_000
+
+/** [BARU, 21 Des — v2.2.144] Konteks yang dikirim untuk Lanjutkan: karakter TERAKHIR sebelum akhir sumber. */
+internal const val AI_CONTINUE_CONTEXT_CHARS = 6000
+
+/**
  * [UBAH, 20 Des — v2.2.142] Ambil sumber untuk aksi AI dari blok yang fokus: TEKS YANG DITANDAI bila ada; bila tidak
- * ada tanda, seluruh blok. Khusus "continue" memakai paling banyak [AI_ACTION_MAX_CHARS] karakter TERAKHIR sebagai
+ * ada tanda, seluruh blok. Khusus "continue" memakai paling banyak [AI_CONTINUE_CONTEXT_CHARS] karakter TERAKHIR sebagai
  * konteks (lanjutan bergantung pada ujung tulisan). null bila tidak ada blok teks yang fokus atau isinya kosong.
  * Blok Tabel tidak didukung.
  */
@@ -72,13 +82,13 @@ internal fun focusedAiSource(blockManager: BlockManager, action: String): AiSour
             var start = if (hasSelection) a else 0
             val end = if (hasSelection) b else full.length
             if (end - start <= 0 || full.substring(start, end).isBlank()) return null
-            if (action == "continue" && end - start > AI_ACTION_MAX_CHARS) start = end - AI_ACTION_MAX_CHARS
+            if (action == "continue" && end - start > AI_CONTINUE_CONTEXT_CHARS) start = end - AI_CONTINUE_CONTEXT_CHARS
             return AiSource(focused, full.substring(start, end), start, end, hasSelection)
         }
         is Block.Quote -> {
             val markdown = focused.state.toMarkdown()
             if (markdown.isBlank()) return null
-            val start = if (action == "continue" && markdown.length > AI_ACTION_MAX_CHARS) markdown.length - AI_ACTION_MAX_CHARS else 0
+            val start = if (action == "continue" && markdown.length > AI_CONTINUE_CONTEXT_CHARS) markdown.length - AI_CONTINUE_CONTEXT_CHARS else 0
             return AiSource(focused, markdown.substring(start), start, markdown.length, false)
         }
         else -> return null

@@ -83,7 +83,8 @@ internal fun EditorBlockList(
     liveText: String,
     aiLoading: Boolean,
     savedTick: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    aiProgress: String = ""
 ) {
     // [FIX8] Box -> BoxWithConstraints — maxHeight dari sini dipakai buat tinggi minimum blok
     // Teks TERAKHIR di bawah (gantiin angka tebakan 400dp yang kebukti nyisain "zona mati" di
@@ -249,7 +250,7 @@ internal fun EditorBlockList(
             ) {
                 if (aiLoading) {
                     androidx.compose.material3.CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp, color = AppAccent)
-                    Text("AI sedang menulis…", color = AppAccent, fontSize = 12.sp)
+                    Text(if (aiProgress.isEmpty()) "AI sedang menulis…" else "AI sedang menulis… $aiProgress", color = AppAccent, fontSize = 12.sp)
                 } else if (savedTick) {
                     Icon(RkrIcon.Success.vector(), null, tint = Success, modifier = Modifier.size(12.dp))
                     Text("Disimpan otomatis", color = AppTextMuted, fontSize = 12.sp)

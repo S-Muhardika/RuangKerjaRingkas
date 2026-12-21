@@ -24,7 +24,20 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.142] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+## [2.2.144] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Menu AI di editor Materi kini menerima teks sampai 30.000 karakter (sebelumnya 3.000). Teks yang lebih panjang dari 10.000 karakter dipecah di batas paragraf, baris, atau kalimat, diproses per bagian secara berurutan, lalu hasilnya disambung kembali dengan pemisah aslinya. Chip "AI sedang menulis…" menampilkan nomor bagian yang sedang diproses.
+- Bila satu bagian gagal, tidak ada teks yang diubah dan muncul pesan galat.
+- "Lanjutkan" memakai 6.000 karakter terakhir sebagai konteks (sebelumnya 3.000).
+- Batas jawaban AI untuk aksi editor dinaikkan dari 2.000 ke 6.000 token agar tulisan panjang tidak terpotong.
+### Catatan
+- Tiap bagian memakai satu jatah AI harian akun (batas 60 per hari); teks 30.000 karakter memakai sampai 3 jatah.
+
+## [2.2.143] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Menu AI editor > Lanjutkan menulis lebih panjang: sekitar 1 sampai 2 paragraf (120 sampai 200 kata), sebelumnya 2 sampai 4 kalimat.
+
+## [2.2.142] - 2026-12-20
 ### Diubah
 - Menu AI di editor Materi (Lanjutkan, Tulis Ulang, Perluas, Persingkat, Perbaiki, Ubah Nada) kini bekerja pada teks yang ditandai. Bila tidak ada teks yang ditandai, aksi berlaku pada seluruh kotak teks yang sedang aktif. Hanya bagian yang ditandai yang diganti; gaya teks di luarnya tetap.
 - "Lanjutkan" menambahkan hasilnya di bawah teks asli. Sebelumnya hasil menggantikan seluruh kotak teks.
@@ -32,13 +45,13 @@ Catatan:
 - Aksi AI yang menggantikan teks ditolak dengan pesan bila teks yang diproses lebih dari 3.000 karakter. Sebelumnya AI hanya membaca 3.000 karakter pertama tetapi hasilnya menggantikan seluruh kotak, sehingga sisa teks hilang; sejak 2.2.141 satu kotak bisa sampai 60.000 karakter sehingga risikonya membesar.
 - Bila teks berubah saat AI bekerja dan bagian sumbernya tidak ditemukan lagi, hasil tidak diterapkan dan muncul pesan.
 
-## [2.2.141] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+## [2.2.141] - 2026-12-20
 ### Diperbaiki
 - Editor Materi: seleksi teks pada dokumen panjang tidak lagi berhenti di "batas tak terlihat". Dokumen kini dipecah menjadi kotak teks terpisah hanya bila satu kotak melebihi 60.000 karakter (sebelumnya 4.000), sehingga teks sekitar 29 ribu karakter menjadi satu kotak dan bisa diseleksi utuh.
 ### Catatan
 - Seleksi tetap tidak bisa menyeberangi tabel, kotak contoh (kutipan), atau dokumen yang lebih panjang dari 60.000 karakter karena itu kotak terpisah.
 
-## [2.2.140] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+## [2.2.140] - 2026-12-20
 ### Diubah
 - Tab Mind Map: selama AI menyusun peta, keterangan di bawah tombol "Buat dengan AI" berganti menjadi "AI sedang menyusun mind map, harap tunggu beberapa saat. Biasanya 15–60 detik.", lalu setelah 20 detik menjadi pesan bahwa proses masih berjalan dan aplikasi sebaiknya tetap terbuka.
 ### Diperbaiki

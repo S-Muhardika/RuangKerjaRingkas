@@ -4,6 +4,20 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.144 — Menu AI editor menerima teks panjang
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Ada dua berkas baru (`editor/controller/AiTextChunker.kt` dan tesnya `AiTextChunkerTest.kt`), tanpa migrasi atau perubahan data. Server ai-proxy v63 melengkapi perubahan ini (anggaran waktu aksi teks 55 detik) tetapi klien tetap jalan tanpanya.
+Titik rawan kompilasi: `AiPiece` dan `splitForAi` bertipe `internal` dan dipakai dari `ui/components/NotebookEditor.kt` (satu modul); parameter baru `aiProgress` pada `EditorBlockList` punya nilai bawaan.
+Tes di HP (editor Materi, dokumen ekspor sekitar 29 ribu karakter):
+1. Tanpa menandai apa pun, menu AI > Perbaiki (atau Tulis Ulang): muncul pesan "Teks panjang, diproses dalam 3 bagian", chip menampilkan (1/3), (2/3), (3/3), lalu seluruh kotak berganti. Periksa bahwa sambungan antarbagian rapi dan tidak ada paragraf yang hilang.
+2. Tandai satu paragraf pendek lalu Tulis Ulang: satu permintaan, hanya yang ditandai berubah (perilaku v2.2.142 tetap).
+3. Matikan koneksi di tengah proses (setelah bagian 1): muncul pesan galat dan isi dokumen TIDAK berubah.
+4. Menu AI > Lanjutkan pada teks panjang: lanjutan ditambahkan di akhir, teks asli tetap.
+5. Tandai teks lebih dari 30.000 karakter: muncul pesan batas 30.000.
+Belum teruji di perangkat: kualitas hasil gabungan antarbagian (model kecil bisa mengubah gaya antarbagian) dan waktu total untuk 3 bagian. Bila terlalu lambat atau hasil tidak konsisten, laporkan; ukuran bagian bisa diturunkan.
+
+## v2.2.143 — Lanjutkan lebih panjang
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Satu teks perintah berubah (`AiPrompts.kt`), tanpa migrasi. Tes di HP: editor Materi, tulis dua tiga kalimat, menu AI > Lanjutkan: hasil kini sekitar 1 sampai 2 paragraf dan ditambahkan di bawah teks asli. Bila terlalu panjang atau terlalu pendek, sebutkan, angkanya mudah diubah.
+
 ## v2.2.142 — Menu AI editor: teks yang ditandai, Lanjutkan menambah, batas 3.000 karakter
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Tidak ada berkas baru, migrasi, atau perubahan data. Server ai-proxy tidak berubah.
 Titik rawan kompilasi: `AiPrompts.TEXT_ACTION_MAX_CHARS` (const di dalam object) dipakai sebagai nilai const di `EditorAiImageActions.kt`; `NativeTextState.replaceRange` memakai `InlineStyleRange.copy` dan `HeadingLineMarker.copy`; `when` dengan `return` di tiap cabang pada `focusedAiSource` dan `writeAiResultToBlock`.
