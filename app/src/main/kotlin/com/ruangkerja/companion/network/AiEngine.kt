@@ -75,7 +75,7 @@ abstract class PromptedAiBackend : AiBackend {
      */
     override suspend fun textAction(action: String, text: String): String {
         val (prompt, sys, maxTokens) = AiPrompts.textAction(action, text)
-        return complete(listOf("user" to prompt), sys, maxTokens, "textAction")
+        return complete(listOf("user" to prompt), sys, maxTokens, AiPrompts.textActionFeature(action, text))
     }
 
     override suspend fun flashcards(text: String): String =

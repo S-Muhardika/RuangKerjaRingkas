@@ -24,6 +24,17 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
+## [2.2.146] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
+### Diperbaiki
+- "Tulis Ulang" dan aksi AI editor lain merusak teks panjang. Uji nyata dengan artikel Wikipedia (18.500 karakter mentah, diproses 2 bagian): hasilnya menyusut ke 4.300 karakter, seluruh angka hilang ("0-Dimensional" menjadi "-Dimensional"), daftar pustaka hilang, dan muncul judul serta "Kesimpulan" yang tidak ada di sumber.
+- Alamat tautan dan gambar markdown (`[label](https://...)`) kini dibuang dari bahan yang dikirim ke AI; label tetap. Editor belum punya fitur tautan, sehingga teks impor web berisi alamat mentah yang melipatduakan panjang teks. Artikel di atas menjadi 8.900 karakter dan cukup satu permintaan. Teks di editor tidak berubah sampai hasil AI diterapkan, dan hasil AI memang tidak memuat tautan (seperti sebelumnya).
+- Instruksi Tulis Ulang, Perbaiki, dan Nada diperketat: panjang hasil kira-kira sama, semua informasi, angka, tanggal, nama, dan urutan dipertahankan, tanpa judul, pembuka, atau kesimpulan tambahan, dan bagian yang bukan kalimat (daftar pustaka) disalin apa adanya. Perintah diberi tahu bahwa teks bisa hanya potongan dokumen.
+- Aturan heading berjenjang (dibuat untuk ringkasan) tidak lagi mendorong model menambah judul pada aksi editor.
+### Diubah
+- Teks aksi editor yang lebih panjang dari 3.000 karakter dikirim sebagai fitur `textActionLong`, sehingga server dapat memilih model yang lebih kuat dari model kecil untuk teks pendek. Server yang belum diperbarui tetap menerimanya (memakai urutan provider bawaan).
+### Catatan
+- Zip ini kumulatif: memuat semua berkas v2.2.144, v2.2.145, dan v2.2.146. Pasang sekali saja.
+
 ## [2.2.145] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
 ### Diubah
 - Bahan baku Mind Map dari AI kini dipadatkan tanpa AI dan tanpa kuota. Semua materi bab diperlakukan sebagai satu kolam: judul dan sub-judul didahulukan, lalu kalimat pertama tiap paragraf, butir daftar, dan baris judul tabel, lalu rincian, sampai jatah karakter habis. Bagian yang diambil tersebar di seluruh materi, urutan asli dipertahankan, dan baris kosong seperti `<br>` dibuang.

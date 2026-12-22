@@ -4,6 +4,15 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.146 — Perbaikan hasil Tulis Ulang pada teks panjang
+Pasang: zip ini KUMULATIF (memuat semua berkas v2.2.144, v2.2.145, v2.2.146), salin ke path yang sama, timpa, lalu build. Berkas baru: `editor/controller/AiTextPrep.kt` dan `AiTextPrepTest.kt` (selain berkas v2.2.144/145). Tanpa migrasi.
+Titik rawan kompilasi: `AiPrompts.FAITHFUL_RULES` adalah `private const val` berisi gabungan string (`+`) dan dipakai di dalam objek yang sama; `stripLinksForAi` bertipe `internal` dan dipakai dari `NotebookEditor.kt`.
+Tes di HP (artikel web yang diimpor, berisi tautan dan angka):
+1. Menu AI > Tulis Ulang pada teks beberapa ribu karakter. Panjang hasil harus kira-kira sama dengan asli, semua angka tetap ada, tidak ada judul atau "Kesimpulan" baru.
+2. Teks yang sebelumnya diproses 2 bagian karena banyak tautan kini cukup 1 bagian.
+3. Teks pendek (di bawah 3.000 karakter) berjalan seperti biasa.
+Server: fitur `textActionLong` baru berlaku setelah ai-proxy v63 terpasang. Sebelum itu aksi panjang memakai urutan provider bawaan server (Gemini lebih dulu), bukan model kecil Cloudflare.
+
 ## v2.2.145 — Mind Map: materi dipadatkan tanpa AI
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Pasang SETELAH v2.2.144 (zip ini tidak memuat berkas v2.2.144). Ada dua berkas baru (`util/MindMapCondenser.kt` dan tesnya `MindMapCondenserTest.kt`), tanpa migrasi atau perubahan data. Server tidak berubah.
 Titik rawan kompilasi: `MindMapCondenser` memakai `Regex` dengan lookbehind dan `String.split(Regex)`; `MindMapSource.build` mengganti parameter `materialsCap` menjadi `totalCap` dan `minMaterialsCap` (satu-satunya pemanggil memakai nilai bawaan).

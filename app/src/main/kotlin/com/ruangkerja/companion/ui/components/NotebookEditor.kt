@@ -36,6 +36,7 @@ import com.ruangkerja.companion.editor.controller.AI_ACTION_MAX_CHARS
 import com.ruangkerja.companion.editor.controller.AI_ACTION_TOTAL_MAX_CHARS
 import com.ruangkerja.companion.editor.controller.AiPiece
 import com.ruangkerja.companion.editor.controller.splitForAi
+import com.ruangkerja.companion.editor.controller.stripLinksForAi
 import com.ruangkerja.companion.editor.controller.focusedAiSource
 import com.ruangkerja.companion.editor.controller.writeAiResultToBlock
 import com.ruangkerja.companion.editor.controller.appendImageMarkdownToFocusedBlock
@@ -281,11 +282,15 @@ fun NotebookEditor(
         // [UBAH, 21 Des — v2.2.144] Teks lebih panjang dari satu permintaan (AI_ACTION_MAX_CHARS) dipecah per bagian dan
         // diproses berurutan; hanya teks di atas AI_ACTION_TOTAL_MAX_CHARS yang ditolak (bukan dipotong diam-diam).
         // "Lanjutkan" selalu satu permintaan (konteks sudah dibatasi di focusedAiSource).
-        if (action != "continue" && source.text.length > AI_ACTION_TOTAL_MAX_CHARS) {
-            Toast.makeText(ctx, "Teks terlalu panjang untuk AI (${source.text.length} karakter). Tandai bagian teks maksimal $AI_ACTION_TOTAL_MAX_CHARS karakter, lalu pilih aksi AI.", Toast.LENGTH_LONG).show()
+        // [UBAH, 21 Des — v2.2.146] Alamat tautan/gambar markdown dibuang dari bahan yang dikirim (label tetap): teks impor web
+        // bisa 2x lebih panjang karena alamat saja. Teks di editor tidak diubah sampai hasil AI diterapkan.
+        val prepared = stripLinksForAi(source.text)
+        if (prepared.isBlank()) return
+        if (action != "continue" && prepared.length > AI_ACTION_TOTAL_MAX_CHARS) {
+            Toast.makeText(ctx, "Teks terlalu panjang untuk AI (${prepared.length} karakter). Tandai bagian teks maksimal $AI_ACTION_TOTAL_MAX_CHARS karakter, lalu pilih aksi AI.", Toast.LENGTH_LONG).show()
             return
         }
-        val pieces = if (action == "continue") listOf(AiPiece(source.text, "")) else splitForAi(source.text, AI_ACTION_MAX_CHARS)
+        val pieces = if (action == "continue") listOf(AiPiece(prepared, "")) else splitForAi(prepared, AI_ACTION_MAX_CHARS)
         if (pieces.isEmpty()) return
         if (pieces.size > 1) {
             Toast.makeText(ctx, "Teks panjang, diproses dalam ${pieces.size} bagian. Harap tunggu.", Toast.LENGTH_SHORT).show()

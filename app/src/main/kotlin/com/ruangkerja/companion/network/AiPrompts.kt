@@ -14,6 +14,20 @@ object AiPrompts {
      *  diam-diam terpotong lalu tertimpa. [UBAH, 21 Des — v2.2.144] 3000 → 10000. */
     const val TEXT_ACTION_MAX_CHARS = 10000
 
+    /** Aturan kesetiaan untuk aksi yang menulis ulang teks. Dipakai bersama oleh rewrite/improve/tone. */
+    private const val FAITHFUL_RULES = "Pertahankan SEMUA informasi, angka, tanggal, nama, istilah, dan urutan isi; jangan menghilangkan bagian apa pun. " +
+        "Jangan menambah judul, kalimat pembuka, kesimpulan, atau fakta yang tidak ada di teks. " +
+        "Teks ini bisa hanya potongan dari dokumen yang lebih panjang, jadi perlakukan sebagai potongan: jangan beri pembuka atau penutup. " +
+        "Bagian yang bukan kalimat (daftar pustaka, kutipan, nomor) salin apa adanya."
+
+    /** [BARU, 21 Des — v2.2.146] Teks aksi editor yang lebih panjang dari ini dikirim sebagai fitur "textActionLong"
+     *  (server memilih model yang lebih kuat); yang pendek tetap "textAction" (cepat, hemat kuota). */
+    const val TEXT_ACTION_LONG_CHARS = 3000
+
+    /** Nama fitur ai-proxy untuk satu aksi teks editor. "continue" selalu pendek (jawabannya satu-dua paragraf). */
+    fun textActionFeature(action: String, text: String): String =
+        if (action != "continue" && action != "structureCleanup" && text.length > TEXT_ACTION_LONG_CHARS) "textActionLong" else "textAction"
+
     // ── Aturan format markdown SPESIFIK app ini — dipisah jadi konstanta sendiri biar bisa
     // dipakai bareng di SYSTEM (summarize/chat) MAUPUN textAction (tombol Lanjutkan/Perluas/
     // dkk di toolbar), yang sebelumnya masing-masing punya system prompt SENDIRI-SENDIRI dan
@@ -148,11 +162,15 @@ $structure
     fun textAction(action: String, text: String): Triple<String, String, Int> {
         val instruction = when (action) {
             "continue" -> "Lanjutkan tulisan berikut dengan gaya dan konteks yang sama, tambahkan sekitar 1-2 paragraf baru (kira-kira 120-200 kata). Balas HANYA lanjutannya saja, JANGAN mengulang teks asli."
-            "rewrite" -> "Tulis ulang teks berikut supaya lebih jelas dan enak dibaca, makna & panjang kira-kira tetap sama."
+            // [UBAH, 21 Des — v2.2.146] Uji nyata (artikel Wikipedia 18.500 karakter mentah, 2 bagian): hasil "Tulis Ulang"
+            // menyusut ke 4.300 karakter, SEMUA angka hilang ("0-Dimensional" jadi "-Dimensional"), daftar pustaka hilang, dan
+            // muncul judul serta "Kesimpulan" karangan model. Penyebabnya gabungan: instruksi lama terlalu longgar, aturan heading
+            // di MARKDOWN_RULES (dibuat untuk ringkasan) ikut mendorong judul baru, dan model kecil tergoda meringkas.
+            "rewrite" -> "Tulis ulang teks berikut supaya lebih jelas dan enak dibaca. Panjang hasil HARUS kira-kira sama dengan teks asli (jangan meringkas). $FAITHFUL_RULES"
             "expand" -> "Perluas teks berikut dengan detail dan contoh tambahan yang relevan."
             "shorten" -> "Ringkas teks berikut jadi lebih singkat, pertahankan poin-poin pentingnya."
-            "improve" -> "Perbaiki teks berikut supaya lebih jelas, rapi, dan enak dibaca."
-            "tone" -> "Tulis ulang teks berikut dengan nada yang lebih formal/profesional."
+            "improve" -> "Perbaiki ejaan, tata bahasa, dan susunan kalimat teks berikut supaya lebih jelas, rapi, dan enak dibaca. Panjang hasil kira-kira sama dengan teks asli. $FAITHFUL_RULES"
+            "tone" -> "Tulis ulang teks berikut dengan nada yang lebih formal/profesional. Panjang hasil kira-kira sama dengan teks asli. $FAITHFUL_RULES"
             // [BARU] Dipakai AppViewModel.importFromUrl() — rapiin STRUKTUR hasil ekstraksi Jina
             // Reader doang, BUKAN ringkasan/parafrase. Instruksinya SENGAJA dibatasi ke DUA hal
             // konkret (nomor/sub-nomor, tabel) dan eksplisit melarang perubahan isi, biar hasil
@@ -171,7 +189,11 @@ $structure
         // durasi request & kuota API key tetap wajar.
         val limit = if (action == "structureCleanup") 12000 else TEXT_ACTION_MAX_CHARS
         val prompt = "$instruction\n\nTeks:\n${text.take(limit)}"
-        val sys = "Balas HANYA dengan hasil teksnya saja — tanpa basa-basi pembuka/penutup, tanpa tanda kutip pembungkus, tanpa markdown code fence.\n$MARKDOWN_RULES"
+        // [UBAH, 21 Des — v2.2.146] Aksi editor bukan ringkasan: aturan heading di MARKDOWN_RULES (heading berjenjang) tidak boleh
+        // menyuruh model menambah judul ke teks yang tidak punya judul. structureCleanup sengaja tetap memakai aturan lengkap.
+        val headingNote = if (action == "structureCleanup") "" else
+            "\nKHUSUS TUGAS INI: jangan membuat heading baru dan jangan mengubah heading yang sudah ada. Aturan heading di atas hanya untuk menjaga format bila teks asli sudah memakai heading."
+        val sys = "Balas HANYA dengan hasil teksnya saja — tanpa basa-basi pembuka/penutup, tanpa tanda kutip pembungkus, tanpa markdown code fence.\n$MARKDOWN_RULES$headingNote"
         // [FIX NYATA] SEBELUMNYA maxTokens buat SEMUA action di-hardcode 2000 di kedua backend
         // (AiProxyClient/GeminiDirectBackend & OpenAiCompatibleService), gak berubah pas structureCleanup ditambah.
         // Padahal structureCleanup HARUS ngebalikin isi HAMPIR SEPANJANG input (instruksinya
