@@ -4,6 +4,15 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.145 — Mind Map: materi dipadatkan tanpa AI
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Pasang SETELAH v2.2.144 (zip ini tidak memuat berkas v2.2.144). Ada dua berkas baru (`util/MindMapCondenser.kt` dan tesnya `MindMapCondenserTest.kt`), tanpa migrasi atau perubahan data. Server tidak berubah.
+Titik rawan kompilasi: `MindMapCondenser` memakai `Regex` dengan lookbehind dan `String.split(Regex)`; `MindMapSource.build` mengganti parameter `materialsCap` menjadi `totalCap` dan `minMaterialsCap` (satu-satunya pemanggil memakai nilai bawaan).
+Tes di HP:
+1. Buka bab yang materinya panjang (mis. dokumen persona 29 ribu karakter) lalu buat Mind Map dengan AI. Cabang peta harus mencakup topik dari awal SAMPAI akhir dokumen, tidak hanya bagian awal.
+2. Bab dengan beberapa materi: tiap materi harus muncul sebagai cabang.
+3. Bab dengan materi pendek (di bawah sekitar 9.000 karakter total): hasil sama seperti sebelumnya.
+Belum teruji di perangkat: kualitas peta dari bahan yang dipadatkan. Cabang rincian bisa lebih tipis dari sebelumnya; bila terlalu tipis, jatah karakter bisa dinaikkan (angka di `MindMapSource.build`).
+
 ## v2.2.144 — Menu AI editor menerima teks panjang
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build (`./gradlew assembleDebug`). Ada dua berkas baru (`editor/controller/AiTextChunker.kt` dan tesnya `AiTextChunkerTest.kt`), tanpa migrasi atau perubahan data. Server ai-proxy v63 melengkapi perubahan ini (anggaran waktu aksi teks 55 detik) tetapi klien tetap jalan tanpanya.
 Titik rawan kompilasi: `AiPiece` dan `splitForAi` bertipe `internal` dan dipakai dari `ui/components/NotebookEditor.kt` (satu modul); parameter baru `aiProgress` pada `EditorBlockList` punya nilai bawaan.

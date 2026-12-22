@@ -24,6 +24,12 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
+## [2.2.145] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Bahan baku Mind Map dari AI kini dipadatkan tanpa AI dan tanpa kuota. Semua materi bab diperlakukan sebagai satu kolam: judul dan sub-judul didahulukan, lalu kalimat pertama tiap paragraf, butir daftar, dan baris judul tabel, lalu rincian, sampai jatah karakter habis. Bagian yang diambil tersebar di seluruh materi, urutan asli dipertahankan, dan baris kosong seperti `<br>` dibuang.
+- Sebelumnya materi yang lebih panjang dari jatah dipotong di ekornya, sehingga AI hanya membaca bagian awal (dokumen 29 ribu karakter: sepertiga pertama). Materi yang sudah muat dalam jatah tidak berubah.
+- Jatah total bahan baku tetap sekitar 13.000 karakter: ringkasan paling banyak 4.000, sisanya untuk materi (minimal 9.000).
+
 ## [2.2.144] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
 ### Diubah
 - Menu AI di editor Materi kini menerima teks sampai 30.000 karakter (sebelumnya 3.000). Teks yang lebih panjang dari 10.000 karakter dipecah di batas paragraf, baris, atau kalimat, diproses per bagian secara berurutan, lalu hasilnya disambung kembali dengan pemisah aslinya. Chip "AI sedang menulis…" menampilkan nomor bagian yang sedang diproses.

@@ -9,29 +9,26 @@ package com.ruangkerja.companion.util
 internal object MindMapSource {
     /**
      * @param materials pasangan (judul, isi) materi bab, urutan dipertahankan.
-     * Pembagian jatah ADIL: materi pendek dipakai utuh, sisa jatahnya dibagi ke materi yang lebih panjang — jadi satu materi
-     * panjang tidak menghabiskan seluruh jatah dan membuat materi lain tak terbaca sama sekali.
+     * [UBAH, 21 Des — v2.2.145] Semua materi dipadatkan SEBAGAI SATU KOLAM oleh [MindMapCondenser] (tanpa AI): judul dan
+     * kalimat pertama tiap paragraf dari SELURUH materi didahulukan, rincian menyusul sampai jatah habis. Sebelumnya tiap materi
+     * dipotong di ekornya, sehingga materi panjang hanya terbaca bagian awalnya. Jatah total [totalCap] dipakai bersama:
+     * ringkasan paling banyak [summaryCap], sisanya untuk materi (minimal [minMaterialsCap]). Materi yang sudah muat tidak diubah.
      */
-    fun build(summary: String, materials: List<Pair<String, String>>, summaryCap: Int = 4000, materialsCap: Int = 9000): String {
+    fun build(summary: String, materials: List<Pair<String, String>>, summaryCap: Int = 4000, totalCap: Int = 13000, minMaterialsCap: Int = 9000): String {
         val sum = summary.trim().take(summaryCap)
         val mats = materials.filter { it.second.isNotBlank() }
         val sb = StringBuilder()
         if (sum.isNotBlank()) sb.append("RINGKASAN BAB (kerangka):\n").append(sum)
         if (mats.isNotEmpty()) {
-            var budget = materialsCap
-            val order = mats.indices.sortedBy { mats[it].second.trim().length }
-            val take = IntArray(mats.size)
-            order.forEachIndexed { rank, idx ->
-                val share = budget / (order.size - rank)
-                take[idx] = minOf(mats[idx].second.trim().length, share)
-                budget -= take[idx]
-            }
+            val titleOverhead = mats.sumOf { it.first.trim().length + 6 }
+            val materialsCap = (maxOf(minMaterialsCap, totalCap - sum.length) - titleOverhead).coerceAtLeast(1000)
+            val bodies = MindMapCondenser.condense(mats, materialsCap)
             if (sb.isNotEmpty()) sb.append("\n\n")
             sb.append("MATERI SUMBER (rincian):")
-            mats.forEachIndexed { i, (title, content) ->
+            mats.forEachIndexed { i, (title, _) ->
                 sb.append("\n\n")
                 if (title.isNotBlank()) sb.append("[").append(title.trim()).append("]\n")
-                sb.append(content.trim().take(take[i]))
+                sb.append(bodies[i])
             }
         }
         return sb.toString()

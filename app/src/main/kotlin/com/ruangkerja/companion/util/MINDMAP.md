@@ -48,7 +48,7 @@ label ≤ 160 huruf. Melindungi tampilan dari data patologis; materi yang lebih 
 - **Algoritma** (`MindMapParser`): ringkasan/outline → pohon, offline. Paragraf di bawah judul menjadi `note`, bukan node.
   Kategori hanya ditebak dari awalan label (`MindMapCategories.infer`) dan tidak pernah dipaksa.
 - **AI penuh** (`generateMindMap`): bahan baku = ringkasan bab (kerangka) + materi sumber (rincian) lewat `MindMapSource`
-  (±13 ribu huruf, jatah materi dibagi adil); lalu `MindMapCodec.decodeAi` (id sementara → UUID, link dipetakan; keluaran terpotong
+  (±13 ribu huruf; semua materi dipadatkan sebagai satu kolam oleh `MindMapCondenser`, tanpa AI: judul dan kalimat pertama paragraf didahulukan, rincian menyusul sampai jatah habis); lalu `MindMapCodec.decodeAi` (id sementara → UUID, link dipetakan; keluaran terpotong
   diselamatkan oleh `repairTruncated`). Batas keluaran 6000 token.
 - **Lengkapi dengan AI** (`enrichMindMapWithAI`): struktur final, AI hanya menambah kategori/urutan/hubungan/link;
   digabung per id dan hanya mengisi yang kosong (hasil edit pengguna tidak ditimpa).
