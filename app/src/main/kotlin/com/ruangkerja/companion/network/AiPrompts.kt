@@ -58,7 +58,14 @@ Tone: tenang dan informasional. Tidak perlu sapaan atau persona tertentu.
 Jika ada konteks materi yang diberikan, gunakan sebagai referensi utama.
     """.trimIndent()
 
-    fun summarize(text: String) = "Rangkum materi berikut dengan format Markdown terstruktur:\n\n$text"
+    /**
+     * [UBAH, 22 Des — v2.2.147] Materi yang lebih panjang dari SUMMARY_INPUT_CHARS dipadatkan merata (TextCondenser) alih-alih
+     * dikirim utuh; sebelumnya bab 55 ribu karakter ikut semuanya dan sering gagal/terpotong di model cadangan.
+     */
+    fun summarize(text: String) = "Rangkum materi berikut dengan format Markdown terstruktur:\n\n${com.ruangkerja.companion.util.TextCondenser.fit(text, SUMMARY_INPUT_CHARS)}"
+
+    /** Jatah karakter materi untuk Ringkasan. Bisa disetel ulang bila ada bukti nyata dari log. */
+    const val SUMMARY_INPUT_CHARS = 20_000
 
     /**
      * [UBAH, 6 Des — v2.2.111] `userName` (nama depan pengguna yang sudah masuk, opsional) ditambahkan sebagai catatan
@@ -217,7 +224,7 @@ $structure
     // selalu, buat materi belajar beneran) bikin flashcard cuma nyerap bagian AWAL doang, 5
     // pertanyaan numpuk di situ-situ aja. Disamain ke 6000 kayak mindMap(), yang sama-sama butuh
     // nyakup SELURUH materi biar 5 flashcard-nya nyebar, bukan cuma dari paragraf pembuka.
-    fun flashcards(text: String) = "Buat 5 flashcard yang menyebar mencakup keseluruhan materi (jangan cuma dari bagian awal). Balas HANYA JSON array:\n[{\"front\":\"pertanyaan\",\"back\":\"jawaban\"}]\nMateri: ${text.take(6000)}"
+    fun flashcards(text: String) = "Buat 5 flashcard yang menyebar mencakup keseluruhan materi (jangan cuma dari bagian awal). Balas HANYA JSON array:\n[{\"front\":\"pertanyaan\",\"back\":\"jawaban\"}]\nMateri: ${com.ruangkerja.companion.util.TextCondenser.fit(text, 6000)}"
     const val FLASHCARDS_SYS = "Respond only with valid JSON array, no markdown."
 
     fun chaptersFromTopic(topic: String, count: Int?) = """
@@ -234,7 +241,7 @@ Teks berikut hasil scan/OCR dari daftar isi, silabus, atau kurikulum — mungkin
 Ekstrak jadi daftar bab yang bersih dan berurutan sesuai urutan aslinya, perbaiki typo OCR yang jelas terlihat.
 Balas HANYA JSON array, tanpa markdown, dengan format persis:
 [{"title":"Judul Bab","description":"Deskripsi singkat kalau tersedia, string kosong kalau tidak"}]
-Teks: ${text.take(4000)}
+Teks: ${com.ruangkerja.companion.util.TextCondenser.fit(text, 4000)}
     """.trimIndent()
 
     const val CHAPTERS_SYS = "Respond only with valid JSON array, no markdown."

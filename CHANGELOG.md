@@ -24,7 +24,15 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.146] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
+## [2.2.147] - 2026-12-22 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Ringkasan, Flashcard, dan Bab dari teks kini memadatkan materi panjang secara merata (tanpa AI, tanpa kuota) alih-alih mengirim seluruhnya atau memotong ekornya. Sebelumnya Ringkasan mengirim semua materi tanpa batas (bab 55 ribu karakter ikut semuanya, server menolak di atas 120 ribu karakter dan model cadangan sering gagal atau terpotong), sedangkan Flashcard hanya membaca 6.000 karakter pertama dan Bab dari teks 4.000 karakter pertama. Sekarang judul, kalimat pertama tiap paragraf, dan butir daftar didahulukan dan diambil dari awal sampai akhir materi. Materi yang sudah muat dalam jatah tidak diubah.
+- Jatah Ringkasan 20.000 karakter (`AiPrompts.SUMMARY_INPUT_CHARS`); Flashcard 6.000 dan Bab dari teks 4.000 tetap, tetapi kini tersebar merata.
+### Catatan
+- Berkas baru: `util/TextCondenser.kt` dan tesnya `TextCondenserTest.kt` (memakai `MindMapCondenser` yang sudah ada).
+- Pengguna belum diberi tahu di layar bahwa materi dipadatkan.
+
+## [2.2.146] - 2026-12-21
 ### Diperbaiki
 - "Tulis Ulang" dan aksi AI editor lain merusak teks panjang. Uji nyata dengan artikel Wikipedia (18.500 karakter mentah, diproses 2 bagian): hasilnya menyusut ke 4.300 karakter, seluruh angka hilang ("0-Dimensional" menjadi "-Dimensional"), daftar pustaka hilang, dan muncul judul serta "Kesimpulan" yang tidak ada di sumber.
 - Alamat tautan dan gambar markdown (`[label](https://...)`) kini dibuang dari bahan yang dikirim ke AI; label tetap. Editor belum punya fitur tautan, sehingga teks impor web berisi alamat mentah yang melipatduakan panjang teks. Artikel di atas menjadi 8.900 karakter dan cukup satu permintaan. Teks di editor tidak berubah sampai hasil AI diterapkan, dan hasil AI memang tidak memuat tautan (seperti sebelumnya).
@@ -35,13 +43,13 @@ Catatan:
 ### Catatan
 - Zip ini kumulatif: memuat semua berkas v2.2.144, v2.2.145, dan v2.2.146. Pasang sekali saja.
 
-## [2.2.145] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
+## [2.2.145] - 2026-12-21
 ### Diubah
 - Bahan baku Mind Map dari AI kini dipadatkan tanpa AI dan tanpa kuota. Semua materi bab diperlakukan sebagai satu kolam: judul dan sub-judul didahulukan, lalu kalimat pertama tiap paragraf, butir daftar, dan baris judul tabel, lalu rincian, sampai jatah karakter habis. Bagian yang diambil tersebar di seluruh materi, urutan asli dipertahankan, dan baris kosong seperti `<br>` dibuang.
 - Sebelumnya materi yang lebih panjang dari jatah dipotong di ekornya, sehingga AI hanya membaca bagian awal (dokumen 29 ribu karakter: sepertiga pertama). Materi yang sudah muat dalam jatah tidak berubah.
 - Jatah total bahan baku tetap sekitar 13.000 karakter: ringkasan paling banyak 4.000, sisanya untuk materi (minimal 9.000).
 
-## [2.2.144] - 2026-12-21 (BELUM DIKONFIRMASI BUILD)
+## [2.2.144] - 2026-12-21
 ### Diubah
 - Menu AI di editor Materi kini menerima teks sampai 30.000 karakter (sebelumnya 3.000). Teks yang lebih panjang dari 10.000 karakter dipecah di batas paragraf, baris, atau kalimat, diproses per bagian secara berurutan, lalu hasilnya disambung kembali dengan pemisah aslinya. Chip "AI sedang menulis…" menampilkan nomor bagian yang sedang diproses.
 - Bila satu bagian gagal, tidak ada teks yang diubah dan muncul pesan galat.
@@ -50,7 +58,7 @@ Catatan:
 ### Catatan
 - Tiap bagian memakai satu jatah AI harian akun (batas 60 per hari); teks 30.000 karakter memakai sampai 3 jatah.
 
-## [2.2.143] - 2026-12-20 (BELUM DIKONFIRMASI BUILD)
+## [2.2.143] - 2026-12-20
 ### Diubah
 - Menu AI editor > Lanjutkan menulis lebih panjang: sekitar 1 sampai 2 paragraf (120 sampai 200 kata), sebelumnya 2 sampai 4 kalimat.
 

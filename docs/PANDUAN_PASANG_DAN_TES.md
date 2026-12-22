@@ -4,6 +4,16 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.147 — Ringkasan, Flashcard, dan Bab dari teks untuk materi panjang
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Pasang SETELAH v2.2.146 (sudah terkonfirmasi). Ada dua berkas baru: `util/TextCondenser.kt` dan tesnya `TextCondenserTest.kt`. Berkas yang diubah: `network/AiPrompts.kt`, `app/build.gradle`, `CHANGELOG.md`, dan panduan ini.
+Titik rawan kompilasi: `AiPrompts` (publik) memanggil `TextCondenser` yang bertipe `internal` di dalam badan fungsi (satu modul, aman). `const val SUMMARY_INPUT_CHARS` ditaruh setelah fungsi `summarize`.
+Tes di HP (bab dengan materi panjang, mis. PDF akuntansi 55 ribu karakter):
+1. Buat Ringkasan. Hasilnya harus mencakup topik dari bab awal sampai akhir (siklus akuntansi dan neraca lajur, bukan hanya pengertian akuntansi), dan tidak error.
+2. Buat Flashcard dari bab yang sama. Lima kartu harus menyebar, bukan semua dari bagian awal.
+3. Bab dari teks (scan daftar isi) berjalan seperti biasa.
+4. Materi pendek: hasil sama seperti sebelumnya.
+Belum teruji di perangkat: kualitas ringkasan dari bahan yang dipadatkan; jatah 20.000 karakter perlu dinilai dari hasil nyata dan log server.
+
 ## v2.2.146 — Perbaikan hasil Tulis Ulang pada teks panjang
 Pasang: zip ini KUMULATIF (memuat semua berkas v2.2.144, v2.2.145, v2.2.146), salin ke path yang sama, timpa, lalu build. Berkas baru: `editor/controller/AiTextPrep.kt` dan `AiTextPrepTest.kt` (selain berkas v2.2.144/145). Tanpa migrasi.
 Titik rawan kompilasi: `AiPrompts.FAITHFUL_RULES` adalah `private const val` berisi gabungan string (`+`) dan dipakai di dalam objek yang sama; `stripLinksForAi` bertipe `internal` dan dipakai dari `NotebookEditor.kt`.
