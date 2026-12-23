@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.*
 import com.ruangkerja.companion.editor.core.underscoreCanClose
@@ -41,7 +43,10 @@ private val IMAGE_TAG = Regex("!\\[[^\\]]*]\\(([^)]+)\\)")
 // SENGAJA belum bisa diketuk (buka URL) — di luar scope perbaikan "markdown mentah kelihatan"
 // ini, fitur terpisah kalau suatu saat dibutuhkan.
 private val HR_LINE = Regex("^(-{3,}|\\*{3,}|_{3,})$")
-private val LINK_TAG = Regex("\\[([^\\]]*)]\\([^)]*\\)")
+// [UBAH, 22 Des — temuan audit SEDANG T5 "audit-menyeluruh-21des2026.md"] Ditambah grup tangkap kedua
+// buat alamatnya (dulu dibuang, cuma label yang disimpan) — dipakai bikin link bisa DIKETUK di mdInline()
+// di bawah, menuntaskan "fitur terpisah" yang sengaja ditunda 12 Nov (lihat catatan di mdInline()).
+private val LINK_TAG = Regex("\\[([^\\]]*)]\\(([^)]*)\\)")
 
 // ── Markdown renderer — heading, bold/italic, checklist, list, quote, code, tabel, gambar ──
 @Composable
@@ -213,10 +218,17 @@ private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
                 if (end == -1) { append(raw.substring(idx)); idx = raw.length }
                 else { withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = Color(0x22FFFFFF))) { append(raw.substring(idx + 1, end)) }; idx = end + 1 }
             }
-            // [BARU, 12 Nov] "[teks](url)" — SEBELUMNYA gak ada case ini sama sekali, tampil
-            // mentah persis "[teks](url)". Teks-nya doang yang ditampilin (bergaris-bawah,
-            // nunjukkin "ini link") — url-nya dibuang, SENGAJA belum diketuk-buka (di luar
-            // scope perbaikan "markdown mentah kelihatan" ini).
+            // [BARU, 12 Nov; UBAH 22 Des — temuan audit SEDANG T5] "[teks](url)" — SEBELUMNYA tampil
+            // mentah persis "[teks](url)". Teks-nya ditampilin bergaris-bawah (nunjukkin "ini link").
+            // [UBAH, 22 Des] url-nya SEKARANG dipakai (bukan dibuang): kalau skemanya http/https, label
+            // dibungkus LinkAnnotation.Url supaya BISA DIKETUK — Compose Text menangani buka-tautannya
+            // sendiri lewat LocalUriHandler (pola sama yang sudah dipakai SettingsDataGroup.kt/
+            // AkunMasukHero.kt buat tautan lain di app ini, bukan mekanisme baru). Skema SELAIN
+            // http/https (mis. "tel:"/"intent:" dari materi hasil impor/AI yang aneh) SENGAJA tidak
+            // dibuat bisa diketuk — tetap digarisbawahi doang kayak sebelumnya, biar tidak membuka
+            // aplikasi/aksi lain yang tidak terduga dari isi materi. Edit-mode (NativeTextState) BELUM
+            // disentuh sama sekali oleh perubahan ini — itu mesin teks terpisah yang tidak melewati
+            // mdInline(), lihat NotebookEditor.kt; teks masih tampil mentah "[label](url)" pas diedit.
             // [FIX, 12 Nov — build AndroidIDE William: "Functions which invoke @Composable
             // functions must be marked with the @Composable annotation" / "@Composable
             // invocations can only happen from the context of a @Composable function"]
@@ -224,12 +236,23 @@ private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
             // (baca MaterialTheme.colorScheme.primary, lihat Theme.kt) jadi gak bisa dibaca dari
             // mdInline() yang SENGAJA bukan @Composable. Dibuang warnanya (garis-bawah doang
             // udah cukup nunjukkin "ini link", sama kayak pola underline/strikethrough yang
-            // dari awal juga cuma pakai textDecoration tanpa warna sama sekali).
+            // dari awal juga cuma pakai textDecoration tanpa warna sama sekali) — LinkAnnotation.Url
+            // di bawah juga TIDAK dikasih styles/warna, demi alasan yang sama (konstruktornya
+            // sendiri plain, bukan @Composable, jadi aman dipanggil di sini).
             raw.startsWith("[", idx) -> {
                 val m = LINK_TAG.matchAt(raw, idx)
                 if (m == null) { append(raw[idx]); idx++ }
                 else {
-                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append(m.groupValues[1]) }
+                    val label = m.groupValues[1]
+                    val url = m.groupValues[2]
+                    val openable = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+                    if (openable) {
+                        withLink(LinkAnnotation.Url(url)) {
+                            withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append(label) }
+                        }
+                    } else {
+                        withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append(label) }
+                    }
                     idx = m.range.last + 1
                 }
             }

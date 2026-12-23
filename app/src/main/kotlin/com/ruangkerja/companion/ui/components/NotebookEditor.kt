@@ -39,6 +39,7 @@ import com.ruangkerja.companion.editor.controller.splitForAi
 import com.ruangkerja.companion.editor.controller.stripLinksForAi
 import com.ruangkerja.companion.editor.controller.focusedAiSource
 import com.ruangkerja.companion.editor.controller.writeAiResultToBlock
+import com.ruangkerja.companion.editor.controller.aiResultFailsValidation
 import com.ruangkerja.companion.editor.controller.appendImageMarkdownToFocusedBlock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -333,6 +334,12 @@ fun NotebookEditor(
             aiProgress = ""
             if (result.isNullOrBlank()) {
                 Toast.makeText(ctx, failure ?: "AI tidak mengembalikan teks. Coba lagi.", Toast.LENGTH_LONG).show()
+            } else if (aiResultFailsValidation(action, prepared, result)) {
+                // [BARU, 22 Des — guard validasi hasil, temuan audit TINGGI T1] "rewrite"/"improve"/"tone"
+                // WAJIB mempertahankan panjang & angka teks asli (lihat AiResultValidation.kt) — kalau model
+                // melanggar ini (menyusut drastis dan/atau kehilangan angka), hasil DITOLAK di sini, bukan
+                // diam-diam diterapkan seperti sebelumnya.
+                Toast.makeText(ctx, "Hasil AI tampak kehilangan banyak isi atau angka dari teks asli, tidak diterapkan. Coba lagi.", Toast.LENGTH_LONG).show()
             } else {
                 if (!writeAiResultToBlock(source, action, result)) {
                     Toast.makeText(ctx, "Teks berubah selama AI bekerja, hasil tidak diterapkan. Coba lagi.", Toast.LENGTH_LONG).show()

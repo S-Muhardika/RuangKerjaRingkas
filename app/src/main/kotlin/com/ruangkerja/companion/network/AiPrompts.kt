@@ -68,12 +68,28 @@ Jika ada konteks materi yang diberikan, gunakan sebagai referensi utama.
     const val SUMMARY_INPUT_CHARS = 20_000
 
     /**
+     * [UBAH, 22 Des — temuan audit SEDANG T3 "audit-menyeluruh-21des2026.md": konteks Diskusi
+     * ditelusuri ulang ke DiskusiController.buildRagContext()/sendChat() — RAG mengambil sampai
+     * 5 kutipan @ CHUNK_TARGET_SIZE=900 karakter (rag/ChunkRetrieval.kt) = sampai ~4500 karakter,
+     * lalu DIGABUNG dengan fallbackCtx (ringkasan bab) kalau ada. ctx.take(600) SEBELUMNYA
+     * memotong gabungan itu jadi 600 karakter PERTAMA SAJA — dalam praktiknya cuma kebagian
+     * potongan awal kutipan RAG yang PERTAMA, 4 dari 5 hasil pencarian RAG (dan fallback-nya)
+     * TERBUANG diam-diam sebelum sempat sampai ke AI. Bukan bug RAG/retrieval-nya (sudah benar
+     * sejak perbaikan 11 Nov), tapi jatah pemotongan di sini yang ketinggalan — kemungkinan besar
+     * dari sebelum RAG ada, saat ctx cuma ringkasan bab pendek. Dinaikkan ke
+     * CHAT_CONTEXT_MAX_CHARS supaya cukup menampung seluruh hasil RAG. BELUM DIUJI dengan
+     * percakapan nyata di perangkat — angka 6000 pilihan konservatif (disamakan AI_CONTINUE_CONTEXT_CHARS/
+     * flashcards di berkas ini), bukan hasil pengukuran kualitas jawaban nyata.
+     */
+    const val CHAT_CONTEXT_MAX_CHARS = 6000
+
+    /**
      * [UBAH, 6 Des — v2.2.111] `userName` (nama depan pengguna yang sudah masuk, opsional) ditambahkan sebagai catatan
      * pribadi: AI boleh memakainya bila wajar, tidak wajib. Nama dirapikan lagi di sini (satu baris, paling banyak 40
      * karakter) karena nilainya berasal dari server dan masuk ke prompt.
      */
     fun chatSystem(ctx: String?, userName: String? = null): String {
-        val base = if (ctx != null) "$SYSTEM\n\nKONTEKS MATERI BAB INI:\n${ctx.take(600)}" else SYSTEM
+        val base = if (ctx != null) "$SYSTEM\n\nKONTEKS MATERI BAB INI:\n${ctx.take(CHAT_CONTEXT_MAX_CHARS)}" else SYSTEM
         val name = userName?.replace(Regex("\\s+"), " ")?.filterNot { it.isISOControl() }?.trim()?.take(40)?.takeIf { it.isNotEmpty() }
             ?: return base
         return "$base\n\nNAMA PENGGUNA: $name\n$USER_NAME_RULE"

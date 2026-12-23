@@ -20,6 +20,21 @@ object PdfTextExtractor {
     // kalau ketemu kasus nyata yang perlu beda di device.
     private const val MAX_DIMENSION_PX = 3000
 
+    /**
+     * [UBAH, 23 Des — rencana "Rapikan OCR PDF" bagian D, 22 Des] Dinaikkan dari 30. Render+OCR
+     * per halaman (bitmap penuh + ML Kit) perlu beberapa detik per halaman — 30 sering kurang
+     * buat satu bab/modul utuh (dilaporkan sebagai salah satu titik lemah di
+     * audit-menyeluruh-21des2026.md). 50 dipilih sebagai KEPUTUSAN JUDGMENT CALL, bukan angka
+     * yang diukur dari waktu nyata di perangkat (BELUM DIUJI): cukup longgar buat sebagian besar
+     * bab/modul, tapi sengaja tidak dihapus batasnya sama sekali — PdfTextExtractor masih
+     * me-render SETIAP halaman jadi bitmap utuh lalu OCR satu-satu (bagian B/C dari rencana —
+     * baca teks langsung dari layer teks PDF lewat PdfBox-Android, hindari render+OCR kalau PDF
+     * sudah py teks asli — BELUM dikerjakan), jadi PDF yang jauh lebih panjang dari ini tetap
+     * berisiko lambat/ANR di perangkat. Bila 50 halaman di perangkat nyata masih terlalu lambat
+     * atau kurang, angka ini gampang disetel ulang satu tempat ini saja.
+     */
+    private const val MAX_PAGES = 50
+
     suspend fun extractText(
         context: Context, uri: Uri,
         onProgress: (page: Int, total: Int) -> Unit = { _, _ -> }
@@ -34,7 +49,7 @@ object PdfTextExtractor {
         val sb = StringBuilder()
         try {
             val pageCount = renderer.pageCount
-            if (pageCount > 30) throw Exception("PDF terlalu panjang (maks 30 halaman)")
+            if (pageCount > MAX_PAGES) throw Exception("PDF terlalu panjang (maks $MAX_PAGES halaman)")
             for (i in 0 until pageCount) {
                 onProgress(i + 1, pageCount)
                 val page = renderer.openPage(i)
@@ -50,6 +65,10 @@ object PdfTextExtractor {
                 bitmap.recycle()
             }
         } finally { renderer.close(); fd.close(); tempFile.delete() }
-        sb.toString().trim()
+        // [BARU, 23 Des — rencana "Rapikan OCR PDF" bagian A] Dulu cuma .trim() keseluruhan —
+        // spasi liar tiap baris & baris kosong berlebih antar-halaman (lazim dari OCR ML Kit)
+        // dibiarkan apa adanya. OcrTextCleaner murni algoritma teks (tanpa AI), lihat berkas itu
+        // kenapa TIDAK memakai MarkdownStructureCleaner.clean() penuh (pipeline itu khusus halaman web).
+        OcrTextCleaner.clean(sb.toString())
     }
 }
