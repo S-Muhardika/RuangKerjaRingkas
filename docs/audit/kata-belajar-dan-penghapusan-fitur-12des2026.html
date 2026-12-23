@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit kata &quot;belajar&quot; dan dampak menghapus flashcard dan catatan (12 Desember 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Permintaan William (12 Des): RKR tidak lagi dikenal sebagai aplikasi &quot;belajar&quot;; Diskusi dan Ringkasan bukan fitur belajar; ia mempertimbangkan menghapus…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-sebaran-kata-belajar-dan-sejenisnya" title="1. Sebaran kata &quot;belajar&quot; dan sejenisnya"><span class="c">1. Sebaran kata "belajar" dan sejenisnya</span></a></li><li><a href="#2-nama-aistudycompanion" title="2. Nama &quot;AIStudyCompanion&quot;"><span class="c">2. Nama "AIStudyCompanion"</span></a></li><li><a href="#3-dampak-menghapus-catatan" title="3. Dampak menghapus catatan"><span class="c">3. Dampak menghapus catatan</span></a></li><li><a href="#4-dampak-menghapus-flashcard" title="4. Dampak menghapus flashcard"><span class="c">4. Dampak menghapus flashcard</span></a></li><li><a href="#5-fitur-lain-yang-bernuansa-belajar-keputusan-william" title="5. Fitur lain yang bernuansa belajar (keputusan William)"><span class="c">5. Fitur lain yang bernuansa belajar</span></a></li><li><a href="#6-keputusan-yang-menunggu-william" title="6. Keputusan yang menunggu William"><span class="c">6. Keputusan yang menunggu William</span></a></li><li><a href="#keputusan-pemilik-proyek-12-desember-2026" title="Keputusan pemilik proyek (12 Desember 2026)"><span class="c">Keputusan pemilik proyek</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-kata-belajar-dan-dampak-menghapus-flashcard-dan-catatan-12-desember-2026">Audit kata "belajar" dan dampak menghapus flashcard dan catatan (12 Desember 2026)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-sebaran-kata-belajar-dan-sejenisnya" title="1. Sebaran kata &quot;belajar&quot; dan sejenisnya"><span class="c">1. Sebaran kata "belajar" dan sejenisnya</span></a></li><li><a href="#2-nama-aistudycompanion" title="2. Nama &quot;AIStudyCompanion&quot;"><span class="c">2. Nama "AIStudyCompanion"</span></a></li><li><a href="#3-dampak-menghapus-catatan" title="3. Dampak menghapus catatan"><span class="c">3. Dampak menghapus catatan</span></a></li><li><a href="#4-dampak-menghapus-flashcard" title="4. Dampak menghapus flashcard"><span class="c">4. Dampak menghapus flashcard</span></a></li><li><a href="#5-fitur-lain-yang-bernuansa-belajar-keputusan-william" title="5. Fitur lain yang bernuansa belajar (keputusan William)"><span class="c">5. Fitur lain yang bernuansa belajar</span></a></li><li><a href="#6-keputusan-yang-menunggu-william" title="6. Keputusan yang menunggu William"><span class="c">6. Keputusan yang menunggu William</span></a></li><li><a href="#keputusan-pemilik-proyek-12-desember-2026" title="Keputusan pemilik proyek (12 Desember 2026)"><span class="c">Keputusan pemilik proyek</span></a></li></ul></nav></details>
+<p>Permintaan William (12 Des): RKR tidak lagi dikenal sebagai aplikasi "belajar"; Diskusi dan Ringkasan bukan fitur belajar; ia mempertimbangkan menghapus <strong>flashcard</strong> dan <strong>catatan</strong>; kata "belajar" di sisanya diaudit dan diamankan.</p>
+<p>Metode: pencarian teks di seluruh repo (kode, resource, tes, halaman web, dokumen), pembacaan kode fitur terkait, dan hitungan agregat (tanpa isi) di Supabase. Tidak ada yang dijalankan di HP atau di Gradle; semua perubahan teks berstatus BELUM DIKONFIRMASI BUILD (v2.2.126).</p>
+<h2 id="1-sebaran-kata-belajar-dan-sejenisnya">1. Sebaran kata "belajar" dan sejenisnya<a class="anchor" href="#1-sebaran-kata-belajar-dan-sejenisnya" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Temuan</th>
+<th>Tindakan di v2.2.126</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Teks aplikasi yang terlihat pengguna</td>
+<td>21 tempat: layar Akun (hero, lembar email, subjudul grup, dialog hapus akun), "Progres Belajar", notifikasi "Belum belajar hari ini", PDF "Laporan Belajar", Pengaturan (data, mode gelap), teks bantuan dan contoh isian ruang kerja/bab/jadwal, contoh URL "elearning.kampus.ac.id"</td>
+<td>Diganti sebutan netral</td>
+</tr>
+<tr class="even">
+<td>Terjemahan (<code>Strings.kt</code>)</td>
+<td>Indonesia, Inggris ("study feature"), Arab ("ميزات الدراسة")</td>
+<td>Diganti ketiganya</td>
+</tr>
+<tr class="odd">
+<td>Halaman web publik</td>
+<td><code>index.html</code> ("materi belajar"), <code>privasi.html</code> (3 tempat, termasuk bahasa Inggris "study content")</td>
+<td>Diganti</td>
+</tr>
+<tr class="even">
+<td>README</td>
+<td>Judul "AI Study Companion", "seorang pelajar", "Fitur belajar inti"</td>
+<td>Diganti</td>
+</tr>
+<tr class="odd">
+<td>Bahan rilis</td>
+<td><code>PLAY_DATA_SAFETY.md</code> ("isi belajar"); <code>VERIFIKASI_OAUTH_GOOGLE.md</code> (teks formulir Google: "study-planning app")</td>
+<td>Diganti; teks formulir Google kini "workspace app for notes, materials, and tasks"</td>
+</tr>
+<tr class="even">
+<td>Bukan penamaan, dibiarkan</td>
+<td>"Studi Kasus" (kategori mind map dan prompt AI), <code>aistudio.google.com</code> (alamat Google AI Studio), kata "pembelajaran" di tes pencarian</td>
+<td>Tidak diubah</td>
+</tr>
+<tr class="odd">
+<td>Riwayat, dibiarkan</td>
+<td><code>CHANGELOG.md</code> lama, <code>docs/riwayat/</code>, <code>docs/audit/</code> lama</td>
+<td>Arsip tidak ditulis ulang</td>
+</tr>
+</tbody>
+</table></div>
+<p>Catatan konsistensi: teks formulir verifikasi Google, kebijakan privasi, deskripsi di GitHub Pages, dan teks di aplikasi kini seragam menyebut ruang kerja. Bila nanti ada deskripsi Play Store, pakai sebutan yang sama.</p>
+<h2 id="2-nama-aistudycompanion">2. Nama "AIStudyCompanion"<a class="anchor" href="#2-nama-aistudycompanion" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><strong>Kabar baik:</strong> <code>applicationId</code> dan <code>namespace</code> adalah <code>com.ruangkerja.companion</code>. Tidak ada kata "study" di nama paket Android, jadi tidak ada yang perlu diubah di sana, dan login Google, deep link, serta data lokal aman.</li>
+<li><strong><code>app_name</code></strong> di <code>res/values/strings.xml</code> bernilai "AIStudyCompanion" tetapi tidak dipakai (label peluncur di <code>AndroidManifest.xml</code> sudah "Ruang Kerja Ringkas"). Diubah ke "Ruang Kerja Ringkas" di v2.2.126.</li>
+<li><strong>Yang masih memuat "AIStudyCompanion":</strong> nama repositori GitHub (dan karena itu alamat GitHub Pages <code>s-muhardika.github.io/AIStudyCompanion/</code>), <code>rootProject.name</code> di <code>settings.gradle</code>, nama tema <code>Theme.AIStudyCompanion</code>, dan judul lama di arsip dokumen.</li>
+<li><strong>Bila repositori diganti namanya</strong> (GitHub web: Settings &gt; Repository name), alamat Pages berubah dan tidak dialihkan otomatis. Empat tempat harus diperbarui bersamaan: <code>LegalLinks.BASE</code> (aplikasi), Site URL di Supabase (Authentication &gt; URL Configuration), Privacy Policy URL dan User Data Deletion di aplikasi Meta, dan layar persetujuan Google (belum diajukan, jadi belum ada yang rusak). Waktu termurah untuk melakukannya adalah sekarang, sebelum rilis publik. <code>rootProject.name</code> dan nama tema bisa diubah tanpa efek ke pengguna. Keputusan William.</li>
+</ul>
+<h2 id="3-dampak-menghapus-catatan">3. Dampak menghapus <strong>catatan</strong><a class="anchor" href="#3-dampak-menghapus-catatan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Ukuran: kecil. Tab Catatan adalah satu kolom teks biasa per bab (<code>TabCatatan.kt</code>, 36 baris); penyunting kaya (<code>NotebookEditor</code>) milik tab Materi, bukan Catatan.</p>
+<ul>
+<li>Kode yang tersentuh: <code>TabCatatan.kt</code>, entri tab di <code>ChapterDetailScreen.kt</code>, <code>ChapterDetailController.saveNotes</code>, dua lencana "Catatan" di <code>WorkspaceDetailScreen.kt</code>, penghitung <code>hasNotes</code> di <code>AktivitasScreen.kt</code>, <code>RkrIcon.ContentCatatan</code>, teks di Pengaturan dan dokumen privasi.</li>
+<li>Data: field <code>Chapter.notes</code> ikut sinkron ke kolom <code>chapters.notes</code>. Menghapus tab tidak harus menghapus field; field boleh dibiarkan kosong tanpa migrasi, dan berkas lama tetap terbaca.</li>
+<li>Data nyata di Supabase: <strong>3 dari 44 bab</strong> berisi catatan (total 6.129 karakter, satu akun, yaitu akun William). Lencana "Catatan" di daftar bab menunjukkan bab mana.</li>
+<li>Risiko: bila tab dihapus tetapi field dibiarkan, isi 3 catatan itu tidak bisa dilihat lagi dari aplikasi (masih ada di ekspor JSON dan di cloud). Pindahkan dulu isinya ke Materi, atau putuskan menerima kehilangan akses itu.</li>
+<li>Tab Ringkasan, yang berisi hasil AI, tidak terpengaruh (15 bab berisi ringkasan).</li>
+</ul>
+<h2 id="4-dampak-menghapus-flashcard">4. Dampak menghapus <strong>flashcard</strong><a class="anchor" href="#4-dampak-menghapus-flashcard" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Ukuran: besar. Sekitar 34 berkas kode menyebutnya, ditambah tes dan aset.</p>
+<ul>
+<li>UI: <code>TabFlashcard.kt</code>, entri tab, <code>RkrIllustration</code>/<code>RkrContentPreview</code>, ikon <code>ic_content_flashcard</code>, ilustrasi <code>es_09_empty_flashcard</code>.</li>
+<li>Logika: <code>FlashcardController</code> (+ <code>FlashcardControllerTest</code>, 36 baris tes), <code>FlashcardStore</code>/<code>LocalStorage</code> (<code>flashcards.json</code> dan <code>_flashcardMap</code>), peran AI <code>AiFlashcardGenerator</code>, <code>AiPrompts.flashcards</code>, rute <code>flashcards</code> di <code>AiEngine</code>.</li>
+<li>Sinkron: <code>FlashcardSyncStep</code> di <code>SyncSteps.kt</code>, <code>RemoteFlashcardSet</code> di <code>SyncModels.kt</code>, <code>flashcardSetUpdatedAt</code> di <code>SyncMeta</code>, <code>touchFlashcardSet</code>. Bagian tes: <code>SyncStepsTest</code>, <code>WriteFailureTest</code>.</li>
+<li>Ekspor: bundel ekspor satu ruang kerja dan satu bab memuat flashcard; PDF laporan menghitungnya. JSON memakai <code>ignoreUnknownKeys = true</code>, jadi cadangan lama yang berisi flashcard tetap bisa dipulihkan (kartunya diabaikan) dan <code>sync_meta.json</code> lama tetap terbaca bila field-nya dihapus.</li>
+<li>Tes aset: <code>RkrAssetResourcesTest</code> mengunci jumlah ikon (99), ilustrasi (13), dan pratinjau (9). Menghapus aset berarti tes itu ikut diubah; atau aset dibiarkan tidak terpakai (sudah ada 8 ikon yang demikian).</li>
+<li>Server: tabel <code>flashcard_sets</code> (RLS aktif) dan rute <code>flashcards</code> di <code>ai-proxy</code> boleh dibiarkan; keduanya tidak berbahaya bila aplikasi berhenti memakainya. Menghapus tabel tidak bisa dibatalkan, jadi baru dilakukan sesudah data dipastikan tidak diperlukan.</li>
+<li>Data nyata: <strong>8 set kartu, 50 kartu</strong>, satu akun (William).</li>
+<li>Dokumen yang menyebut flashcard dan harus ikut diperbarui: <code>privasi.html</code>, <code>PLAY_DATA_SAFETY.md</code>, <code>index.html</code>, README.</li>
+</ul>
+<p>Usulan urutan bila diputuskan: satu versi khusus (misalnya v2.2.127) yang menghapus UI, controller, rute AI, langkah sinkron, dan tesnya, membiarkan tabel server dan berkas lokal lama tanpa disentuh, lalu versi lanjutan bila perlu untuk membersihkan sisa.</p>
+<h2 id="5-fitur-lain-yang-bernuansa-belajar-keputusan-william">5. Fitur lain yang bernuansa belajar (keputusan William)<a class="anchor" href="#5-fitur-lain-yang-bernuansa-belajar-keputusan-william" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><strong>Progres</strong> (cincin, runtun hari, pengingat harian): kini bernama netral, tetapi konsepnya "konsistensi membuka bab" (<code>last_active_date</code>, <code>markStudiedToday</code>). Pertahankan sebagai ukuran aktivitas, atau hapus bersama pengingat harian.</li>
+<li><strong>Kartu "Lanjutkan"</strong> dan <strong>Aktivitas</strong>: netral, tidak perlu diubah.</li>
+<li>Menu dan nama kode internal (<code>markStudiedToday</code>, <code>Str.*</code>) tidak terlihat pengguna dan dibiarkan.</li>
+</ul>
+<h2 id="6-keputusan-yang-menunggu-william">6. Keputusan yang menunggu William<a class="anchor" href="#6-keputusan-yang-menunggu-william" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Hapus flashcard? (dampak di bagian 4)</li>
+<li>Hapus tab Catatan? Bila ya, apakah 3 catatan dipindahkan dulu ke Materi? (bagian 3)</li>
+<li>Ganti nama repositori GitHub sekarang? (bagian 2)</li>
+<li>Pertahankan atau hapus Progres dan pengingat harian? (bagian 5)</li>
+</ol>
+<h2 id="keputusan-pemilik-proyek-12-desember-2026">Keputusan pemilik proyek (12 Desember 2026)<a class="anchor" href="#keputusan-pemilik-proyek-12-desember-2026" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Flashcard: tidak dihapus.</li>
+<li>Catatan: dihapus tanpa memindahkan isinya (v2.2.127, K-50). Bidang <code>notes</code> tetap ada di data dan sinkron, tetapi tidak tampil.</li>
+<li>Nama repositori: diganti. Nama yang diasumsikan <code>RuangKerjaRingkas</code>; URL di kode dan dokumen sudah disesuaikan di v2.2.127, urutan pergantian di <code>docs/PANDUAN_PASANG_DAN_TES.md</code>.</li>
+<li>Progres dan pengingat harian: menunggu jawaban.</li>
+</ol>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

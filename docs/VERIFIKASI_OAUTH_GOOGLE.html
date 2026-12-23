@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Persiapan verifikasi OAuth Google (scope Kalender) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Disusun 7 Desember 2026 (v2.2.117). Ini bahan kerja untuk pemilik proyek; pengajuan verifikasi dilakukan di Google Cloud Console dan tidak dapat dikerjakan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="privasi.html">Privasi</a><a href="hapus-akun.html">Hapus akun</a><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="audit/index.html">Audit</a><a href="riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Catatan Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="audit/index.html">Laporan audit</a><a href="riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="VERIFIKASI_OAUTH_GOOGLE.html" aria-current="page">Verifikasi OAuth Google</a><a href="LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-apa-yang-perlu-diverifikasi" title="1. Apa yang perlu diverifikasi"><span class="c">1. Apa yang perlu diverifikasi</span></a></li><li><a href="#2-pilihan-jalan" title="2. Pilihan jalan"><span class="c">2. Pilihan jalan</span></a></li><li><a href="#3-isian-layar-persetujuan-oauth-consent-screen" title="3. Isian layar persetujuan (OAuth consent screen)"><span class="c">3. Isian layar persetujuan</span></a></li><li><a href="#4-penjelasan-penggunaan-scope-isi-di-formulir-verifikasi-bahasa-inggris" title="4. Penjelasan penggunaan scope (isi di formulir verifikasi, bahasa Inggris)"><span class="c">4. Penjelasan penggunaan scope</span></a></li><li><a href="#5-video-demo-diminta-google-unggah-ke-youtube-sebagai-unlisted" title="5. Video demo (diminta Google; unggah ke YouTube sebagai unlisted)"><span class="c">5. Video demo</span></a></li><li><a href="#6-daftar-periksa-sebelum-mengajukan" title="6. Daftar periksa sebelum mengajukan"><span class="c">6. Daftar periksa sebelum mengajukan</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="index.html">Beranda</a></p>
+<h1 id="persiapan-verifikasi-oauth-google-scope-kalender">Persiapan verifikasi OAuth Google (scope Kalender)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-apa-yang-perlu-diverifikasi" title="1. Apa yang perlu diverifikasi"><span class="c">1. Apa yang perlu diverifikasi</span></a></li><li><a href="#2-pilihan-jalan" title="2. Pilihan jalan"><span class="c">2. Pilihan jalan</span></a></li><li><a href="#3-isian-layar-persetujuan-oauth-consent-screen" title="3. Isian layar persetujuan (OAuth consent screen)"><span class="c">3. Isian layar persetujuan</span></a></li><li><a href="#4-penjelasan-penggunaan-scope-isi-di-formulir-verifikasi-bahasa-inggris" title="4. Penjelasan penggunaan scope (isi di formulir verifikasi, bahasa Inggris)"><span class="c">4. Penjelasan penggunaan scope</span></a></li><li><a href="#5-video-demo-diminta-google-unggah-ke-youtube-sebagai-unlisted" title="5. Video demo (diminta Google; unggah ke YouTube sebagai unlisted)"><span class="c">5. Video demo</span></a></li><li><a href="#6-daftar-periksa-sebelum-mengajukan" title="6. Daftar periksa sebelum mengajukan"><span class="c">6. Daftar periksa sebelum mengajukan</span></a></li></ul></nav></details>
+<p>Disusun 7 Desember 2026 (v2.2.117). Ini bahan kerja untuk pemilik proyek; pengajuan verifikasi dilakukan di Google Cloud Console dan tidak dapat dikerjakan dari kode. Hal yang tidak dapat dipastikan dari sini ditandai <strong>[cek]</strong>.</p>
+<h2 id="1-apa-yang-perlu-diverifikasi">1. Apa yang perlu diverifikasi<a class="anchor" href="#1-apa-yang-perlu-diverifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Masuk dengan Google memakai scope dasar (email, profil, OpenID). Scope dasar <strong>tidak</strong> perlu verifikasi.</li>
+<li>Fitur sinkron Tugas ke Google Kalender meminta <code>https://www.googleapis.com/auth/calendar.events</code>. Scope ini tergolong <strong>sensitif</strong>, jadi aplikasi yang dipakai publik harus lolos verifikasi Google.</li>
+<li>Selama layar persetujuan berstatus <em>Testing</em>, hanya pengguna uji (maksimal 100) yang dapat memberi izin Kalender, dan otorisasinya kedaluwarsa tiap 7 hari <strong>[cek]</strong>. Itu cukup untuk pengujian pribadi, tidak untuk rilis publik.</li>
+</ul>
+<h2 id="2-pilihan-jalan">2. Pilihan jalan<a class="anchor" href="#2-pilihan-jalan" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Pilihan</th>
+<th>Akibat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A. Ajukan verifikasi <code>calendar.events</code></td>
+<td>Fitur Kalender Google tersedia untuk semua pengguna. Butuh halaman privasi di domain yang terverifikasi, video demo, dan waktu tunggu tinjauan (hari sampai minggu).</td>
+</tr>
+<tr class="even">
+<td>B. Rilis publik dulu tanpa Kalender Google</td>
+<td>Sembunyikan tombol sinkron Kalender Google; Kalender perangkat (izin Android) tetap jalan dan tidak perlu verifikasi. Ajukan verifikasi menyusul. Perlu perubahan kecil di aplikasi (belum dikerjakan).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-isian-layar-persetujuan-oauth-consent-screen">3. Isian layar persetujuan (OAuth consent screen)<a class="anchor" href="#3-isian-layar-persetujuan-oauth-consent-screen" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Nama aplikasi: Ruang Kerja Ringkas</li>
+<li>Email dukungan pengguna dan kontak pengembang: <a href="mailto:satriomuhardika211@gmail.com">satriomuhardika211@gmail.com</a></li>
+<li>Halaman beranda aplikasi: <code>https://s-muhardika.github.io/RuangKerjaRingkas/</code></li>
+<li>Kebijakan privasi: <code>https://s-muhardika.github.io/RuangKerjaRingkas/privasi.html</code></li>
+<li>Domain resmi (authorized domains): <strong>[cek]</strong> <code>github.io</code> adalah akhiran publik, dan Google dapat menolaknya sebagai domain resmi atau meminta bukti kepemilikan domain. Jalan yang paling aman bila ditolak: beli domain sendiri (mis. <code>ruangkerja.my.id</code>), arahkan ke GitHub Pages (CNAME), verifikasi di Google Search Console, lalu ganti alamat di <code>LegalLinks.kt</code>, Play Console, dan dokumen ini.</li>
+<li>Scope: <code>.../auth/calendar.events</code> (bersama scope dasar).</li>
+</ul>
+<h2 id="4-penjelasan-penggunaan-scope-isi-di-formulir-verifikasi-bahasa-inggris">4. Penjelasan penggunaan scope (isi di formulir verifikasi, bahasa Inggris)<a class="anchor" href="#4-penjelasan-penggunaan-scope-isi-di-formulir-verifikasi-bahasa-inggris" aria-label="Tautan ke bagian ini">#</a></h2>
+<blockquote>
+<p>Ruang Kerja Ringkas is a workspace app for notes, materials, and tasks. When a user adds a task with a deadline and explicitly turns on "sync to Google Calendar", the app creates one event for that task in the user's primary calendar (starting at 09:00 on the deadline date), and deletes that event if the user deletes the task or removes its calendar sync. The <code>calendar.events</code> scope is the narrowest scope that allows creating and deleting events; the app does not read, list, or modify any other events, and does not request access to calendars themselves. The access token is obtained on the device through Google Play services at the moment the user triggers the action and is never sent to or stored on our servers. Event data (title, description, date) comes only from the task the user chose to sync.</p>
+</blockquote>
+<p>Catatan jujur untuk pemeriksa internal: kode memakai <code>POST .../events</code> dan <code>DELETE .../events/{id}</code> (lihat <code>GoogleCalendarService.kt</code>). Tidak ada pembacaan daftar event.</p>
+<h2 id="5-video-demo-diminta-google-unggah-ke-youtube-sebagai-unlisted">5. Video demo (diminta Google; unggah ke YouTube sebagai <em>unlisted</em>)<a class="anchor" href="#5-video-demo-diminta-google-unggah-ke-youtube-sebagai-unlisted" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Rekam layar di HP, satu video tanpa potongan, berisi:</p>
+<ol type="1">
+<li>Layar persetujuan OAuth muncul memperlihatkan nama aplikasi dan scope yang diminta (ID klien OAuth terlihat bila memungkinkan).</li>
+<li>Pengguna menyetujui.</li>
+<li>Membuat Tugas dengan tenggat dan menyalakan sinkron Kalender; membuka Google Kalender dan menunjukkan event yang terbentuk.</li>
+<li>Menghapus Tugas; menunjukkan event hilang.</li>
+<li>Membuka Pengaturan &gt; Data &amp; Privasi &gt; Kebijakan Privasi. Narasi atau teks dalam bahasa Inggris.</li>
+</ol>
+<h2 id="6-daftar-periksa-sebelum-mengajukan">6. Daftar periksa sebelum mengajukan<a class="anchor" href="#6-daftar-periksa-sebelum-mengajukan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />GitHub Pages aktif (Settings &gt; Pages &gt; Source: branch <code>main</code>, folder <code>/docs</code>) dan kedua halaman terbuka tanpa login.</label></li>
+<li><label><input type="checkbox" />Alamat di layar persetujuan sama persis dengan alamat di Play Console dan di <code>LegalLinks.kt</code>.</label></li>
+<li><label><input type="checkbox" />Kebijakan privasi memuat pernyataan Limited Use (sudah ada di bagian <em>English summary</em> halaman privasi).</label></li>
+<li><label><input type="checkbox" />Layar persetujuan diubah dari <em>Testing</em> ke <em>In production</em> saat mengajukan.</label></li>
+<li><label><input type="checkbox" />Video demo siap dan tautannya disalin ke formulir.</label></li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

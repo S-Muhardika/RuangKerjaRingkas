@@ -1,10 +1,10 @@
 # Arsitektur Ruang Kerja Ringkas
 
-Dokumen ini menjelaskan **keadaan kode saat ini** (per 2 Desember 2026, versi 2.2.94). Riwayat perubahan ada di [`CHANGELOG.md`](../CHANGELOG.md); alasan keputusan desain ada di [`KEPUTUSAN.md`](KEPUTUSAN.md); dua subsistem besar punya dokumen sendiri: [`ARSITEKTUR_EDITOR.md`](../app/src/main/kotlin/com/ruangkerja/companion/editor/ARSITEKTUR_EDITOR.md) dan [`MINDMAP.md`](../app/src/main/kotlin/com/ruangkerja/companion/util/MINDMAP.md).
+Dokumen ini menjelaskan **keadaan kode saat ini** (per 6 Desember 2026, versi 2.2.111; perubahan sesudahnya tercatat di [`PANDUAN_PASANG_DAN_TES.md`](PANDUAN_PASANG_DAN_TES.md) dan [`KEPUTUSAN.md`](KEPUTUSAN.md)). Riwayat perubahan ada di [`CHANGELOG.md`](../CHANGELOG.md); alasan keputusan desain ada di [`KEPUTUSAN.md`](KEPUTUSAN.md); dua subsistem besar punya dokumen sendiri: [`ARSITEKTUR_EDITOR.md`](../app/src/main/kotlin/com/ruangkerja/companion/editor/ARSITEKTUR_EDITOR.md) dan [`MINDMAP.md`](../app/src/main/kotlin/com/ruangkerja/companion/util/MINDMAP.md).
 
 ## 1. Gambaran
 
-Aplikasi Android (Kotlin, Jetpack Compose, Material 3) satu modul `app`, paket dasar `com.ruangkerja.companion`. Hierarki isi: **Ruang Kerja → Bab → Materi**, dengan Tugas, Jadwal, Draft, Flashcard, Mind Map, dan Diskusi AI di sekitarnya. Data utama disimpan **lokal** sebagai berkas JSON; sinkronisasi ke Supabase bersifat opsional (setelah login Google). AI dipanggil lewat satu edge function Supabase (`ai-proxy`) atau, bila pengguna mengaktifkan Fitur Lanjutan, langsung ke penyedia dengan key milik pengguna.
+Aplikasi Android (Kotlin, Jetpack Compose, Material 3) satu modul `app`, paket dasar `com.ruangkerja.companion`. Hierarki isi: **Ruang Kerja → Bab → Materi**, dengan Tugas, Jadwal, Draft, Flashcard, Mind Map, dan Diskusi AI di sekitarnya. Data utama disimpan **lokal** sebagai berkas JSON; sinkronisasi ke Supabase bersifat opsional (setelah masuk dengan Google, email dan kata sandi, Discord, atau Facebook). AI dipanggil lewat satu edge function Supabase (`ai-proxy`) atau, bila pengguna mengaktifkan Fitur Lanjutan, langsung ke penyedia dengan key milik pengguna.
 
 ## 2. Lapisan dan aliran
 
@@ -112,4 +112,4 @@ Klien HTTP dan konfigurasi Json dipakai bersama: `network/HttpClients.kt` (satu 
 
 ## 10. Hal yang diketahui belum rapi
 
-Daftar lengkap dan urutan pengerjaan ada di [`audit/audit-solid-ulang-dan-lisensi-29nov2026.md`](audit/audit-solid-ulang-dan-lisensi-29nov2026.md) dan [`audit/dip-lapis-data-30nov2026.md`](audit/dip-lapis-data-30nov2026.md). Ringkasnya: `chunks.json` menyimpan embedding sebagai teks JSON dan ditulis ulang utuh; R8/minify belum aktif (K-33); belum ada hapus akun di dalam aplikasi (lihat [`audit/kesiapan-rilis-06des2026.md`](audit/kesiapan-rilis-06des2026.md)); berkas Mind Map tersebar di tiga paket.
+Daftar lengkap dan urutan pengerjaan ada di [`audit/audit-solid-ulang-dan-lisensi-29nov2026.md`](audit/audit-solid-ulang-dan-lisensi-29nov2026.md) dan [`audit/dip-lapis-data-30nov2026.md`](audit/dip-lapis-data-30nov2026.md). Ringkasnya: `chunks.json` menyimpan embedding sebagai teks JSON dan ditulis ulang utuh; R8/minify belum aktif (K-33); berkas Mind Map tersebar di tiga paket.

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Pengaturan Dashboard untuk Login Baru (v2.2.118) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Disusun 8 Desember 2026. Kode login email, Discord, dan Facebook sudah ada di aplikasi, tetapi TIDAK akan berfungsi sebelum langkah di bawah dikerjakan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="privasi.html">Privasi</a><a href="hapus-akun.html">Hapus akun</a><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="audit/index.html">Audit</a><a href="riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Catatan Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="audit/index.html">Laporan audit</a><a href="riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="LOGIN_BARU_DASHBOARD.html" aria-current="page">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-supabase-wajib-untuk-ketiganya" title="1. Supabase (wajib untuk ketiganya)"><span class="c">1. Supabase</span></a></li><li><a href="#2-discord" title="2. Discord"><span class="c">2. Discord</span></a></li><li><a href="#3-facebook" title="3. Facebook"><span class="c">3. Facebook</span></a></li><li><a href="#4-provider-lain-instagram-tiktok-dan-sebagainya" title="4. Provider lain (Instagram, TikTok, dan sebagainya)"><span class="c">4. Provider lain</span></a></li><li><a href="#5-catatan-keamanan-dan-penyalahgunaan-ai" title="5. Catatan keamanan dan penyalahgunaan AI"><span class="c">5. Catatan keamanan dan penyalahgunaan AI</span></a></li><li><a href="#6-daftar-periksa-uji-di-hp-setelah-dashboard-siap" title="6. Daftar periksa uji di HP (setelah dashboard siap)"><span class="c">6. Daftar periksa uji di HP</span></a></li><li><a href="#7-logo-penyedia-di-tombol-masuk-v22119" title="7. Logo penyedia di tombol masuk (v2.2.119)"><span class="c">7. Logo penyedia di tombol masuk</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="index.html">Beranda</a></p>
+<h1 id="pengaturan-dashboard-untuk-login-baru-v22118">Pengaturan Dashboard untuk Login Baru (v2.2.118)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-supabase-wajib-untuk-ketiganya" title="1. Supabase (wajib untuk ketiganya)"><span class="c">1. Supabase</span></a></li><li><a href="#2-discord" title="2. Discord"><span class="c">2. Discord</span></a></li><li><a href="#3-facebook" title="3. Facebook"><span class="c">3. Facebook</span></a></li><li><a href="#4-provider-lain-instagram-tiktok-dan-sebagainya" title="4. Provider lain (Instagram, TikTok, dan sebagainya)"><span class="c">4. Provider lain</span></a></li><li><a href="#5-catatan-keamanan-dan-penyalahgunaan-ai" title="5. Catatan keamanan dan penyalahgunaan AI"><span class="c">5. Catatan keamanan dan penyalahgunaan AI</span></a></li><li><a href="#6-daftar-periksa-uji-di-hp-setelah-dashboard-siap" title="6. Daftar periksa uji di HP (setelah dashboard siap)"><span class="c">6. Daftar periksa uji di HP</span></a></li><li><a href="#7-logo-penyedia-di-tombol-masuk-v22119" title="7. Logo penyedia di tombol masuk (v2.2.119)"><span class="c">7. Logo penyedia di tombol masuk</span></a></li></ul></nav></details>
+<p>Disusun 8 Desember 2026. Kode login email, Discord, dan Facebook sudah ada di aplikasi, tetapi TIDAK akan berfungsi sebelum langkah di bawah dikerjakan pemilik proyek di dashboard masing-masing. Semua langkah ini tidak dapat dilakukan dari kode.</p>
+<p>Tiga nilai yang dipakai berulang:</p>
+<ul>
+<li><strong>Alamat callback Supabase</strong> (dipasang di Discord dan Facebook): <code>https://idjzudpdbhmrwyxrjqec.supabase.co/auth/v1/callback</code></li>
+<li><strong>Alamat kembali ke aplikasi</strong> (dipasang di Supabase): <code>com.ruangkerja.companion://login-callback</code></li>
+<li><strong>Alamat petunjuk hapus data</strong> (dipasang di Facebook): <code>https://s-muhardika.github.io/RuangKerjaRingkas/hapus-akun.html</code></li>
+</ul>
+<h2 id="1-supabase-wajib-untuk-ketiganya">1. Supabase (wajib untuk ketiganya)<a class="anchor" href="#1-supabase-wajib-untuk-ketiganya" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol start="0" type="1">
+<li>Authentication &gt; URL Configuration &gt; <strong>Site URL</strong>: ganti <code>http://localhost:3000</code> (bawaan) ke <code>https://s-muhardika.github.io/RuangKerjaRingkas/</code>. Site URL dipakai sebagai alamat cadangan; bila Redirect URLs belum benar, login Discord/Facebook mendarat di sini, bukan di aplikasi.</li>
+<li>Authentication &gt; URL Configuration &gt; <strong>Redirect URLs</strong> &gt; Add URL: <code>com.ruangkerja.companion://login-callback</code> (persis, tanpa garis miring di akhir). Tanpa ini, tautan konfirmasi email, tautan atur ulang kata sandi, dan login Discord/Facebook tidak bisa kembali ke aplikasi. Klik <strong>Add URL</strong>, lalu <strong>Save changes</strong>. Terverifikasi lewat log autentikasi pada 10 Des 2026: alamat ini diterima dan login Discord kembali ke aplikasi.</li>
+<li>Authentication &gt; Sign In / Providers &gt; <strong>Email</strong>: aktifkan. Biarkan <strong>Confirm email</strong> menyala. Atur <strong>Minimum password length</strong> = 8 (sama dengan aplikasi).</li>
+<li>Authentication &gt; <strong>SMTP Settings</strong>: pasang SMTP sendiri (misalnya Resend, Brevo, atau SMTP Gmail dengan sandi aplikasi). Email bawaan Supabase dibatasi sangat ketat (hanya beberapa email per jam dan hanya ke anggota tim), sehingga pendaftaran dan atur ulang kata sandi akan gagal bagi pengguna biasa.</li>
+<li>Authentication &gt; <strong>Email Templates</strong>: tinjau templat "Confirm signup" dan "Reset password". Pastikan tautannya memakai <code>{{ .ConfirmationURL }}</code> (bawaan sudah benar) dan ubah teks ke bahasa Indonesia bila mau.</li>
+<li>Authentication &gt; Sign In / Providers: <strong>jangan</strong> mengaktifkan penyedia yang tidak dipakai. Jangan menyalakan opsi yang mengizinkan masuk dengan email belum terverifikasi; Supabase menautkan identitas yang beralamat email terverifikasi sama ke satu akun, dan celah ini bergantung pada verifikasi tersebut.</li>
+<li>(Disarankan) Authentication &gt; Attack Protection &gt; aktifkan <strong>Leaked password protection</strong> (memeriksa kata sandi terhadap daftar kebocoran; setahuku fitur ini hanya ada di paket berbayar Supabase; advisor keamanan menandainya belum aktif).</li>
+<li>(Disarankan) Authentication &gt; Attack Protection: aktifkan <strong>CAPTCHA</strong> (Cloudflare Turnstile atau hCaptcha) setelah aplikasi siap. Catatan: CAPTCHA memerlukan perubahan di aplikasi (token CAPTCHA dikirim saat daftar); belum ada di v2.2.118.</li>
+</ol>
+<h2 id="2-discord">2. Discord<a class="anchor" href="#2-discord" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><a href="https://discord.com/developers/applications">https://discord.com/developers/applications</a> &gt; New Application.</li>
+<li>OAuth2 &gt; <strong>Redirects</strong> &gt; tambahkan alamat callback Supabase di atas.</li>
+<li>Salin <strong>Client ID</strong> dan <strong>Client Secret</strong> (Reset Secret bila perlu).</li>
+<li>Supabase &gt; Authentication &gt; Sign In / Providers &gt; Discord: aktifkan, tempel Client ID dan Secret, simpan.</li>
+<li>Scope yang dipakai: <code>identify</code> dan <code>email</code> (bawaan Supabase). Pengguna Discord tanpa email terverifikasi tidak bisa masuk.</li>
+</ol>
+<h2 id="3-facebook">3. Facebook<a class="anchor" href="#3-facebook" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><a href="https://developers.facebook.com">https://developers.facebook.com</a> &gt; My Apps &gt; Create App (tipe Consumer atau "Authenticate and request data from users with Facebook Login").</li>
+<li>Tambahkan produk <strong>Facebook Login</strong> &gt; Settings &gt; <strong>Valid OAuth Redirect URIs</strong>: alamat callback Supabase di atas.</li>
+<li>Izin email: di menu kiri buka <strong>Use Cases</strong> &gt; <strong>Authentication and Account Creation</strong> &gt; <strong>Edit</strong>; pastikan <code>public_profile</code> dan <code>email</code> ada (bila <code>email</code> belum ada, klik <strong>Add</strong>). Tanpa izin <code>email</code>, Facebook tidak mengembalikan alamat email dan Supabase menolak login. Periksa statusnya: bila hanya "Ready for testing", akun di luar peran aplikasi mungkin baru bisa masuk setelah App Review.</li>
+<li>Settings &gt; Basic: isi <strong>Privacy Policy URL</strong> = <code>https://s-muhardika.github.io/RuangKerjaRingkas/privasi.html</code> dan <strong>User Data Deletion</strong> = alamat petunjuk hapus data di atas, ikon aplikasi, dan kategori.</li>
+<li><strong>Settings &gt; Basic</strong> (menu kiri, bagian App settings): <strong>App ID</strong> tertulis di atas halaman; <strong>App Secret</strong> disembunyikan, klik <strong>Show</strong> (Facebook mungkin meminta kata sandi akunmu). Salin keduanya; Supabase &gt; Providers &gt; Facebook: aktifkan dan tempel, simpan.</li>
+<li>Aplikasi Facebook baru berstatus <strong>Development</strong>: hanya akun yang tercatat sebagai Admin/Developer/Tester yang bisa masuk. Untuk pengguna umum, ubah ke <strong>Live</strong> (toggle di bagian atas dashboard); ini mensyaratkan butir 4 terisi.</li>
+</ol>
+<p>Catatan v2.2.120: aplikasi memakai alur PKCE. Tautan konfirmasi email dan atur ulang kata sandi hanya membuat sesi bila dibuka di HP yang sama dengan yang memintanya (email tetap terkonfirmasi di perangkat lain, tetapi pengguna harus masuk manual).</p>
+<h2 id="4-provider-lain-instagram-tiktok-dan-sebagainya">4. Provider lain (Instagram, TikTok, dan sebagainya)<a class="anchor" href="#4-provider-lain-instagram-tiktok-dan-sebagainya" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Supabase tidak mendukung Instagram dan TikTok sebagai penyedia login bawaan. Yang didukung secara asli antara lain: Google, Discord, Facebook, GitHub, Twitch, Spotify, Slack, Apple, dan beberapa lainnya. Menambah penyedia di aplikasi cukup satu entri di <code>SocialProvider</code> (<code>auth/AuthSession.kt</code>) dan satu cabang di <code>SupabaseAuthManager.signInWithSocial</code>, ditambah pengaturan di dashboard seperti di atas.</p>
+<h2 id="5-catatan-keamanan-dan-penyalahgunaan-ai">5. Catatan keamanan dan penyalahgunaan AI<a class="anchor" href="#5-catatan-keamanan-dan-penyalahgunaan-ai" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pendaftaran email yang mudah melemahkan batas AI per akun (60 per hari): satu orang bisa membuat banyak akun dengan email sekali pakai. Lapisan yang tetap berlaku: batas per perangkat (60 per hari, ID acak per instalasi), anggaran harian global per penyedia AI, wajib konfirmasi email, dan (bila dipasang) CAPTCHA serta SMTP sendiri. Bila anggaran global sering habis, pertimbangkan menurunkan batas per perangkat atau menambah CAPTCHA.</p>
+<h2 id="6-daftar-periksa-uji-di-hp-setelah-dashboard-siap">6. Daftar periksa uji di HP (setelah dashboard siap)<a class="anchor" href="#6-daftar-periksa-uji-di-hp-setelah-dashboard-siap" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Lihat <code>docs/PANDUAN_PASANG_DAN_TES.md</code>, bagian v2.2.118.</p>
+<h2 id="7-logo-penyedia-di-tombol-masuk-v22119">7. Logo penyedia di tombol masuk (v2.2.119)<a class="anchor" href="#7-logo-penyedia-di-tombol-masuk-v22119" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Berkas logo TIDAK ikut di kode (merek dagang, tiap penyedia punya aturan). Unduh yang resmi lalu letakkan di <code>app/src/main/res/drawable-xhdpi/</code> dengan nama persis di bawah. Format PNG berlatar transparan, kira-kira 96 x 96 piksel (atau XML vector bila kamu punya SVG yang sudah dikonversi; letakkan di <code>drawable/</code>). Jangan ubah warna, bentuk, atau perbandingan logo. Tanpa berkas, tombol tetap jalan dengan ikon pengganti.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Penyedia</th>
+<th>Nama berkas</th>
+<th>Sumber resmi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Google</td>
+<td><code>brand_google.png</code></td>
+<td><a href="https://developers.google.com/identity/branding-guidelines">https://developers.google.com/identity/branding-guidelines</a> (ambil logo "G" standar; ikuti aturan tombolnya)</td>
+</tr>
+<tr class="even">
+<td>Discord</td>
+<td><code>brand_discord.png</code></td>
+<td><a href="https://discord.com/branding">https://discord.com/branding</a> (logo Discord / Clyde sesuai aturan di halaman itu)</td>
+</tr>
+<tr class="odd">
+<td>Facebook</td>
+<td><code>brand_facebook.png</code></td>
+<td><a href="https://www.meta.com/brand/resources/facebook/logo/">https://www.meta.com/brand/resources/facebook/logo/</a> (logo "f"; baca aturan pemakaian untuk tombol login)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Email memakai ikon surat RKR (<code>ic_mail</code>), tanpa berkas tambahan.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

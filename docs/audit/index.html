@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Laporan audit dan perbaikan — Ruang Kerja Ringkas</title>
+<meta name="description" content="Salinan laporan kerja audit dan perbaikan arsitektur, terutama November 2026. Tiap laporan mencatat temuan, keputusan, dan hasil satu langkah. Ringkasan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a></p>
+<h1 id="laporan-audit-dan-perbaikan">Laporan audit dan perbaikan</h1>
+<p>Salinan laporan kerja audit dan perbaikan arsitektur, terutama November 2026. Tiap laporan mencatat temuan, keputusan, dan hasil satu langkah. Ringkasan keadaan terkini ada di <a href="../ARSITEKTUR.html"><code>../ARSITEKTUR.md</code></a> dan alasan keputusan di <a href="../KEPUTUSAN.html"><code>../KEPUTUSAN.md</code></a>.</p>
+<p>Arsip di <a href="../riwayat/index.html"><code>../riwayat/</code></a> menyebut sebagian laporan dengan awalan <code>claude/&lt;nama&gt;.md</code>; awalan itu sama dengan folder ini (<code>docs/audit/&lt;nama&gt;.md</code>). Laporan yang disebut di sana tetapi tidak disertakan (riset penyedia AI, audit produksi, dan keputusan implementasi <code>ai-proxy</code>, Oktober sampai pertengahan November 2026) memuat rincian operasional server dan tidak disalin ke repositori.</p>
+<h2 id="arsitektur-dan-solid">Arsitektur dan SOLID<a class="anchor" href="#arsitektur-dan-solid" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Laporan</th>
+<th>Isi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="audit-solid-21nov2026.html">audit-solid-21nov2026.md</a></td>
+<td>Audit SOLID menyeluruh dan pembagian kelompok pekerjaan</td>
+</tr>
+<tr class="even">
+<td><a href="audit-penamaan-struktur-27nov2026.html">audit-penamaan-struktur-27nov2026.md</a></td>
+<td>Penamaan berkas dan struktur paket</td>
+</tr>
+<tr class="odd">
+<td><a href="audit-langkah2-pecah-geminiservice-28nov2026.html">audit-langkah2-pecah-geminiservice-28nov2026.md</a></td>
+<td>Pemecahan <code>GeminiService</code> menurut peran</td>
+</tr>
+<tr class="even">
+<td><a href="audit-solid-ulang-dan-lisensi-29nov2026.html">audit-solid-ulang-dan-lisensi-29nov2026.md</a></td>
+<td>Audit SOLID ulang dan keputusan lisensi</td>
+</tr>
+<tr class="odd">
+<td><a href="perbaikan-solid-isp-30nov2026.html">perbaikan-solid-isp-30nov2026.md</a></td>
+<td>ISP lewat pengangkatan state</td>
+</tr>
+<tr class="even">
+<td><a href="dip-lapis-data-30nov2026.html">dip-lapis-data-30nov2026.md</a></td>
+<td>DIP lapis data, langkah 1 sampai 8</td>
+</tr>
+<tr class="odd">
+<td><a href="perbaikan-startup-supabase-02des2026.html">perbaikan-startup-supabase-02des2026.md</a></td>
+<td>Startup lambat: klien Supabase di main thread</td>
+</tr>
+<tr class="even">
+<td><a href="audit-multi-bahasa-02des2026.html">audit-multi-bahasa-02des2026.md</a></td>
+<td>Audit multi bahasa: cakupan, kekurangan, rekomendasi</td>
+</tr>
+<tr class="odd">
+<td><a href="srp-berkas-ui-04des2026.html">srp-berkas-ui-04des2026.md</a></td>
+<td>SRP: pemecahan berkas UI besar (langkah 1 NotebookEditor, langkah 2 tujuh berkas sisa)</td>
+</tr>
+<tr class="even">
+<td><a href="fondasi-data-05des2026.html">fondasi-data-05des2026.md</a></td>
+<td>Kegagalan tulis terlihat dan hapus bertingkat yang aman</td>
+</tr>
+<tr class="odd">
+<td><a href="ocp-crudstore-05des2026.html">ocp-crudstore-05des2026.md</a></td>
+<td>OCP: <code>CrudStore</code> generik dan daftar langkah sinkron</td>
+</tr>
+<tr class="even">
+<td><a href="kesiapan-rilis-06des2026.html">kesiapan-rilis-06des2026.md</a></td>
+<td>Kesiapan rilis: lisensi, credentials, Data Safety, sisa pekerjaan</td>
+</tr>
+<tr class="odd">
+<td><a href="akun-profil-06des2026.html">akun-profil-06des2026.md</a></td>
+<td>Halaman Akun terpisah, nama personalisasi, foto profil</td>
+</tr>
+<tr class="even">
+<td><a href="integrasi-aset-rkr-06des2026.html">integrasi-aset-rkr-06des2026.md</a></td>
+<td>Integrasi RKR Asset Library v1: pemetaan, keputusan tema, pemeriksaan</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pemecahan-appviewmodel-per-domain">Pemecahan <code>AppViewModel</code> per domain<a class="anchor" href="#pemecahan-appviewmodel-per-domain" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><a href="audit-tugas-appviewmodel-28nov2026.html">Tugas</a> · <a href="audit-jadwal-appviewmodel-29nov2026.html">Jadwal</a> · <a href="audit-mindmap-flashcard-appviewmodel-29nov2026.html">Mind Map dan Flashcard</a> · <a href="audit-preferensi-appviewmodel-29nov2026.html">Preferensi</a> · <a href="audit-ekspor-appviewmodel-29nov2026.html">Ekspor</a> · <a href="audit-akun-sinkron-appviewmodel-29nov2026.html">Akun dan sinkron</a> · <a href="audit-bab-daftar-appviewmodel-29nov2026.html">Daftar Bab</a> · <a href="audit-detail-bab-materi-appviewmodel-29nov2026.html">Detail Bab dan Materi</a> · <a href="audit-empat-domain-kecil-appviewmodel-29nov2026.html">Empat domain kecil</a> · <a href="audit-diskusi-appviewmodel-29nov2026.html">Diskusi</a></p>
+<h2 id="lapis-data-efisiensi-dan-lainnya">Lapis data, efisiensi, dan lainnya<a class="anchor" href="#lapis-data-efisiensi-dan-lainnya" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Laporan</th>
+<th>Isi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="audit-lapis-data-write-lock-29nov2026.html">audit-lapis-data-write-lock-29nov2026.md</a></td>
+<td>Penulisan lokal diserialkan dengan <code>Mutex</code></td>
+</tr>
+<tr class="even">
+<td><a href="pembersihan-dan-throttle-streaming-30nov2026.html">pembersihan-dan-throttle-streaming-30nov2026.md</a></td>
+<td>Pembersihan dan pembatasan tulis streaming</td>
+</tr>
+<tr class="odd">
+<td><a href="audit-dead-code-efisiensi-30nov2026.html">audit-dead-code-efisiensi-30nov2026.md</a></td>
+<td>Audit kode mati dan efisiensi</td>
+</tr>
+<tr class="even">
+<td><a href="audit-jina-impor-url-29nov2026.html">audit-jina-impor-url-29nov2026.md</a></td>
+<td>Impor URL lewat Jina</td>
+</tr>
+<tr class="odd">
+<td><a href="patch-ai-proxy-v58-thinking-29nov2026.html">patch-ai-proxy-v58-thinking-29nov2026.md</a></td>
+<td>Patch <code>ai-proxy</code> untuk tingkat thinking</td>
+</tr>
+<tr class="even">
+<td><a href="audit-changelog-dokumentasi-30nov2026.html">audit-changelog-dokumentasi-30nov2026.md</a></td>
+<td>Audit changelog dan dokumentasi</td>
+</tr>
+<tr class="odd">
+<td><a href="pra-rilis-08des2026.html">pra-rilis-08des2026.md</a></td>
+<td>Audit pra-rilis: login baru, hapus akun, server produksi</td>
+</tr>
+<tr class="even">
+<td><a href="keamanan-menyeluruh-10des2026.html">keamanan-menyeluruh-10des2026.md</a></td>
+<td>Audit keamanan menyeluruh v2.2.121: klien, data dan sinkron, <code>ai-proxy</code>, dependensi</td>
+</tr>
+<tr class="odd">
+<td><a href="kesiapan-skala-dan-gerbang-akses-11des2026.html">kesiapan-skala-dan-gerbang-akses-11des2026.md</a></td>
+<td>Batas kapasitas dan gerbang akses saat pengguna bertambah: Meta, Google, Discord, Supabase, kuota AI, sinkron tanpa paginasi</td>
+</tr>
+<tr class="even">
+<td><a href="kata-belajar-dan-penghapusan-fitur-12des2026.html">kata-belajar-dan-penghapusan-fitur-12des2026.md</a></td>
+<td>Sebaran kata "belajar" di aplikasi dan dokumen, nama "AIStudyCompanion", dan dampak menghapus flashcard serta catatan</td>
+</tr>
+<tr class="odd">
+<td><a href="solid-14des2026.html">solid-14des2026.md</a></td>
+<td>Audit SOLID v2.2.130: tanpa temuan SEDANG atau TINGGI; enam catatan RENDAH opsional (AuthSession, keadaan global, StartupDiagnostics)</td>
+</tr>
+<tr class="even">
+<td><a href="ui-17des2026.html">ui-17des2026.md</a></td>
+<td>Audit UI v2.2.132 (baca kode): tipografi tidak memakai skala, kontras di bawah AA, radius dan bentuk tidak seragam, target sentuh dan deskripsi ikon; rencana tiga fase</td>
+</tr>
+</tbody>
+</table></div>
+<p>Laporan ditulis pada saat kejadian dan tidak diperbarui; bila berbeda dengan <code>ARSITEKTUR.md</code>, yang terakhir berlaku.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

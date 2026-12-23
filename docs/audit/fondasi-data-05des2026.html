@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Fondasi data: kegagalan tulis dan hapus bertingkat (5 Des 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Dasar: butir &quot;Sisa risiko&quot; di audit-lapis-data-write-lock-29nov2026.md (save() menelan galat; hapus bertingkat tidak atomik). William: fondasi aplikasi…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="fondasi-data-kegagalan-tulis-dan-hapus-bertingkat-5-des-2026">Fondasi data: kegagalan tulis dan hapus bertingkat (5 Des 2026)</h1>
+<p>Dasar: butir "Sisa risiko" di <code>audit-lapis-data-write-lock-29nov2026.md</code> (<code>save()</code> menelan galat; hapus bertingkat tidak atomik). William: fondasi aplikasi harus aman dan strukturnya rapi sebelum perbaikan UI/UX.</p>
+<h2 id="temuan-hasil-baca-jsonfilestorekt-dan-localstoragekt">Temuan (hasil baca <code>JsonFileStore.kt</code> dan <code>LocalStorage.kt</code>)<a class="anchor" href="#temuan-hasil-baca-jsonfilestorekt-dan-localstoragekt" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><code>JsonFileStore.save()</code> menangkap semua <code>Exception</code> dan tidak berbuat apa-apa. Seluruh fungsi tulis <code>LocalStorage</code> memakai urutan "tulis berkas, lalu ubah memori", dan hasil tulis tidak diperiksa, sehingga disk penuh atau galat I/O membuat memori dan disk berselisih tanpa jejak. Pengguna baru tahu setelah data hilang saat aplikasi dibuka ulang.</li>
+<li><code>flashcards.json</code> ditulis lewat <code>writeAtomic</code> langsung, tanpa penangkap galat (empat tempat). Galat tulis di sana dilempar ke pemanggil; pada coroutine peluncur tanpa penangan, itu menghentikan aplikasi.</li>
+<li>Hapus Bab menulis enam berkas dan hapus Ruang Kerja delapan berkas, berurutan. Urutan lama menulis berkas induk (<code>chapters.json</code>, <code>workspaces.json</code>) di tengah rangkaian, sebelum chunk, flashcard, dan percakapan. Kegagalan sesudah induk tertulis meninggalkan data yatim yang tidak terlihat di layar tetapi tetap ada di disk, dan flashcard yatim pernah membuat sinkron menabrak foreign key.</li>
+</ol>
+<h2 id="keputusan">Keputusan<a class="anchor" href="#keputusan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Kegagalan tulis dilaporkan, bukan dilempar. <code>JsonFileStore.saveChecked</code> dan <code>saveValueChecked</code> mengembalikan true/false dan memancarkan <code>WriteFailure</code> ke <code>failures</code>; <code>save</code> lama tetap ada dan memanggil <code>saveChecked</code>, jadi 28 fungsi tulis yang lain tidak berubah.</li>
+<li>Memori tetap diperbarui walau berkas gagal ditulis (K-30). Menolak perubahan akan membuat suntingan lenyap di layar; dengan pesan, pengguna tahu harus mengosongkan penyimpanan.</li>
+<li>Hapus bertingkat: rangkaian <code>commit(...) &amp;&amp; commit(...)</code> menulis berkas dulu, baru mengubah memori untuk langkah itu, dan berhenti di kegagalan pertama. Urutan: chunk, pesan, thread, flashcard, materi, (tugas), Bab, (Ruang Kerja). Memori dan disk tidak pernah berselisih di tengah rangkaian, dan menghapus ulang menuntaskan sisanya.</li>
+<li>Transaksi sungguhan (satu berkas basis data) tidak dipakai: itu perubahan format penyimpanan seluruh aplikasi dan migrasinya berisiko jauh lebih besar dari manfaatnya.</li>
+<li>Pemindai yatim saat startup SENGAJA tidak dibuat. Berkas induk yang rusak dikarantina lalu dibaca sebagai daftar kosong, sehingga pemindai akan menyimpulkan seluruh Bab dan Materi sebagai yatim dan menghapusnya: satu berkas kecil yang rusak akan menghapus semua data. Urutan tulis yang aman membuat pemindai tidak diperlukan.</li>
+</ul>
+<h2 id="perubahan">Perubahan<a class="anchor" href="#perubahan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>JsonFileStore.kt</code>: <code>WriteFailure</code>, <code>failures</code>, <code>reportFailure</code>, <code>saveChecked</code>, <code>saveValueChecked</code>; <code>save</code> memanggil <code>saveChecked</code>.</li>
+<li><code>LocalStorage.kt</code>: <code>writeFailures</code>, pembantu <code>commit</code> dan <code>commitValue</code>, <code>deleteChapter</code> dan <code>deleteWorkspace</code> ditulis ulang urutannya, empat penulisan <code>flashcards.json</code> lewat <code>saveValueChecked</code>.</li>
+<li><code>LocalDataSource.kt</code> (anggota ke-54), <code>AppRepository.writeFailures</code>, <code>AppViewModel.storageWriteFailures</code>.</li>
+<li><code>MainActivity.kt</code>: pesan lewat <code>Toast</code>, dibatasi <code>util/NotifyThrottle.kt</code> (15 detik).</li>
+<li>Tes: <code>WriteFailureTest</code> (kegagalan disimulasikan dengan membuat direktori bernama <code>&lt;berkas&gt;.tmp</code>, sehingga penulisan sementara gagal tanpa bergantung pada izin berkas) dan <code>NotifyThrottleTest</code>.</li>
+</ul>
+<h2 id="verifikasi">Verifikasi<a class="anchor" href="#verifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Kurung biasa dan kurawal seimbang pada sembilan berkas; semua pemanggil <code>fileStore.save(</code> tetap Unit; tidak ada implementasi <code>LocalDataSource</code> lain yang perlu anggota baru (hanya <code>LocalStorage</code>). Belum dikompilasi dan tes belum dijalankan.</p>
+<h2 id="yang-sengaja-belum">Yang sengaja belum<a class="anchor" href="#yang-sengaja-belum" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>chunks.json</code> (embedding sebagai teks JSON, ditulis ulang utuh): butuh format baru dan migrasi data pengguna; berisiko tinggi dan dampaknya performa, bukan keamanan data. Ditunda.</li>
+<li>Penulisan di luar <code>LocalStorage</code> (<code>SyncMetaStore</code>, ekspor) belum diperiksa untuk pola yang sama.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

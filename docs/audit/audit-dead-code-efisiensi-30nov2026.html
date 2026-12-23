@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit dead code dan efisiensi seluruh kode RKR (30 Nov 2026, setelah v2.2.83) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Cakupan: 112 file Kotlin (21.066 baris main), manifest, resource, build.gradle, libs.versions.toml. Nol kode diubah kecuali LICENSE/README/CHANGELOG (lihat…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-dead-code-dan-efisiensi-seluruh-kode-rkr-30-nov-2026-setelah-v2283">Audit dead code dan efisiensi seluruh kode RKR (30 Nov 2026, setelah v2.2.83)</h1>
+<p>Cakupan: 112 file Kotlin (21.066 baris main), manifest, resource, build.gradle, libs.versions.toml. Nol kode diubah kecuali LICENSE/README/CHANGELOG (lihat bagian akhir).</p>
+<p>Batasan metode: tidak ada compiler/profiler di sandbox. Dead code dicari dengan skrip pencari referensi berbasis nama (dua metode berbeda, hasilnya sama untuk fungsi) lalu dicek manual. Temuan efisiensi berasal dari membaca kode, BUKAN pengukuran. Skrip graf "dead transitif" saya coba dan buang karena memberi banyak positif palsu; tidak ada klaim yang bersandar padanya. Saran: jalankan <code>./gradlew lint</code> sebagai pembanding (melaporkan resource dan kode tak terpakai).</p>
+<h2 id="a-dead-code-aman-dihapus-sudah-diverifikasi-nol-pemanggil">A. Dead code (aman dihapus, sudah diverifikasi nol pemanggil)<a class="anchor" href="#a-dead-code-aman-dihapus-sudah-diverifikasi-nol-pemanggil" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Lokasi</th>
+<th>Isi</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>util/DateUtils.kt</td>
+<td><code>isValidDeadline</code>, <code>formatDeadline</code></td>
+<td>nol pemanggil di main dan test</td>
+</tr>
+<tr class="even">
+<td>ui/theme/Color.kt</td>
+<td><code>DarkBgMuted</code>, <code>LightBgAccent</code>, <code>DangerSoft</code>, <code>DangerSoftDk</code>, <code>SuccessSoft</code>, <code>SuccessDark</code>, <code>WarnSoft</code>, <code>WarnDark</code></td>
+<td>masing-masing hanya muncul 1x (deklarasinya)</td>
+</tr>
+<tr class="odd">
+<td>ui/theme/Theme.kt:100</td>
+<td><code>AppIsDark</code></td>
+<td>nol pemakai</td>
+</tr>
+<tr class="even">
+<td>6 file</td>
+<td>19 import tidak terpakai: NativeTextState (2), FavoritScreen (4: Chapter, Material, Task, Workspace), TabMateri (8), GeminiDirectBackend (Context), AppViewModel (3: DRAFT_DORMANT_MS, generateChapterName, findMatchingWorkspace; sisa pemecahan controller), ChapterController (StateFlow)</td>
+<td>pencarian token per file</td>
+</tr>
+<tr class="odd">
+<td>res/layout/activity_main.xml</td>
+<td>sisa templat lama (EditText "Bilang sesuatu ke William...")</td>
+<td>tidak ada <code>R.layout</code>/<code>setContentView</code>; UI memakai Compose</td>
+</tr>
+<tr class="even">
+<td>res/xml/interaction_service.xml, recognition_service.xml</td>
+<td>sisa templat asisten suara</td>
+<td>tidak dirujuk manifest maupun kode</td>
+</tr>
+<tr class="odd">
+<td>app/build.gradle</td>
+<td><code>androidx.datastore:datastore-preferences:1.1.2</code></td>
+<td>nol <code>import datastore</code> di seluruh kode</td>
+</tr>
+<tr class="even">
+<td>gradle/libs.versions.toml</td>
+<td>entri <code>appcompat</code>, <code>material</code>, <code>constraintlayout</code> (versi + library)</td>
+<td>build.gradle hanya memakai <code>libs.androidx.core.ktx</code>; tema memakai <code>android:Theme.Material.Light</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Catatan:</p>
+<ul>
+<li><code>backedUpAt</code> (AppRepository) dan <code>exportedAt</code> (ExportController, 3x) tampak tak terbaca tetapi adalah metadata yang ditulis ke berkas cadangan/ekspor: BUKAN dead code.</li>
+<li><code>MaterialChunk.chunkIndex</code>: ditulis, tidak pernah dibaca. Ia field tersimpan di chunks.json; hapus hanya kalau mau migrasi, tidak mendesak.</li>
+<li>Stub kosong (GeminiService.kt, TaskScreen.kt, ChapterNamer.kt, CalendarService.kt) sudah tidak ada: bersih.</li>
+<li>Duplikasi logika: deteksi baris pemisah tabel ada di tiga tempat (util/MarkdownLines.isTableSeparator, ui/components/TableEditor.kt:39, MarkdownRenderer memakai konstanta <code>TABLE_SEPARATOR_CELL</code>). Cukup satu. Blok duplikat lain (AddTaskSheet/JadwalScreen/WorkspaceListScreen, SettingsScreen) kecil, 4 jendela 9 baris.</li>
+<li>Bukan dead tetapi perlu keputusan: <code>AiUsageDebugActivity</code> terdaftar sebagai LAUNCHER yang exported (sengaja sejak 5 Nov). Pada rilis open source/Play, pengguna akan melihat ikon kedua "Cek Limit AI". Pertimbangkan memindahkannya ke build debug.</li>
+<li>Penghapusan berkas (layout/xml) tidak bisa lewat zip penimpa; harus manual oleh William, seperti GeminiService.kt dulu.</li>
+</ul>
+<h2 id="b-efisiensi-urut-dampak">B. Efisiensi (urut dampak)<a class="anchor" href="#b-efisiensi-urut-dampak" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><strong>TINGGI: streaming menulis seluruh <code>chat_messages.json</code> pada SETIAP potongan token.</strong> DiskusiController.sendChat memanggil <code>repo.updateChatMessage(current)</code> untuk tiap event Delta; fungsi itu menyerialisasi dan menulis ulang SELURUH daftar pesan semua thread, lalu StateFlow memicu saring+urut ulang semua pesan (<code>chatMessagesFlow</code>). Jawaban panjang = ratusan tulis disk, makin berat seiring histori Diskusi bertambah. Sejak v2.2.83 tulisan ini juga antre di kunci tulis, jadi pengeditan lain ikut menunggu. Usul: perbarui state di memori tiap Delta, tulis ke disk paling cepat tiap ~700 ms dan pasti saat status berubah (COMPLETED/FAILED/CANCELLED). Maksud checkpoint (bertahan kalau proses mati) tetap terjaga. Risiko rendah-sedang, perlu tes streaming.</li>
+<li><strong>TINGGI (skala): <code>chunks.json</code> menyimpan 768 angka desimal per chunk sebagai teks JSON dan ditulis ulang utuh tiap materi disimpan/dihapus.</strong> Perkiraan (belum diukur): beberapa KB per chunk; 1.000 chunk = beberapa MB ditulis ulang tiap simpan dan di-parse saat startup (heavyJob). Usul: file per materi, atau simpan embedding sebagai biner/Base64 FloatArray (kira-kira setengah ukuran dan parse lebih cepat). Butuh migrasi data: keputusan desain, bukan perbaikan kecil.</li>
+<li><strong>SEDANG: R8/minify mati</strong> (<code>minifyEnabled false</code>) sementara memakai <code>material-icons-extended</code> dan ML Kit. APK lebih besar dari perlu. Menyalakannya butuh aturan keep untuk kotlinx.serialization/Supabase dan tes penuh. Langkah terpisah.</li>
+<li><strong>RENDAH: <code>Regex(...)</code> dibuat ulang di tiap panggilan</strong> pada jalur yang sering: editor (NativeFormatting 3 tempat, jalan saat mengetik), <code>isTableSeparator</code> per baris, TableEditor per sel, ReportPdfBuilder 5 regex per teks, DraftMatcher per kata kunci per Ruang Kerja, MindMapParser/Categories. Angkat jadi konstanta. Murah dan aman, dampak kecil tapi nyata di editor.</li>
+<li><strong>RENDAH: 4 <code>OkHttpClient</code> terpisah</strong> (AiHttpClient, GoogleCalendarService, OpenAiCompatibleService, JinaExtractor) dan 11 instance <code>Json</code>, padahal <code>AppJson</code> sudah ada. Satukan bersama langkah DIP lapis data (kolam koneksi dan thread bersama).</li>
+<li>Compose: semua <code>items(...)</code> sudah memakai <code>key</code>; tidak ditemukan masalah mencolok. Pemakaian <code>.filter/.sortedBy</code> di UI tanpa <code>remember</code> ada ±24 tempat (heuristik, belum diperiksa satu-satu).</li>
+<li>RAG: <code>topKSimilar</code> mengurutkan semua chunk satu bab dengan <code>List&lt;Float&gt;</code> (boxing). Pada skala materi pribadi tidak perlu diubah.</li>
+</ol>
+<h2 id="c-yang-dikerjakan-di-sesi-ini">C. Yang dikerjakan di sesi ini<a class="anchor" href="#c-yang-dikerjakan-di-sesi-ini" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>LICENSE (MIT, hak cipta 2026 S-Muhardika, sesuai keputusan William: proyek open source, satu orang pemilik) + README baris Lisensi + CHANGELOG. Zip: companion-v2.2.83-20261130.zip (3 file, tanpa perubahan kode, versionCode tetap 70).</li>
+</ul>
+<h2 id="d-usulan-urutan-perbaikan">D. Usulan urutan perbaikan<a class="anchor" href="#d-usulan-urutan-perbaikan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Pembersihan dead code + hoist Regex (aman, satu zip). Penghapusan berkas resource manual.</li>
+<li>Throttle tulis streaming (B1).</li>
+<li>Kepatuhan rilis: layar lisensi OSS, Data Safety ML Kit, <code>androidx.credentials</code> alpha, ikon debug.</li>
+<li>Desain ulang penyimpanan chunk (B2), R8 (B3).</li>
+<li>Lanjut daftar SOLID (DIP lapis data, ISP UI).</li>
+</ol>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit domain Diskusi di AppViewModel (29 Nov 2026) — dasar zip v2.2.81 — Ruang Kerja Ringkas</title>
+<meta name="description" content="Sumber: AppViewModel.kt v2.2.80 (778 baris). Hasil: viewmodel/DiskusiController.kt (300 baris), AppViewModel → 536 baris.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#isi-domain-yang-dipindah" title="Isi domain yang dipindah"><span class="c">Isi domain yang dipindah</span></a></li><li><a href="#kopling-yang-dipetakan" title="Kopling yang dipetakan"><span class="c">Kopling yang dipetakan</span></a></li><li><a href="#perubahan-mekanis-diverifikasi-lewat-diff-terhadap-v2280" title="Perubahan mekanis (diverifikasi lewat diff terhadap v2.2.80)"><span class="c">Perubahan mekanis</span></a></li><li><a href="#pelajaran-build-yang-dicek" title="Pelajaran build yang dicek"><span class="c">Pelajaran build yang dicek</span></a></li><li><a href="#temuan-laten-tidak-diubah-murni-potong-tempel" title="Temuan laten (tidak diubah, murni potong-tempel)"><span class="c">Temuan laten</span></a></li><li><a href="#sisa-pekerjaan-setelah-v2281" title="Sisa pekerjaan setelah v2.2.81"><span class="c">Sisa pekerjaan setelah v2.2.81</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-domain-diskusi-di-appviewmodel-29-nov-2026--dasar-zip-v2281">Audit domain Diskusi di AppViewModel (29 Nov 2026) — dasar zip v2.2.81</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#isi-domain-yang-dipindah" title="Isi domain yang dipindah"><span class="c">Isi domain yang dipindah</span></a></li><li><a href="#kopling-yang-dipetakan" title="Kopling yang dipetakan"><span class="c">Kopling yang dipetakan</span></a></li><li><a href="#perubahan-mekanis-diverifikasi-lewat-diff-terhadap-v2280" title="Perubahan mekanis (diverifikasi lewat diff terhadap v2.2.80)"><span class="c">Perubahan mekanis</span></a></li><li><a href="#pelajaran-build-yang-dicek" title="Pelajaran build yang dicek"><span class="c">Pelajaran build yang dicek</span></a></li><li><a href="#temuan-laten-tidak-diubah-murni-potong-tempel" title="Temuan laten (tidak diubah, murni potong-tempel)"><span class="c">Temuan laten</span></a></li><li><a href="#sisa-pekerjaan-setelah-v2281" title="Sisa pekerjaan setelah v2.2.81"><span class="c">Sisa pekerjaan setelah v2.2.81</span></a></li></ul></nav></details>
+<p>Sumber: AppViewModel.kt v2.2.80 (778 baris). Hasil: <code>viewmodel/DiskusiController.kt</code> (300 baris), AppViewModel → 536 baris.</p>
+<h2 id="isi-domain-yang-dipindah">Isi domain yang dipindah<a class="anchor" href="#isi-domain-yang-dipindah" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>State: <code>chatThreads</code> (flatMapLatest dari bab aktif), <code>_activeThreadId</code>/<code>activeThreadId</code>, <code>chat</code> (flatMapLatest dari thread aktif), <code>_chatLoading</code>/<code>chatLoading</code>, <code>_chatThinkingLevel</code>/<code>chatThinkingLevel</code>, <code>chatJob</code>.</li>
+<li>Fungsi: <code>setChatThinkingLevel</code>, <code>selectChatThread</code>, <code>newChatThread</code>, <code>deleteChatThread</code>, <code>cancelChat</code>, <code>sendChat</code> (lazy-create thread, filter riwayat status COMPLETED, streaming + checkpoint, cabang CancellationException dengan NonCancellable, cabang Exception), <code>buildRagContext</code> (private).</li>
+<li>Top-level: <code>SIMPLE_CHAT_PATTERNS</code> (private) dan <code>isSimpleChatTurn</code> (internal). Tidak ada pemakai di luar sendChat, dan tidak ada tes yang menyentuhnya (hasil grep seluruh <code>app/src</code>).</li>
+</ul>
+<h2 id="kopling-yang-dipetakan">Kopling yang dipetakan<a class="anchor" href="#kopling-yang-dipetakan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><code>_chId</code>: alias read-only ke <code>chapterDetail.chapterId</code>. Dioper ke konstruktor sebagai <code>activeChapterId</code>.</li>
+<li><code>selectChapter()</code> menulis <code>_activeThreadId = repo.chatThreadsOnce(id).firstOrNull()?.id</code> di dalam launch, setelah <code>flashcardController.load(id)</code>. Diganti <code>diskusiController.openLatestThread(id)</code> (suspend, isi sama persis, posisi sama).</li>
+<li><code>clearTransientState()</code> menulis <code>_activeThreadId = null</code> sinkron. Diganti <code>diskusiController.resetActiveThread()</code>.</li>
+<li>Level thinking: disimpan di <code>ai.chatThinkingLevel</code> (AiEngine → AiSettingsStore). Controller menerima <code>ai</code>, nilai awal diambil dari situ.</li>
+<li>RAG: memakai <code>repo.chunksForChapter</code>, <code>ai.embed</code>, <code>topKSimilar</code> (rag/ChunkRetrieval.kt, internal, paket yang sama modulnya). Tidak butuh MaterialController.</li>
+<li>UI: TabDiskusi.kt hanya memakai delegasi publik di AppViewModel (chat, chatLoading, chatThreads, activeThreadId, chatThinkingLevel, newChatThread, selectChatThread, deleteChatThread, setChatThinkingLevel, cancelChat, sendChat). Nol perubahan UI.</li>
+</ol>
+<h2 id="perubahan-mekanis-diverifikasi-lewat-diff-terhadap-v2280">Perubahan mekanis (diverifikasi lewat diff terhadap v2.2.80)<a class="anchor" href="#perubahan-mekanis-diverifikasi-lewat-diff-terhadap-v2280" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Hanya empat baris yang berbeda dari kode asli: <code>_chId</code> → <code>activeChapterId</code>, dan <code>viewModelScope</code> → <code>scope</code> (empat tempat). Komentar sejarah 13-15 Nov ikut pindah utuh.</p>
+<h2 id="pelajaran-build-yang-dicek">Pelajaran build yang dicek<a class="anchor" href="#pelajaran-build-yang-dicek" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Init-order (v2.2.63): <code>diskusiController</code> dideklarasikan setelah <code>_chId</code> dan sebelum properti delegasi <code>chatThreads</code>/<code>chat</code>; controller tanpa blok init.</li>
+<li><code>@OptIn(ExperimentalCoroutinesApi)</code> pindah ke DiskusiController; dihapus dari AppViewModel (tidak ada flatMapLatest tersisa).</li>
+<li>Tidak ada argumen bernama pada parameter bertipe fungsi; semua delegasi memakai argumen posisi.</li>
+<li>Visibilitas: controller <code>internal</code>, tipe yang dibuka ke luar (ChatThread, ChatMsg, StateFlow) publik; <code>diskusiController</code> private di AppViewModel.</li>
+<li>Import yang tidak terpakai lagi di AppViewModel dibuang (ChatStreamEvent, topKSimilar, markdownToPlainPreview, CancellationException, ExperimentalCoroutinesApi, Job, NonCancellable, withContext); <code>kotlinx.coroutines.CancellationException</code> di blok init tetap memakai nama lengkap.</li>
+<li>Cek balance kurung/brace (tokenizer-aware) lolos di kedua file. Ini BUKAN bukti bebas error compile.</li>
+</ul>
+<h2 id="temuan-laten-tidak-diubah-murni-potong-tempel">Temuan laten (tidak diubah, murni potong-tempel)<a class="anchor" href="#temuan-laten-tidak-diubah-murni-potong-tempel" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Cabang <code>catch (e: Exception)</code> di sendChat, kalau pesan asisten belum sempat dibuat, memakai <code>_activeThreadId.value</code> (bukan <code>threadId</code> lokal). Kalau user pindah thread persis di jendela itu, pesan error bisa masuk ke thread lain. Sangat jarang; perbaikannya satu baris kalau William mau.</li>
+<li>Komentar di TabDiskusi.kt, Entities.kt, AiEngine.kt, AiProxyClient.kt masih menyebut <code>AppViewModel.sendChat</code>; masih benar sebagai pintu depan, hanya implementasinya sekarang di DiskusiController.</li>
+</ul>
+<h2 id="sisa-pekerjaan-setelah-v2281">Sisa pekerjaan setelah v2.2.81<a class="anchor" href="#sisa-pekerjaan-setelah-v2281" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Sengaja tidak dipecah: Lanjutkan, Favorit, data draft kecil.</li>
+<li>Opsional: langkah 3 (JinaExtractor di balik interface, condong skip), langkah 4 (MindMap* ke paket <code>mindmap/</code>, paling akhir).</li>
+<li>Keputusan terbuka: cakupan ekspor global, thinking tokens vs maxOutputTokens di ai-proxy.</li>
+<li>William masih harus menghapus manual <code>network/GeminiService.kt</code> (stub kosong).</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

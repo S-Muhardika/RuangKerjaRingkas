@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Halaman Akun dan profil pengguna (6 Des 2026, v2.2.111) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Permintaan pemilik proyek: halaman Akun dipisah dari Pengaturan, dan sinkronisasi profil dapat menyimpan nama personalisasi. Keputusan desain dijawab…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="halaman-akun-dan-profil-pengguna-6-des-2026-v22111">Halaman Akun dan profil pengguna (6 Des 2026, v2.2.111)</h1>
+<p>Permintaan pemilik proyek: halaman Akun dipisah dari Pengaturan, dan sinkronisasi profil dapat menyimpan nama personalisasi. Keputusan desain dijawab pemilik proyek pada 6 Desember (lihat K-34 dan K-35 di <code>docs/KEPUTUSAN.md</code>).</p>
+<h2 id="keputusan-yang-disepakati">Keputusan yang disepakati<a class="anchor" href="#keputusan-yang-disepakati" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Pertanyaan</th>
+<th>Jawaban</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pintu masuk ke halaman Akun</td>
+<td>Ikon profil di header Beranda (sebelumnya placeholder yang membuka Pengaturan) dan baris profil baru di menu samping, di bawah Pengaturan, memakai nama akun dan foto profil</td>
+</tr>
+<tr class="even">
+<td>Data &amp; Privasi</td>
+<td>Tetap di Pengaturan</td>
+</tr>
+<tr class="odd">
+<td>Pemakaian nama</td>
+<td>Sapaan Beranda, halaman Akun, dan AI; AI tidak boleh menyebut nama bila konteks tidak memungkinkan</td>
+</tr>
+<tr class="even">
+<td>Nama tanpa login</td>
+<td>Hanya setelah masuk</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pemeriksaan-server-tanpa-perubahan">Pemeriksaan server (tanpa perubahan)<a class="anchor" href="#pemeriksaan-server-tanpa-perubahan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Tabel <code>profiles</code> (<code>id</code>, <code>display_name</code> ≤ 80, <code>avatar_url</code> https ≤ 2048, <code>created_at</code>, <code>updated_at</code>) sudah ada. RLS <code>profiles_select_own</code> dan <code>profiles_update_own</code> (<code>auth.uid() = id</code>); peran <code>authenticated</code> punya SELECT semua kolom dan UPDATE hanya <code>display_name</code> dan <code>avatar_url</code>. Trigger <code>on_auth_user_created_profile</code> mengisi nama dan foto dari metadata Google saat akun dibuat. Jadi tidak ada migrasi: aplikasi cukup membaca baris sendiri dan memperbarui <code>display_name</code>.</p>
+<h2 id="hasil">Hasil<a class="anchor" href="#hasil" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="lapis-data-dataprofile">Lapis data (<code>data/profile/</code>)<a class="anchor" href="#lapis-data-dataprofile" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li><code>ProfileModels.kt</code>: <code>UserProfile</code>, <code>normalizeDisplayName</code> (spasi dan karakter kontrol dirapikan, kosong atau &gt; 80 ditolak), <code>firstName</code>, <code>initialOf</code>, <code>isSafeAvatarUrl</code>. Murni, tanpa Android.</li>
+<li><code>ProfileStore.kt</code>: antarmuka <code>ProfileStore</code> dan <code>SupabaseProfileStore</code> (<code>select</code> dengan filter <code>id</code>, <code>update</code> <code>display_name</code>). Klien Supabase diminta lewat fungsi, seperti <code>SyncManager</code>.</li>
+<li><code>ProfileCache.kt</code>: salinan di <code>SharedPreferences</code>, ditandai id pemilik; profil akun lain tidak pernah dikembalikan.</li>
+<li><code>AvatarLoader.kt</code>: unduh foto lewat OkHttp (<code>HttpClients.image</code>), hanya https, maksimal 2 MB dibaca bertahap, dikecilkan dengan <code>inSampleSize</code>, cache memori (8) dan cache disk (<code>cacheDir/avatars</code>).</li>
+</ul>
+<h3 id="profilecontroller-viewmodel"><code>ProfileController</code> (<code>viewmodel/</code>)<a class="anchor" href="#profilecontroller-viewmodel" aria-label="Tautan ke bagian ini">#</a></h3>
+<p>Mengikuti <code>currentUser</code> dari <code>AccountSyncController</code>. Saat akun berganti: tampilkan salinan akun itu, lalu segarkan dari server (gagal = diam). Menyimpan nama: rapikan, validasi, kirim, lalu <strong>baca ulang dari server</strong> dan bandingkan; bila server diam-diam tidak mengubah baris, hasilnya dilaporkan sebagai gagal. Keluar menghapus salinan. Tombol Sinkron dan pembukaan halaman Akun ikut menyegarkan profil.</p>
+<h3 id="ui">UI<a class="anchor" href="#ui" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li><code>AkunScreen</code> (rute <code>akun</code>): <code>ProfilCard</code> (foto 72 dp, nama, email, Ubah Nama, penjelasan pemakaian nama) lalu <code>AkunGroup</code> (tidak berubah). Kartu profil hanya tampil setelah masuk.</li>
+<li><code>ProfileAvatar</code> (foto, atau huruf pertama, atau ikon akun) dan <code>ProfilRingkas</code> di <code>ui/components/</code>.</li>
+<li>Header Beranda: ikon profil menjadi <code>HeaderProfileBtn</code>; menu samping: <code>DrawerProfileRow</code>; sapaan: "Selamat pagi, William".</li>
+<li>Pengaturan kehilangan grup Akun (<code>SettingsAkun</code> menjadi <code>AkunUi</code>); <code>SettingsAccountGroups.kt</code> dipecah menjadi <code>AkunGroup.kt</code> dan <code>SettingsDataGroup.kt</code> dan dikosongkan.</li>
+</ul>
+<h3 id="ai-k-34">AI (K-34)<a class="anchor" href="#ai-k-34" aria-label="Tautan ke bagian ini">#</a></h3>
+<p><code>AiChatService.chat</code> dan <code>chatStream</code> serta <code>AiBackend.chat</code> menerima <code>userName: String? = null</code>; <code>AiPrompts.chatSystem(ctx, userName)</code> menambahkan baris <code>NAMA PENGGUNA: …</code> dengan aturan pemakaian. Hanya <code>DiskusiController</code> yang mengirimnya (dibaca tiap giliran lewat lambda). Nama dirapikan lagi di <code>chatSystem</code> (satu baris, ≤ 40 karakter) karena berasal dari server. Prompt tanpa nama sama persis dengan sebelumnya (diuji).</p>
+<h2 id="risiko-dan-keterbatasan">Risiko dan keterbatasan<a class="anchor" href="#risiko-dan-keterbatasan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Nama dikirim ke penyedia AI (bawaan maupun kunci sendiri) pada jalur Diskusi; <code>docs/PLAY_DATA_SAFETY.md</code> diperbarui. Penyedia AI lewat <code>ai-proxy</code> menerima nama di dalam prompt sistem seperti isi prompt lainnya.</li>
+<li>Mengubah nama butuh koneksi internet (sumber kebenaran di server). Saat offline dialog menampilkan galat; nama lama tetap.</li>
+<li>Foto tidak bisa diganti dari aplikasi (hak UPDATE <code>avatar_url</code> ada di server, tetapi sengaja tidak dipakai; mengunggah foto butuh Storage dan keputusan tersendiri).</li>
+<li>Hapus akun di dalam aplikasi tetap belum ada (lihat <code>kesiapan-rilis-06des2026.md</code>); halaman Akun kini tempat alami tombolnya.</li>
+<li>Teks halaman Akun masih berbahasa Indonesia tetap (belum lewat <code>Str</code>), seperti sebagian besar teks Pengaturan; lihat <code>audit-multi-bahasa-02des2026.md</code>.</li>
+</ul>
+<h2 id="verifikasi">Verifikasi<a class="anchor" href="#verifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Kurung biasa dan kurawal seimbang di semua berkas yang disentuh (dicek dengan skrip; ketidakseimbangan kurung biasa yang muncul hanya berasal dari "https://" di dalam string yang terpotong pengurai kasar skrip).</li>
+<li>Semua pemakai <code>onSettings</code> Beranda, <code>SettingsAkun</code>, dan <code>SettingsScreen(akun = …)</code> sudah diganti; tidak ada sisa rujukan.</li>
+<li>Tes baru: <code>ProfileModelsTest</code> (10), <code>ProfileControllerTest</code> (15), <code>AiPromptsChatSystemTest</code> (5), tambahan di <code>HttpClientsTest</code>.</li>
+<li>Belum dikompilasi dan tes belum dijalankan. Titik paling berisiko: pemanggilan Postgrest di <code>ProfileStore.kt</code> (<code>select</code>/<code>update</code> pada <code>profiles</code>, polanya sama dengan <code>SyncSteps.kt</code> dan tombstone), <code>AvatarLoader.kt</code> (OkHttp dan <code>BitmapFactory</code>), dan parameter baru <code>userName</code> pada antarmuka AI.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

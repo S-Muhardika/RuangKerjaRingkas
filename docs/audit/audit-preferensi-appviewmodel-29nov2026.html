@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit domain Preferensi di AppViewModel (29 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Domain keenam yang dipecah dari AppViewModel (urutan nomor 1 dari usulan di audit-mindmap-flashcard-appviewmodel-29nov2026.md). Dikirim sebagai…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-domain-preferensi-di-appviewmodel-29-nov-2026">Audit domain Preferensi di AppViewModel (29 Nov 2026)</h1>
+<p>Domain keenam yang dipecah dari <code>AppViewModel</code> (urutan nomor 1 dari usulan di <code>audit-mindmap-flashcard-appviewmodel-29nov2026.md</code>). Dikirim sebagai companion-v2.2.75-20261129.</p>
+<h2 id="isi-domain">Isi domain<a class="anchor" href="#isi-domain" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Dua blok di <code>AppViewModel.kt</code> yang hanya membaca dan menulis SharedPreferences "app_prefs":</p>
+<ul>
+<li>Tampilan: <code>themeMode</code>, <code>accent</code>, <code>language</code>, <code>layoutGrid</code> beserta <code>setLanguage</code>, <code>toggleDarkMode</code>, <code>setThemeMode</code>, <code>setAccent</code>, <code>toggleLayoutGrid</code>.</li>
+<li>Notifikasi: <code>quietHoursEnabled</code>, <code>dailyReminderEnabled</code>, <code>draftSuggestionNotifEnabled</code> dan setter masing-masing. Dua setter terakhir juga menjadwalkan atau membatalkan alarm lewat <code>NotificationHelper</code>.</li>
+</ul>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Terisolasi penuh: tidak ada state preferensi yang dibaca di bagian lain <code>AppViewModel</code> (dicek dengan pencarian <code>_themeMode</code>, <code>_accent</code>, <code>_language</code>, <code>_layoutGrid</code>, <code>_quietHours…</code>, <code>_dailyReminder…</code>, <code>_draftSuggestionNotif…</code> di luar kedua blok: nol). Pemakai di luar hanya layar (lewat <code>vm.xxx</code>, 21 titik) dan tidak berubah.</li>
+<li>Satu-satunya ketergantungan keluar: <code>prefs</code> (SharedPreferences) dan <code>Application</code> (untuk <code>NotificationHelper</code>). Dua kali <code>getApplication&lt;Application&gt;()</code> diganti parameter <code>app</code>.</li>
+<li>Nilai awal dibaca dari prefs saat konstruksi. Controller dibuat setelah <code>prefs</code> di bagian atas kelas sehingga waktu baca tetap sama; nama key dan nilai default tidak berubah, jadi pengaturan yang sudah tersimpan di perangkat tetap terbaca.</li>
+<li>Tiga hal di sekitar blok ini SENGAJA tidak dipindah: <code>markStudiedToday()</code> (pencatatan aktivitas belajar, dipanggil <code>selectChapter()</code>), <code>search()</code> dan <code>SearchResult</code> (pencarian, bukan preferensi; kebetulan berada di antara dua blok).</li>
+</ol>
+<h2 id="hasil">Hasil<a class="anchor" href="#hasil" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>viewmodel/PreferencesController.kt</code> (±104 baris, <code>internal</code>, tanpa <code>init</code>). <code>AppViewModel</code>: 1180 → 1134.</li>
+<li>Verifikasi: pemeriksaan frontend compiler Kotlin atas seluruh source (tanpa Android SDK): tidak ada error sintaks, deklarasi ganda, atau simbol proyek yang tidak ditemukan; sisa error hanya noise library. Belum dikompilasi dengan Android SDK dan belum dites di perangkat.</li>
+</ul>
+<h2 id="sisa-urutan">Sisa urutan<a class="anchor" href="#sisa-urutan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Ekspor (±84) → Lanjutkan+Favorit (±50) → Diskusi (±214, terakhir). Kandidat lain: Chapter detail dan Chapters (±230), Akun dan Sinkronisasi (±90).</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

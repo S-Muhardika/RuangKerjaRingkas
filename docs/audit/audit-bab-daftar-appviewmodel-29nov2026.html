@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit domain Bab (daftar) di AppViewModel (29 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Domain kesebelas yang dipecah dari AppViewModel; dikirim sebagai companion-v2.2.79-20261129. Urutan dipilih Claude (William 29 Nov 10:36: &quot;ikut saran mu…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-domain-bab-daftar-di-appviewmodel-29-nov-2026">Audit domain Bab (daftar) di AppViewModel (29 Nov 2026)</h1>
+<p>Domain kesebelas yang dipecah dari <code>AppViewModel</code>; dikirim sebagai companion-v2.2.79-20261129. Urutan dipilih Claude (William 29 Nov 10:36: "ikut saran mu aja"). <code>AppViewModel</code> 911 → 864 baris.</p>
+<h2 id="isi-domain">Isi domain<a class="anchor" href="#isi-domain" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Bagian "Chapters": <code>_wsId</code> + <code>selectWorkspace</code>, <code>chapters</code> (flatMapLatest dari <code>_wsId</code>), <code>addChapter</code>, <code>deleteChapter</code>, <code>insertChaptersBulk</code> (suspend), <code>addChaptersBulk</code>, <code>updateChapterInfo</code>, <code>moveChapter</code>, <code>copyChapterDeep</code> (suspend), <code>duplicateChapter</code>.</p>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><code>_wsId</code> hanya dipakai di blok ini, jadi ikut pindah utuh. Urutan <code>_wsId</code> sebelum <code>chapters</code> dipertahankan (pelajaran init-order v2.2.63).</li>
+<li><code>copyChapterDeep</code> dan <code>insertChaptersBulk</code> dipakai controller lain (<code>WorkspaceController.duplicateWorkspace</code>, <code>ChapterGenerationController</code>). Di v2.2.78 diberikan lewat lambda; sekarang kedua controller itu memegang <code>ChapterController</code> dan memanggil langsung. Lambda dihapus. Ketergantungan satu arah: Ruang Kerja dan Pembuatan Bab AI → Bab; Bab tidak bergantung ke keduanya.</li>
+<li><code>@OptIn(ExperimentalCoroutinesApi::class)</code> di <code>AppViewModel</code> tetap diperlukan (<code>materials</code> di Chapter detail juga memakai flatMapLatest), dan controller baru membawa OptIn sendiri.</li>
+<li>Tidak ada UI yang berubah: semua nama publik dipertahankan sebagai delegasi.</li>
+</ol>
+<h2 id="hasil-dan-verifikasi">Hasil dan verifikasi<a class="anchor" href="#hasil-dan-verifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>viewmodel/ChapterController.kt</code> (98 baris, <code>internal</code>, tanpa <code>init</code>). <code>WorkspaceController</code>/<code>ChapterGenerationController</code> diubah konstruktornya.</li>
+<li>Pemeriksaan frontend compiler Kotlin atas seluruh source: tidak ada error sintaks atau deklarasi ganda yang baru; sisa error adalah noise library. Catatan: pemeriksaan ini terbukti tidak menangkap semua jenis error (kasus argumen bernama pada tipe fungsi di v2.2.78), jadi hanya bukti parsial. Belum dikompilasi dengan Android SDK dan belum dites di perangkat.</li>
+</ul>
+<h2 id="sisa-appviewmodel-864-baris">Sisa AppViewModel (864 baris)<a class="anchor" href="#sisa-appviewmodel-864-baris" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Detail Bab + Ringkasan AI (±171, memegang <code>_chId</code>/<code>_chapter</code>/<code>materials</code>, dipakai Mind Map dan Flashcard lewat lambda), Ekosistem Draft sisa (±51), Diskusi (±214), Lanjutkan, Favorit, <code>init</code>, dan pengait inti. Usulan urutan: Ekosistem Draft → Detail Bab + Ringkasan → Diskusi.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

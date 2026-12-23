@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit &amp; perbaikan lapis data — kunci tulis LocalStorage (v2.2.83, 29 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Status: kode ditulis, BELUM dikompilasi/diuji di Android (sandbox tanpa compiler). Zip: companion-v2.2.83-20261129.zip (versionCode 70).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit--perbaikan-lapis-data--kunci-tulis-localstorage-v2283-29-nov-2026">Audit &amp; perbaikan lapis data — kunci tulis LocalStorage (v2.2.83, 29 Nov 2026)</h1>
+<p>Status: kode ditulis, BELUM dikompilasi/diuji di Android (sandbox tanpa compiler). Zip: companion-v2.2.83-20261129.zip (versionCode 70).</p>
+<h2 id="mengapa-ini-risiko-terbesar">Mengapa ini risiko terbesar<a class="anchor" href="#mengapa-ini-risiko-terbesar" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>RKR menyimpan semua data pengguna (Ruang Kerja, Bab, Materi, Diskusi, Tugas, Jadwal, Draft, Flashcard) sebagai file JSON lewat <code>LocalStorage</code> + <code>JsonFileStore</code>. Tiga kelemahan di lapis ini bisa menghilangkan data pengguna tanpa pesan apa pun, berbeda dari kelemahan SOLID lain yang hanya membuat kode sulit dirawat.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Temuan</th>
+<th>Dampak</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Tidak ada kunci tulis di <code>LocalStorage</code>: fungsi tulis berjalan paralel di <code>Dispatchers.IO</code>, tiap fungsi membaca state, mengubah, lalu menulis file</td>
+<td>Dua penulisan yang tumpang tindih (mis. streaming Diskusi menyimpan pesan sementara pengguna mengedit materi) bisa saling menimpa; salah satu perubahan hilang. File <code>.tmp</code> yang sama juga dipakai bersama</td>
+<td>DIPERBAIKI di v2.2.83</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>JsonFileStore.save()</code> menelan semua Exception (<code>catch (_: Exception) {}</code>)</td>
+<td>Disk penuh / gagal tulis tidak diketahui pengguna; data di memori terlihat ada, hilang setelah app ditutup</td>
+<td>BELUM — butuh keputusan tampilan peringatan</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Hapus bertingkat (Ruang Kerja → Bab → Materi → ...) tidak atomik: tiap tahap menulis file sendiri</td>
+<td>App mati di tengah hapus menyisakan data yatim</td>
+<td>BELUM</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="perubahan-v2283">Perubahan v2.2.83<a class="anchor" href="#perubahan-v2283" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>LocalStorage.kt</code>: tambah <code>private val writeLock = Mutex()</code> dan helper <code>private suspend fun &lt;T&gt; mutate(block: suspend () -&gt; T): T = withContext(Dispatchers.IO) { writeLock.withLock { block() } }</code>.</li>
+<li>28 fungsi tulis diganti dari <code>= withContext(Dispatchers.IO) {</code> menjadi <code>= mutate {</code>: insert/update/delete untuk Workspace, Chapter, Material, ChatThread, ChatMessage, Task, ScheduleEntry, Draft, Suggestion; plus <code>replaceChunksForMaterial</code>, <code>touchChatThread</code>, <code>saveFlashcards</code>, <code>wipeAllLocalData</code>.</li>
+<li>Diperiksa: tidak ada fungsi <code>mutate</code> yang memanggil fungsi <code>mutate</code> lain (Mutex Kotlin tidak reentrant, akan buntu), tidak ada <code>return@withContext</code> tersisa, kurung seimbang.</li>
+<li>Pembacaan tidak dikunci (StateFlow sudah aman dibaca).</li>
+<li>Tes baru <code>LocalStorageTest</code>: 60 <code>insertWorkspace</code> serentak lewat <code>Dispatchers.Default</code> + <code>async/awaitAll</code>; assert 60 di memori, 60 setelah memuat ulang <code>LocalStorage</code> baru, dan tidak ada <code>workspaces.json.tmp</code> tersisa. Belum dijalankan.</li>
+</ul>
+<h2 id="cara-tes-untuk-william">Cara tes (untuk William)<a class="anchor" href="#cara-tes-untuk-william" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Pakai app biasa; tutup paksa lalu buka; data harus utuh.</li>
+<li>Kirim pesan Diskusi, saat jawaban mengalir ubah materi/tambah Tugas; semuanya tersimpan.</li>
+<li>Opsional: <code>./gradlew test</code> — tes baru harus lulus.</li>
+</ol>
+<h2 id="sisa-urutan-risiko">Sisa urutan risiko<a class="anchor" href="#sisa-urutan-risiko" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol start="2" type="1">
+<li>Kepatuhan rilis: berkas LICENSE + layar lisensi OSS, pengungkapan Data Safety untuk ML Kit, <code>androidx.credentials</code> 1.7.0-alpha03, buang <code>datastore-preferences</code> yang tak terpakai, <code>minifyEnabled false</code>.</li>
+<li>DIP lapis data: interface di atas AppRepository/LocalStorage, satu OkHttpClient bersama, composition root.</li>
+<li>ISP UI: persempit parameter <code>vm: AppViewModel</code> mulai dari layar kecil.</li>
+<li>Pecah file UI besar.</li>
+<li>Penyatuan Block/DraftBlock, paket mindmap/. Tambahan: surfacing kegagalan <code>save()</code> (butuh keputusan UI), atomisitas hapus bertingkat.</li>
+</ol>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

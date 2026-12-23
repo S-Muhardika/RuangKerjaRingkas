@@ -24,7 +24,7 @@ Catatan:
 ### Dokumen
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.148] - 2026-12-23 (BELUM DIKONFIRMASI BUILD)
+## [2.2.148] - 2026-12-23
 ### Ditambahkan
 - Pengaman hasil aksi editor "Tulis Ulang"/"Perbaiki"/"Ubah Nada": hasil AI yang menyusut lebih dari 35% dari teks asli, atau kehilangan angka yang ada di teks asli, kini ditolak (tidak diterapkan ke blok) alih-alih diam-diam dipakai — temuan audit TINGGI T1 (`docs/audit/audit-menyeluruh-21des2026.md`). Berkas baru: `editor/controller/AiResultValidation.kt` dan tesnya `AiResultValidationTest.kt`.
 - Tautan markdown `[label](url)` kini bisa diketuk (membuka alamatnya) saat materi dibaca dalam mode baca, untuk skema `http`/`https`; skema lain tetap digarisbawahi saja tanpa bisa diketuk. Mode edit (mengetik) tidak berubah sama sekali — masih tampil mentah seperti sebelumnya.
@@ -37,7 +37,7 @@ Catatan:
 - Rencana "Rapikan OCR PDF" bagian B (baca langsung dari layer teks PDF, bukan render+OCR tiap halaman) dan C (rekonstruksi tabel dari posisi teks) BELUM dikerjakan — butuh dependency baru yang tidak bisa diverifikasi kompilasinya dari sandbox ini.
 - Angka ambang (penyusutan 35%, jatah konteks 6.000 karakter, batas 50 halaman) adalah keputusan berdasar penalaran dari kasus nyata yang tercatat di komentar kode, BUKAN hasil pengukuran kualitas langsung di perangkat — lihat `docs/PANDUAN_PASANG_DAN_TES.md` untuk apa yang masih perlu diuji nyata.
 
-## [2.2.147] - 2026-12-22 (BELUM DIKONFIRMASI BUILD)
+## [2.2.147] - 2026-12-22
 ### Diubah
 - Ringkasan, Flashcard, dan Bab dari teks kini memadatkan materi panjang secara merata (tanpa AI, tanpa kuota) alih-alih mengirim seluruhnya atau memotong ekornya. Sebelumnya Ringkasan mengirim semua materi tanpa batas (bab 55 ribu karakter ikut semuanya, server menolak di atas 120 ribu karakter dan model cadangan sering gagal atau terpotong), sedangkan Flashcard hanya membaca 6.000 karakter pertama dan Bab dari teks 4.000 karakter pertama. Sekarang judul, kalimat pertama tiap paragraf, dan butir daftar didahulukan dan diambil dari awal sampai akhir materi. Materi yang sudah muat dalam jatah tidak diubah.
 - Jatah Ringkasan 20.000 karakter (`AiPrompts.SUMMARY_INPUT_CHARS`); Flashcard 6.000 dan Bab dari teks 4.000 tetap, tetapi kini tersebar merata.

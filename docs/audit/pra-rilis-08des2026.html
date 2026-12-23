@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit Pra-Rilis (v2.2.119 ke v2.2.120) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Tanggal: 8 Desember 2026. Cakupan sengaja difokuskan pada hal yang BARU sejak audit terakhir: hapus akun, login baru (email, Discord, Facebook), tautan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-cakupan-dan-metode" title="1. Cakupan dan metode"><span class="c">1. Cakupan dan metode</span></a></li><li><a href="#2-build-dan-tes" title="2. Build dan tes"><span class="c">2. Build dan tes</span></a></li><li><a href="#3-temuan" title="3. Temuan"><span class="c">3. Temuan</span></a></li><li><a href="#4-dikonfirmasi-aman" title="4. Dikonfirmasi aman"><span class="c">4. Dikonfirmasi aman</span></a></li><li><a href="#5-false-positive--terkoreksi" title="5. False positive / terkoreksi"><span class="c">5. False positive / terkoreksi</span></a></li><li><a href="#6-belum-diuji" title="6. Belum diuji"><span class="c">6. Belum diuji</span></a></li><li><a href="#7-perbaikan-yang-diterapkan-v22120" title="7. Perbaikan yang diterapkan (v2.2.120)"><span class="c">7. Perbaikan yang diterapkan</span></a></li><li><a href="#8-langkah-berikutnya-urut-prioritas" title="8. Langkah berikutnya (urut prioritas)"><span class="c">8. Langkah berikutnya</span></a></li><li><a href="#9-cara-mengulang" title="9. Cara mengulang"><span class="c">9. Cara mengulang</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-pra-rilis-v22119-ke-v22120">Audit Pra-Rilis (v2.2.119 ke v2.2.120)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-cakupan-dan-metode" title="1. Cakupan dan metode"><span class="c">1. Cakupan dan metode</span></a></li><li><a href="#2-build-dan-tes" title="2. Build dan tes"><span class="c">2. Build dan tes</span></a></li><li><a href="#3-temuan" title="3. Temuan"><span class="c">3. Temuan</span></a></li><li><a href="#4-dikonfirmasi-aman" title="4. Dikonfirmasi aman"><span class="c">4. Dikonfirmasi aman</span></a></li><li><a href="#5-false-positive--terkoreksi" title="5. False positive / terkoreksi"><span class="c">5. False positive / terkoreksi</span></a></li><li><a href="#6-belum-diuji" title="6. Belum diuji"><span class="c">6. Belum diuji</span></a></li><li><a href="#7-perbaikan-yang-diterapkan-v22120" title="7. Perbaikan yang diterapkan (v2.2.120)"><span class="c">7. Perbaikan yang diterapkan</span></a></li><li><a href="#8-langkah-berikutnya-urut-prioritas" title="8. Langkah berikutnya (urut prioritas)"><span class="c">8. Langkah berikutnya</span></a></li><li><a href="#9-cara-mengulang" title="9. Cara mengulang"><span class="c">9. Cara mengulang</span></a></li></ul></nav></details>
+<p>Tanggal: 8 Desember 2026. Cakupan sengaja difokuskan pada hal yang BARU sejak audit terakhir: hapus akun, login baru (email, Discord, Facebook), tautan balik (deep link), halaman web, dan keadaan server produksi. Audit ini dibaca ulang dari nol; laporan lama hanya pembanding.</p>
+<h2 id="1-cakupan-dan-metode">1. Cakupan dan metode<a class="anchor" href="#1-cakupan-dan-metode" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Bagian</th>
+<th>Cara</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>AndroidManifest.xml</code>, <code>backup_rules.xml</code>, <code>data_extraction_rules.xml</code></td>
+<td>dibaca penuh</td>
+</tr>
+<tr class="even">
+<td><code>auth/*</code> (manager, sesi, callback, input), <code>LoginController</code>, <code>AccountSyncController</code></td>
+<td>dibaca penuh</td>
+</tr>
+<tr class="odd">
+<td>Server Supabase: tabel, kebijakan RLS, hak eksekusi fungsi, pemicu profil, advisor keamanan dan performa</td>
+<td>dibaca langsung dari proyek produksi lewat kueri baca-saja (tanpa mengubah data)</td>
+</tr>
+<tr class="even">
+<td>Edge function <code>ai-proxy</code> v58</td>
+<td>gerbang autentikasi (<code>auth/authentication.ts</code>) dan awal <code>index.ts</code> dibaca; sisa 25 berkas TIDAK dibaca ulang (tidak berubah sejak audit 29 Nov)</td>
+</tr>
+<tr class="odd">
+<td><code>LocalStorage</code>, <code>AppRepository</code>, <code>SyncManager</code>, layar UI</td>
+<td>TIDAK dibaca ulang penuh; mengandalkan audit 29 sampai 30 Nov dan tes yang ada. Hanya di-grep untuk pola bahaya (WebView, TrustManager, PendingIntent, zip, log token, secret)</td>
+</tr>
+<tr class="even">
+<td>Pemindai otomatis (OSV, Gitleaks, Semgrep)</td>
+<td>tidak dijalankan: jaringan sandbox mati. Diganti grep manual untuk secret</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-build-dan-tes">2. Build dan tes<a class="anchor" href="#2-build-dan-tes" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Build debug v2.2.119 sukses di HP William. <code>./gradlew test</code> belum pernah dilaporkan hasilnya (BELUM DIUJI). Lint tidak dijalankan. Perubahan v2.2.120 BELUM DIKOMPILASI.</p>
+<h2 id="3-temuan">3. Temuan<a class="anchor" href="#3-temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Tingkat</th>
+<th>Temuan</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T-1</td>
+<td>TINGGI</td>
+<td>Login memakai alur implicit (bawaan library) sementara <code>AuthCallbackActivity</code> bersifat BROWSABLE. Skenario: penyerang membuat akun sendiri di Supabase, mengambil token sesinya, lalu mengirim korban tautan <code>com.ruangkerja.companion://login-callback#access_token=...&amp;refresh_token=...</code> (halaman web, pesan, atau aplikasi lain). Aplikasi korban masuk ke akun penyerang, dan data yang korban buat sesudahnya tersinkron ke akun yang dikuasai penyerang. Prasyarat: korban mengetuk tautan lalu terus memakai aplikasi tanpa memperhatikan akun di halaman Akun</td>
+<td>DIPERBAIKI di v2.2.120 (PKCE, K-44); BELUM DIUJI di perangkat</td>
+</tr>
+<tr class="even">
+<td>S-1</td>
+<td>SEDANG</td>
+<td>Sesi login Supabase kemungkinan disimpan di berkas preferensi bawaan (<code>com.ruangkerja.companion_preferences.xml</code>) yang tidak dikecualikan dari Auto Backup; hanya <code>app_prefs.xml</code> yang dikecualikan. Token bisa ikut cadangan ke akun Google pemilik. Lokasi sebenarnya BELUM DIVERIFIKASI (kode library tidak ada di sini)</td>
+<td>Dimitigasi di v2.2.120 (dua berkas aturan memuat pengecualian tambahan; aman bila berkas tidak ada). Verifikasi: lihat isi <code>shared_prefs/</code> di HP</td>
+</tr>
+<tr class="odd">
+<td>S-2</td>
+<td>SEDANG</td>
+<td>"Leaked password protection" belum aktif (advisor Supabase). Relevan sekarang karena ada pendaftaran email</td>
+<td>Butuh tindakan William di dashboard (setahuku fitur paket berbayar); tercatat di daftar tugas</td>
+</tr>
+<tr class="even">
+<td>S-3</td>
+<td>SEDANG</td>
+<td>Daftar email yang mudah melemahkan batas AI per akun (60/hari): email sekali pakai membuat akun baru. Lapisan yang tetap berlaku: batas per perangkat, anggaran harian per penyedia, wajib konfirmasi email</td>
+<td>Diterima dengan sadar (K-42); CAPTCHA disarankan sebelum rilis besar</td>
+</tr>
+<tr class="odd">
+<td>S-4</td>
+<td>RENDAH</td>
+<td><code>ExportController.restoreFromFile</code> membaca <code>data.json</code> dari zip sepenuhnya ke memori tanpa batas ukuran. Zip berukuran sangat besar yang dipilih pengguna sendiri bisa membuat aplikasi kehabisan memori (bukan celah jarak jauh)</td>
+<td>DIPERBAIKI di v2.2.121 (batas 64 MB, <code>BoundedRead</code>)</td>
+</tr>
+<tr class="even">
+<td>S-5</td>
+<td>RENDAH</td>
+<td><code>deviceId</code> dikirim klien dan tidak diverifikasi; batas per perangkat bisa dihindari dengan mengganti id. Batas per akun dan anggaran global tetap berlaku</td>
+<td>Diketahui, dicatat sebelumnya</td>
+</tr>
+<tr class="odd">
+<td>S-6</td>
+<td>INFORMATIF</td>
+<td>Advisor performa: 8 indeks belum terpakai (data masih kecil)</td>
+<td>Tidak perlu tindakan sekarang</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-dikonfirmasi-aman">4. Dikonfirmasi aman<a class="anchor" href="#4-dikonfirmasi-aman" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>RLS aktif di 9 tabel publik. Semua tabel data pengguna memakai kebijakan <code>(select auth.uid()) = user_id</code> untuk peran <code>authenticated</code>; <code>profiles</code> hanya bisa dibaca dan diubah pemiliknya, tanpa insert/delete dari klien. Dua tabel pemakaian AI (RLS tanpa kebijakan) memang hanya diakses service role dari edge function.</li>
+<li>Semua fungsi di skema <code>public</code> dan <code>private</code> memiliki <code>search_path</code> kosong. Peran <code>anon</code> dan <code>public</code> TIDAK bisa mengeksekusi satu pun. Peran <code>authenticated</code> hanya bisa mengeksekusi <code>delete_my_account</code> (disengaja; fungsi hanya menghapus baris milik <code>auth.uid()</code> sendiri) dan <code>touch_profile_updated_at</code> (fungsi pemicu).</li>
+<li>Pemicu profil menangani nama dan foto kosong (pendaftaran email aman) dan menolak <code>avatar_url</code> non-https.</li>
+<li><code>ai-proxy</code>: JWT diverifikasi ke server Auth untuk SEMUA aksi (fail closed), <code>userId</code> hanya dari token terverifikasi, tidak pernah dari isi permintaan; <code>verify_jwt</code> aktif.</li>
+<li>Manifest: komponen yang diekspor hanya yang wajib (peluncur, <code>BootReceiver</code>, dan <code>AuthCallbackActivity</code> untuk tautan balik); receiver lain <code>exported=false</code>; FileProvider tidak diekspor.</li>
+<li>Semua <code>PendingIntent</code> memakai <code>FLAG_IMMUTABLE</code>. Tidak ada WebView, <code>TrustManager</code> kustom, atau <code>HostnameVerifier</code>. Tidak ada log yang memuat token atau kata sandi.</li>
+<li>Tidak ada secret hardcoded di kode, gradle, atau xml; URL dan kunci anon Supabase datang dari <code>local.properties</code> (kunci anon memang dirancang publik dan dilindungi RLS). Nilai secret tidak ditampilkan di laporan ini.</li>
+<li>Impor zip hanya membaca <code>data.json</code> ke memori, tidak pernah memakai nama entri sebagai jalur berkas (tidak ada zip-slip).</li>
+<li>Tautan balik hanya memproses tautan ber-skema dan host aplikasi.</li>
+</ul>
+<h2 id="5-false-positive--terkoreksi">5. False positive / terkoreksi<a class="anchor" href="#5-false-positive--terkoreksi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Advisor "SECURITY DEFINER dapat dieksekusi pengguna masuk" untuk <code>delete_my_account</code>: disengaja (fitur hapus akun), bukan celah.</li>
+<li>Advisor "RLS tanpa kebijakan" untuk dua tabel pemakaian AI: disengaja (hanya service role).</li>
+</ul>
+<h2 id="6-belum-diuji">6. Belum diuji<a class="anchor" href="#6-belum-diuji" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Kompilasi v2.2.120 (khususnya <code>import io.github.jan.supabase.auth.FlowType</code> dan <code>flowType = FlowType.PKCE</code>; sumber dokumentasi menunjukkan <code>install(Auth) { flowType = FlowType.PKCE }</code>, tetapi impornya tidak tercantum di sana).</li>
+<li>Perilaku PKCE di perangkat: tautan konfirmasi dan atur ulang kata sandi, Discord, Facebook, dan uji tautan palsu (langkah di PANDUAN v2.2.120).</li>
+<li><code>./gradlew test</code>, lint, pemindai dependensi (OSV) dan secret (Gitleaks).</li>
+<li>Seluruh pengaturan dashboard (Supabase, Discord, Facebook, SMTP) dan verifikasi OAuth Google.</li>
+</ul>
+<h2 id="7-perbaikan-yang-diterapkan-v22120">7. Perbaikan yang diterapkan (v2.2.120)<a class="anchor" href="#7-perbaikan-yang-diterapkan-v22120" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>T-1 (PKCE + <code>RecoveryRequest</code>, tes <code>AuthInputTest</code>), S-1 (pengecualian backup), dan pembersihan 21 komentar <code>[BELUM DIUJI DI COMPILER ...]</code> yang usang.</p>
+<h2 id="8-langkah-berikutnya-urut-prioritas">8. Langkah berikutnya (urut prioritas)<a class="anchor" href="#8-langkah-berikutnya-urut-prioritas" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Build v2.2.120 dan jalankan enam tes di PANDUAN (terutama butir 5, uji tautan palsu).</li>
+<li>Selesaikan dashboard login dan daftar tugas pemilik proyek (<code>docs/TUGAS_PEMILIK_PROYEK.md</code>).</li>
+<li>Aktifkan Leaked password protection dan, sebelum rilis besar, CAPTCHA pendaftaran.</li>
+<li>Batasi ukuran baca impor zip (S-4).</li>
+<li>Jalankan <code>./gradlew test</code> dan lint di AndroidIDE, kirim hasilnya.</li>
+</ol>
+<h2 id="9-cara-mengulang">9. Cara mengulang<a class="anchor" href="#9-cara-mengulang" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Kueri baca-saja ke Supabase (kebijakan: <code>pg_policies</code>; hak fungsi: <code>has_function_privilege</code>; advisor keamanan dan performa), <code>grep</code> pola pada <code>app/src/main</code>, dan baca manifest serta berkas <code>auth/</code>.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

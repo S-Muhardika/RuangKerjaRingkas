@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>SRP: pemecahan berkas UI besar (4 Des 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Dasar: audit-solid-ulang-dan-lisensi-29nov2026.md dan dip-lapis-data-30nov2026.md. ISP dan DIP sudah selesai; SRP dikerjakan satu berkas per zip, tanpa…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="srp-pemecahan-berkas-ui-besar-4-des-2026">SRP: pemecahan berkas UI besar (4 Des 2026)</h1>
+<p>Dasar: <code>audit-solid-ulang-dan-lisensi-29nov2026.md</code> dan <code>dip-lapis-data-30nov2026.md</code>. ISP dan DIP sudah selesai; SRP dikerjakan satu berkas per zip, tanpa mengubah perilaku.</p>
+<h2 id="kondisi-awal-ukuran-berkas-kotlin-terbesar-4-des">Kondisi awal (ukuran berkas Kotlin terbesar, 4 Des)<a class="anchor" href="#kondisi-awal-ukuran-berkas-kotlin-terbesar-4-des" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Berkas</th>
+<th>Baris</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ui/screens/WorkspaceListScreen.kt</code></td>
+<td>784 (bertambah dari 719 karena paket ISP)</td>
+</tr>
+<tr class="even">
+<td><code>MainActivity.kt</code></td>
+<td>733 (merakit semua rute)</td>
+</tr>
+<tr class="odd">
+<td><code>ui/screens/TabMindMap.kt</code></td>
+<td>724</td>
+</tr>
+<tr class="even">
+<td><code>ui/screens/JadwalScreen.kt</code></td>
+<td>724</td>
+</tr>
+<tr class="odd">
+<td><code>ui/components/NotebookEditor.kt</code></td>
+<td>721</td>
+</tr>
+<tr class="even">
+<td><code>ui/screens/SettingsScreen.kt</code></td>
+<td>688</td>
+</tr>
+<tr class="odd">
+<td><code>ui/screens/DraftEditor.kt</code></td>
+<td>675</td>
+</tr>
+<tr class="even">
+<td><code>ui/components/CommonComponents.kt</code></td>
+<td>600</td>
+</tr>
+</tbody>
+</table></div>
+<p>Daftar lama di handoff hanya menyebut enam berkas; <code>MainActivity</code> dan <code>CommonComponents</code> juga sudah sebesar itu. Ukuran saja bukan ukuran SRP, jadi tiap berkas dibaca dulu dan dipecah hanya di batas tanggung jawab yang jelas.</p>
+<h2 id="langkah-1-v22106-notebookeditorkt">Langkah 1 (v2.2.106): <code>NotebookEditor.kt</code><a class="anchor" href="#langkah-1-v22106-notebookeditorkt" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="peta-tanggung-jawab">Peta tanggung jawab<a class="anchor" href="#peta-tanggung-jawab" aria-label="Tautan ke bagian ini">#</a></h3>
+<p><code>NotebookEditor.kt</code> memuat lima hal: (1) 70 baris komentar sejarah, (2) merakit layar (judul, urungkan dan ulangi, simpan otomatis lewat polling 300 ms, aksi AI, pemilih gambar), (3) toolbar format beserta penurunan status format dari blok yang fokus, (4) daftar blok (Teks, Kotak Contoh, Tabel) dengan area ketuk kosong dan pil status, (5) tiga komposabel kecil toolbar.</p>
+<h3 id="hasil">Hasil<a class="anchor" href="#hasil" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li><code>NotebookEditor.kt</code> (378 baris): hanya poin 2 dan komentar sejarahnya.</li>
+<li><code>EditorBlockList.kt</code> (262 baris): poin 4, dipindah apa adanya; satu-satunya perubahan <code>private</code> menjadi <code>internal</code> pada <code>EditorBlockList</code>.</li>
+<li><code>EditorToolbar.kt</code> (172 baris): poin 3 dan 5. <code>ToolbarFormatState</code> (10 boolean), <code>toolbarFormatStateOf(blok)</code> (isi disalin dari rangkaian <code>isBoldNow</code> dan kawan-kawannya), dan <code>EditorToolbar(format, onCommand, onPickImage, onAiAction)</code>.</li>
+</ul>
+<h3 id="keputusan-desain">Keputusan desain<a class="anchor" href="#keputusan-desain" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Status format tetap dihitung di lingkup <code>NotebookEditor</code> dan dibaca langsung tiap recomposition (<code>toolbarFormatStateOf(blockManager.focusedBlock())</code>). Alasannya: komentar v92 menyebut pembacaan itu sengaja tidak di-<code>remember</code>. Memindahkan pembacaan ke dalam komposabel anak membuat pembaruan bergantung pada skip Compose; sebagai fungsi biasa yang hasilnya dikirim sebagai parameter, toolbar murni fungsi dari parameternya.</li>
+<li><code>aiMenuOpen</code> pindah ke <code>EditorToolbar</code> (hanya dipakai di sana). Tombol AI tampil bila <code>onAiAction != null</code>, sama seperti dulu <code>onAIAction != null</code>.</li>
+<li>Aksi toolbar lewat lambda (<code>onCommand</code>, <code>onPickImage</code>, <code>onAiAction</code>), jadi toolbar tidak mengenal <code>CommandDispatcher</code>, <code>rememberLauncherForActivityResult</code>, maupun AI.</li>
+<li>Sengaja belum: polling, urungkan/ulangi, dan simpan otomatis tetap di <code>NotebookEditor</code>. Ketiganya berbagi satu loop (<code>liveText</code>, <code>suppressHistoryPush</code>) yang dijelaskan komentar sejarah sebagai koordinasi; memisahkannya ke pemegang state butuh uji di perangkat dan tidak sebanding dengan risikonya sekarang.</li>
+</ul>
+<h3 id="verifikasi">Verifikasi<a class="anchor" href="#verifikasi" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Kurung biasa dan kurawal seimbang pada ketiga berkas.</li>
+<li>Tiga berkas dihasilkan dari potongan baris berkas asli (bukan ditulis ulang), dengan asersi pada nomor baris dan jumlah penggantian (12 pemanggilan <code>dispatcher.dispatch</code>, 6 <code>applyAIAction</code>, 10 penanda status).</li>
+<li>Semua simbol yang dipakai tiap berkas punya impor; tidak ada nama ganda di paket <code>ui.components</code>; satu-satunya pemanggil <code>NotebookEditor</code> (<code>TabMateri.kt</code>) tidak berubah karena tanda tangannya sama.</li>
+<li>Belum dikompilasi.</li>
+</ul>
+<h2 id="langkah-2-v22108-tujuh-berkas-sisa">Langkah 2 (v2.2.108): tujuh berkas sisa<a class="anchor" href="#langkah-2-v22108-tujuh-berkas-sisa" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="peta-tanggung-jawab-dan-hasil">Peta tanggung jawab dan hasil<a class="anchor" href="#peta-tanggung-jawab-dan-hasil" aria-label="Tautan ke bagian ini">#</a></h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Berkas</th>
+<th>Sebelum</th>
+<th>Sesudah</th>
+<th>Dipindah ke</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MainActivity.kt</code></td>
+<td>750</td>
+<td>255</td>
+<td><code>AppRootDialogs.kt</code> (162, dialog tingkat akar), <code>AppNavigation.kt</code> (102, <code>NavTab</code>, <code>TABS</code>, <code>TAB_ROUTES</code>, <code>navLabel</code>, <code>AppBottomBar</code>), <code>AppNavRoutes.kt</code> (323, delapan fungsi rute)</td>
+</tr>
+<tr class="even">
+<td><code>WorkspaceListScreen.kt</code></td>
+<td>785</td>
+<td>567</td>
+<td><code>WorkspaceListParts.kt</code> (240: menu buat, kartu, kepala grid)</td>
+</tr>
+<tr class="odd">
+<td><code>TabMindMap.kt</code></td>
+<td>725</td>
+<td>343</td>
+<td><code>MindMapDialogs.kt</code> (404: lembar detail dan ubah node, kategori, tautan, garis besar)</td>
+</tr>
+<tr class="even">
+<td><code>JadwalScreen.kt</code></td>
+<td>725</td>
+<td>500</td>
+<td><code>JadwalParts.kt</code> (251: menu buat, kartu bulan, sel hari, baris mendatang)</td>
+</tr>
+<tr class="odd">
+<td><code>SettingsScreen.kt</code></td>
+<td>689</td>
+<td>294</td>
+<td><code>SettingsAiGroups.kt</code> (224), <code>SettingsAccountGroups.kt</code> (215)</td>
+</tr>
+<tr class="even">
+<td><code>DraftEditor.kt</code></td>
+<td>676</td>
+<td>424</td>
+<td><code>DraftText.kt</code> (276: model blok Draf, penguraian, serialisasi, transformasi teks kaya)</td>
+</tr>
+<tr class="odd">
+<td><code>CommonComponents.kt</code></td>
+<td>601</td>
+<td>476</td>
+<td><code>ScheduleEntryParts.kt</code> (149: baris dan dialog entri jadwal)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cara-kerja">Cara kerja<a class="anchor" href="#cara-kerja" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Pemecahan dilakukan dengan skrip yang memotong baris berkas asli (bukan menulis ulang) pada batas deklarasi tingkat atas. Komentar yang menempel di atas deklarasi ikut pindah.</li>
+<li><code>private</code> pada deklarasi yang dipindah menjadi <code>internal</code>. Deklarasi <code>private</code> yang tetap di berkas sumber tetapi dipakai berkas baru juga menjadi <code>internal</code> (mis. <code>UpcomingItem</code>, <code>ID_LOCALE</code>, <code>SettingsGroup</code>, <code>SettingsRow</code>, <code>SettingsDivider</code>).</li>
+<li>Rute <code>NavHost</code> menjadi fungsi ekstensi <code>NavGraphBuilder</code>; isi tiap rute disalin apa adanya. Yang dibutuhkan dari <code>RuangKerjaApp</code> dikirim sebagai parameter: <code>vm</code>, <code>nav</code>, aksi buka tab Tugas di Jadwal, dan aksi buka drawer. Rute <code>progress</code> dan <code>notifications</code> (satu baris) tetap di <code>MainActivity.kt</code>.</li>
+<li>Impor tiap berkas dipangkas ke yang dipakai; skrip berhenti bila ada nama yang bertabrakan dengan berkas lain di paket yang sama. <code>TABS</code> privat di <code>ChapterDetailScreen.kt</code> ada di paket lain dan tidak bertabrakan dengan <code>TABS</code> internal di paket akar.</li>
+<li>Kurung biasa dan kurawal seimbang di semua 17 berkas yang disentuh. Belum dikompilasi.</li>
+</ul>
+<h3 id="sengaja-belum">Sengaja belum<a class="anchor" href="#sengaja-belum" aria-label="Tautan ke bagian ini">#</a></h3>
+<p>Fungsi komposabel utama yang masih panjang: <code>WorkspaceListScreen</code> (±470 baris), <code>JadwalScreen</code> (±365), <code>TabMindMap</code> (±290), dan <code>RuangKerjaApp</code>. Memecahnya berarti membelah state lokal yang saling terkait dan perlu dibaca serta diuji di perangkat, sehingga risikonya tidak sebanding dengan manfaatnya sekarang. Dicatat sebagai butir lanjutan UI/UX, bukan fondasi.</p>
+<h2 id="berikutnya">Berikutnya<a class="anchor" href="#berikutnya" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>OCP (<code>CrudStore</code> generik di <code>LocalStorage</code> dan <code>SyncManager</code>, v2.2.109), lalu kesiapan rilis (v2.2.110). Menyatukan <code>Block</code> dan <code>DraftBlock</code> dibatalkan (K-31); merapikan paket <code>mindmap/</code> tetap ditunda.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

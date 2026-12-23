@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Patch ai-proxy v58 — thinking tokens vs maxOutputTokens (29 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Sumber audit: ai-proxy v57 live (25 file, dibaca lewat MCP Supabase, proyek RKR [DIREDAKSI]).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="patch-ai-proxy-v58--thinking-tokens-vs-maxoutputtokens-29-nov-2026">Patch ai-proxy v58 — thinking tokens vs maxOutputTokens (29 Nov 2026)</h1>
+<p>Sumber audit: ai-proxy v57 live (25 file, dibaca lewat MCP Supabase, proyek RKR <code>[DIREDAKSI]</code>).</p>
+<h2 id="masalah">Masalah<a class="anchor" href="#masalah" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Di Gemini 3, thinking tokens ikut dihitung dalam <code>generationConfig.maxOutputTokens</code> (dokumentasi thinking Google dan thread resmi discuss.ai.google.dev "Gemini 3.8 Flash HIGH: does maxOutputTokens include thinking tokens?"). Thread itu juga melaporkan jatah ini kadang terlampaui (soft cap) dan finishReason tidak selalu bisa diandalkan.</li>
+<li>Server (<code>providers/gemini.ts</code>, jalur JSON <code>callGemini</code> dan stream <code>callGeminiStream</code>) mengirim <code>maxOutputTokens = maxTokens</code> mentah. Klien Diskusi mengirim 1500 (<code>AiEngine.chatStream</code> → <code>proxyClient.chatStream(..., 1500, level)</code>).</li>
+<li>Akibat: level HIGH, dan juga mode Default (Gemini 3 berpikir secara bawaan), bisa menghabiskan jatah untuk berpikir. Jalur stream lalu melempar <code>output-truncated</code> (finishReason MAX_TOKENS) atau <code>empty-stream</code> (nol karakter) di <code>streaming/sse.ts</code>, dan request jatuh ke provider cadangan (Groq). Pemilih thinking jadi tidak berguna dan kuota Gemini terbuang.</li>
+</ul>
+<h2 id="perubahan-hanya-providersgeminits--changelogts">Perubahan (hanya <code>providers/gemini.ts</code> + <code>CHANGELOG.ts</code>)<a class="anchor" href="#perubahan-hanya-providersgeminits--changelogts" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>outputBudgetFor(model, maxTokens, level)</code>: untuk model <code>gemini-3*</code> jatah = maxTokens + ruang berpikir (MINIMAL +512, LOW +2048, MEDIUM +4096, HIGH +8192; level kosong dihitung HIGH), maksimum 16384. Model non-gemini-3 tidak berubah.</li>
+<li>Dipakai di kedua jalur (JSON dan stream) saat membangun <code>attemptBody</code>; berlaku juga saat thinkingConfig ditolak (retry tanpa thinking).</li>
+<li>Log: <code>PROVIDER_ATTEMPT_START</code> mencatat <code>max_output</code>; <code>PROVIDER_SUCCEEDED</code> (JSON) mencatat <code>thought_tokens</code>.</li>
+<li>Panjang jawaban yang tampil tetap diatur system prompt, bukan lagi oleh batas ini.</li>
+</ul>
+<h2 id="cara-pasang">Cara pasang<a class="anchor" href="#cara-pasang" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Dashboard Supabase &gt; Edge Functions &gt; ai-proxy: timpa <code>providers/gemini.ts</code> dan <code>CHANGELOG.ts</code> dengan isi dari zip <code>ai-proxy-v58-patch.zip</code>, deploy. Deploy lewat MCP tidak dicoba karena payload 25 file terlalu besar (sama seperti v57). Syntax dicek dengan node (strip-types); belum dijalankan di Deno.</p>
+<h2 id="cara-verifikasi-setelah-pasang">Cara verifikasi setelah pasang<a class="anchor" href="#cara-verifikasi-setelah-pasang" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Kirim pesan Diskusi dengan level HIGH, lalu cek log: <code>max_output</code> ~9692 untuk pesan Diskusi, bukan 1500, dan jawaban tidak lagi jatuh ke Groq (cari <code>output-truncated</code> / <code>empty-stream</code> / <code>gemini-exhausted</code> di log).</p>
+<h2 id="belum-diubah">Belum diubah<a class="anchor" href="#belum-diubah" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Klien masih mengirim 1500 untuk Diskusi (cukup, karena server menambah ruang).</li>
+<li><code>sse.ts</code> masih menganggap <code>MAX_TOKENS</code> sebagai kegagalan walau sudah ada teks; dibiarkan agar perilaku failover tidak berubah.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit domain Jadwal di AppViewModel (29 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Domain ketiga yang dipecah dari AppViewModel (setelah DraftSuggestionController v2.2.63 dan TaskController v2.2.70). Dikirim sebagai companion-v2.2.72-20261129.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-domain-jadwal-di-appviewmodel-29-nov-2026">Audit domain Jadwal di AppViewModel (29 Nov 2026)</h1>
+<p>Domain ketiga yang dipecah dari <code>AppViewModel</code> (setelah <code>DraftSuggestionController</code> v2.2.63 dan <code>TaskController</code> v2.2.70). Dikirim sebagai companion-v2.2.72-20261129.</p>
+<h2 id="isi-domain">Isi domain<a class="anchor" href="#isi-domain" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Blok "ScheduleEntry — Jadwal Hari Ini" di <code>AppViewModel.kt</code> (±14 baris): <code>scheduleEntries</code> (StateFlow dari <code>repo.scheduleEntries()</code>), <code>addScheduleEntry</code> (abaikan kalau judul kosong atau hari kosong; trim semua teks), <code>updateScheduleEntry</code>, <code>deleteScheduleEntry</code>.</p>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Domain terisolasi penuh: hanya memakai <code>repo</code> dan <code>viewModelScope</code>; tidak membaca atau menulis state lain di <code>AppViewModel</code>. Tidak ada kalender, notifikasi, atau sinkron (ScheduleEntry lokal-saja, alasan di <code>Entities.kt</code> / <code>AppRepository.kt</code>).</li>
+<li>Pemakai di luar: <code>JadwalScreen.kt</code> dan <code>WorkspaceListScreen.kt</code> (lewat <code>vm.scheduleEntries</code> dan tiga fungsi CRUD). Nama publik dipertahankan sebagai delegasi, jadi UI tidak berubah.</li>
+<li>Domain ini sangat kecil: <code>AppViewModel</code> tetap ±1293 baris setelah pemecahan (delegasi menggantikan isi). Manfaatnya batas domain yang eksplisit dan pola yang sama dengan dua controller sebelumnya, bukan penyusutan.</li>
+</ol>
+<h2 id="hasil">Hasil<a class="anchor" href="#hasil" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>viewmodel/ScheduleController.kt</code> (<code>internal class ScheduleController(repo, scope)</code>, tanpa <code>init</code>). Perubahan mekanis: <code>viewModelScope</code> → <code>scope</code>.</li>
+<li><code>AppViewModel</code>: <code>private val scheduleController</code> dideklarasikan di atas (urutan inisialisasi), blok lama jadi delegasi satu-baris.</li>
+<li>Verifikasi: pemeriksaan frontend compiler Kotlin atas seluruh source (tanpa Android SDK): tidak ada error sintaks, deklarasi ganda, atau simbol proyek yang tidak ditemukan; error lain hanya noise library yang tidak ada di sandbox. Belum dikompilasi dengan Android SDK dan belum dites di perangkat.</li>
+</ul>
+<h2 id="sisa-domain-appviewmodel-kandidat">Sisa domain AppViewModel (kandidat)<a class="anchor" href="#sisa-domain-appviewmodel-kandidat" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Favorit, "Lanjutkan" (kartu Beranda), Ruang Kerja/Bab/Materi, Mind Map, Diskusi (chat), Sinkronisasi/Akun. Pilihan berikut diserahkan ke William.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

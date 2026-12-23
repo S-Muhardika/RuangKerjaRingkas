@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Kesiapan rilis (6 Des 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Dasar: audit-solid-ulang-dan-lisensi-29nov2026.md (butir kepatuhan rilis) dan penutupan SOLID (v2.2.101 sampai v2.2.109). Dikerjakan pada v2.2.110.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="kesiapan-rilis-6-des-2026">Kesiapan rilis (6 Des 2026)</h1>
+<p>Dasar: <code>audit-solid-ulang-dan-lisensi-29nov2026.md</code> (butir kepatuhan rilis) dan penutupan SOLID (v2.2.101 sampai v2.2.109). Dikerjakan pada v2.2.110.</p>
+<h2 id="yang-dikerjakan">Yang dikerjakan<a class="anchor" href="#yang-dikerjakan" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Butir</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lisensi proyek dan atribusi</td>
+<td><code>LICENSE</code> (MIT, v2.2.83) sudah ada. Baru: dialog "Lisensi Sumber Terbuka" di Pengaturan &gt; Data &amp; Privasi, memuat lisensi aplikasi dan daftar pustaka runtime dengan lisensinya (Apache-2.0, MIT, ketentuan Google). Pustaka debug dan tes tidak ikut rilis dan tidak didaftar.</td>
+</tr>
+<tr class="even">
+<td><code>androidx.credentials</code> alpha</td>
+<td>Dari 1.7.0-alpha03 ke 1.6.0 stabil (rilis April 2026, dari halaman rilis AndroidX; kedua artefak dirilis dengan nomor yang sama). Kode memakai empat kelas inti yang ada di rilis stabil.</td>
+</tr>
+<tr class="odd">
+<td>Data Safety</td>
+<td><code>docs/PLAY_DATA_SAFETY.md</code>: aliran data per fitur, kategori Play, SDK, dan butir yang perlu dicek.</td>
+</tr>
+<tr class="even">
+<td>R8</td>
+<td>Sengaja ditunda (K-33).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="temuan-baru-yang-menghalangi-rilis-publik">Temuan baru yang menghalangi rilis publik<a class="anchor" href="#temuan-baru-yang-menghalangi-rilis-publik" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><strong>Tidak ada hapus akun di dalam aplikasi.</strong> Wajib bagi aplikasi Play yang memungkinkan membuat akun. Dicek ke skema server: semua kunci asing ke <code>auth.users</code> bersifat <code>CASCADE</code>, sehingga satu fungsi server yang menghapus akun pemanggil sudah cukup untuk membersihkan datanya. Belum dikerjakan karena membuat fungsi server berhak istimewa dan menghapus data pengguna adalah perubahan yang perlu persetujuan eksplisit.</li>
+<li><strong>Kebijakan privasi</strong> belum ada.</li>
+<li><strong>Verifikasi OAuth Google</strong> untuk scope <code>calendar.events</code>. Rincian di <code>docs/PLAY_DATA_SAFETY.md</code> bagian 5.</li>
+</ol>
+<h2 id="yang-belum-dapat-dibuktikan">Yang belum dapat dibuktikan<a class="anchor" href="#yang-belum-dapat-dibuktikan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Lisensi <code>googleid</code> belum dapat dibaca dari sumber resminya (halaman Maven menolak akses otomatis); di dialog ia digolongkan "Ketentuan layanan Google" bersama Play services dan ML Kit, bukan diberi lisensi tertentu.</li>
+<li>Daftar pustaka turunan lengkap butuh <code>./gradlew :app:dependencies</code> di mesin build; dialog menyatakan bahwa pustaka turunan tunduk pada lisensinya masing-masing.</li>
+<li>Klaim ML Kit tentang metrik pemakaian perlu dicek pada halaman "Data disclosure" Google.</li>
+<li>Belum dikompilasi: <code>LicensesDialog.kt</code> dan perubahan versi <code>androidx.credentials</code>.</li>
+</ul>
+<h2 id="sisa-sebelum-rilis-publik">Sisa sebelum rilis publik<a class="anchor" href="#sisa-sebelum-rilis-publik" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Hapus akun, kebijakan privasi, verifikasi OAuth, R8 dengan build rilis yang diuji (K-33), redesain <code>chunks.json</code> (ditunda), konsolidasi paket <code>mindmap/</code> (ditunda), dan bahasa (lihat <code>audit-multi-bahasa-02des2026.md</code>).</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

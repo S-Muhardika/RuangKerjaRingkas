@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Integrasi RKR Asset Library v1 (6 Des 2026, v2.2.112) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Permintaan pemilik proyek: memasang 31 ikon UI, 6 ilustrasi Empty State, dan 9 Content Preview dari RKR-Assets-v1.zip ke aplikasi tanpa mengubah fungsi,…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-pemeriksaan-dokumen-dan-isi-paket" title="1. Pemeriksaan dokumen dan isi paket"><span class="c">1. Pemeriksaan dokumen dan isi paket</span></a></li><li><a href="#2-audit-proyek" title="2. Audit proyek"><span class="c">2. Audit proyek</span></a></li><li><a href="#3-keputusan-dijawab-pemilik-proyek" title="3. Keputusan (dijawab pemilik proyek)"><span class="c">3. Keputusan</span></a></li><li><a href="#4-pemetaan-aset-ke-komponen" title="4. Pemetaan aset ke komponen"><span class="c">4. Pemetaan aset ke komponen</span></a></li><li><a href="#5-hasil-integrasi" title="5. Hasil integrasi"><span class="c">5. Hasil integrasi</span></a></li><li><a href="#6-pemeriksaan-yang-sudah-dilakukan" title="6. Pemeriksaan yang sudah dilakukan"><span class="c">6. Pemeriksaan yang sudah dilakukan</span></a></li><li><a href="#7-yang-belum-dan-tidak-dapat-diperiksa-di-lingkungan-kerja-ini" title="7. Yang belum dan tidak dapat diperiksa di lingkungan kerja ini"><span class="c">7. Yang belum dan tidak dapat diperiksa di lingkungan kerja ini</span></a></li><li><a href="#8-risiko-dan-sisa-pekerjaan" title="8. Risiko dan sisa pekerjaan"><span class="c">8. Risiko dan sisa pekerjaan</span></a></li><li><a href="#9-tambahan-v22113-ikon-yang-belum-tercakup" title="9. Tambahan v2.2.113: ikon yang belum tercakup"><span class="c">9. Tambahan v2.2.113: ikon yang belum tercakup</span></a></li><li><a href="#10-tambahan-v22114-pemasangan-ikon-di-seluruh-aplikasi" title="10. Tambahan v2.2.114: pemasangan ikon di seluruh aplikasi"><span class="c">10. Tambahan v2.2.114: pemasangan ikon di seluruh aplikasi</span></a></li><li><a href="#11-tambahan-v22115-sisa-ikon-material-dan-tujuh-ilustrasi" title="11. Tambahan v2.2.115: sisa ikon Material dan tujuh ilustrasi"><span class="c">11. Tambahan v2.2.115: sisa ikon Material dan tujuh ilustrasi</span></a></li><li><a href="#12-tambahan-v22116-hapus-akun" title="12. Tambahan v2.2.116: hapus akun"><span class="c">12. Tambahan v2.2.116: hapus akun</span></a></li><li><a href="#13-tambahan-v22117-blokir-rilis-publik-dan-dependensi-ikon" title="13. Tambahan v2.2.117: blokir rilis publik dan dependensi ikon"><span class="c">13. Tambahan v2.2.117: blokir rilis publik dan dependensi ikon</span></a></li><li><a href="#14-tambahan-v22118-login-baru" title="14. Tambahan v2.2.118: login baru"><span class="c">14. Tambahan v2.2.118: login baru</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="integrasi-rkr-asset-library-v1-6-des-2026-v22112">Integrasi RKR Asset Library v1 (6 Des 2026, v2.2.112)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-pemeriksaan-dokumen-dan-isi-paket" title="1. Pemeriksaan dokumen dan isi paket"><span class="c">1. Pemeriksaan dokumen dan isi paket</span></a></li><li><a href="#2-audit-proyek" title="2. Audit proyek"><span class="c">2. Audit proyek</span></a></li><li><a href="#3-keputusan-dijawab-pemilik-proyek" title="3. Keputusan (dijawab pemilik proyek)"><span class="c">3. Keputusan</span></a></li><li><a href="#4-pemetaan-aset-ke-komponen" title="4. Pemetaan aset ke komponen"><span class="c">4. Pemetaan aset ke komponen</span></a></li><li><a href="#5-hasil-integrasi" title="5. Hasil integrasi"><span class="c">5. Hasil integrasi</span></a></li><li><a href="#6-pemeriksaan-yang-sudah-dilakukan" title="6. Pemeriksaan yang sudah dilakukan"><span class="c">6. Pemeriksaan yang sudah dilakukan</span></a></li><li><a href="#7-yang-belum-dan-tidak-dapat-diperiksa-di-lingkungan-kerja-ini" title="7. Yang belum dan tidak dapat diperiksa di lingkungan kerja ini"><span class="c">7. Yang belum dan tidak dapat diperiksa di lingkungan kerja ini</span></a></li><li><a href="#8-risiko-dan-sisa-pekerjaan" title="8. Risiko dan sisa pekerjaan"><span class="c">8. Risiko dan sisa pekerjaan</span></a></li><li><a href="#9-tambahan-v22113-ikon-yang-belum-tercakup" title="9. Tambahan v2.2.113: ikon yang belum tercakup"><span class="c">9. Tambahan v2.2.113: ikon yang belum tercakup</span></a></li><li><a href="#10-tambahan-v22114-pemasangan-ikon-di-seluruh-aplikasi" title="10. Tambahan v2.2.114: pemasangan ikon di seluruh aplikasi"><span class="c">10. Tambahan v2.2.114: pemasangan ikon di seluruh aplikasi</span></a></li><li><a href="#11-tambahan-v22115-sisa-ikon-material-dan-tujuh-ilustrasi" title="11. Tambahan v2.2.115: sisa ikon Material dan tujuh ilustrasi"><span class="c">11. Tambahan v2.2.115: sisa ikon Material dan tujuh ilustrasi</span></a></li><li><a href="#12-tambahan-v22116-hapus-akun" title="12. Tambahan v2.2.116: hapus akun"><span class="c">12. Tambahan v2.2.116: hapus akun</span></a></li><li><a href="#13-tambahan-v22117-blokir-rilis-publik-dan-dependensi-ikon" title="13. Tambahan v2.2.117: blokir rilis publik dan dependensi ikon"><span class="c">13. Tambahan v2.2.117: blokir rilis publik dan dependensi ikon</span></a></li><li><a href="#14-tambahan-v22118-login-baru" title="14. Tambahan v2.2.118: login baru"><span class="c">14. Tambahan v2.2.118: login baru</span></a></li></ul></nav></details>
+<p>Permintaan pemilik proyek: memasang 31 ikon UI, 6 ilustrasi Empty State, dan 9 Content Preview dari <code>RKR-Assets-v1.zip</code> ke aplikasi tanpa mengubah fungsi, navigasi, struktur utama, atau ikon launcher. Laporan ini adalah hasil tahap 8 (laporan integrasi).</p>
+<h2 id="1-pemeriksaan-dokumen-dan-isi-paket">1. Pemeriksaan dokumen dan isi paket<a class="anchor" href="#1-pemeriksaan-dokumen-dan-isi-paket" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>RKR-ASSET-REMEDIATION.md</code> dan <code>RKR-ASSET-RELEASE-VERIFICATION.md</code> dibaca penuh; <code>README.md</code> dan <code>asset-registry.csv</code> (46 aset: IC-001 sampai IC-031, ES-01 sampai ES-06, CP-01 sampai CP-09) dibaca; contoh XML ikon dan ilustrasi dibuka.</li>
+<li>Isi paket sesuai laporan: 37 VectorDrawable di <code>android-res/drawable/</code> (31 <code>ic_*</code>, 6 <code>es_*</code>), 9 <code>tile-*</code> masing-masing PNG, SVG, dan WebP (192 x 192 px, lossless).</li>
+<li>Lembar pratinjau (<code>previews/</code>) dilihat: 31 ikon garis, 6 ilustrasi, 9 ubin.</li>
+<li>Lisensi aset di registri: "Milik proyek RKR", digambar sendiri; tidak ada pihak ketiga yang perlu dicantumkan di layar Lisensi.</li>
+</ul>
+<h2 id="2-audit-proyek">2. Audit proyek<a class="anchor" href="#2-audit-proyek" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Hal</th>
+<th>Temuan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resource</td>
+<td><code>res/drawable/</code> kosong sebelumnya; hanya ikon launcher (<code>drawable-nodpi</code>, <code>mipmap-*</code>), <code>values</code>, <code>values-night</code>, <code>xml</code>. Tidak ada tabrakan nama.</td>
+</tr>
+<tr class="even">
+<td>Ikon</td>
+<td>Material Icons (<code>material-icons-extended</code>), sekitar 279 pemakaian, hampir semuanya <code>Icon(Icons.X, …)</code> dengan warna dari token tema.</td>
+</tr>
+<tr class="odd">
+<td>Tema</td>
+<td><code>AppTheme(themeMode, accent, language)</code>; mode Terang/Gelap/Otomatis dipilih di dalam aplikasi; 6 aksen (masing-masing varian gelap dan terang); token <code>AppBg</code>, <code>AppBgCard</code>, <code>AppBgMuted</code>, <code>AppText</code>, <code>AppTextMuted</code>, <code>AppTextDim</code>, <code>AppBorder</code>, <code>AppAccent</code>, <code>AppAccentSoft</code>, <code>LocalIsDark</code>.</td>
+</tr>
+<tr class="even">
+<td>Empty State</td>
+<td>Sudah ada <code>EmptyView</code> dan <code>EmptyIconBadge</code> (kartu bergaris putus dengan lencana ikon), dipakai beberapa layar; beberapa kondisi kosong memakai teks atau <code>EmptyHint</code> sendiri.</td>
+</tr>
+<tr class="odd">
+<td>Build</td>
+<td><code>minSdk 26</code> (VectorDrawable XML aman), Compose BOM 2026.03.00, <code>ui-tooling-preview</code> tersedia.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dua temuan yang menentukan desain:</p>
+<ol type="1">
+<li>Mode tema bukan konfigurasi malam sistem, jadi pemecahan <code>drawable-night/</code> yang disarankan laporan aset tidak akan ikut berganti saat pengguna mengubah tema di Pengaturan.</li>
+<li>Enam ilustrasi memakai enam warna tertanam bergaya gelap-hijau (<code>#232825</code>, <code>#173A2E</code>, <code>#3FD6A0</code>, <code>#9BC4AE</code>, <code>#46504A</code>, <code>#5E8A74</code>): tanpa penanganan, tampak janggal di mode Terang dan tidak mengikuti aksen.</li>
+</ol>
+<h2 id="3-keputusan-dijawab-pemilik-proyek">3. Keputusan (dijawab pemilik proyek)<a class="anchor" href="#3-keputusan-dijawab-pemilik-proyek" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Pertanyaan</th>
+<th>Jawaban</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cakupan penggantian ikon</td>
+<td>Terbatas pada titik yang jelas padanannya; sisanya bertahap</td>
+</tr>
+<tr class="even">
+<td>Tema Empty State</td>
+<td>Diwarnai ulang lewat kode Compose dari token tema</td>
+</tr>
+<tr class="odd">
+<td>Status aktif ikon (set ikon tidak punya varian terisi)</td>
+<td>Tetap ikon garis, dibedakan dengan warna aksen</td>
+</tr>
+<tr class="even">
+<td>Pemasangan ilustrasi</td>
+<td>Hanya untuk 6 kondisi yang cocok</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rangkuman keputusan teknis: K-36.</p>
+<h2 id="4-pemetaan-aset-ke-komponen">4. Pemetaan aset ke komponen<a class="anchor" href="#4-pemetaan-aset-ke-komponen" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="ikon-31">Ikon (31)<a class="anchor" href="#ikon-31" aria-label="Tautan ke bagian ini">#</a></h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Ikon</th>
+<th>Status</th>
+<th>Komponen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ic_home</code>, <code>ic_activity</code>, <code>ic_calendar</code></td>
+<td>Terpasang</td>
+<td>Bottom navigation (<code>NavTab</code>, <code>AppBottomBar</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ic_draft</code>, <code>ic_favorite</code>, <code>ic_calendar</code>, <code>ic_todo_list</code></td>
+<td>Terpasang</td>
+<td>Akses Cepat Beranda</td>
+</tr>
+<tr class="odd">
+<td><code>ic_content_materi</code>, <code>_catatan</code>, <code>_ringkasan</code>, <code>_mind_map</code>, <code>_flashcard</code>, <code>_diskusi</code></td>
+<td>Terpasang</td>
+<td>Enam tab Bab (<code>ChapterDetailScreen</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ic_content_materi</code>, <code>_catatan</code>, <code>_ringkasan</code>, <code>ic_todo_list</code>, <code>ic_activity</code></td>
+<td>Terpasang</td>
+<td>Ikon jenis di <code>AktivitasScreen</code></td>
+</tr>
+<tr class="odd">
+<td><code>ic_folder</code>, <code>ic_book_open</code>, <code>ic_content_materi</code>, <code>ic_todo_list</code>, <code>ic_draft</code></td>
+<td>Terpasang</td>
+<td>Ikon kiri baris Favorit</td>
+</tr>
+<tr class="even">
+<td><code>ic_folder_plus</code>, <code>ic_layers</code>, <code>ic_add</code>, <code>ic_edit</code>, <code>ic_delete</code>, <code>ic_search</code>, <code>ic_share</code>, <code>ic_more</code>, <code>ic_close</code>, <code>ic_back</code>, <code>ic_filter</code>, <code>ic_sort</code>, <code>ic_success</code>, <code>ic_warning</code>, <code>ic_error</code>, <code>ic_info</code>, <code>ic_loading</code></td>
+<td>Katalog saja</td>
+<td>Belum dipasang (17 ikon). <code>ic_loading</code> sebaiknya tetap <code>CircularProgressIndicator</code> sesuai catatan registri.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Total 14 ikon terlihat di layar, 17 ada di katalog <code>RkrIcon</code> dan siap dipakai.</p>
+<h3 id="ilustrasi-empty-state-6">Ilustrasi Empty State (6)<a class="anchor" href="#ilustrasi-empty-state-6" aria-label="Tautan ke bagian ini">#</a></h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Ilustrasi</th>
+<th>Kondisi</th>
+<th>Layar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>es_01_welcome_workspace</code></td>
+<td>Belum ada Ruang Kerja</td>
+<td><code>WorkspaceListScreen</code></td>
+</tr>
+<tr class="even">
+<td><code>es_02_empty_workspace</code></td>
+<td>Ruang Kerja belum punya Bab</td>
+<td><code>WorkspaceDetailScreen</code></td>
+</tr>
+<tr class="odd">
+<td><code>es_03_empty_bab</code></td>
+<td>Bab belum punya Materi</td>
+<td><code>TabMateri</code></td>
+</tr>
+<tr class="even">
+<td><code>es_04_empty_search</code></td>
+<td>Pencarian tanpa hasil</td>
+<td><code>SearchScreen</code></td>
+</tr>
+<tr class="odd">
+<td><code>es_05_empty_favorite</code></td>
+<td>Favorit kosong</td>
+<td><code>FavoritScreen</code></td>
+</tr>
+<tr class="even">
+<td><code>es_06_empty_draft</code></td>
+<td>Belum ada draft</td>
+<td><code>HomeDrawer</code> (ukuran 140 x 112 dp)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kondisi kosong lain (Aktivitas, Tugas, Flashcard, Ringkasan, Mind Map, Diskusi, ringkasan Beranda/Jadwal) tetap lencana ikon.</p>
+<h3 id="content-preview-9">Content Preview (9)<a class="anchor" href="#content-preview-9" aria-label="Tautan ke bagian ini">#</a></h3>
+<p><code>tile_materi</code>, <code>tile_catatan</code>, <code>tile_ringkasan</code>, <code>tile_mind_map</code>, <code>tile_flashcard</code>, <code>tile_diskusi</code>, <code>tile_file_pdf</code>, <code>tile_file_image</code>, <code>tile_attachment</code> tersedia lewat <code>RkrContentPreviewImage</code>. Belum dipasang: aplikasi belum punya layar daftar lampiran atau kartu jenis konten yang memerlukannya, dan latar ubin sudah gelap (tidak mengikuti tema). Perlu keputusan desain tempat pemakaiannya.</p>
+<h2 id="5-hasil-integrasi">5. Hasil integrasi<a class="anchor" href="#5-hasil-integrasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Resource: 37 XML ke <code>res/drawable/</code> (isi tidak diubah), 9 WebP Lossless ke <code>res/drawable-xhdpi/</code> dengan nama <code>tile_*</code> (192 px = 96 dp; tanpa PNG, tanpa duplikat nama). Hanya WebP yang disalin; PNG dan SVG tetap di paket sumber.</li>
+<li><code>ui/assets/RkrIcon.kt</code>: enum 31 ikon dan <code>RkrIcon.vector()</code>; warna ditentukan pemanggil (<code>tint</code>).</li>
+<li><code>ui/assets/RkrIllustration.kt</code>, <code>RkrIllustrationPalette.kt</code>, <code>ImageVectorRecolor.kt</code>: ilustrasi dimuat dengan <code>ImageVector.vectorResource</code>, setiap warna polos dipetakan ke token tema, lalu digambar dengan <code>rememberVectorPainter</code>. Pemetaan: permukaan (Gelap <code>AppBgMuted</code>, Terang <code>AppBgCard</code>), aksen = <code>AppAccent</code>, isi aksen = permukaan dicampur aksen 18%, garis lembut = aksen dicampur teks 35%, garis netral = permukaan dicampur teks redup 40%, titik redup = aksen dicampur permukaan 45%. Semua turunan opak.</li>
+<li><code>ui/assets/RkrContentPreview.kt</code>: enum 9 preview dan <code>RkrContentPreviewImage</code> (96 dp).</li>
+<li>Perubahan pada berkas yang ada (seluruhnya penggantian ikon atau satu parameter opsional): <code>AppNavigation.kt</code>, <code>CommonComponents.kt</code> (<code>EmptyView</code>), <code>BerandaDashboard.kt</code>, <code>ChapterDetailScreen.kt</code>, <code>AktivitasScreen.kt</code>, <code>FavoritScreen.kt</code>, <code>SearchScreen.kt</code>, <code>TabMateri.kt</code>, <code>WorkspaceDetailScreen.kt</code>, <code>WorkspaceListScreen.kt</code>, <code>HomeDrawer.kt</code>. Tidak ada perubahan rute, callback, data, atau logika.</li>
+</ul>
+<h2 id="6-pemeriksaan-yang-sudah-dilakukan">6. Pemeriksaan yang sudah dilakukan<a class="anchor" href="#6-pemeriksaan-yang-sudah-dilakukan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Struktur resource diperiksa dengan skrip: 31 <code>ic_*</code> dan 6 <code>es_*</code> di <code>res/drawable/</code>, 9 <code>tile_*.webp</code> di <code>drawable-xhdpi/</code>, semua nama snake_case, tidak ada nama sama lintas format; ikon hanya berwarna <code>#FFFFFFFF</code> tanpa <code>android:tint</code>; ilustrasi hanya memakai enam warna yang dipetakan palet. Pemeriksaan yang sama menjadi <code>RkrAssetResourcesTest</code>.</li>
+<li>Keseimbangan kurung semua berkas Kotlin yang diubah atau baru; seluruh pemanggil <code>EmptyView</code>, <code>SearchHint</code>, <code>actIcon</code>, dan <code>NavTab</code> diperiksa setelah perubahan tanda tangan.</li>
+<li>Simulasi tampilan ilustrasi: enam ilustrasi dirender dengan peta warna yang sama (rumus palet diulang di skrip) pada mode Gelap (Indigo, Emerald) dan Terang (Indigo, Teal, Terracotta, Emerald). Semua terbaca; isi aksen, garis, dan titik mengikuti aksen. Ini simulasi di peramban, bukan render VectorDrawable Android.</li>
+</ul>
+<h2 id="7-yang-belum-dan-tidak-dapat-diperiksa-di-lingkungan-kerja-ini">7. Yang belum dan tidak dapat diperiksa di lingkungan kerja ini<a class="anchor" href="#7-yang-belum-dan-tidak-dapat-diperiksa-di-lingkungan-kerja-ini" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Lingkungan kerja tidak memiliki Gradle, kompiler Kotlin/Android, aapt2, maupun perangkat atau emulator.</p>
+<ol type="1">
+<li>Kompilasi resource (aapt2) untuk 37 XML dan 9 WebP belum pernah dijalankan, termasuk pada paket sumbernya (laporan aset mencatat hal yang sama).</li>
+<li>Kompilasi Kotlin: tipe dan API <code>ImageVector.Builder</code>, <code>VectorPath</code>, dan <code>VectorGroup</code> yang dipakai pada <code>ImageVectorRecolor.kt</code> mengikuti Compose UI yang dikenal, tetapi belum dikompilasi. Bila build gagal, kemungkinan besar di berkas ini.</li>
+<li>Render di Android: titik <code>h0.01</code> pada <code>ic_more</code>, <code>ic_info</code>, <code>ic_warning</code>, <code>ic_content_ringkasan</code> (hanya yang terakhir terlihat di layar) belum dibuktikan bulat; 17 ikon dan 9 preview belum terlihat di layar mana pun; kontras ikon kecil 14 dp pada tab Bab belum diukur.</li>
+<li><code>./gradlew test</code> belum pernah dilaporkan; 10 tes baru ikut di dalamnya. Daftar pemeriksaan di perangkat: <code>docs/PANDUAN_PASANG_DAN_TES.md</code>, v2.2.112.</li>
+</ol>
+<h2 id="8-risiko-dan-sisa-pekerjaan">8. Risiko dan sisa pekerjaan<a class="anchor" href="#8-risiko-dan-sisa-pekerjaan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Ikon tab dan bottom nav kini garis semua; bentuk Beranda/Jadwal tidak lagi berubah saat aktif (keputusan 3).</li>
+<li>Ikon <code>ic_back</code> tidak ber-auto-mirror untuk bahasa kanan-ke-kiri; tidak relevan sampai ada bahasa RTL.</li>
+<li>Bila pemilik proyek ingin memeriksa seluruh 31 ikon, 6 ilustrasi, dan 9 preview sekaligus di perangkat, diperlukan layar galeri khusus build debug (menyentuh Pengaturan atau navigasi; tidak ditambahkan tanpa persetujuan).</li>
+<li>Pemasangan bertahap ikon sisanya (sekitar 250 pemakaian Material), keputusan tempat Content Preview, dan dua tema (Nusantara Modern, International Modern): ikon cukup mengikuti token warna baru; ilustrasi sudah memakai token yang sama.</li>
+</ul>
+<h2 id="9-tambahan-v22113-ikon-yang-belum-tercakup">9. Tambahan v2.2.113: ikon yang belum tercakup<a class="anchor" href="#9-tambahan-v22113-ikon-yang-belum-tercakup" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pemeriksaan pemakaian: aplikasi memakai 108 ikon Material berbeda (279 pemakaian); set v1 hanya punya padanan untuk sekitar 30. Kekurangan terbesar: panah dan buka-tutup (±26 pemakaian), AI/<code>AutoAwesome</code> (11), centang dan kotak pilihan (±11), pin/penanda/simpan (11), notifikasi dan waktu (±11), berkas dan lampiran (±16), sinkron/cloud (±6), tampilan (8), toolbar editor (±20), dan sekitar 30 ikon lain. Hasil: 54 ikon baru (IC-032 sampai IC-085) digambar dengan standar v1, dirender dan diperiksa pada ukuran 72 px dan 24 px di latar gelap dan terang (simulasi peramban, bukan render Android), lalu ditambahkan ke <code>res/drawable/</code> dan <code>RkrIcon</code> (85 entri). Ikon <code>list-numbered</code> hanya dua baris karena tiga angka tidak terbaca pada 24 px. Titik kecil pada <code>list-bullet</code> digambar sebagai garis pendek (bukan <code>h0.01</code>) agar tidak bergantung pada perilaku titik nol-panjang. Belum dipasang di layar mana pun; belum ada ikon untuk beberapa Material yang jarang dipakai (mis. <code>Flag</code>, <code>Fullscreen</code>, <code>DriveFileMove</code>, <code>SwapHoriz</code>, <code>Event</code>). Paket sumber terpisah untuk Asset Library: <code>RKR-Icons-v1.1-additions.zip</code>.</p>
+<h2 id="10-tambahan-v22114-pemasangan-ikon-di-seluruh-aplikasi">10. Tambahan v2.2.114: pemasangan ikon di seluruh aplikasi<a class="anchor" href="#10-tambahan-v22114-pemasangan-ikon-di-seluruh-aplikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pertanyaan pemilik proyek: "Kenapa nggak langsung di pasang?" Jawaban jujur: pembatasan di K-36 butir 3 dibuat sebelum 54 ikon tambahan ada, dan menjadi tidak berguna begitu padanannya tersedia. Maka K-36 butir 3 diganti K-38. Hasil: 278 pemakaian ikon Material ditemukan; 221 diganti <code>RkrIcon.X.vector()</code> di 35 berkas (1 diganti manual: <code>AppHeader</code> tombol kembali); 52 dipertahankan karena tidak ada padanan (termasuk hati Favorit); 1 dipertahankan karena berada pada nilai bawaan parameter (non-Composable). Metode dan pemeriksaan: skrip (di luar proyek) memetakan nama Material ke <code>RkrIcon</code>, lalu menganalisis tumpukan kurung kurawal untuk memastikan tiap pemakaian berada di konteks Composable; lambda <code>onClick</code>/<code>on*</code>, <code>remember</code>, <code>derivedStateOf</code>, <code>LaunchedEffect</code>, dan nilai bawaan parameter dianggap bukan Composable. Setelah penggantian: kurung <code>{}()[]</code> seimbang di 151 berkas Kotlin; tiap berkas yang memakai <code>RkrIcon</code> mengimpor <code>ui.assets.*</code>; semua 77 nama <code>RkrIcon</code> yang dipakai ada di katalog. Dua kekeliruan pengklasifikasi sempat ditemukan dan diperbaiki di skrip sebelum menerapkan: tanda <code>fun</code> dari fungsi lokal yang terdahulu terbaca sebagai fungsi pembungkus, dan jendela pembacaan header terlalu pendek untuk fungsi berparameter banyak. Belum diperiksa (tidak ada kompiler/perangkat di sini): kompilasi Kotlin, ukuran visual ikon baru dibanding Material, dan rendering di Android. Risiko terbesar: panggilan <code>.vector()</code> di konteks non-Composable yang lolos dari analisis; kompiler akan menolaknya dengan pesan yang jelas.</p>
+<h2 id="11-tambahan-v22115-sisa-ikon-material-dan-tujuh-ilustrasi">11. Tambahan v2.2.115: sisa ikon Material dan tujuh ilustrasi<a class="anchor" href="#11-tambahan-v22115-sisa-ikon-material-dan-tujuh-ilustrasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Permintaan pemilik proyek (7 Des 08:12): selesaikan 52 pemakaian Material yang tersisa dan beri ilustrasi untuk tujuh kondisi kosong. Ikon: pemakaian tersisa dipilah menurut makna. Yang punya padanan di katalog dipetakan (<code>EditNote</code>→<code>Edit</code>, <code>Description</code>→<code>ContentMateri</code>/<code>File</code>/<code>Download</code>/<code>Draft</code>/<code>Folder</code>, <code>TaskAlt</code>→<code>TodoList</code>/<code>Success</code>, <code>PendingActions</code>→<code>Clock</code>, <code>ListAlt</code>→<code>ViewList</code>, <code>Bedtime</code>→<code>Moon</code>, <code>Alarm</code>→<code>Clock</code>, <code>Event</code>→<code>Calendar</code>, <code>Circle</code>→<code>Radio</code>, <code>SwapHoriz</code>→<code>Sync</code>, <code>ArrowDropDown</code>→<code>ChevronDown</code>, <code>SearchOff</code>→<code>Search</code>, hati→<code>Favorite</code>). 12 ikon digambar karena tidak ada padanannya: <code>flag</code>, <code>expand</code>, <code>collapse</code>, <code>wand</code>, <code>mic</code>, <code>minus</code>, <code>fullscreen</code>, <code>image_broken</code>, <code>calendar_off</code>, <code>sliders</code>, <code>scan</code>, <code>folder_move</code> (IC-086 sampai IC-097; 24 dp, garis 1,75, putih). Kini tidak ada <code>Icons.*</code> di kode dan impor <code>androidx.compose.material.icons</code> dihapus dari 41 berkas; satu-satunya keterkaitan tersisa adalah dependensi <code>material-icons-extended</code> di <code>build.gradle</code> (belum dihapus). Ilustrasi: tujuh VectorDrawable baru, memakai tepat enam warna sumber palet (diperiksa skrip dan <code>RkrAssetResourcesTest</code>): <code>es_07_empty_activity</code> (linimasa), <code>es_08_empty_tasks</code> (papan centang dengan lencana tambah), <code>es_09_empty_flashcard</code> (dua kartu dan kilau), <code>es_10_empty_summary</code> (halaman berpoin dan kilau), <code>es_11_empty_mindmap</code> (simpul pusat dan empat cabang), <code>es_12_empty_chat</code> (dua gelembung), <code>es_13_empty_notification</code> (lonceng tenang). Dipasang pada Aktivitas, tab Tugas (kosong dan kosong per status), Flashcard, Ringkasan, Mind Map, Diskusi (150 x 120 dp), dan Pusat Notifikasi (160 x 128 dp, hanya untuk kosong total; kosong per tab tetap teks). Satu perbedaan dari daftar awal: kondisi "Jadwal" hanya berupa baris petunjuk satu baris di dalam kartu, tidak cocok untuk ilustrasi 200 x 160 dp, sehingga posisi ketujuh diberikan kepada Notifikasi. Pemeriksaan: kurung seimbang di semua berkas Kotlin; tiap pemanggilan <code>.vector()</code> (289) berada di konteks Composable (satu dilaporkan skrip, <code>AppHeader</code> baris 416, sudah dikenal sebagai salah-baca karena nilai bawaan <code>= {}</code> pada parameter); semua nama <code>RkrIcon</code> dan <code>RkrIllustration</code> yang dipakai ada di katalog; pratinjau tujuh ilustrasi dirender pada Gelap dan Terang dengan rumus palet yang sama (simulasi peramban, bukan render Android). Belum diperiksa: kompilasi Kotlin dan aapt2, tampilan di Android (terutama kesan hati garis dan ikon baru pada 14 sampai 22 dp). Paket sumber untuk Asset Library: <code>RKR-Assets-v1.2-additions.zip</code> (12 ikon: XML dan SVG; 7 ilustrasi: XML; lembar pratinjau).</p>
+<h2 id="12-tambahan-v22116-hapus-akun">12. Tambahan v2.2.116: hapus akun<a class="anchor" href="#12-tambahan-v22116-hapus-akun" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Bukan bagian integrasi aset; dicatat di sini karena sesi dan dokumen kesiapan rilis yang sama. Syarat Play "penghapusan akun" (lihat <code>PLAY_DATA_SAFETY.md</code> bagian 5) dikerjakan atas persetujuan pemilik proyek (7 Des 12:52). Server: migrasi <code>delete_my_account_rpc</code>. Aplikasi: <code>CloudSync.deleteAccount()</code> (<code>SyncManager</code>), <code>AccountDeletionController</code>, <code>AkunUi</code> (4 anggota baru), tombol dan dialog di <code>AkunGroup</code>, <code>AppViewModel</code> dan <code>AppNavRoutes</code>. Diperiksa: fungsi server lewat transaksi yang dibatalkan paksa (cascade jalan, pengguna lain utuh, <code>anon</code> dan tanpa token ditolak, tanpa sisa); kurung seimbang di berkas Kotlin yang berubah; tidak ada pelaksana <code>AuthSession</code> atau <code>CloudSync</code> lain di kode atau tes yang perlu disesuaikan (satu-satunya pelaksana <code>CloudSync</code> adalah <code>SyncManager</code>, tes memakai pengganti baru). Belum diperiksa: kompilasi, sintaks <code>postgrest.rpc</code> pada supabase-kt 3.6.0 (dari dokumentasi, belum dibangun), penghapusan sungguhan dari HP, perilaku sesi setelah akun terhapus (diperkirakan <code>signOut</code> menolak di server tetapi sesi lokal tetap dibersihkan). Sisa: halaman web penghapusan, kebijakan privasi, verifikasi OAuth Google, R8.</p>
+<h2 id="13-tambahan-v22117-blokir-rilis-publik-dan-dependensi-ikon">13. Tambahan v2.2.117: blokir rilis publik dan dependensi ikon<a class="anchor" href="#13-tambahan-v22117-blokir-rilis-publik-dan-dependensi-ikon" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Dependensi <code>material-icons-extended</code> dihapus (disetujui). Diperiksa: tidak ada impor <code>androidx.compose.material.icons</code> atau pemakaian <code>Icons.*</code> di kode (satu sisa hanya di komentar <code>HomeDrawer.kt</code>). Belum diperiksa: build (pustaka lain yang membawa ikon Material secara transitif tidak terpengaruh). Halaman web, tautan di aplikasi, dan bahan verifikasi OAuth ditulis; lihat K-41. Belum diperiksa: tampilan halaman di peramban sungguhan dan pada GitHub Pages (belum diaktifkan), serta penerimaan Google terhadap domain <code>github.io</code> pada layar persetujuan. Sisa: aktifkan Pages, isi Play Console, ajukan verifikasi OAuth, R8 (ditunda).</p>
+<h2 id="14-tambahan-v22118-login-baru">14. Tambahan v2.2.118: login baru<a class="anchor" href="#14-tambahan-v22118-login-baru" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Email + kata sandi, Discord, dan Facebook ditambahkan (K-42). Diperiksa: kurung seimbang di 16 berkas Kotlin yang berubah atau baru; semua pelaksana <code>AuthSession</code> (<code>SupabaseAuthSession</code> dan pengganti di tes) mengimplementasikan seluruh fungsi; satu-satunya pembuat <code>AkunUi</code> sudah diperbarui; pemicu profil di server menangani nama dan foto kosong (diperiksa lewat SQL). Belum diperiksa: kompilasi dan tes (tidak ada compiler di sandbox), nama API supabase-kt 3.6.0 (<code>install(Auth) { scheme; host }</code>, <code>handleDeeplinks</code>, objek <code>Discord</code>/<code>Facebook</code>), perilaku deep link di perangkat nyata, serta seluruh pengaturan dashboard (Supabase, Discord, Facebook, SMTP). Risiko tersisa: pendaftaran email murah melemahkan batas AI per akun (lihat <code>docs/LOGIN_BARU_DASHBOARD.md</code> butir 5).</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

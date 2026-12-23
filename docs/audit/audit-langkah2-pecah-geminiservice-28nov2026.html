@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit langkah 2 — pecah network/GeminiService.kt (28 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Lanjutan audit-penamaan-struktur-27nov2026.md. Audit detail sebelum pemecahan, plus hasil yang dikirim sebagai companion-v2.2.69. Dasar: seluruh 735 baris…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-isi-file-dua-tanggung-jawab-dalam-satu-kelas" title="1. Isi file: dua tanggung jawab dalam satu kelas"><span class="c">1. Isi file: dua tanggung jawab dalam satu kelas</span></a></li><li><a href="#2-temuan" title="2. Temuan"><span class="c">2. Temuan</span></a></li><li><a href="#3-rancangan-dan-hasil-v2269" title="3. Rancangan dan hasil (v2.2.69)"><span class="c">3. Rancangan dan hasil</span></a></li><li><a href="#4-risiko-dan-verifikasi" title="4. Risiko dan verifikasi"><span class="c">4. Risiko dan verifikasi</span></a></li><li><a href="#5-sisa-urutan" title="5. Sisa urutan"><span class="c">5. Sisa urutan</span></a></li><li><a href="#6-tindak-lanjut-29-nov-2026" title="6. Tindak lanjut (29 Nov 2026)"><span class="c">6. Tindak lanjut</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-langkah-2--pecah-networkgeminiservicekt-28-nov-2026">Audit langkah 2 — pecah <code>network/GeminiService.kt</code> (28 Nov 2026)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-isi-file-dua-tanggung-jawab-dalam-satu-kelas" title="1. Isi file: dua tanggung jawab dalam satu kelas"><span class="c">1. Isi file: dua tanggung jawab dalam satu kelas</span></a></li><li><a href="#2-temuan" title="2. Temuan"><span class="c">2. Temuan</span></a></li><li><a href="#3-rancangan-dan-hasil-v2269" title="3. Rancangan dan hasil (v2.2.69)"><span class="c">3. Rancangan dan hasil</span></a></li><li><a href="#4-risiko-dan-verifikasi" title="4. Risiko dan verifikasi"><span class="c">4. Risiko dan verifikasi</span></a></li><li><a href="#5-sisa-urutan" title="5. Sisa urutan"><span class="c">5. Sisa urutan</span></a></li><li><a href="#6-tindak-lanjut-29-nov-2026" title="6. Tindak lanjut (29 Nov 2026)"><span class="c">6. Tindak lanjut</span></a></li></ul></nav></details>
+<p>Lanjutan <code>audit-penamaan-struktur-27nov2026.md</code>. Audit detail sebelum pemecahan, plus hasil yang dikirim sebagai companion-v2.2.69. Dasar: seluruh 735 baris <code>GeminiService.kt</code>, <code>AiEngine.kt</code>, <code>GeminiKeyModelRotation.kt</code>, <code>AiErrors.kt</code>, semua pemanggil, dan source edge function <code>ai-proxy</code> v56 yang live (dibaca langsung dari Supabase, 27 Nov).</p>
+<h2 id="1-isi-file-dua-tanggung-jawab-dalam-satu-kelas">1. Isi file: dua tanggung jawab dalam satu kelas<a class="anchor" href="#1-isi-file-dua-tanggung-jawab-dalam-satu-kelas" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Bagian</th>
+<th>Baris</th>
+<th>Milik</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DTO Gemini asli (<code>GeminiReq</code>, <code>GConfig</code>, <code>GEmbed*</code>, …)</td>
+<td>28–64</td>
+<td>Gemini langsung</td>
+</tr>
+<tr class="even">
+<td>DTO ai-proxy (<code>EdgeChat*</code>, <code>EdgeEmbed*</code>) dan statistik (<code>AiUsage*</code>, <code>ProviderUsage</code>, …)</td>
+<td>65–141</td>
+<td>ai-proxy</td>
+</tr>
+<tr class="odd">
+<td><code>deviceId()</code>, <code>supabaseBaseUrl()</code>, <code>edgeUrl</code>, <code>edgePost</code>, <code>edgeMessage</code>, <code>edgeFailure</code>, <code>callEdgeProxy</code>, <code>callEdgeProxyStream</code>, <code>parseSseEvent</code>, <code>embedViaEdgeProxy</code>, <code>fetchUsageStats</code></td>
+<td>186–560</td>
+<td>ai-proxy</td>
+</tr>
+<tr class="even">
+<td><code>call()</code>, <code>embed()</code>, <code>thinkingConfigFor</code>, <code>geminiError</code></td>
+<td>562–735</td>
+<td>Gemini langsung</td>
+</tr>
+<tr class="odd">
+<td>Rotasi key/model</td>
+<td>sudah di <code>GeminiKeyModelRotation</code> (22 Nov)</td>
+<td>Gemini langsung</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sekitar 60% file adalah klien ai-proxy, yaitu jalur default semua pengguna (10 provider di server). Nama "Gemini" menyesatkan.</p>
+<h2 id="2-temuan">2. Temuan<a class="anchor" href="#2-temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><strong>Alasan penundaan 22 Nov tidak benar.</strong> KDoc 22 Nov bilang pemisahan ditunda karena <code>edgeFailure()</code>/<code>geminiError()</code> "dipakai silang". Dicek per pemanggil: <code>edgeFailure</code> hanya dipakai jalur ai-proxy (callEdgeProxy, stream, embed), <code>geminiError</code> hanya jalur Gemini langsung (call, embed). Tidak ada pemakaian silang, jadi pemecahan bersih.</li>
+<li><strong>Keputusan routing tersembunyi di dalam kelas.</strong> <code>call()</code> dan <code>embed()</code> mengecek <code>currentKey().isBlank()</code> lalu lari ke ai-proxy; <code>chatStream()</code> mengecek lalu jatuh ke <code>call()</code>. Kelas Gemini jadi tahu tentang proxy dan sebaliknya. Pemanggil (<code>AiEngine</code>) tidak bisa tahu jalur mana yang dipakai.</li>
+<li><strong>Kode ganda.</strong> Cek konfigurasi, cek login, teks pesan login-wajib, dan pembuatan Request ditulis dua kali (<code>edgePost</code> dan <code>callEdgeProxyStream</code>, disalin sengaja). Teks pesan bisa diam-diam berbeda.</li>
+<li><strong>Klien OkHttp dibuat per instance.</strong> <code>backendFor()</code> membuat <code>GeminiService</code> baru tiap panggilan BYOK, jadi klien dan connection pool baru tiap kali.</li>
+<li><strong>Layar debug membuat instance Gemini</strong> (<code>GeminiService(context).fetchUsageStats()</code>) hanya untuk menjangkau proxy.</li>
+<li><strong>Pref lama <code>gemini_api_key</code>.</strong> Kalau masih terisi, jalur default (bukan hanya BYOK Lanjutan) langsung ke Gemini, walaupun saklar Fitur Lanjutan mati (<code>customConfig()</code> null tapi <code>allKeys</code> membaca pref). <code>clearCustomConfig()</code> menghapus pref itu, tetapi mematikan saklar tidak. Perilaku ini dipertahankan persis di v2.2.69 (routing lewat <code>hasKey</code>); tidak diubah karena di luar lingkup refactor. <strong>SELESAI di v2.2.71 (29 Nov)</strong> — lihat §6.</li>
+<li><strong>Kontrak server, dicocokkan ke source live v56:</strong> payload <code>action</code> (<code>chat</code>/<code>embed</code>/<code>stats</code>), <code>system</code>, <code>messages</code>, <code>maxTokens</code>, <code>feature</code>, <code>deviceId</code>, <code>stream</code>, <code>texts</code>, <code>taskType</code> cocok dengan DTO klien. Event SSE <code>status/delta/reset/done/error/ping</code> cocok dengan <code>parseSseEvent</code>. Respons <code>{text}</code>, <code>{embeddings}</code>, <code>{error}</code> cocok. Auth wajib untuk semua action (termasuk stats), cocok dengan cek login klien.</li>
+<li><strong><code>thinkingLevel</code> diabaikan server.</strong> Klien mengirim field itu, tetapi <code>index.ts</code> tidak membacanya dan provider <code>gemini.ts</code> tidak punya thinking config (kata "thinking" hanya muncul sebagai komentar di <code>feature-priority.ts</code>). Jadi pemilih level thinking di Diskusi tidak berefek pada jalur default (ai-proxy); hanya berefek pada BYOK Gemini 3+. Keputusan William (28 Nov): patch server. <strong>Patch v57 sudah ditulis dan lulus tes lokal, belum ter-deploy</strong> — lihat §6.</li>
+<li><strong>Test:</strong> tidak ada test yang menyentuh kelas-kelas ini (hanya <code>LocalStorageTest</code>, <code>ChunkRetrievalTest</code>). Verifikasi hanya lewat build dan tes manual.</li>
+</ol>
+<h2 id="3-rancangan-dan-hasil-v2269">3. Rancangan dan hasil (v2.2.69)<a class="anchor" href="#3-rancangan-dan-hasil-v2269" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>network/AiProxyClient.kt</code> — <code>class AiProxyClient(context) : PromptedAiBackend()</code>: DTO edge + statistik, <code>deviceId</code> (pref <code>app_prefs</code> / <code>ai_device_id</code> tidak berubah), <code>buildRequest()</code> tunggal, <code>edgePost</code>, <code>edgeMessage</code>, <code>edgeFailure</code>, <code>complete</code>, <code>chatStream</code> (callbackFlow SSE), <code>parseSseEvent</code>, <code>embed</code>, <code>fetchUsageStats</code>.</li>
+<li><code>network/GeminiDirectBackend.kt</code> — <code>class GeminiDirectBackend(context, overrideKey) : PromptedAiBackend()</code>: DTO Gemini, <code>call()</code>, <code>embed()</code>, <code>thinkingConfigFor</code>, <code>geminiError</code>, <code>chatStream</code> (dibungkus satu pancar), <code>hasKey</code>. (Diubah di v2.2.71: konstruktor <code>GeminiDirectBackend(apiKey)</code>, <code>hasKey</code> dihapus.)</li>
+<li><code>network/AiHttpClient.kt</code> — satu <code>OkHttpClient</code> bersama, timeout 30/75/90 detik (sama).</li>
+<li><code>AiEngine</code>: <code>defaultBackend()</code> = <code>legacyGemini</code> kalau <code>hasKey</code>, selain itu <code>proxyClient</code>. <code>chatStream()</code> dan <code>embed()</code> memakai aturan yang sama. (Diubah di v2.2.71: selalu <code>proxyClient</code>.)</li>
+<li><code>AiUsageDebugActivity</code> memakai <code>AiProxyClient</code>.</li>
+<li><code>GeminiService.kt</code> dikosongkan (hapus manual). Komentar yang menyebut <code>GeminiService</code> di 12 file disesuaikan.</li>
+<li>Satu perbedaan disengaja: <code>GeminiDirectBackend</code> tanpa key melempar <code>AiException(CONFIG)</code> alih-alih lari ke ai-proxy; lewat <code>AiEngine</code> tidak pernah terpanggil.</li>
+</ul>
+<h2 id="4-risiko-dan-verifikasi">4. Risiko dan verifikasi<a class="anchor" href="#4-risiko-dan-verifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Tidak dikompilasi di sini (tanpa Android SDK). Pengecekan statis: tidak ada simbol Gemini yang bocor ke <code>AiProxyClient</code> dan sebaliknya; semua nama pemanggil (<code>AiEngine</code>, <code>AiUsageDebugActivity</code>) cocok dengan deklarasi baru.</li>
+<li>Risiko terbesar: salah routing jalur default. Tes di <code>docs/PANDUAN_PASANG_DAN_TES.md</code> v2.2.69 mencakup streaming, non-streaming, embed, logout, layar debug, dan BYOK.</li>
+</ul>
+<h2 id="5-sisa-urutan">5. Sisa urutan<a class="anchor" href="#5-sisa-urutan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol start="3" type="1">
+<li><code>JinaExtractor</code> di belakang interface (opsional, condong dilewati). 4. Pindah MindMap ke paket <code>mindmap/</code>. Pecah <code>AppViewModel</code>: Tugas (v2.2.70, selesai), Jadwal (v2.2.72).</li>
+</ol>
+<h2 id="6-tindak-lanjut-29-nov-2026">6. Tindak lanjut (29 Nov 2026)<a class="anchor" href="#6-tindak-lanjut-29-nov-2026" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><strong>Temuan #6 — saklar mati tapi key pribadi tetap dipakai (v2.2.71).</strong> Keputusan William: saklar mati = selalu pakai default RKR walau form API terisi.</p>
+<ul>
+<li><code>AiEngine</code>: jalur <code>legacyGemini</code> dan <code>hasKey</code> dihapus; <code>defaultBackend()</code> selalu <code>proxyClient</code>. <code>chatStream()</code> default selalu ke proxy.</li>
+<li><code>GeminiDirectBackend(apiKey)</code> dan <code>GeminiKeyModelRotation(rawKeys)</code> tidak lagi membaca SharedPreferences; key hanya dari konfigurasi BYOK (saklar aktif). Beberapa key dipisah koma tetap dirotasi (format pref lama).</li>
+<li><code>embed()</code>: langsung ke Gemini hanya kalau saklar aktif dan provider Gemini; selain itu ai-proxy. (Dulu penentunya pref lama. Pengguna lama yang pref-nya dimigrasi tetap langsung ke Gemini selama saklar hidup.)</li>
+<li><code>AiSettingsStore</code> tidak diubah: pref <code>gemini_api_key</code> tetap dimigrasi ke konfigurasi BYOK dan tidak dihapus saat saklar dimatikan; saklar yang belum pernah diatur tetap default-hidup kalau ada key tersimpan (supaya pengguna lama tidak tiba-tiba pindah ke AI bawaan).</li>
+</ul>
+<p><strong>Temuan #8 — patch server <code>ai-proxy</code> v57 (belum ter-deploy).</strong></p>
+<ul>
+<li>Perubahan: <code>providers/gemini.ts</code> (normalisasi level <code>MINIMAL/LOW/MEDIUM/HIGH</code>, <code>thinkingConfig</code> hanya untuk model <code>gemini-3*</code>, kalau HTTP 400 diulang sekali tanpa thinking), <code>providers/registry.ts</code> dan <code>index.ts</code> (meneruskan level, log <code>thinking=</code>), <code>CHANGELOG.ts</code>.</li>
+<li>Tes lokal: 16 tes mock lulus (tanpa level body tidak berubah; 400 → retry sekali tanpa thinking; stream dan non-stream); <code>tsc</code> tidak menambah error baru dibanding v56.</li>
+<li>Deploy tertahan: <code>deploy_edge_function</code> via MCP butuh seluruh 25 file (±134 KB) dalam satu panggilan dan terpotong batas output; sandbox tidak punya Supabase CLI/token. Production tetap v56. Diserahkan ke William lewat <code>ai-proxy-v57.patch</code> dan <code>ai-proxy-v57-source.zip</code> (pasang di dashboard Supabase atau CLI). Rollback = deploy ulang v56.</li>
+<li>Catatan terbuka: token thinking dihitung ke <code>maxOutputTokens</code>; level HIGH dengan batas 1500 token bisa menghasilkan jawaban terpotong/kosong. Belum ditangani.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

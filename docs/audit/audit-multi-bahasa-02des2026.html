@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit multi bahasa (2 Desember 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Hanya membaca kode; tidak ada perubahan kode. Angka literal adalah perkiraan berbasis pencarian pola, bukan hitungan pasti.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-multi-bahasa-2-desember-2026">Audit multi bahasa (2 Desember 2026)</h1>
+<p>Hanya membaca kode; tidak ada perubahan kode. Angka literal adalah perkiraan berbasis pencarian pola, bukan hitungan pasti.</p>
+<h2 id="keadaan-sekarang">Keadaan sekarang<a class="anchor" href="#keadaan-sekarang" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Mekanisme: <code>ui/theme/Strings.kt</code> memuat <code>AppLanguage { ID, EN, AR, ZH, JA }</code> dan <code>L10n</code> (31 isian) dengan satu paket per bahasa. Bahasa disimpan di SharedPreferences <code>app_language</code> oleh <code>PreferencesController</code>.</li>
+<li>Pemakai: hanya <code>SettingsScreen</code> (±17 pemakaian) dan label navigasi di <code>MainActivity</code>. Layar lain tidak memakai <code>Str</code>.</li>
+<li><code>res/values/strings.xml</code> hanya berisi <code>app_name</code>; tidak ada <code>values-en</code> atau folder bahasa lain; <code>stringResource</code> tidak dipakai; label manifest tertulis langsung.</li>
+<li>Teks Indonesia tertulis langsung di kode: ±1.250 literal. Terbanyak: <code>ui/screens</code> ±575 (TabMindMap 85, WorkspaceDetailScreen 75, SettingsScreen 73, WorkspaceListScreen 58), <code>network</code> ±181 (prompt AI, Jina, pesan galat), <code>util/MindMapCategories</code> 162 (nama kategori bersifat data), <code>ui/components</code> ±114, <code>viewmodel</code> ±81, <code>report/ReportPdfBuilder</code> 25, <code>notification</code> 15, <code>MainActivity</code> 23.</li>
+<li>Tanggal terkunci ke bahasa Indonesia: <code>DateUtils</code> memakai <code>Locale("id","ID")</code>, <code>JadwalScreen</code> memakai <code>ID_LOCALE</code>.</li>
+<li>Bahasa Arab ditawarkan tetapi tanpa dukungan kanan-ke-kiri (tidak ada <code>supportsRtl</code> atau penanganan <code>LayoutDirection</code>).</li>
+<li>Tidak ada dukungan bahasa per aplikasi Android 13+ (<code>locales_config</code>, <code>AppCompatDelegate.setApplicationLocales</code>).</li>
+<li>Prompt AI (<code>AiPrompts</code>) berbahasa Indonesia, sehingga keluaran AI mengabaikan pilihan bahasa.</li>
+<li>Notifikasi dari receiver tidak dapat memakai <code>Str</code> (Compose).</li>
+</ul>
+<h2 id="kesimpulan">Kesimpulan<a class="anchor" href="#kesimpulan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pilihan bahasa saat ini hanya menerjemahkan layar Pengaturan dan tiga label navigasi. Sisa aplikasi tetap Indonesia, jadi memilih Inggris, Arab, Mandarin, atau Jepang menghasilkan antarmuka campuran.</p>
+<h2 id="rekomendasi">Rekomendasi<a class="anchor" href="#rekomendasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Pindah ke sumber daya Android (<code>values</code>, <code>values-en</code>, dan seterusnya, <code>stringResource</code>, <code>plurals</code>) dan aktifkan lint <code>MissingTranslation</code>; <code>Strings.kt</code> dihapus bertahap.</li>
+<li>Bahasa per aplikasi lewat <code>AppCompatDelegate.setApplicationLocales</code> dan <code>locales_config</code>, sehingga label manifest, notifikasi, dan PDF ikut.</li>
+<li>Format tanggal berdasarkan locale yang dipilih, bukan <code>id-ID</code> tetap.</li>
+<li>Tambahkan instruksi bahasa pada prompt AI.</li>
+<li>Selesaikan ID dan EN lebih dulu. AR, ZH, JA memerlukan peninjau penutur asli; AR memerlukan dukungan RTL, atau ditunda dan dikeluarkan dari pilihan sementara.</li>
+<li>Urutan: sesudah ISP batch 3 dan pemecahan berkas UI besar, agar layar yang sama tidak disentuh dua kali. Infrastruktur (sumber daya, bahasa per aplikasi, locale tanggal) boleh lebih dulu.</li>
+</ol>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

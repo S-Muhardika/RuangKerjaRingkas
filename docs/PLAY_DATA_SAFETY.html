@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Bahan jawaban Data Safety (Play Console) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Disusun 6 Desember 2026 dari kode (v2.2.110) dan diselaraskan ulang dengan kode v2.2.129 pada 13 Desember 2026 (butir M1 sampai M7 audit 10 Desember;…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="privasi.html">Privasi</a><a href="hapus-akun.html">Hapus akun</a><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="audit/index.html">Audit</a><a href="riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Catatan Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="audit/index.html">Laporan audit</a><a href="riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="PLAY_DATA_SAFETY.html" aria-current="page">Bahan Data Safety</a><a href="VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-data-yang-disimpan-di-perangkat" title="1. Data yang disimpan di perangkat"><span class="c">1. Data yang disimpan di perangkat</span></a></li><li><a href="#2-data-yang-dikirim-ke-server-per-fitur" title="2. Data yang dikirim ke server, per fitur"><span class="c">2. Data yang dikirim ke server, per fitur</span></a></li><li><a href="#3-pemetaan-ke-kategori-data-safety" title="3. Pemetaan ke kategori Data Safety"><span class="c">3. Pemetaan ke kategori Data Safety</span></a></li><li><a href="#4-sdk-pihak-ketiga-yang-perlu-dideklarasikan" title="4. SDK pihak ketiga yang perlu dideklarasikan"><span class="c">4. SDK pihak ketiga yang perlu dideklarasikan</span></a></li><li><a href="#5-kewajiban-play-yang-belum-terpenuhi-blokir-rilis-publik" title="5. Kewajiban Play yang belum terpenuhi (blokir rilis publik)"><span class="c">5. Kewajiban Play yang belum terpenuhi</span></a></li><li><a href="#6-keputusan-dari-audit-10-desember" title="6. Keputusan dari audit 10 Desember"><span class="c">6. Keputusan dari audit 10 Desember</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="index.html">Beranda</a></p>
+<h1 id="bahan-jawaban-data-safety-play-console">Bahan jawaban Data Safety (Play Console)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-data-yang-disimpan-di-perangkat" title="1. Data yang disimpan di perangkat"><span class="c">1. Data yang disimpan di perangkat</span></a></li><li><a href="#2-data-yang-dikirim-ke-server-per-fitur" title="2. Data yang dikirim ke server, per fitur"><span class="c">2. Data yang dikirim ke server, per fitur</span></a></li><li><a href="#3-pemetaan-ke-kategori-data-safety" title="3. Pemetaan ke kategori Data Safety"><span class="c">3. Pemetaan ke kategori Data Safety</span></a></li><li><a href="#4-sdk-pihak-ketiga-yang-perlu-dideklarasikan" title="4. SDK pihak ketiga yang perlu dideklarasikan"><span class="c">4. SDK pihak ketiga yang perlu dideklarasikan</span></a></li><li><a href="#5-kewajiban-play-yang-belum-terpenuhi-blokir-rilis-publik" title="5. Kewajiban Play yang belum terpenuhi (blokir rilis publik)"><span class="c">5. Kewajiban Play yang belum terpenuhi</span></a></li><li><a href="#6-keputusan-dari-audit-10-desember" title="6. Keputusan dari audit 10 Desember"><span class="c">6. Keputusan dari audit 10 Desember</span></a></li></ul></nav></details>
+<p>Disusun 6 Desember 2026 dari kode (v2.2.110) dan diselaraskan ulang dengan kode v2.2.129 pada 13 Desember 2026 (butir M1 sampai M7 audit 10 Desember; keputusan terbuka di bagian 6), manifes, dan skema server Supabase. Ini bahan kerja untuk mengisi formulir, bukan nasihat hukum dan bukan jawaban yang sudah dikirim. Hal yang tidak dapat dipastikan dari kode ditandai <strong>[cek]</strong>: periksa sendiri di dokumentasi penyedia atau di Play Console sebelum mengirim. Bila perilaku aplikasi berubah (penyedia AI baru, SDK baru), dokumen ini perlu diperbarui.</p>
+<h2 id="1-data-yang-disimpan-di-perangkat">1. Data yang disimpan di perangkat<a class="anchor" href="#1-data-yang-disimpan-di-perangkat" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Tanpa login dan tanpa memakai fitur AI, seluruh isi ruang kerja (Ruang Kerja, Bab, Materi, Tugas, Draf, Jadwal, flashcard, mind map, riwayat Diskusi) hanya tersimpan sebagai berkas JSON di penyimpanan privat aplikasi. Pengenalan teks (OCR) dari foto memakai ML Kit pada perangkat.</p>
+<p>Dua pengecualian membuat judul lama ("tidak pernah meninggalkan perangkat") tidak akurat, dan keduanya wajib dipertimbangkan saat mengisi formulir: (1) <strong>Auto Backup Android</strong> (M4, N-9): <code>allowBackup="true"</code>, dan aturan cadangan hanya mengecualikan berkas preferensi (<code>app_prefs.xml</code> dan <code>com.ruangkerja.companion_preferences.xml</code>), sehingga berkas JSON di penyimpanan privat (materi, riwayat Diskusi, tugas, <code>sync_meta.json</code>) dapat ikut dicadangkan sistem Android ke akun Google pengguna <strong>[cek: apakah Play menganggap Auto Backup ke akun pengguna sendiri sebagai data "dikumpulkan" atau "dibagikan"; setahu penulis tidak, tetapi belum diverifikasi di panduan Data Safety]</strong>; (2) <strong>laporan galat otomatis</strong> (M5, N-5, K-52, sejak v2.2.129): berkas diagnostik di folder Unduhan sudah dihapus. Saat galat fatal atau startup macet lebih dari 6 detik, <code>StartupDiagnostics</code> menyimpan laporan di <code>files/diagnostics/</code> (privat, dikecualikan dari Auto Backup) dan mengirimnya ke Supabase pengembang pada peluncuran berikutnya; lihat bagian 3 baris "Diagnostik, crash".</p>
+<h2 id="2-data-yang-dikirim-ke-server-per-fitur">2. Data yang dikirim ke server, per fitur<a class="anchor" href="#2-data-yang-dikirim-ke-server-per-fitur" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Fitur</th>
+<th>Data yang dikirim</th>
+<th>Ke mana</th>
+<th>Wajib atau opsional</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Masuk dengan Google</td>
+<td>Token identitas Google (email, nama, ID akun Google)</td>
+<td>Supabase Auth (hosted)</td>
+<td>Opsional</td>
+</tr>
+<tr class="even">
+<td>Masuk dengan email dan kata sandi (v2.2.118)</td>
+<td>Email dan kata sandi (disimpan sebagai hash oleh Supabase Auth); email konfirmasi dan atur ulang dikirim lewat SMTP pengembang</td>
+<td>Supabase Auth (hosted), penyedia SMTP</td>
+<td>Opsional</td>
+</tr>
+<tr class="odd">
+<td>Masuk dengan Discord atau Facebook (v2.2.118)</td>
+<td>Email, nama atau nama pengguna, ID akun, foto profil (bila tersedia) dari penyedia; login terjadi di peramban pada situs penyedia</td>
+<td>Supabase Auth (hosted); Discord, Meta</td>
+<td>Opsional</td>
+</tr>
+<tr class="even">
+<td>Sinkronisasi (setelah masuk)</td>
+<td>Ruang Kerja, Bab (termasuk ringkasan dan mind map, serta catatan bab dari versi lama bila ada), Materi, set flashcard, Tugas, Draf, beserta ID akun</td>
+<td>Supabase Postgres (hosted), dilindungi RLS per <code>user_id</code></td>
+<td>Opsional, aktif setelah masuk</td>
+</tr>
+<tr class="odd">
+<td>Fitur AI bawaan (ringkas, flashcard, mind map, Diskusi, penamaan)</td>
+<td>Teks yang dikirim ke AI: isi Materi atau Bab terkait, pertanyaan, dan potongan riwayat Diskusi; khusus Diskusi, nama depan pengguna yang sudah masuk (v2.2.111, K-34); setelah masuk, potongan isi Materi juga dikirim otomatis saat materi disimpan, diimpor, atau diubah untuk membuat indeks pencarian (embedding), tanpa aksi AI dari pengguna (M2)</td>
+<td>Fungsi <code>ai-proxy</code> (Supabase Edge) lalu penyedia AI yang dipilih server (Gemini, Groq, OpenRouter, NVIDIA, Z.ai, Cohere, SiliconFlow, Cloudflare Workers AI, Aion Labs)</td>
+<td>Opsional, dimulai pengguna; butuh login</td>
+</tr>
+<tr class="even">
+<td>Profil (halaman Akun, v2.2.111)</td>
+<td>Nama tampilan yang diubah pengguna (disimpan di <code>profiles.display_name</code>); foto hanya dibaca dari <code>profiles.avatar_url</code> dan diunduh dari alamatnya (host Google)</td>
+<td>Supabase Postgres (hosted); unduhan foto langsung ke host foto dari perangkat</td>
+<td>Opsional, setelah masuk</td>
+</tr>
+<tr class="odd">
+<td>Fitur AI dengan kunci sendiri (BYOK, Pengaturan &gt; Lanjutan)</td>
+<td>Teks yang sama, langsung ke penyedia yang dikonfigurasi pengguna, memakai kunci milik pengguna; nama depan pengguna ikut pada Diskusi (M6). Indeks pencarian materi hanya dibuat bila pengguna memakai AI bawaan atau kunci Gemini sendiri; untuk kunci sendiri non-Gemini tidak ada panggilan ke <code>ai-proxy</code> (N-1, selesai di v2.2.130, K-53)</td>
+<td>Penyedia yang dipilih pengguna</td>
+<td>Opsional</td>
+</tr>
+<tr class="even">
+<td>Impor dari URL</td>
+<td>URL halaman yang diimpor, termasuk parameter query bila ada; Jina mengambil isi halaman itu sendiri (M7)</td>
+<td>Jina Reader (<code>r.jina.ai</code>); kunci API Jina milik pengguna bila diisi</td>
+<td>Opsional</td>
+</tr>
+<tr class="odd">
+<td>Google Kalender (Tugas)</td>
+<td>Judul, deskripsi, dan tenggat tugas yang disinkronkan ke kalender; token akses scope <code>calendar.events</code> diminta dari Google Play services saat dipakai dan tidak disimpan oleh aplikasi (M3)</td>
+<td>Google Calendar API</td>
+<td>Opsional, butuh izin Google</td>
+</tr>
+<tr class="even">
+<td>Kalender perangkat</td>
+<td>Dibaca dan ditulis lokal lewat izin <code>READ_CALENDAR</code> dan <code>WRITE_CALENDAR</code></td>
+<td>Tidak keluar dari perangkat</td>
+<td>Opsional</td>
+</tr>
+</tbody>
+</table></div>
+<p>Data yang dicatat server selain konten pengguna (dari skema yang dicek 6 Desember 2026): <code>ai_usage_account_daily</code> (jumlah permintaan AI per hari per akun), <code>ai_usage_daily</code> (jumlah per hari, per ID perangkat acak per instalasi, per penyedia), dan <code>profiles</code> (nama tampilan dan URL avatar dari akun Google). Isi pertanyaan atau jawaban AI tidak disimpan di tabel mana pun di skema <code>public</code>. Log platform Supabase atau penyedia AI di luar kendali aplikasi <strong>[cek]</strong>.</p>
+<h2 id="3-pemetaan-ke-kategori-data-safety">3. Pemetaan ke kategori Data Safety<a class="anchor" href="#3-pemetaan-ke-kategori-data-safety" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Kategori Play</th>
+<th>Dikumpulkan?</th>
+<th>Dibagikan?</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Info pribadi: nama, alamat email, ID pengguna</td>
+<td>Ya, hanya bila masuk</td>
+<td>Tidak (Supabase bertindak sebagai pemroses atas nama aplikasi)</td>
+<td>Opsional; tujuan: fungsi aplikasi, manajemen akun</td>
+</tr>
+<tr class="even">
+<td>Konten pengguna: lainnya (materi, tugas, draf, ringkasan)</td>
+<td>Ya, hanya bila masuk (sinkron) atau memakai AI</td>
+<td>Ya, teks dikirim ke penyedia AI saat fitur AI dipakai <strong>[cek: apakah pengiriman ke penyedia AI dihitung "dibagikan" atau "diproses atas nama"; Play menganggap pengiriman ke pemroses atas nama Anda tidak sebagai berbagi, tetapi pengguna yang memakai kunci sendiri mengirim ke pihak yang mereka pilih]</strong></td>
+<td>Opsional, dimulai pengguna</td>
+</tr>
+<tr class="odd">
+<td>Foto dan video</td>
+<td>Tidak dikirim; foto dipakai untuk OCR di perangkat</td>
+<td>Tidak</td>
+<td>Kamera hanya untuk memindai teks</td>
+</tr>
+<tr class="even">
+<td>Aktivitas aplikasi dan info perangkat</td>
+<td>Jumlah permintaan AI dan ID perangkat acak per instalasi; ID acak terpisah untuk laporan galat (baris Diagnostik)</td>
+<td>Tidak</td>
+<td>ID acak bukan ID iklan</td>
+</tr>
+<tr class="odd">
+<td>Lokasi, kontak, keuangan, kesehatan, riwayat web</td>
+<td>Tidak</td>
+<td>Tidak</td>
+<td>Tidak ada izin atau kode untuk itu</td>
+</tr>
+<tr class="even">
+<td>Diagnostik, crash</td>
+<td>Ya, sejak v2.2.129 (K-52): jejak galat (nama kelas dan baris tumpukan, tanpa pesan galat), jenis kejadian, versi aplikasi dan Android, model perangkat, waktu, dan ID acak khusus laporan galat. Tidak ada SDK crash atau analitik pihak ketiga. Tabel <code>crash_reports</code> di Supabase pengembang, retensi 90 hari, tidak ditautkan ke akun</td>
+<td>Tidak (Supabase bertindak sebagai pemroses atas nama aplikasi)</td>
+<td>Bawaan menyala, dapat dimatikan pengguna di Pengaturan. <strong>[cek]</strong> apakah Play menganggap ini "opsional" (pengguna dapat mematikannya, tetapi bawaannya menyala) dan apakah ID acak masuk "Info perangkat atau ID lain". <strong>[cek]</strong> ML Kit mungkin mengirim metrik pemakaian SDK ke Google (lihat bagian 4)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Enkripsi saat transit: semua panggilan jaringan lewat HTTPS. Pengguna dapat menghapus akun dan seluruh datanya di cloud dari dalam aplikasi (v2.2.116, K-40); jalur web masih belum ada: <strong>lihat bagian 5</strong>.</p>
+<h2 id="4-sdk-pihak-ketiga-yang-perlu-dideklarasikan">4. SDK pihak ketiga yang perlu dideklarasikan<a class="anchor" href="#4-sdk-pihak-ketiga-yang-perlu-dideklarasikan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><strong>ML Kit Text Recognition 16.0.1 (bundel)</strong>: pengenalan berjalan di perangkat. Dokumentasi ML Kit menyatakan SDK dapat mengirim metrik performa dan penggunaan ke Google <strong>[cek halaman "Data disclosure" ML Kit untuk versi ini]</strong>; bila benar, isi sebagai data "Diagnostik" dan "Info perangkat atau ID lain" yang dikumpulkan dan dibagikan ke Google.</li>
+<li><strong>Google Play services Auth, Credential Manager, googleid</strong>: masuk dan otorisasi Kalender. Data identitas ditangani Google; kebijakan privasi Google berlaku.</li>
+<li><strong>Supabase (auth-kt, postgrest-kt)</strong>: klien untuk server hosted milik pengembang.</li>
+<li><strong>Discord dan Meta (Facebook)</strong> (v2.2.118): hanya sebagai penyedia identitas lewat peramban (OAuth); tidak ada SDK mereka di aplikasi. Facebook mensyaratkan URL kebijakan privasi dan URL petunjuk hapus data (lihat <code>docs/LOGIN_BARU_DASHBOARD.md</code>).</li>
+<li><strong>OkHttp, Ktor</strong>: pustaka jaringan tanpa pengumpulan data sendiri.</li>
+</ul>
+<h2 id="5-kewajiban-play-yang-belum-terpenuhi-blokir-rilis-publik">5. Kewajiban Play yang belum terpenuhi (blokir rilis publik)<a class="anchor" href="#5-kewajiban-play-yang-belum-terpenuhi-blokir-rilis-publik" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><strong>Penghapusan akun.</strong> <em>Di dalam aplikasi: terpenuhi sejak v2.2.116, menunggu konfirmasi tes di perangkat.</em> Halaman Akun punya tombol "Hapus Akun…" dengan konfirmasi ketik "HAPUS"; fungsi server <code>delete_my_account()</code> menghapus baris <code>auth.users</code> pemanggil, dan semua tabel pengguna (<code>workspaces</code>, <code>chapters</code>, <code>materials</code>, <code>tasks</code>, <code>drafts</code>, <code>flashcard_sets</code>, <code>profiles</code>, <code>ai_usage_account_daily</code>) terhapus lewat <code>ON DELETE CASCADE</code> (diuji 7 Desember 2026). Tidak ikut terhapus: data lokal di perangkat, event Google Calendar yang sudah dibuat, dan <code>ai_usage_daily</code> (hitungan per ID perangkat acak, tidak terhubung ke akun); nyatakan ini di formulir Data Safety. <strong>Yang masih kurang: tautan web</strong> untuk meminta penghapusan tanpa membuka aplikasi (Play mewajibkannya dan menampilkannya di halaman toko). Cara termudah: halaman statis berisi langkah di aplikasi dan alamat surel kontak, atau halaman web yang masuk dengan Google lalu memanggil fungsi yang sama; keputusan ada pada pemilik proyek.</li>
+<li><strong>Kebijakan privasi</strong> pada URL publik: ditulis di v2.2.117 (<code>docs/privasi.html</code>, juga memuat ringkasan Inggris dan pernyataan Limited Use). <strong>Masih perlu dilakukan pemilik proyek:</strong> aktifkan GitHub Pages (Settings &gt; Pages &gt; branch <code>main</code>, folder <code>/docs</code>), lalu isi alamat <code>https://s-muhardika.github.io/RuangKerjaRingkas/privasi.html</code> di Play Console. Tautan hapus akun web untuk Play: <code>https://s-muhardika.github.io/RuangKerjaRingkas/hapus-akun.html</code> (v2.2.117).</li>
+<li><strong>Verifikasi OAuth Google</strong> untuk scope <code>calendar.events</code> (scope sensitif) bila aplikasi dirilis ke publik; di mode pengujian hanya pengguna uji yang dapat memberi izin. Bahan pengajuan: <code>docs/VERIFIKASI_OAUTH_GOOGLE.md</code> (dikerjakan di Google Cloud Console oleh pemilik proyek).</li>
+<li><strong>Deklarasi izin</strong> <code>SCHEDULE_EXACT_ALARM</code> (pengingat tugas) dan <code>READ_CALENDAR</code>/<code>WRITE_CALENDAR</code> di formulir Play, dengan alasan penggunaannya.</li>
+</ol>
+<h2 id="6-keputusan-dari-audit-10-desember">6. Keputusan dari audit 10 Desember<a class="anchor" href="#6-keputusan-dari-audit-10-desember" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Bagian 1 dan 2 di atas menggambarkan perilaku kode saat ini apa adanya.</p>
+<ol type="1">
+<li><strong>N-1: indeks pencarian untuk kunci sendiri non-Gemini. SELESAI di v2.2.130 (K-53).</strong> Kunci sendiri Groq, Cerebras, atau penyedia lain tidak lagi memanggil <code>ai-proxy</code> untuk embedding; indeks tidak dibuat dan Diskusi memakai ringkasan bab.</li>
+<li><strong>N-9: Auto Backup ke Google Drive pengguna. DIPERTAHANKAN (K-53).</strong> Berkas <code>sync_meta.json</code> sengaja tetap ikut dicadangkan bersama data JSON: berkas itu memuat penanda akun terakhir yang disinkronkan, yaitu dasar pengaman "akun berbeda". Bila hanya berkas itu yang dikecualikan, data hasil pemulihan tidak punya penanda dan pengaman mati, sehingga data bisa terdorong ke akun lain. Mengecualikan seluruh data lokal ditolak karena menghilangkan jaring pengaman bagi pengguna yang tidak masuk. Pengungkapan ke pengguna tetap di bagian 1.</li>
+<li><strong>N-5: berkas diagnostik di folder Unduhan. SELESAI di v2.2.129 (K-52).</strong> Berkas Unduhan dihapus sepenuhnya; laporan galat kini disimpan privat dan dikirim ke Supabase pengembang, bawaan menyala dan dapat dimatikan pengguna.</li>
+</ol>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

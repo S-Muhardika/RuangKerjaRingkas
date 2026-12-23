@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit UI seluruh aplikasi — 17 Desember 2026 (v2.2.132) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Status: laporan temuan, ditulis sebelum kode diubah. Tindak lanjut Fase 1 ada di v2.2.133 (K-56). Dasar: source v2.2.132 (58 berkas di ui/, 11.895 baris)…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#batas-audit" title="Batas audit"><span class="c">Batas audit</span></a></li><li><a href="#yang-sudah-baik" title="Yang sudah baik"><span class="c">Yang sudah baik</span></a></li><li><a href="#temuan" title="Temuan"><span class="c">Temuan</span></a></li><li><a href="#rencana" title="Rencana"><span class="c">Rencana</span></a></li><li><a href="#keputusan-william-17-des-2026" title="Keputusan William (17 Des 2026)"><span class="c">Keputusan William</span></a></li><li><a href="#kemajuan-perbaikan" title="Kemajuan perbaikan"><span class="c">Kemajuan perbaikan</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-ui-seluruh-aplikasi--17-desember-2026-v22132">Audit UI seluruh aplikasi — 17 Desember 2026 (v2.2.132)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#batas-audit" title="Batas audit"><span class="c">Batas audit</span></a></li><li><a href="#yang-sudah-baik" title="Yang sudah baik"><span class="c">Yang sudah baik</span></a></li><li><a href="#temuan" title="Temuan"><span class="c">Temuan</span></a></li><li><a href="#rencana" title="Rencana"><span class="c">Rencana</span></a></li><li><a href="#keputusan-william-17-des-2026" title="Keputusan William (17 Des 2026)"><span class="c">Keputusan William</span></a></li><li><a href="#kemajuan-perbaikan" title="Kemajuan perbaikan"><span class="c">Kemajuan perbaikan</span></a></li></ul></nav></details>
+<p>Status: laporan temuan, ditulis sebelum kode diubah. Tindak lanjut Fase 1 ada di v2.2.133 (K-56). Dasar: source v2.2.132 (58 berkas di <code>ui/</code>, 11.895 baris) dibaca dan dihitung dengan skrip. Rasio kontras dihitung dengan rumus WCAG 2.1 (AA: 4,5:1 teks biasa, 3:1 teks besar dan komponen UI).</p>
+<h2 id="batas-audit">Batas audit<a class="anchor" href="#batas-audit" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Ini audit KODE. Tidak ada screenshot dan tidak ada render, jadi penilaian visual (hierarki, kepadatan, keseimbangan) belum bisa dilakukan; itu tahap 3 dan membutuhkan screenshot.</li>
+<li>Angka kontras berlaku untuk pasangan warna di tema. Belum semua pemakaian dicek satu per satu.</li>
+</ul>
+<h2 id="yang-sudah-baik">Yang sudah baik<a class="anchor" href="#yang-sudah-baik" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Token spasi dipakai konsisten: <code>Spacing.*</code> muncul 314 kali.</li>
+<li>Radius kartu terpusat (<code>Radius.card</code> 61 kali); dialog dan lembar bawah sudah memberi warna wadah dan bentuk sendiri.</li>
+<li>Edge-to-edge sudah aktif (<code>enableEdgeToEdge()</code>), inset sistem ditangani di lembar, editor, dan drawer.</li>
+<li>Ikon di tombol berlabel memakai <code>null</code> (dekoratif) dengan tepat; dari 38 <code>IconButton</code>, 31 sudah punya deskripsi.</li>
+<li>Dark mode netral dan kontras teks muted utama baik (7,4:1 gelap, 7,3:1 terang).</li>
+</ul>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="u-1-tinggi--tipografi-skala-ada-tetapi-tidak-dipakai">U-1 TINGGI — Tipografi: skala ada tetapi tidak dipakai<a class="anchor" href="#u-1-tinggi--tipografi-skala-ada-tetapi-tidak-dipakai" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li><code>Type.kt</code> hanya mendefinisikan 6 dari 15 gaya Material 3, dan <code>MaterialTheme.typography</code> dipakai 0 kali di seluruh <code>ui/</code>.</li>
+<li>347 pemakaian <code>fontSize = n.sp</code> literal dengan 22 nilai berbeda (9,5 sampai 30sp).</li>
+<li>104 pemakaian (30%) di bawah 12sp: 11,5 (38), 11 (33), 10,5 (18), 10 (12), 9,5 (3).</li>
+<li>Terkonsentrasi di: <code>MindMapDialogs</code> (29 literal), <code>TabMindMap</code> (26), <code>CommonComponents</code> (17), <code>BerandaDashboard</code> (17), <code>AddTaskSheet</code> (17), <code>WorkspaceDetailScreen</code> (16), <code>SettingsAiGroups</code> (13).</li>
+<li>Usulan: satu skala bernama dengan lantai 12sp, lalu migrasi bertahap per layar.</li>
+</ul>
+<h3 id="u-2-tinggi--kontras-warna-di-bawah-aa">U-2 TINGGI — Kontras warna di bawah AA<a class="anchor" href="#u-2-tinggi--kontras-warna-di-bawah-aa" aria-label="Tautan ke bagian ini">#</a></h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Pasangan</th>
+<th>Rasio</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>AppTextDim</code> (alpha 0,45) gelap, di kartu / di BgMuted</td>
+<td>4,33 / 4,10</td>
+<td>dipakai 131 kali di 34 berkas</td>
+</tr>
+<tr class="even">
+<td><code>AppTextDim</code> terang, di kartu / di BgMuted</td>
+<td>2,88 / 2,85</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Terang: putih di atas aksen Teal / Emerald / Indigo</td>
+<td>3,74 / 3,77 / 4,47</td>
+<td>tombol utama</td>
+</tr>
+<tr class="even">
+<td>Terang: aksen Teal / Emerald / Indigo sebagai teks</td>
+<td>3,59 / 3,61 / 4,28</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Gelap: Terracotta, <code>onPrimary</code> di atas aksen / aksen sebagai teks</td>
+<td>3,88 / 4,13</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Terang: putih di atas <code>Danger</code> F43F5E</td>
+<td>3,67</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Terang: <code>Danger</code> / <code>Warn</code> / <code>Success</code> sebagai teks</td>
+<td>3,52 / 2,06 / 2,43</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Informasi: garis <code>AppBorder</code> 1,81:1 (gelap) dan 1,20:1 (terang) cukup untuk pemisah kartu, tetapi batas kolom input idealnya 3:1.</p>
+<h3 id="u-3-sedang--bentuk-radius-tidak-seragam">U-3 SEDANG — Bentuk (radius) tidak seragam<a class="anchor" href="#u-3-sedang--bentuk-radius-tidak-seragam" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li><code>Radius.control</code> dipakai 2 kali, sementara ada 83 <code>RoundedCornerShape(n.dp)</code> literal dengan 13 nilai berbeda (12, 10, 8, 20, 16, 7, 4, 6, 2, 18, 9, 26, 14).</li>
+<li><code>PrimaryBtn</code> dan <code>GhostBtn</code> memakai 10dp padahal token kontrol 8dp.</li>
+<li><code>MaterialTheme</code> tidak diberi <code>shapes</code>, sehingga komponen Material memakai bentuk default.</li>
+</ul>
+<h3 id="u-4-sedang--aksesibilitas-dan-target-sentuh">U-4 SEDANG — Aksesibilitas dan target sentuh<a class="anchor" href="#u-4-sedang--aksesibilitas-dan-target-sentuh" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>14 dari 38 <code>IconButton</code> diberi ukuran eksplisit di bawah 48dp (32dp x6, 38dp x2, 16dp x3, 18, 24, 34dp).</li>
+<li>7 <code>IconButton</code> berisi ikon tanpa deskripsi.</li>
+<li><code>semantics</code>/<code>Role</code>/<code>stateDescription</code> hanya ada di 2 berkas; <code>AppCard</code> memakai <code>indication = null</code>.</li>
+</ul>
+<h3 id="u-5-sedang--warna-wadah-material-bawaan-belum-dipetakan">U-5 SEDANG — Warna wadah Material bawaan belum dipetakan<a class="anchor" href="#u-5-sedang--warna-wadah-material-bawaan-belum-dipetakan" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Peran <code>surfaceContainer*</code> tidak diisi, sehingga komponen yang memakainya (mis. 2 dari 3 <code>DropdownMenu</code> di <code>TabDiskusi</code>; 4 dari 8 <code>Switch</code> tanpa <code>colors</code>) mengambil nuansa default Material yang tidak sama dengan palet netral.</li>
+</ul>
+<h3 id="u-6-rendah--header-dan-batas-status-bar">U-6 RENDAH — Header dan batas status bar<a class="anchor" href="#u-6-rendah--header-dan-batas-status-bar" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li><code>cappedStatusBarTopPadding(max = 32.dp)</code> membatasi inset status bar; pada perangkat dengan status bar atau lubang kamera lebih tinggi, judul bisa menyentuh area status bar. Perlu dicek di perangkat.</li>
+<li><code>Theme.kt</code> masih memanggil <code>statusBarColor</code>/<code>navigationBarColor</code> (usang di targetSdk 36).</li>
+<li><code>themes.xml</code>: <code>windowBackground</code> #191919 tidak sama dengan <code>DarkBg</code> #121212, sehingga ada perbedaan warna sekilas saat aplikasi dibuka.</li>
+</ul>
+<h3 id="u-7-rendah--warna-literal-di-luar-tema">U-7 RENDAH — Warna literal di luar tema<a class="anchor" href="#u-7-rendah--warna-literal-di-luar-tema" aria-label="Tautan ke bagian ini">#</a></h3>
+<p>46 <code>Color(0x...)</code> di luar <code>theme/</code> (<code>MarkdownRenderer</code>, <code>MindMapCanvas</code> 7, <code>RkrIllustrationPalette</code>, <code>LoginBrandButton</code>, <code>AktivitasScreen</code>). Sebagian wajar (merek, ilustrasi, kanvas); sisanya ditinjau saat layar bersangkutan dikerjakan.</p>
+<h2 id="rencana">Rencana<a class="anchor" href="#rencana" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Fase 1 — fondasi (tema dan komponen bersama, dampak global). Fase 2 — migrasi layar bertahap ke skala dan token (Beranda, detail bab, Mind Map, Pengaturan, Jadwal/Tugas, Akun, Aktivitas). Fase 3 — tinjauan visual dari screenshot.</p>
+<h2 id="keputusan-william-17-des-2026">Keputusan William (17 Des 2026)<a class="anchor" href="#keputusan-william-17-des-2026" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Shade aksen yang gagal kontras digeser dengan hue tetap: disetujui.</li>
+<li>Teks di bawah 12sp dinaikkan ke lantai 12sp: disetujui.</li>
+</ol>
+<h2 id="kemajuan-perbaikan">Kemajuan perbaikan<a class="anchor" href="#kemajuan-perbaikan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Fase 1 (v2.2.133, build sukses): fondasi tema, kontras, bentuk, deskripsi ikon.</li>
+<li>Fase 2a (v2.2.134): Beranda dan komponen bersama; 24 ukuran teks di lima berkas Beranda dan 5 di <code>CommonComponents</code> dibulatkan ke lantai 12sp; sudut ke token <code>Radius</code>; tombol ikon 48dp (K-57).</li>
+<li>Berikutnya: detail bab (Materi, Diskusi, Ringkasan, Flashcard), Mind Map, Pengaturan, Jadwal/Tugas, Akun, Aktivitas; lalu Fase 3 dari screenshot.</li>
+<li>Fase 2b (v2.2.135): detail bab; 14 teks di bawah 12sp dan 7 ukuran setengah di sepuluh berkas diseragamkan, sudut ke <code>Radius</code>, enam tombol ikon dibesarkan (K-58).</li>
+<li>Fase 2c (v2.2.136): Mind Map; 39 teks di bawah 12sp atau ukuran setengah diseragamkan di tiga berkas, sudut ke <code>Radius</code>, empat tombol ikon dibesarkan ke 40dp (K-59).</li>
+<li>Fase 2d+2e (v2.2.137): Pengaturan, Jadwal, Tugas, Draf; 43 teks diseragamkan di delapan berkas, sudut ke <code>Radius</code>, tiga tombol ikon dibesarkan; tombol tandai selesai tugas ditunda (K-60).</li>
+<li>Fase 2f (v2.2.139): Akun, Aktivitas, Progres, Cari, Favorit, Notifikasi, Lisensi, detail Ruang Kerja; 28 teks diseragamkan di sembilan berkas, dua jarak baris dan dua sudut dirapikan, tombol hati Favorit 40dp (K-62).</li>
+<li>Berikutnya: Fase 3 (tinjauan visual dari screenshot).</li>
+<li>v2.2.138: baris warna aksen diganti pola baris-yang-dibuka atas masukan William (K-61).</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit Jina / Impor dari URL (29 Nov 2026) — dasar zip v2.2.82 — Ruang Kerja Ringkas</title>
+<meta name="description" content="Permintaan William: perbaiki Jina sebisanya; hasil sekarang kurang bagus dan pemakaian Jina kemungkinan membesar. Batasan: Jina tidak bisa dipanggil dari…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-jina--impor-dari-url-29-nov-2026--dasar-zip-v2282">Audit Jina / Impor dari URL (29 Nov 2026) — dasar zip v2.2.82</h1>
+<p>Permintaan William: perbaiki Jina sebisanya; hasil sekarang kurang bagus dan pemakaian Jina kemungkinan membesar. Batasan: Jina tidak bisa dipanggil dari sandbox (proxy memblokir r.jina.ai, HTTP 403), jadi kualitas hasil TIDAK diuji langsung. Perbaikan berdasar kode + README resmi jina-ai/reader.</p>
+<h2 id="alur-sebelumnya">Alur sebelumnya<a class="anchor" href="#alur-sebelumnya" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>TabMateri → AppViewModel.importFromUrl → MaterialController.importFromUrl → <code>JinaExtractor.extract(url)</code> (object, panggilan langsung) → <code>MarkdownStructureCleaner.clean(raw, sourceUrl)</code> → <code>addMaterial(chId, cleaned)</code> (judul selalu kosong).</p>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Permintaan selalu anonim, tanpa API key: README Jina menyebut trafik anonim paling agresif dibatasi lajunya. Tidak ada retry, jadi satu 429/5xx langsung gagal.</li>
+<li><code>resp</code> tidak ditutup pada jalur HTTP error (kebocoran koneksi OkHttp). Hanya jalur sukses yang menutup lewat <code>body.string()</code>.</li>
+<li>Pesan error mentah ("Gagal mengambil konten (HTTP 429)" atau pesan IOException teknis); offline dan timeout tidak dibedakan.</li>
+<li>Judul halaman ("Title:" di header Jina) dibuang; materi hasil impor selalu tanpa judul.</li>
+<li>Gambar Markdown (<code>![..](url)</code>) ikut ke teks materi dan potongan RAG (header <code>X-Retain-Images</code> tidak dipakai; default Jina = semua gambar dipertahankan).</li>
+<li>Tautan tanpa teks (<code>[](url)</code>, ikon/logo) lolos dari pembersih; baris kosong berisi spasi lolos dari pelipatan (trimEnd dijalankan SETELAH replace <code>\n{3,}</code>).</li>
+<li>Jina bisa membalas 200 dengan header "Warning: Target URL returned error ..." dan isi kosong; dulu jadi "Konten terlalu pendek" yang menyesatkan.</li>
+<li>Hasil pembersihan kosong tetap disimpan sebagai materi kosong.</li>
+<li>Struktur: pemakai bergantung langsung ke <code>object JinaExtractor</code> (DIP/OCP).</li>
+</ol>
+<h2 id="yang-diubah-v2282">Yang diubah (v2.2.82)<a class="anchor" href="#yang-diubah-v2282" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>network/WebContentExtractor.kt</code> baru: <code>interface WebContentExtractor { suspend fun extract(url): ExtractedPage }</code>, <code>ExtractedPage(title, content)</code>.</li>
+<li><code>JinaExtractor</code> jadi <code>class</code> di balik interface; API key opsional (header Authorization Bearer) dibaca lewat lambda tiap permintaan; retry 2x (429/5xx/IOException) dengan jeda dan Retry-After; <code>use {}</code> di semua jalur; pesan error Indonesia spesifik; judul diparse; <code>X-Retain-Images: none</code>.</li>
+<li>API key disimpan di <code>AiSettingsStore.jinaApiKey</code> (didelegasikan lewat <code>AiEngine.jinaApiKey</code>), kolom baru di Pengaturan &gt; Lanjutan &gt; "Pengambilan Konten Web". Hanya dipakai saat Fitur Lanjutan aktif.</li>
+<li><code>MarkdownStructureCleaner</code>: buang gambar dan tautan kosong; urutan trimEnd/lipat baris kosong dibalik.</li>
+<li><code>MaterialController</code>: menerima <code>WebContentExtractor</code>, memakai judul halaman, menolak hasil kosong.</li>
+<li>Bonus: fix <code>DiskusiController.sendChat</code> (pesan error ke thread yang dipakai giliran itu).</li>
+</ul>
+<h2 id="belum-dikerjakan--opsi-lanjutan">Belum dikerjakan / opsi lanjutan<a class="anchor" href="#belum-dikerjakan--opsi-lanjutan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Kualitas riil belum terukur: perlu William coba beberapa URL nyata dan laporkan yang masih jelek (situs + gejalanya) supaya aturan per-domain di <code>applyDomainRules</code> bisa ditambah.</li>
+<li>Jalur lewat server (key Jina di ai-proxy sebagai rahasia, seperti provider AI lain) supaya semua pengguna dapat kuota berkey tanpa mengisi sendiri; butuh patch + deploy manual server oleh William.</li>
+<li>Rantai pengekstrak (fallback ke layanan lain kalau Jina gagal) — kini cukup bikin implementasi baru <code>WebContentExtractor</code>.</li>
+<li>Header Jina lain yang tersedia (belum dipakai): <code>x-target-selector</code>, <code>x-remove-selector</code> (tidak terdokumentasi di README yang dibaca), <code>x-engine</code> (browser/curl/auto), <code>x-timeout</code>, <code>x-no-cache</code>, <code>x-retain-links</code>, <code>x-markdown-chunking</code>, <code>x-preset</code>, <code>x-with-generated-alt</code>.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

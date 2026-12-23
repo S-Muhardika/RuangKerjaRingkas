@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit Keamanan Menyeluruh (v2.2.121) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Tanggal: 9 sampai 10 Desember 2026. Audit dari nol terhadap source yang dilampirkan William (versionCode 108, versionName 2.2.121), ditambah pembacaan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-ringkasan-status" title="1. Ringkasan status"><span class="c">1. Ringkasan status</span></a></li><li><a href="#2-cakupan-dan-metode" title="2. Cakupan dan metode"><span class="c">2. Cakupan dan metode</span></a></li><li><a href="#3-perintah-dan-tools" title="3. Perintah dan tools"><span class="c">3. Perintah dan tools</span></a></li><li><a href="#4-hasil-build-dan-tes" title="4. Hasil build dan tes"><span class="c">4. Hasil build dan tes</span></a></li><li><a href="#5-temuan-keandalan-data-dan-sinkronisasi" title="5. Temuan keandalan data dan sinkronisasi"><span class="c">5. Temuan keandalan data dan sinkronisasi</span></a></li><li><a href="#6-temuan-keamanan-klien" title="6. Temuan keamanan klien"><span class="c">6. Temuan keamanan klien</span></a></li><li><a href="#7-temuan-backend-ai-proxy-v58-dan-database" title="7. Temuan backend (ai-proxy v58 dan database)"><span class="c">7. Temuan backend</span></a></li><li><a href="#8-temuan-dependensi" title="8. Temuan dependensi"><span class="c">8. Temuan dependensi</span></a></li><li><a href="#9-temuan-secret-dan-konfigurasi" title="9. Temuan secret dan konfigurasi"><span class="c">9. Temuan secret dan konfigurasi</span></a></li><li><a href="#10-temuan-database-sql" title="10. Temuan database (SQL)"><span class="c">10. Temuan database</span></a></li><li><a href="#11-performa" title="11. Performa"><span class="c">11. Performa</span></a></li><li><a href="#12-kesesuaian-klaim-privasi-dan-kode" title="12. Kesesuaian klaim privasi dan kode"><span class="c">12. Kesesuaian klaim privasi dan kode</span></a></li><li><a href="#13-dikonfirmasi-aman" title="13. Dikonfirmasi aman"><span class="c">13. Dikonfirmasi aman</span></a></li><li><a href="#14-false-positive-atau-terkoreksi" title="14. False positive atau terkoreksi"><span class="c">14. False positive atau terkoreksi</span></a></li><li><a href="#15-belum-diuji" title="15. Belum diuji"><span class="c">15. Belum diuji</span></a></li><li><a href="#16-perbaikan-yang-diterapkan" title="16. Perbaikan yang diterapkan"><span class="c">16. Perbaikan yang diterapkan</span></a></li><li><a href="#17-peta-risiko-dan-langkah-berikutnya" title="17. Peta risiko dan langkah berikutnya"><span class="c">17. Peta risiko dan langkah berikutnya</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-keamanan-menyeluruh-v22121">Audit Keamanan Menyeluruh (v2.2.121)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-ringkasan-status" title="1. Ringkasan status"><span class="c">1. Ringkasan status</span></a></li><li><a href="#2-cakupan-dan-metode" title="2. Cakupan dan metode"><span class="c">2. Cakupan dan metode</span></a></li><li><a href="#3-perintah-dan-tools" title="3. Perintah dan tools"><span class="c">3. Perintah dan tools</span></a></li><li><a href="#4-hasil-build-dan-tes" title="4. Hasil build dan tes"><span class="c">4. Hasil build dan tes</span></a></li><li><a href="#5-temuan-keandalan-data-dan-sinkronisasi" title="5. Temuan keandalan data dan sinkronisasi"><span class="c">5. Temuan keandalan data dan sinkronisasi</span></a></li><li><a href="#6-temuan-keamanan-klien" title="6. Temuan keamanan klien"><span class="c">6. Temuan keamanan klien</span></a></li><li><a href="#7-temuan-backend-ai-proxy-v58-dan-database" title="7. Temuan backend (ai-proxy v58 dan database)"><span class="c">7. Temuan backend</span></a></li><li><a href="#8-temuan-dependensi" title="8. Temuan dependensi"><span class="c">8. Temuan dependensi</span></a></li><li><a href="#9-temuan-secret-dan-konfigurasi" title="9. Temuan secret dan konfigurasi"><span class="c">9. Temuan secret dan konfigurasi</span></a></li><li><a href="#10-temuan-database-sql" title="10. Temuan database (SQL)"><span class="c">10. Temuan database</span></a></li><li><a href="#11-performa" title="11. Performa"><span class="c">11. Performa</span></a></li><li><a href="#12-kesesuaian-klaim-privasi-dan-kode" title="12. Kesesuaian klaim privasi dan kode"><span class="c">12. Kesesuaian klaim privasi dan kode</span></a></li><li><a href="#13-dikonfirmasi-aman" title="13. Dikonfirmasi aman"><span class="c">13. Dikonfirmasi aman</span></a></li><li><a href="#14-false-positive-atau-terkoreksi" title="14. False positive atau terkoreksi"><span class="c">14. False positive atau terkoreksi</span></a></li><li><a href="#15-belum-diuji" title="15. Belum diuji"><span class="c">15. Belum diuji</span></a></li><li><a href="#16-perbaikan-yang-diterapkan" title="16. Perbaikan yang diterapkan"><span class="c">16. Perbaikan yang diterapkan</span></a></li><li><a href="#17-peta-risiko-dan-langkah-berikutnya" title="17. Peta risiko dan langkah berikutnya"><span class="c">17. Peta risiko dan langkah berikutnya</span></a></li></ul></nav></details>
+<p>Tanggal: 9 sampai 10 Desember 2026. Audit dari nol terhadap source yang dilampirkan William (versionCode 108, versionName 2.2.121), ditambah pembacaan langsung server Supabase (baca-saja) dan cek advisory dependensi. Laporan lama (audit pra-rilis 8 Des) hanya dipakai sebagai pembanding.</p>
+<h2 id="1-ringkasan-status">1. Ringkasan status<a class="anchor" href="#1-ringkasan-status" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Aplikasi: Android Kotlin + Compose, penyimpanan JSON lokal, Supabase (Auth, Postgrest, RLS), edge function <code>ai-proxy</code> v58 (verify_jwt aktif, tidak berubah sejak 29 Nov).</li>
+<li>Tidak ada temuan KRITIS. Ada 2 temuan TINGGI (satu di server, satu di impor cadangan), dan beberapa SEDANG yang berkaitan dengan integritas data dan kesesuaian klaim privasi.</li>
+<li>Server: RLS, hak eksekusi fungsi, dan gerbang autentikasi <code>ai-proxy</code> terkonfirmasi benar.</li>
+<li>Login klien: PKCE benar. Satu kelemahan konfigurasi tercatat (Skip Nonce Check, lihat A-1).</li>
+</ul>
+<h2 id="2-cakupan-dan-metode">2. Cakupan dan metode<a class="anchor" href="#2-cakupan-dan-metode" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Bagian</th>
+<th>Cara</th>
+<th>Pembaca</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>auth/*</code>, <code>LoginController</code>, manifes, <code>backup_rules.xml</code>, <code>data_extraction_rules.xml</code></td>
+<td>dibaca penuh</td>
+<td>penulis laporan</td>
+</tr>
+<tr class="even">
+<td><code>data/*</code> (18 berkas), <code>ExportController</code>, <code>BoundedRead</code>, <code>AccountSyncController</code></td>
+<td>dibaca penuh</td>
+<td>agen 1</td>
+</tr>
+<tr class="odd">
+<td><code>network/*</code> (15 berkas), <code>AppContainer</code>, <code>SettingsAiGroups</code>, <code>StartupDiagnostics</code>, sebagian controller</td>
+<td>dibaca penuh</td>
+<td>agen 2</td>
+</tr>
+<tr class="even">
+<td><code>ai-proxy</code> v58</td>
+<td>25 dari 26 berkas dibaca penuh (2519 baris); 3 berkas tipe tidak dikembalikan tool</td>
+<td>agen 3</td>
+</tr>
+<tr class="odd">
+<td>Skema dan hak server</td>
+<td>kueri SELECT baca-saja pada metadata</td>
+<td>penulis laporan dan agen 3</td>
+</tr>
+<tr class="even">
+<td><code>ui/*</code> (56 berkas, sekitar 11.500 baris), <code>editor/*</code>, <code>report/*</code>, <code>ocr/*</code>, <code>notification/*</code></td>
+<td>hanya grep pola (PendingIntent, WebView, TrustManager, log, FileProvider, alarm)</td>
+<td>penulis laporan</td>
+</tr>
+<tr class="odd">
+<td>Isi tes unit</td>
+<td>tidak dibaca (hanya dihitung: 20 berkas, 136 <code>@Test</code>)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keputusan cakupan: berkas layar UI tidak dibaca baris demi baris (sesuai skill); itu keputusan cakupan, bukan kelalaian.</p>
+<p>Tingkat keyakinan: temuan yang DIVERIFIKASI ULANG penulis laporan langsung ke kode atau server: D-01, D-03, D-04 (mekanisme), D-06, D-07, N-1, B-1 (statis), A-1. Temuan lain berasal dari pembacaan satu agen dan belum diperiksa silang. Verifikasi oleh agen terpisah yang belum melihat pekerjaan ini tidak dilakukan (batas pemakaian sesi).</p>
+<h2 id="3-perintah-dan-tools">3. Perintah dan tools<a class="anchor" href="#3-perintah-dan-tools" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>gradle --offline testDebugUnitTest</code>: GAGAL (dependensi tidak dapat diunduh dan Android SDK tidak ada di sandbox). Satu percobaan, tidak diulang.</li>
+<li>OSV-Scanner, Gitleaks, Semgrep, MobSF: TIDAK dijalankan (jaringan sandbox untuk instalasi paket mati). Diganti grep manual dan pengecekan advisory lewat halaman publik.</li>
+<li>Kueri SQL baca-saja ke proyek <code>idjzudpdbhmrwyxrjqec</code>: identitas auth (hanya jumlah), RLS, hak fungsi, pemicu, definisi <code>delete_my_account</code> dan <code>handle_new_auth_user</code>, advisor keamanan.</li>
+</ul>
+<h2 id="4-hasil-build-dan-tes">4. Hasil build dan tes<a class="anchor" href="#4-hasil-build-dan-tes" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>BELUM DIUJI. Build debug v2.2.119 sampai v2.2.121 dikonfirmasi sukses oleh William, tetapi <code>./gradlew test</code> belum pernah dilaporkan. Tidak ada tes untuk <code>wipeAllLocalData</code> maupun <code>restoreFromFile</code> (grep pada <code>app/src/test</code>).</p>
+<h2 id="5-temuan-keandalan-data-dan-sinkronisasi">5. Temuan keandalan data dan sinkronisasi<a class="anchor" href="#5-temuan-keandalan-data-dan-sinkronisasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Tingkat</th>
+<th>Lokasi</th>
+<th>Temuan dan skenario</th>
+<th>Saran</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D-03</td>
+<td>TINGGI</td>
+<td><code>viewmodel/ExportController.kt:94-95</code>; <code>data/db/CrudStore.kt:35-37</code> (<code>append</code> tanpa cek id)</td>
+<td>Restore memanggil <code>insertMaterial</code> dan <code>insertTask</code>, yang hanya menambahkan ke daftar tanpa memeriksa id. Komentar di <code>ExportController.kt:74</code> menyebut "upsert by id", padahal tidak. Skenario: pengguna memulihkan zip miliknya di HP yang masih memuat sebagian data yang sama; setiap materi dan tugas muncul ganda dengan id sama. Batch upsert sinkron lalu memuat id kembar, yang ditolak PostgreSQL ("cannot affect row a second time"; bagian server ini DUGAAN, tidak diuji).</td>
+<td>Pakai upsert per id (<code>updateMaterial</code>) atau hapus duplikat sebelum menulis. Tambah tes restore dua kali.</td>
+</tr>
+<tr class="even">
+<td>D-01</td>
+<td>SEDANG</td>
+<td><code>data/db/LocalStorage.kt:460-477</code></td>
+<td><code>wipeAllLocalData</code> mengosongkan 10 store tetapi tidak <code>suggestionsStore</code> (dibuat di baris 118). Skenario: akun A punya saran draf (menyimpan judul dan isi draf), pengguna pindah ke akun B di HP yang sama; saran akun A tampil di Notification Center akun B.</td>
+<td>Tambah <code>suggestionsStore.clear()</code> dan tes bahwa semua store kosong setelah wipe.</td>
+</tr>
+<tr class="odd">
+<td>D-07</td>
+<td>SEDANG</td>
+<td><code>data/sync/SyncMetaStore.kt:39-44</code></td>
+<td><code>sync_meta.json</code> ditulis langsung (<code>writeText</code>), dan gagal baca menghasilkan <code>SyncMeta()</code> kosong secara diam-diam. File terpotong membuat <code>syncedAccountId</code> null sehingga pengaman akun-berbeda mati; sinkron berikutnya dengan akun lain dapat mendorong seluruh data lokal ke akun itu.</td>
+<td>Tulis atomik (tmp lalu rename), karantina file rusak, laporkan kegagalan.</td>
+</tr>
+<tr class="even">
+<td>D-06</td>
+<td>SEDANG</td>
+<td><code>data/sync/SyncManager.kt:57, 93-98</code></td>
+<td>Akhir sinkron menetapkan <code>tombstones = emptyList()</code> dari snapshot di awal. Penghapusan yang dicatat saat sinkron berjalan ikut terhapus tanpa terkirim; baris tetap hidup di server dan muncul lagi di perangkat lain.</td>
+<td>Buang hanya tombstone yang ada di snapshot.</td>
+</tr>
+<tr class="odd">
+<td>D-04</td>
+<td>SEDANG</td>
+<td><code>data/sync/SyncSteps.kt:64, 69</code> + pemicu <code>rkr_enforce_lww</code></td>
+<td><code>updated_at</code> diisi jam perangkat (pemicu server hanya membandingkan, tidak memberi stempel waktu), dan pull memakai <code>updated_at &gt; watermark</code> dengan watermark dari jam lokal. Skenario: HP B mengedit offline 10:00; HP A sinkron 10:30; HP B sinkron 11:00 dan mengirim baris bertanda 10:00; HP A tidak pernah menarik baris itu. Tidak ada data hilang, tetapi perangkat menyimpang. Perlu dua perangkat.</td>
+<td>Cursor berbasis stempel server, atau tarik mundur beberapa menit sebagai tumpang tindih.</td>
+</tr>
+<tr class="even">
+<td>D-02</td>
+<td>SEDANG</td>
+<td><code>data/AppRepository.kt:318-341</code></td>
+<td>Cadangan sebelum ganti akun hanya memuat 6 jenis data; komentar menyebut "SEMUA". Jadwal, Diskusi, chunk, dan saran hilang permanen setelah wipe.</td>
+<td>Lengkapi bundel atau koreksi komentar.</td>
+</tr>
+<tr class="odd">
+<td>D-08</td>
+<td>SEDANG</td>
+<td><code>data/sync/SyncSteps.kt:70-72</code></td>
+<td>Pull menimpa data lokal tanpa membandingkan <code>updatedAt</code>. Versi server lama dapat menimpa ketikan terbaru saat autosave berjalan (dampak DUGAAN).</td>
+<td>Terapkan hanya bila <code>remote.updatedAt &gt;= local.updatedAt</code>.</td>
+</tr>
+<tr class="even">
+<td>D-09</td>
+<td>SEDANG</td>
+<td><code>viewmodel/ExportController.kt:259-281</code></td>
+<td>Restore tidak membuat cadangan sebelum menimpa, tidak transaksional, dan hasil tulis tidak diperiksa.</td>
+<td>Cadangkan dulu, validasi referensi, periksa hasil.</td>
+</tr>
+<tr class="odd">
+<td>D-10</td>
+<td>SEDANG</td>
+<td><code>util/BoundedRead.kt:15</code>; <code>ExportController.kt:86</code></td>
+<td>Batas 64 MB hanya pada entri <code>data.json</code>; 64 MB JSON menjadi byte, string, lalu objek, sehingga puncak memori bisa beberapa ratus MB. <code>OutOfMemoryError</code> bukan <code>Exception</code>, jadi lolos dari <code>catch</code> (DUGAAN, tidak diuji). Klaim "S-4 tertutup" di v2.2.121 hanya sebagian.</td>
+<td>Turunkan batas ke 16-32 MB, batasi jumlah entri, tangkap OOM.</td>
+</tr>
+<tr class="even">
+<td>D-05</td>
+<td>SEDANG (DUGAAN)</td>
+<td><code>data/sync/SyncSteps.kt:69</code></td>
+<td>Pull tanpa urutan dan paginasi. Bila batas baris API 1000 (bawaan Supabase; tidak terlihat dari database, BELUM DIUJI), pull penuh dari watermark 0 hanya mengambil sebagian lalu watermark tetap maju.</td>
+<td>Paginasi dengan <code>order</code> dan <code>range</code>.</td>
+</tr>
+<tr class="odd">
+<td>D-11</td>
+<td>SEDANG</td>
+<td><code>data/db/JsonFileStore.kt:79-112</code></td>
+<td>Satu rekaman gagal didekode membuat seluruh berkas dikarantina dan daftar tampak kosong, tanpa pemberitahuan.</td>
+<td>Dekode per elemen dan beri tahu pengguna.</td>
+</tr>
+<tr class="even">
+<td>D-12, D-13</td>
+<td>RENDAH</td>
+<td><code>CrudStore.kt:186-189</code>; <code>SyncManager.kt:62</code></td>
+<td><code>clear()</code> mengabaikan hasil tulis; pengaman akun baru aktif setelah sinkron pertama sukses.</td>
+<td>Periksa hasil wipe; catat akun saat login.</td>
+</tr>
+<tr class="odd">
+<td>D-14</td>
+<td>RENDAH</td>
+<td><code>network/AiSettingsStore.kt</code></td>
+<td>Kunci BYOK dan Jina disimpan plaintext di <code>app_prefs</code> (dikecualikan dari backup).</td>
+<td>Pertimbangkan Keystore.</td>
+</tr>
+<tr class="even">
+<td>D-15, D-16</td>
+<td>RENDAH, INFORMATIF</td>
+<td><code>AppRepository.kt</code>, <code>JsonFileStore.kt</code></td>
+<td>Data yatim kecil di jalur remote; tanpa fsync.</td>
+<td>Rapikan bertahap.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-temuan-keamanan-klien">6. Temuan keamanan klien<a class="anchor" href="#6-temuan-keamanan-klien" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Tingkat</th>
+<th>Lokasi</th>
+<th>Temuan</th>
+<th>Saran</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A-1</td>
+<td>SEDANG</td>
+<td><code>auth/SupabaseAuthManager.kt</code> (header file, catatan no. 5 dan pemanggilan <code>setNonce</code>)</td>
+<td>Nonce mentah dikirim ke Google dan ke Supabase. Menurut dokumentasi Supabase, ke Google harus dikirim hash SHA-256 (hex), ke Supabase nonce mentah. Akibatnya muncul "Nonces mismatch" dan solusinya menyalakan Skip Nonce Check di dashboard. Dengan opsi itu aktif, token ID Google yang bocor dapat dipakai ulang (cakupan sempit: token harus untuk Web Client ID aplikasi). Status dashboard BELUM DIVERIFIKASI.</td>
+<td>Hash nonce untuk Google, uji di HP, baru matikan opsi.</td>
+</tr>
+<tr class="even">
+<td>A-2</td>
+<td>RENDAH</td>
+<td><code>SupabaseAuthManager.handleDeepLink</code></td>
+<td>Jendela 55 menit setelah permintaan atur ulang membuat login sosial apa pun dianggap tautan atur ulang (dialog kata sandi baru muncul salah sasaran). Tidak berbahaya.</td>
+<td>Perketat.</td>
+</tr>
+<tr class="odd">
+<td>A-3</td>
+<td>RENDAH</td>
+<td><code>res/xml/backup_rules.xml</code>, <code>data_extraction_rules.xml</code></td>
+<td>Lokasi penyimpanan sesi Supabase belum diverifikasi (S-1); kemungkinan plaintext di <code>com.ruangkerja.companion_preferences.xml</code> (sudah dikecualikan dari backup).</td>
+<td>Cek <code>shared_prefs/</code> di HP.</td>
+</tr>
+<tr class="even">
+<td>A-4</td>
+<td>INFORMATIF</td>
+<td><code>auth/AuthSession.kt:15</code></td>
+<td><code>AuthUser</code> adalah data class berisi JWT; tidak ada log yang mencetaknya, tetapi <code>toString</code> akan membocorkan bila suatu saat dicetak.</td>
+<td>Samarkan di <code>toString</code>.</td>
+</tr>
+<tr class="odd">
+<td>N-1</td>
+<td>SEDANG</td>
+<td><code>network/AiEngine.kt:256-259</code>; <code>viewmodel/MaterialController.kt:63-67</code></td>
+<td><code>embed()</code> jatuh ke <code>ai-proxy</code> dengan JWT sesi bila BYOK aktif dengan penyedia selain Gemini. Skenario: pengguna login mengisi kunci Groq; setiap materi yang disimpan dipotong dan dikirim ke <code>ai-proxy</code> lalu Gemini bawaan, tanpa aksi AI dari pengguna. Melanggar prinsip BYOK independen dan memakai kuota bersama.</td>
+<td>Jangan memanggil proxy bila BYOK non-Gemini aktif; nonaktifkan RAG atau pakai embedding penyedia itu.</td>
+</tr>
+<tr class="even">
+<td>N-9</td>
+<td>SEDANG</td>
+<td><code>AndroidManifest.xml</code> (<code>allowBackup=true</code>), <code>res/xml/*</code></td>
+<td>Aturan hanya mengecualikan domain <code>sharedpref</code>; berkas JSON di <code>filesDir</code> (materi, chat, tugas, <code>sync_meta.json</code>) ikut Auto Backup ke Google Drive. Dokumen Data Safety menyebut data lokal "tidak pernah meninggalkan perangkat".</td>
+<td>Putuskan sikap (kecualikan domain <code>file</code>, atau jelaskan di dokumen). Selaraskan klaim.</td>
+</tr>
+<tr class="odd">
+<td>N-2</td>
+<td>RENDAH</td>
+<td><code>SettingsAiGroups.kt:206-217</code>; <code>AiEngine.kt:212, 256-259</code></td>
+<td>Saklar "Fitur Lanjutan" aktif dengan kunci kosong diam-diam memakai <code>ai-proxy</code>.</td>
+<td>Tampilkan galat konfigurasi.</td>
+</tr>
+<tr class="even">
+<td>N-3</td>
+<td>RENDAH</td>
+<td><code>network/JinaExtractor.kt:56-91</code></td>
+<td>URL impor tanpa validasi skema/host; respons dibaca tanpa batas ukuran. URL internal atau bertoken diteruskan ke pihak ketiga.</td>
+<td>Validasi, batasi ukuran dan jumlah potongan.</td>
+</tr>
+<tr class="odd">
+<td>N-4</td>
+<td>RENDAH</td>
+<td><code>network/GeminiDirectBackend.kt:264, 346</code></td>
+<td>Kunci Gemini BYOK dikirim sebagai parameter <code>?key=</code>.</td>
+<td>Pakai header <code>x-goog-api-key</code>.</td>
+</tr>
+<tr class="even">
+<td>N-5</td>
+<td>RENDAH</td>
+<td><code>StartupDiagnostics.kt:50-98</code></td>
+<td>Galat tak tertangani menulis stack trace ke folder Downloads publik (<code>rkr-diagnostik-*.txt</code>).</td>
+<td>Tulis ke penyimpanan privat atau buang di rilis.</td>
+</tr>
+<tr class="odd">
+<td>N-6</td>
+<td>RENDAH</td>
+<td><code>DiskusiController.kt:238, 283</code></td>
+<td>Pesan galat server mentah ditampilkan dan disimpan di riwayat.</td>
+<td>Potong panjangnya.</td>
+</tr>
+<tr class="even">
+<td>N-7, N-8</td>
+<td>INFORMATIF</td>
+<td><code>network/HttpClients.kt</code>, <code>AiProxyClient.kt</code></td>
+<td>Klien mengikuti redirect https ke http (cleartext tetap diblokir OS); <code>execute()</code> tidak ikut dibatalkan; klien kalender dan web tanpa <code>callTimeout</code>.</td>
+<td>Perketat.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-temuan-backend-ai-proxy-v58-dan-database">7. Temuan backend (<code>ai-proxy</code> v58 dan database)<a class="anchor" href="#7-temuan-backend-ai-proxy-v58-dan-database" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Tingkat</th>
+<th>Lokasi</th>
+<th>Temuan</th>
+<th>Saran</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B-1</td>
+<td>TINGGI (statis; propagasi <code>cancel</code> BELUM DIUJI)</td>
+<td><code>streaming/handler.ts:123-126, 188-196, 239-242</code></td>
+<td>Pembatalan klien menandai <code>cancelled</code>, lalu <code>refundAccountUsage</code> dipanggil dan <code>trackUsage</code> tidak. Skenario: akun login mengirim <code>stream:true</code>, membaca isi yang diinginkan, lalu memutus koneksi sebelum event <code>done</code>; kuota akun dikembalikan dan anggaran penyedia tidak naik. Skrip dapat mengulang tanpa batas sehingga batas 60/hari dan anggaran harian tidak berlaku; kunci gratis bersama habis dan pengguna lain kena 429.</td>
+<td>Tagih setelah delta pertama dikirim; refund hanya bila belum ada delta. Batasi konkurensi per akun.</td>
+</tr>
+<tr class="even">
+<td>B-2</td>
+<td>SEDANG</td>
+<td><code>index.ts:33-41, 163-165</code></td>
+<td>Tidak ada batas jumlah pesan, panjang pesan atau <code>system</code>, ukuran <code>texts</code>, ataupun body. Anggaran menghitung permintaan, bukan token.</td>
+<td>Validasi skema dan tolak 413 sebelum menaikkan kuota.</td>
+</tr>
+<tr class="odd">
+<td>B-3</td>
+<td>SEDANG</td>
+<td><code>index.ts:69, 130, 227</code>; <code>usage.ts:13-24, 94-105</code></td>
+<td><code>deviceId</code> dari klien sehingga batas perangkat mudah dilewati; cek anggaran tidak atomik dan fail-open saat galat database. Dibatasi batas akun yang atomik.</td>
+<td>Reservasi anggaran atomik via RPC.</td>
+</tr>
+<tr class="even">
+<td>B-4</td>
+<td>RENDAH</td>
+<td><code>index.ts:33-48</code></td>
+<td>Body di-parse dan dicatat ke log sebelum autentikasi (kunci anon publik lolos gerbang).</td>
+<td>Autentikasi dulu, potong nilai log.</td>
+</tr>
+<tr class="odd">
+<td>B-5</td>
+<td>RENDAH</td>
+<td><code>index.ts:228, 256-259</code></td>
+<td>Pesan galat penyedia dan nama variabel (bukan nilainya) dikembalikan ke klien.</td>
+<td>Pesan generik plus trace id.</td>
+</tr>
+<tr class="even">
+<td>B-6</td>
+<td>RENDAH</td>
+<td><code>index.ts:60-63</code>; <code>usage.ts:107-158</code></td>
+<td>Aksi <code>stats</code> memberi akun mana pun status konfigurasi dan penggunaan global.</td>
+<td>Batasi ke data akun sendiri.</td>
+</tr>
+<tr class="odd">
+<td>B-7, B-8</td>
+<td>RENDAH</td>
+<td><code>index.ts:146-150</code>; <code>auth/supabase-admin.ts:1</code></td>
+<td><code>feature</code> tanpa pengecekan own-property (hanya merugikan kuota sendiri); <code>supabase-js</code> belum di-pin versinya.</td>
+<td>Pakai <code>Object.hasOwn</code>; pin versi.</td>
+</tr>
+<tr class="even">
+<td>B-9</td>
+<td>INFORMATIF</td>
+<td><code>gemini.ts:197</code>; <code>openai-compatible.ts:238</code></td>
+<td><code>break modelLoop</code> tanpa syarat membuat model cadangan menjadi kode mati.</td>
+<td>Konfirmasi disengaja.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-temuan-dependensi">8. Temuan dependensi<a class="anchor" href="#8-temuan-dependensi" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Metode: pengecekan manual lewat halaman advisory publik (bukan pemindai otomatis), dan itu BUKAN pengganti penuh OSV-Scanner.</p>
+<ul>
+<li><code>okhttp 4.12.0</code>: tidak ada kerentanan yang diketahui memengaruhi versi ini; versi stabil terbaru yang tercatat 5.5.1.</li>
+<li><code>ktor-client-okhttp 3.0.3</code> (dideklarasikan eksplisit di <code>app/build.gradle</code>): versi lama. Advisory yang ditemukan tidak dapat dijangkau aplikasi: CVE-2026-68762 (DoS dekompresi WebSocket, sebelum 3.4.1; WebSocket tidak dipakai), CVE-2026-142044 (autentikasi LDAP, sisi server), CVE-2026-142043 (servlet web resources, sisi server), request smuggling <code>ktor-client-cio</code> (mesin CIO tidak dipakai). Rekomendasi tetap memperbarui; cek versi yang benar-benar terpilih lewat <code>./gradlew :app:dependencies</code>.</li>
+<li><code>supabase-kt 3.6.0</code>, <code>kotlinx-serialization 1.7.3</code>, <code>kotlinx-coroutines 1.9.0</code>, <code>play-services-auth 21.2.0</code>, <code>credentials 1.6.0</code>, <code>googleid 1.1.1</code>, <code>ML Kit text-recognition 16.0.1</code>, <code>compose-bom 2026.03.00</code>, <code>richeditor-compose 1.0.0-rc14</code>: tidak ada advisory yang ditemukan, tetapi status "terbaru" TIDAK diverifikasi. BELUM DIPERIKSA.</li>
+</ul>
+<h2 id="9-temuan-secret-dan-konfigurasi">9. Temuan secret dan konfigurasi<a class="anchor" href="#9-temuan-secret-dan-konfigurasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>local.properties</code> ada di <code>.gitignore</code> (aman untuk repo publik); memuat URL Supabase, kunci anon, dan Web Client ID (publik atau dilindungi RLS). Nilai tidak ditampilkan.</li>
+<li>Kunci penyedia AI hanya dari variabel lingkungan fungsi edge (nama saja yang tercatat).</li>
+<li>Rilis: <code>minifyEnabled false</code> (K-33) dan tidak ada <code>signingConfig</code> di <code>app/build.gradle</code>; APK rilis harus ditandatangani terpisah dengan kunci yang SHA-1-nya terdaftar untuk login Google.</li>
+</ul>
+<h2 id="10-temuan-database-sql">10. Temuan database (SQL)<a class="anchor" href="#10-temuan-database-sql" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Tidak ada celah. Lihat bagian 13 untuk daftar yang dikonfirmasi.</p>
+<h2 id="11-performa">11. Performa<a class="anchor" href="#11-performa" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Audit statis saja; temuan ringan (GlobalScope di <code>BootReceiver</code>, pembacaan file di main thread tidak ditemukan dari grep). Profiling runtime BELUM DIUJI.</p>
+<h2 id="12-kesesuaian-klaim-privasi-dan-kode">12. Kesesuaian klaim privasi dan kode<a class="anchor" href="#12-kesesuaian-klaim-privasi-dan-kode" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Selaraskan <code>docs/PLAY_DATA_SAFETY.md</code> dan <code>docs/privasi.html</code> sebelum mengisi Play Console:</p>
+<ul>
+<li>M1: BYOK digambarkan "langsung ke penyedia", padahal embedding RAG untuk BYOK non-Gemini lewat <code>ai-proxy</code> (N-1).</li>
+<li>M2: auto-embedding seluruh materi berjalan otomatis setiap simpan, impor, atau edit, bukan hanya saat fitur AI dipakai.</li>
+<li>M3: dokumen Data Safety menyebut token Google Kalender "tersimpan di perangkat"; kode tidak menyimpannya (<code>privasi.html</code> benar).</li>
+<li>M4: "data lokal tidak pernah meninggalkan perangkat" tidak akurat karena Auto Backup (N-9).</li>
+<li>M5: berkas diagnostik crash di Downloads tidak disebut (N-5).</li>
+<li>M6: nama depan pengguna juga dikirim ke penyedia BYOK pada Diskusi.</li>
+<li>M7: impor URL mengirim isi halaman dan URL (termasuk yang bertoken) ke Jina.</li>
+</ul>
+<h2 id="13-dikonfirmasi-aman">13. Dikonfirmasi aman<a class="anchor" href="#13-dikonfirmasi-aman" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>RLS aktif di semua tabel publik; kebijakan data pengguna memakai <code>auth.uid()</code>. Tabel <code>ai_usage_*</code> tanpa kebijakan (disengaja, hanya service role).</li>
+<li>Hanya <code>delete_my_account</code> dan <code>touch_profile_updated_at</code> yang dapat dieksekusi peran <code>authenticated</code>; <code>anon</code> tidak dapat mengeksekusi fungsi apa pun. <code>delete_my_account</code> hanya menghapus <code>auth.uid()</code> milik pemanggil. Pemicu profil aman (nama dipotong 80 karakter, foto wajib <code>https</code>).</li>
+<li><code>ai-proxy</code>: JWT diverifikasi ke server Auth untuk semua aksi (gagal tertutup), <code>userId</code> hanya dari token, kuota akun atomik dan dicek sebelum memanggil penyedia, host dan model penyedia adalah konstanta server (tanpa SSRF), tidak ada log isi prompt atau token, tidak ada <code>eval</code> atau impor jarak jauh.</li>
+<li>Klien: PKCE aktif; hanya <code>AuthCallbackActivity</code> yang diekspor untuk login; semua <code>PendingIntent</code> memakai <code>FLAG_IMMUTABLE</code>; tidak ada WebView, TrustManager, HostnameVerifier, atau logging HTTP; tidak ada zip-slip (nama entri tidak pernah dipakai sebagai jalur tulis); FileProvider tidak diekspor dan hanya melayani cache; ekspor tidak memuat rahasia; jalur BYOK dan bawaan terpisah kecuali N-1; token Kalender tidak disimpan.</li>
+<li>Isi tabel auth saat audit: 4 pengguna; identitas google 4, discord 1; email dan facebook 0 (login email dan Facebook belum pernah dipakai, jadi belum teruji).</li>
+</ul>
+<h2 id="14-false-positive-atau-terkoreksi">14. False positive atau terkoreksi<a class="anchor" href="#14-false-positive-atau-terkoreksi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>"RPC dapat dipanggil anon", "stats tanpa autentikasi", "race pada kuota akun", "refund negatif": semuanya salah setelah ditelusuri.</li>
+<li>Zip-slip: tidak ada.</li>
+<li>Advisory Ktor dan okhttp di atas: tidak dapat dijangkau atau tidak memengaruhi versi yang dipakai.</li>
+<li>Klaim "S-4 tertutup" (v2.2.121): benar hanya untuk <code>data.json</code> (lihat D-10).</li>
+</ul>
+<h2 id="15-belum-diuji">15. Belum diuji<a class="anchor" href="#15-belum-diuji" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Build dan tes unit; perilaku di perangkat (semua alur login, restore, sinkron dua perangkat); apakah <code>cancel()</code> benar-benar sampai ke fungsi edge saat klien memutus (inti B-1); batas baris API Supabase; pengaturan dashboard Auth (Skip Nonce Check, Confirm email, panjang kata sandi minimal, Redirect URL, signup dan anonymous sign-in); lokasi penyimpanan sesi Supabase; keberadaan dan jenis kunci penyedia (gratis atau berbayar); pemindai otomatis dependensi dan secret; lint.</p>
+<h2 id="16-perbaikan-yang-diterapkan">16. Perbaikan yang diterapkan<a class="anchor" href="#16-perbaikan-yang-diterapkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Tidak ada. Sesi ini hanya audit.</p>
+<h2 id="17-peta-risiko-dan-langkah-berikutnya">17. Peta risiko dan langkah berikutnya<a class="anchor" href="#17-peta-risiko-dan-langkah-berikutnya" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Prioritas</th>
+<th>Item</th>
+<th>Alasan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>D-03, D-01, D-07</td>
+<td>Perbaikan kecil di klien, risiko rendah, menutup duplikasi restore, kebocoran antar akun, dan pengaman akun.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>A-1</td>
+<td>Hash nonce, uji di HP, lalu matikan Skip Nonce Check.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>B-1, B-2</td>
+<td>Perubahan <code>ai-proxy</code> (butuh persetujuan sebelum deploy); menutup penyalahgunaan kuota bersama.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>N-1, N-9 dan koreksi klaim M1-M7</td>
+<td>Wajib selaras sebelum Data Safety diisi.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>D-04, D-06, D-08, D-05</td>
+<td>Integritas sinkron multi-perangkat.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Sisanya</td>
+<td>RENDAH dan INFORMATIF.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cara mengulang: kueri baca-saja ke Supabase (<code>pg_policies</code>, <code>has_function_privilege</code>, <code>pg_trigger</code>, advisor keamanan), <code>grep</code> pola pada <code>app/src/main</code>, baca penuh <code>auth/</code>, <code>data/</code>, <code>network/</code>, dan source <code>ai-proxy</code>; lalu jalankan <code>./gradlew test</code> dan <code>./gradlew :app:dependencies</code> di AndroidIDE.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

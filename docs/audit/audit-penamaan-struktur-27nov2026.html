@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit penamaan file dan folder — 27 Nov 2026 — Ruang Kerja Ringkas</title>
+<meta name="description" content="Permintaan William: cek struktur file dan folder, cari nama yang merujuk merek internet, dan nilai apakah nama itu sesuai fungsi isinya (persiapan penerapan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-penamaan-file-dan-folder--27-nov-2026">Audit penamaan file dan folder — 27 Nov 2026</h1>
+<p>Permintaan William: cek struktur file dan folder, cari nama yang merujuk merek internet, dan nilai apakah nama itu sesuai fungsi isinya (persiapan penerapan SOLID). Basis: zip AIStudyCompanion v2.2.64 + perubahan v2.2.65–v2.2.67 (95 file Kotlin).</p>
+<p><strong>Status (28 Nov):</strong> langkah 1 selesai (v2.2.68, build sukses). Langkah 2 selesai dibangun (v2.2.69-rev2, build sukses; rev1 gagal karena kurung DTO terpotong); tes perilaku di perangkat belum dilaporkan (audit detail: <code>claude/audit-langkah2-pecah-geminiservice-28nov2026.md</code>). Langkah 3–4 belum.</p>
+<h2 id="nama-bermerek-yang-ditemukan">Nama bermerek yang ditemukan<a class="anchor" href="#nama-bermerek-yang-ditemukan" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Merek</th>
+<th>Isi sebenarnya</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>network/GeminiService.kt</code> (735 baris)</td>
+<td>Gemini</td>
+<td>(a) panggilan langsung ke Gemini (jalur BYOK), (b) SELURUH klien edge function <code>ai-proxy</code>: DTO, <code>edgePost</code>, <code>callEdgeProxy</code>, streaming SSE (<code>chatStream</code>, <code>callEdgeProxyStream</code>, <code>parseSseEvent</code>), <code>embedViaEdgeProxy</code>, <code>fetchUsageStats</code>, <code>deviceId</code></td>
+<td>NAMA MENYESATKAN. Jalur default aplikasi (semua provider lewat proxy, 10 provider) berjalan lewat file bernama Gemini. Dua tanggung jawab dalam satu kelas (pelanggaran SRP). <strong>Dipecah di v2.2.69</strong> menjadi <code>AiProxyClient.kt</code> + <code>GeminiDirectBackend.kt</code>. File lama tinggal stub komentar (hapus manual).</td>
+</tr>
+<tr class="even">
+<td><code>network/GeminiKeyModelRotation.kt</code> (71)</td>
+<td>Gemini</td>
+<td>rotasi kunci dan model khusus Gemini</td>
+<td>SESUAI</td>
+</tr>
+<tr class="odd">
+<td><code>network/OpenAiCompatibleService.kt</code> (144)</td>
+<td>OpenAI (sebagai protokol)</td>
+<td>adaptor generik untuk endpoint yang kompatibel OpenAI (Groq, Cerebras, custom)</td>
+<td>SESUAI. "OpenAI-compatible" menyebut protokol, bukan ketergantungan pada satu vendor.</td>
+</tr>
+<tr class="even">
+<td><code>network/JinaExtractor.kt</code> (67)</td>
+<td>Jina</td>
+<td>mengambil teks halaman web lewat layanan Jina Reader</td>
+<td>NAMA SESUAI tapi terikat vendor. Dipakai langsung oleh <code>AppViewModel</code> (bergantung pada kelas konkret). Opsional: <code>WebPageExtractor</code> di belakang interface.</td>
+</tr>
+<tr class="odd">
+<td><code>network/GoogleCalendarService.kt</code> (117)</td>
+<td>Google</td>
+<td>klien REST Google Calendar</td>
+<td>SESUAI</td>
+</tr>
+<tr class="even">
+<td><code>auth/GoogleCalendarAuth.kt</code> (106)</td>
+<td>Google</td>
+<td>otorisasi scope Calendar</td>
+<td>SESUAI</td>
+</tr>
+<tr class="odd">
+<td><code>auth/SupabaseAuthManager.kt</code> (196)</td>
+<td>Supabase</td>
+<td>login Google lewat Credential Manager lalu sesi Supabase, <code>signOut</code>, <code>currentUser</code></td>
+<td>SESUAI</td>
+</tr>
+<tr class="even">
+<td><code>network/AiEngine.kt</code></td>
+<td>—</td>
+<td>enum <code>AiProvider</code> (Gemini/Groq/Cerebras/Custom) adalah pilihan BYOK, sah. Namun komentar KDoc di atas <code>AiEngine</code> masih menyebut "Gemini→Groq→Cerebras" padahal proxy kini 10 provider</td>
+<td>KOMENTAR USANG (diperbarui di v2.2.68)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="nama-yang-tidak-bermerek-tapi-tidak-sesuai-isi">Nama yang tidak bermerek tapi tidak sesuai isi<a class="anchor" href="#nama-yang-tidak-bermerek-tapi-tidak-sesuai-isi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><code>ui/screens/TaskScreen.kt</code> — file stub 11 baris, isinya dikosongkan dan tidak ada pemanggil (rute "tasks" sudah dihapus di <code>MainActivity</code>). Nama menjanjikan layar Tugas, isinya tidak ada. Hapus. (v2.2.68: William hapus manual)</li>
+<li><code>util/ChapterNamer.kt</code> — berisi <code>generateChapterName(draft)</code> dan <code>draftDisplayTitle(...)</code>. Fungsi kedua tentang judul tampilan draft, bukan penamaan bab. → <code>DraftNaming.kt</code> (v2.2.68).</li>
+<li><code>network/CalendarService.kt</code> — mengelola kalender DI PERANGKAT (CalendarContract), tetapi namanya generik dan berdampingan dengan <code>GoogleCalendarService</code>. → <code>DeviceCalendarService.kt</code> (v2.2.68).</li>
+<li><code>util/</code> — 13 file, 6 di antaranya <code>MindMap*</code> (Categories, Codec, Ops, Parser, Source) ditambah <code>data/db/MindMap.kt</code> dan <code>ui/components/MindMapCanvas/Layout</code>. Satu subsistem tersebar di tiga folder. Usul: paket <code>mindmap/</code> (perubahan paket menyentuh banyak import, risiko tinggi tanpa kompiler, kerjakan paling akhir).</li>
+<li>Konvensi bahasa campur: <code>Beranda</code>, <code>Jadwal</code>, <code>Favorit</code>, <code>Aktivitas</code> (Indonesia) berdampingan dengan <code>Progress</code>, <code>Search</code>, <code>Settings</code>, <code>Notification</code> (Inggris). Tidak urgent; putuskan satu aturan sebelum penamaan berikutnya.</li>
+</ol>
+<h2 id="kebersihan-proyek">Kebersihan proyek<a class="anchor" href="#kebersihan-proyek" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>app/build</code>, <code>.gradle</code>, <code>.kotlin</code>, <code>.acside</code>, <code>.ttxfolder</code>, <code>local.properties</code> ada di zip yang diunggah. Semuanya sudah di <code>.gitignore</code>, jadi aman untuk git, tetapi jangan membagikan zip itu secara publik: <code>local.properties</code> berisi <code>SUPABASE_ANON_KEY</code> dan <code>GOOGLE_WEB_CLIENT_ID</code>.</li>
+<li>Dokumen arsitektur sudah ada di tempat yang tepat (<code>editor/ARSITEKTUR_EDITOR.md</code>, <code>util/MINDMAP.md</code>). Panduan pasang/tes kini di <code>docs/PANDUAN_PASANG_DAN_TES.md</code>; migrasi SQL di <code>supabase/migrations/</code>.</li>
+</ul>
+<h2 id="urutan-perbaikan-satu-zip-per-langkah">Urutan perbaikan (satu zip per langkah)<a class="anchor" href="#urutan-perbaikan-satu-zip-per-langkah" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>SELESAI (v2.2.68): hapus <code>TaskScreen.kt</code>; rename <code>CalendarService</code> → <code>DeviceCalendarService</code>; rename <code>ChapterNamer</code> → <code>DraftNaming</code>; perbarui KDoc <code>AiEngine</code>.</li>
+<li>SELESAI dibangun (v2.2.69-rev2): pecah <code>GeminiService.kt</code> menjadi <code>AiProxyClient.kt</code> dan <code>GeminiDirectBackend.kt</code> (+ <code>AiHttpClient.kt</code>).</li>
+<li><code>JinaExtractor</code> di belakang interface (opsional).</li>
+<li>Pindahkan subsistem MindMap ke paket <code>mindmap/</code> (terakhir).</li>
+</ol>
+<p>Pemecahan <code>AppViewModel</code> per domain (domain berikutnya: Tugas) setelah langkah 1–2, supaya nama baru tidak diubah dua kali.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

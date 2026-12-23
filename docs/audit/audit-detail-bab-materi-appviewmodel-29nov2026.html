@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit domain Detail Bab, Materi, dan Ringkasan AI di AppViewModel (29 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Domain kedua belas yang dipecah dari AppViewModel; dikirim sebagai companion-v2.2.80-20261129. Urutan sesuai usulan Claude (William 29 Nov 13:42: &quot;Lanjutkan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-domain-detail-bab-materi-dan-ringkasan-ai-di-appviewmodel-29-nov-2026">Audit domain Detail Bab, Materi, dan Ringkasan AI di AppViewModel (29 Nov 2026)</h1>
+<p>Domain kedua belas yang dipecah dari <code>AppViewModel</code>; dikirim sebagai companion-v2.2.80-20261129. Urutan sesuai usulan Claude (William 29 Nov 13:42: "Lanjutkan sesuai usulan mu"). <code>AppViewModel</code> 864 → 778 baris.</p>
+<h2 id="keputusan-ekosistem-draft-tidak-dipecah">Keputusan: Ekosistem Draft tidak dipecah<a class="anchor" href="#keputusan-ekosistem-draft-tidak-dipecah" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Semua isinya sudah delegasi satu baris ke <code>DraftSuggestionController</code> sejak pilot v2.2.63. Yang tersisa hanya <code>isReady</code>, <code>drafts</code>, <code>suggestionHistory</code>, <code>deleteDraft</code>, <code>upsertDraft</code> (4–5 baris), jadi tidak dibuatkan rilis sendiri.</p>
+<h2 id="isi-domain-dan-pembagian">Isi domain dan pembagian<a class="anchor" href="#isi-domain-dan-pembagian" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Blok "Chapter detail" + "Editor Materi (sebagian)" + "AI: Ringkasan" sebenarnya tiga tanggung jawab, jadi dipecah jadi dua controller:</p>
+<ul>
+<li><code>ChapterDetailController</code> (70 baris): <code>_chId</code>/<code>chapterId</code>, <code>_chapter</code>/<code>chapter</code>, <code>open</code> + <code>load</code> (dua bagian <code>selectChapter</code>), <code>clearSummaryState</code>, <code>refreshChapter</code> (privat), <code>saveNotes</code>, <code>saveSummary</code>, <code>sumState</code>, <code>summarize</code>, <code>clearSumError</code>.</li>
+<li><code>MaterialController</code> (127 baris): <code>materials</code> (flatMapLatest dari <code>chapterId</code>), <code>runTextAction</code>, <code>addMaterial</code>, <code>importFromUrl</code>, <code>updateMaterial</code>, <code>reindexMaterial</code> (privat), <code>deleteMaterial</code>, <code>togglePinMaterial</code>, konstanta <code>EXPECTED_EMBEDDING_DIMENSIONS</code>. Menerima <code>StateFlow</code> bab aktif lewat konstruktor, jadi tidak tahu soal <code>ChapterDetailController</code>.</li>
+</ul>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><code>selectChapter()</code> dan <code>clearTransientState()</code> menyentuh lima domain (Mind Map, Flashcard, Diskusi <code>_activeThreadId</code>, kartu "Lanjutkan" <code>_lastChapterCard</code>, prefs + <code>markStudiedToday</code>). Dipaksa masuk satu controller akan menghasilkan ketergantungan melingkar atau lambda berantai, jadi keduanya SENGAJA tetap di <code>AppViewModel</code> sebagai koordinator. Controller hanya memberi <code>open(id)</code> (bagian sinkron) dan <code>load(id)</code> (bagian async). Urutan langkah di <code>selectChapter</code> sama persis dengan sebelumnya.</li>
+<li><code>_chId</code> dipakai <code>chatThreads</code> (Diskusi) dan lambda Mind Map/Flashcard. Dipertahankan sebagai alias read-only <code>private val _chId: StateFlow&lt;String?&gt; = chapterDetail.chapterId</code>, sehingga Diskusi dan dua controller lama tidak disentuh. Alias wajib dideklarasikan setelah <code>chapterDetail</code> (init-order, v2.2.63).</li>
+<li><code>saveNotes</code>/<code>saveSummary</code> yang di v2.2.78 sengaja ditinggal di <code>AppViewModel</code> (karena memakai <code>refreshChapter</code>) kini ikut pindah bersama <code>refreshChapter</code>.</li>
+<li><code>@OptIn(ExperimentalCoroutinesApi)</code> di <code>AppViewModel</code> tetap perlu (<code>chatThreads</code>/<code>chat</code> memakai flatMapLatest); <code>MaterialController</code> membawa OptIn sendiri.</li>
+<li>Tidak ada UI yang berubah. Diff nama <code>fun</code>/<code>val</code> antara <code>AppViewModel</code> v2.2.79 dan v2.2.80: yang hilang hanya <code>refreshChapter</code>, <code>reindexMaterial</code>, dan konstanta/variabel lokal yang ikut pindah; semua nama publik tetap.</li>
+</ol>
+<h2 id="verifikasi">Verifikasi<a class="anchor" href="#verifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Pemotongan dilakukan lewat skrip dengan assert posisi baris dan jumlah <code>viewModelScope</code> (7 di blok materi, satu di antaranya hanya komentar; 4 di blok detail); isi fungsi dan komentar tidak diketik ulang.</li>
+<li>Kurung <code>{}</code> dan <code>()</code> seimbang di tiga file. Tidak ada argumen bernama pada parameter bertipe fungsi di kode baru (pelajaran v2.2.78).</li>
+<li>BELUM dikompilasi dengan Android SDK dan belum dites di perangkat; pemeriksaan sandbox hanya bukti parsial.</li>
+</ul>
+<h2 id="sisa-appviewmodel-778-baris">Sisa AppViewModel (778 baris)<a class="anchor" href="#sisa-appviewmodel-778-baris" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Diskusi (±214, dipecah terakhir dengan audit sendiri), Lanjutkan, Favorit (keduanya sengaja tidak dipecah), data draft kecil, koordinator <code>selectChapter</code>/<code>clearTransientState</code>, dan <code>init</code>.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

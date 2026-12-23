@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit CHANGELOG.md dan dokumentasi (30 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Permintaan William: cek apakah CHANGELOG.md sesuai standar penulisan changelog dan dokumentasi; apakah dokumentasi file tersendiri dan terhubung ke…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-changelogmd-dan-dokumentasi-30-nov-2026">Audit CHANGELOG.md dan dokumentasi (30 Nov 2026)</h1>
+<p>Permintaan William: cek apakah <code>CHANGELOG.md</code> sesuai standar penulisan changelog dan dokumentasi; apakah dokumentasi file tersendiri dan terhubung ke changelog. Hanya audit; tidak ada berkas yang diubah. Standar acuan: Keep a Changelog 1.1.0 dan Semantic Versioning 2.0.0.</p>
+<h2 id="ukuran">Ukuran<a class="anchor" href="#ukuran" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>1701 baris, ±195 KB, 77 bagian (75 berversi, 1 server <code>.sql</code>, 1 tanpa versi).</p>
+<h2 id="sudah-sesuai">Sudah sesuai<a class="anchor" href="#sudah-sesuai" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>File terpisah di akar proyek; terbaru di atas; satu bagian per versi dengan tanggal; awalan jenis perubahan (BARU/UBAH/FIX/HAPUS ≈ Added/Changed/Fixed/Removed); versi MAJOR.MINOR.PATCH.</li>
+<li>Instruksi pasang dan tes dipisah ke <code>docs/PANDUAN_PASANG_DAN_TES.md</code>.</li>
+<li>Entri v2.2.83 ke atas sudah ringkas (1–3 butir).</li>
+</ul>
+<h2 id="belum-sesuai">Belum sesuai<a class="anchor" href="#belum-sesuai" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Tidak ada bagian <code>[Unreleased]</code>.</li>
+<li>Tanggal bukan ISO 8601; judul campur tanggal, nama paket, label status (<code>## [2.2.89] - 2026-11-30</code> adalah bentuk standar).</li>
+<li>Tidak dikelompokkan Added/Changed/Deprecated/Removed/Fixed/Security; 26 dari 77 bagian tanpa butir sama sekali (prosa bebas).</li>
+<li>Nomor versi ganda: v2.2.83 ×2, v2.2.58 ×2 (satu <code>-FIX</code>), v2.2.22 ×2; akhiran "(2)", "(lengkap)", "(koreksi)", "(lanjutan)"; nomor 55 dan 56 tidak ada.</li>
+<li>Isi bercampur laporan sesi/log debug: median 2,2 ribu karakter per bagian; 23 bagian &gt;3000 karakter (±111 KB); terbesar 11 KB (v2.2.33). Header file sendiri menyebut "ringkasan satu-dua baris".</li>
+<li>Label status proses di judul ("build sukses, dites William", "BELUM DIKONFIRMASI BUILD") bukan bagian standar; keputusan William memakainya selama pengembangan. Untuk rilis publik, status build/tes lebih tepat di PANDUAN/CI.</li>
+<li>Tidak ada tautan versi/compare di bawah; belum ada tag git per versi.</li>
+<li>Header tidak menyatakan mengikuti Keep a Changelog/SemVer; patch naik tiap langkah internal (2.2.89).</li>
+<li>Bahasa: 43 bagian memakai ragam santai (gak/kayak/udah); 45 bagian menyebut nama "William".</li>
+<li>Satu entri berkas server (<code>migration_ai_usage_daily.sql</code>) di changelog APK.</li>
+</ol>
+<h2 id="dokumentasi-vs-changelog">Dokumentasi vs changelog<a class="anchor" href="#dokumentasi-vs-changelog" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Terpisah. CHANGELOG = apa yang berubah di versi mana. Dokumentasi = keadaan sistem saat ini dan cara memakainya (README, ARSITEKTUR, keputusan desain/ADR, panduan build-tes, kontribusi, keamanan). Terhubung lewat rujukan silang. Kondisi repo: README.md, LICENSE, CHANGELOG.md, docs/PANDUAN_PASANG_DAN_TES.md, dan dua md di source (<code>editor/ARSITEKTUR_EDITOR.md</code>, <code>util/MINDMAP.md</code>). Tautan buntu: CHANGELOG merujuk 17 laporan <code>claude/*.md</code> yang hanya ada di Claude Project, bukan repo; README §13 menunjuk <code>docs/consolidated/</code>, <code>docs/sessions/</code>, <code>BUGS.md</code>, <code>ARCHITECTURE.md</code>, <code>DOKUMENTASI_PROYEK.md</code> yang tidak ada di repo; README disusun 24 Nov tanpa akses source (bisa usang).</p>
+<h2 id="usulan-belum-dikerjakan-menunggu-persetujuan">Usulan (belum dikerjakan, menunggu persetujuan)<a class="anchor" href="#usulan-belum-dikerjakan-menunggu-persetujuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>A. Header + format Keep a Changelog + bagian <code>[Unreleased]</code>; entri v2.2.83+ dikonversi. B. Narasi lama dipindah utuh ke <code>docs/riwayat/</code> (tidak dibuang); di CHANGELOG tiap versi lama diringkas 1–4 butir dengan tautan ke arsip. C. <code>docs/</code> terstruktur: ARSITEKTUR.md (dari audit SOLID/peta controller), KEPUTUSAN.md (ADR dari laporan), laporan audit penting disalin dari project ke repo; README §13 diperbaiki.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

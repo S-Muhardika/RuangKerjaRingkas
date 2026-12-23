@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit Kesiapan Skala dan Gerbang Akses (11 Desember 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Cakupan: semua tempat yang membatasi siapa yang boleh masuk atau seberapa banyak pengguna yang dapat dilayani, yaitu dashboard Facebook (Meta), Google,…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-ringkasan" title="1. Ringkasan"><span class="c">1. Ringkasan</span></a></li><li><a href="#2-temuan-kode" title="2. Temuan kode"><span class="c">2. Temuan kode</span></a></li><li><a href="#3-gerbang-akses-per-layanan" title="3. Gerbang akses per layanan"><span class="c">3. Gerbang akses per layanan</span></a></li><li><a href="#4-dikonfirmasi-aman" title="4. Dikonfirmasi aman"><span class="c">4. Dikonfirmasi aman</span></a></li><li><a href="#5-belum-diuji-atau-belum-bisa-dilihat" title="5. Belum diuji atau belum bisa dilihat"><span class="c">5. Belum diuji atau belum bisa dilihat</span></a></li><li><a href="#6-rencana-berurutan" title="6. Rencana berurutan"><span class="c">6. Rencana berurutan</span></a></li><li><a href="#7-sumber" title="7. Sumber"><span class="c">7. Sumber</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-kesiapan-skala-dan-gerbang-akses-11-desember-2026">Audit Kesiapan Skala dan Gerbang Akses (11 Desember 2026)</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-ringkasan" title="1. Ringkasan"><span class="c">1. Ringkasan</span></a></li><li><a href="#2-temuan-kode" title="2. Temuan kode"><span class="c">2. Temuan kode</span></a></li><li><a href="#3-gerbang-akses-per-layanan" title="3. Gerbang akses per layanan"><span class="c">3. Gerbang akses per layanan</span></a></li><li><a href="#4-dikonfirmasi-aman" title="4. Dikonfirmasi aman"><span class="c">4. Dikonfirmasi aman</span></a></li><li><a href="#5-belum-diuji-atau-belum-bisa-dilihat" title="5. Belum diuji atau belum bisa dilihat"><span class="c">5. Belum diuji atau belum bisa dilihat</span></a></li><li><a href="#6-rencana-berurutan" title="6. Rencana berurutan"><span class="c">6. Rencana berurutan</span></a></li><li><a href="#7-sumber" title="7. Sumber"><span class="c">7. Sumber</span></a></li></ul></nav></details>
+<p>Cakupan: semua tempat yang membatasi siapa yang boleh masuk atau seberapa banyak pengguna yang dapat dilayani, yaitu dashboard Facebook (Meta), Google, Discord, paket dan kuota Supabase, kuota penyedia AI di <code>ai-proxy</code>, batas di kode klien, serta syarat distribusi. Tujuannya: tidak ada kejutan ketika pengguna bertambah dari 4 menjadi ratusan.</p>
+<p>Metode: pembacaan baca-saja atas proyek Supabase <code>idjzudpdbhmrwyxrjqec</code> (paket, ukuran data, advisor, log), pembacaan source klien dan <code>ai-proxy</code>, dan pembacaan dokumentasi resmi (tautan di bagian Sumber). Pengaturan dashboard Google, Meta, dan sebagian dashboard Supabase tidak bisa dibaca dari sini; bagian itu ditandai <strong>[cek]</strong>. Tidak ada yang dijalankan di HP atau di build, jadi semua temuan kode berstatus BELUM DIUJI secara runtime.</p>
+<h2 id="1-ringkasan">1. Ringkasan<a class="anchor" href="#1-ringkasan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Kondisi sekarang aman untuk 4 pengguna. Saat pengguna bertambah, ada delapan titik yang akan menahan atau merusak pengalaman, diurutkan dari yang paling mendesak:</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>No</th>
+<th>Titik</th>
+<th>Tingkat</th>
+<th>Muncul saat</th>
+<th>Pemilik tindakan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Sinkron tarik tanpa paginasi, hasil terpotong diam-diam</td>
+<td>TINGGI</td>
+<td>satu tabel pengguna melewati batas baris API (default Supabase 1000)</td>
+<td>Claude (kode, v2.2.123)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Email bawaan Supabase hanya 2 per jam</td>
+<td>TINGGI (bila login email dibuka)</td>
+<td>pendaftar email ke-3 dalam satu jam</td>
+<td>William (SMTP sendiri)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Facebook Login hanya untuk akun berperan</td>
+<td>TINGGI (bila Facebook dibuka untuk umum)</td>
+<td>pengguna pertama yang bukan William</td>
+<td>William + Meta</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Supabase Free: dijeda tanpa aktivitas 1 minggu, tanpa cadangan</td>
+<td>SEDANG</td>
+<td>lalu lintas rendah beberapa hari, atau data rusak</td>
+<td>William (keputusan paket)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Anggaran AI bersama sekitar 2.100 request per hari</td>
+<td>SEDANG</td>
+<td>sekitar 36 akun memakai batas harian penuh, atau 100-200 akun aktif harian dengan pemakaian wajar (perkiraan kasar)</td>
+<td>William + Claude</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Batas per alamat IP pada Auth</td>
+<td>SEDANG</td>
+<td>banyak pengguna di satu jaringan (kampus, jaringan seluler yang berbagi IP)</td>
+<td>William (dashboard)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Google: status layar persetujuan, verifikasi Kalender</td>
+<td>SEDANG <strong>[cek]</strong></td>
+<td>pengguna publik, atau 7 hari setelah otorisasi Kalender</td>
+<td>William (Google Cloud)</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Play Store: 12 penguji selama 14 hari, tinjauan sekitar 7 hari</td>
+<td>INFORMATIF</td>
+<td>hanya bila memilih Play Store</td>
+<td>William</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hal yang sudah aman: Discord (tidak butuh persetujuan untuk <code>identify</code> dan <code>email</code>), kuota data Supabase (13 MB dari 500 MB), 50.000 MAU Auth, RLS dan hak fungsi (audit 10 Des), advisor performa hanya indeks belum terpakai.</p>
+<h2 id="2-temuan-kode">2. Temuan kode<a class="anchor" href="#2-temuan-kode" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="s-1-tinggi-sinkron-tarik-tidak-memaginasi-dan-watermark-maju-walau-data-terpotong">S-1 (TINGGI) Sinkron tarik tidak memaginasi, dan watermark maju walau data terpotong<a class="anchor" href="#s-1-tinggi-sinkron-tarik-tidak-memaginasi-dan-watermark-maju-walau-data-terpotong" aria-label="Tautan ke bagian ini">#</a></h3>
+<p><strong>Status: diperbaiki di v2.2.123 (paginasi 500 baris, urutan tetap; BELUM DIKONFIRMASI BUILD, K-47). Teks di bawah menggambarkan kondisi sebelum perbaikan.</strong></p>
+<ul>
+<li>Bukti: <code>data/sync/SyncSteps.kt</code> baris 69 dan 113 memakai <code>client.from(tableName).select { filter { gt("updated_at", watermark) } }.decodeList&lt;R&gt;()</code>. Tidak ada <code>order</code>, <code>range</code>, atau <code>limit</code>. <code>SyncManager.kt</code> baris 66-95 menetapkan watermark berikutnya = <code>syncStartedAt</code> (jam saat sinkron dimulai), bukan nilai terbesar dari baris yang benar-benar terambil.</li>
+<li>Skenario: pengguna dengan lebih dari batas baris API pada satu tabel (misalnya 1500 materi atau bab) memasang aplikasi di HP kedua. Watermark 0, server mengembalikan hanya baris pertama sampai batas, tanpa urutan yang terjamin. Sinkron dianggap sukses, watermark diset ke jam sekarang, dan sisa baris tidak pernah ditarik lagi. Pengguna melihat data tidak lengkap tanpa pesan galat, dan perubahan berikutnya hanya membawa baris yang berubah setelah itu.</li>
+<li>Batas baris: default Supabase untuk Data API adalah 1000 baris per permintaan (pengetahuan umum, halaman dokumen paginasi yang kucoba baca tidak memuat angkanya, dan pengaturan proyek ini tidak terbaca dari sini). <strong>[cek]</strong> Settings &gt; API &gt; Max rows.</li>
+<li>Ukuran: tabel <code>materials</code> saat ini 472 kB untuk 42 baris, sekitar 11 kB per baris. Seribu baris materi berarti sekitar 11 MB dalam satu respons; ini perkiraan, dan risiko waktu habis pada permintaan sebesar itu belum terukur.</li>
+<li>Perbaikan yang disarankan (kecil, bisa diuji unit): tarik per halaman 500 baris dengan <code>order("updated_at").order("id")</code> dan <code>range(from, to)</code> sampai halaman terakhir lebih kecil dari ukuran halaman; watermark hanya maju bila SEMUA halaman sukses (perilaku retry yang sudah ada tetap dipakai). Dorong (push) juga dipecah per 200 baris supaya sinkron pertama dengan data besar tidak menjadi satu permintaan raksasa.</li>
+<li>Terkait temuan D-05 (audit 10 Des), yang sebelumnya berstatus dugaan: mekanismenya sekarang terbukti dari kode; yang masih dugaan hanya nilai batas barisnya.</li>
+</ul>
+<h3 id="s-2-sedang-batas-ai-per-akun-tidak-dikaitkan-dengan-anggaran-bersama">S-2 (SEDANG) Batas AI per akun tidak dikaitkan dengan anggaran bersama<a class="anchor" href="#s-2-sedang-batas-ai-per-akun-tidak-dikaitkan-dengan-anggaran-bersama" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Bukti: <code>usage/usage.ts</code>: <code>DAILY_ACCOUNT_CAP = 60</code> dan <code>DAILY_DEVICE_CAP = 60</code>, sedangkan <code>PROVIDER_DAILY_BUDGET</code> berjumlah 2.167 request per hari (gemini 150, gemini-embed 100, groq 700, nvidia 300, sambanova 140, zai 150, cohere 20, siliconflow 100, cloudflare 150, openrouter 350, aionlabs 7). Komentar di kode sendiri sudah mencatat bahwa anggaran gemini hanya cukup untuk 2-3 akun yang memakai batas penuh, dan batas akun perlu diturunkan atau dibuat dinamis bila pengguna bertambah.</li>
+<li>Akibat: 2.167 dibagi 60 sekitar 36 akun. Setelah anggaran satu penyedia habis, <code>ai-proxy</code> melompat ke penyedia berikutnya di urutan; bila semuanya habis, permintaan gagal bagi semua pengguna pada hari itu (perilaku akhir ini kubaca dari kode dan belum kuuji). Angka sebagian besar penyedia ditandai <code>[GUESS]</code> di kode, bukan angka resmi.</li>
+<li>Pilihan: (a) turunkan <code>DAILY_ACCOUNT_CAP</code> menjadi 20-30 saat pengguna bertambah; (b) batas dinamis = anggaran tersisa dibagi jumlah akun aktif hari itu; (c) arahkan pengguna aktif ke kunci sendiri (BYOK) dengan pesan yang jelas; (d) naik ke penyedia berbayar. Keputusan ini milik William karena menyangkut biaya.</li>
+<li>Terkait B-1 dan B-2 (audit 10 Des): selama celah refund pada B-1 belum ditutup, satu akun dapat menguras anggaran bersama lebih cepat lagi.</li>
+</ul>
+<h3 id="s-3-rendah-tabel-pemakaian-ai-tumbuh-tanpa-pembersihan">S-3 (RENDAH) Tabel pemakaian AI tumbuh tanpa pembersihan<a class="anchor" href="#s-3-rendah-tabel-pemakaian-ai-tumbuh-tanpa-pembersihan" aria-label="Tautan ke bagian ini">#</a></h3>
+<p><code>ai_usage_daily</code> (56 baris) dan <code>ai_usage_account_daily</code> (21 baris) menambah baris per perangkat/akun per hari tanpa retensi. Tidak mendesak; pada ribuan pengguna, tambahkan pembersihan baris lebih tua dari 30 hari.</p>
+<h2 id="3-gerbang-akses-per-layanan">3. Gerbang akses per layanan<a class="anchor" href="#3-gerbang-akses-per-layanan" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="31-facebook--meta-aplikasi-rkr-mode-development">3.1 Facebook / Meta (aplikasi "RKR", mode Development)<a class="anchor" href="#31-facebook--meta-aplikasi-rkr-mode-development" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Mode Development: hanya akun yang berperan (Admin, Developer, Tester) yang bisa masuk. Akun lain ditolak Facebook sebelum sampai ke Supabase (diuji William 10 Des: akun pembuat berhasil).</li>
+<li>Untuk akun tanpa peran, dokumen Meta menyatakan: aplikasi Consumer harus Live, dan izin <code>email</code> serta <code>public_profile</code> secara bawaan berstatus Standard Access yang hanya dapat diminta dari pengguna berperan. Agar pengguna umum bisa, kedua izin harus dialihkan manual ke Advanced Access. Advanced Access, menurut dokumen yang sama, memerlukan Business Verification dan pada kasus tertentu App Review. Dokumen yang sama menyebut <code>email</code> dan <code>public_profile</code> otomatis disetujui untuk Advanced Access (tanpa App Review khusus), jadi yang tersisa kemungkinan besar Business Verification, yang menurut dokumen "Dari Development ke Live" diwajibkan untuk aplikasi yang meminta Advanced Access. Dokumen Supabase untuk Facebook justru menyebut izin <code>email</code> perlu diajukan lewat App Review; kedua dokumen tidak sepenuhnya sejalan, jadi urutan pastinya baru terlihat di dashboard Meta saat mencoba Go live.</li>
+<li>Dashboard William sudah menampilkan langkah "Verifikasi bisnis" dan "Tinjauan Aplikasi" di daftar persyaratan, sejalan dengan itu.</li>
+<li>Risiko nyata: Business Verification biasanya meminta badan usaha/dokumen bisnis. Untuk pengembang perorangan ini dapat menjadi penghalang. Belum kupastikan apakah akun perorangan bisa lolos. <strong>[cek]</strong> Menu Tinjauan &gt; Verifikasi di dashboard Meta.</li>
+<li>Saran: jangan menjanjikan Facebook Login ke pengguna umum sampai Business Verification dan Live jelas. Google, Discord, dan email tidak punya hambatan ini. Bila tidak lolos, sembunyikan tombol Facebook di build publik (perubahan kecil), atau batasi sebagai fitur penguji.</li>
+<li>Ketergantungan: Privacy Policy URL, petunjuk hapus data, ikon, dan kategori harus terisi (sudah disiapkan di GitHub Pages). Data Use Checkup berkala dari Meta ada atau tidak untuk aplikasi ini belum kuverifikasi. <strong>[cek]</strong></li>
+</ul>
+<h3 id="32-google">3.2 Google<a class="anchor" href="#32-google" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Masuk dengan Google lewat Credential Manager hanya memakai scope dasar. Menurut halaman bantuan Google, batas 100 pengguna uji dan kedaluwarsa otorisasi 7 hari berlaku untuk scope sensitif/terbatas yang belum disetujui; untuk scope dasar, pengguna tidak harus masuk daftar uji.</li>
+<li>Scope <code>calendar.events</code> (sinkron Kalender Google) tergolong sensitif: selama berstatus Testing, hanya 100 pengguna uji dan otorisasi kedaluwarsa tiap 7 hari. Perlu verifikasi untuk publik (rencana ada di <code>docs/VERIFIKASI_OAUTH_GOOGLE.md</code>; opsi B menyembunyikan tombolnya dulu).</li>
+<li><strong>[cek]</strong> Status publikasi layar persetujuan (Testing atau In production). Disarankan In production walau hanya scope dasar, supaya tidak ada pembatasan tersembunyi dan agar kedaluwarsa 7 hari tidak menimpa pengguna Kalender.</li>
+<li><strong>[cek]</strong> SHA-1 dan SHA-256 kunci penandatanganan yang akan dipakai untuk rilis (APK GitHub, AAB Play) harus terdaftar di klien OAuth Android. Kunci debug berbeda dari kunci rilis. Tanpa ini, login Google gagal di build rilis walau berhasil di build debug.</li>
+</ul>
+<h3 id="33-discord">3.3 Discord<a class="anchor" href="#33-discord" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Scope <code>identify</code> dan <code>email</code> tidak ditandai butuh persetujuan di dokumentasi Discord. Tidak ada batas jumlah pengguna yang tertulis untuk login OAuth biasa. Pembatasan jumlah server hanya menyangkut bot, yang tidak dipakai di sini.</li>
+<li>Syarat agar login berhasil: pengguna Discord harus punya email terverifikasi.</li>
+<li>Status: sudah teruji (William dan log 10 Des).</li>
+</ul>
+<h3 id="34-supabase-paket-free-dikonfirmasi-lewat-api-organisasi-digesto">3.4 Supabase (paket Free; dikonfirmasi lewat API organisasi "Digesto")<a class="anchor" href="#34-supabase-paket-free-dikonfirmasi-lewat-api-organisasi-digesto" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Batas paket Free (halaman harga Supabase): 50.000 MAU, database 500 MB, egress 5 GB, 500.000 pemanggilan Edge Function per bulan, 2 proyek aktif. <strong>Proyek dijeda setelah 1 minggu tanpa aktivitas.</strong> <strong>Tanpa cadangan harian.</strong> Paket Pro mulai $25 per bulan: 100.000 MAU, 8 GB disk, 250 GB egress, 2 juta pemanggilan, cadangan harian 7 hari, tanpa jeda.</li>
+<li>Pemakaian sekarang: database 13 MB, tabel aplikasi sekitar 1,6 MB untuk 4 pengguna. Perkiraan kasar sekitar 0,4 MB per pengguna (dari data yang sangat sedikit, jadi hanya indikasi): 500 MB cukup untuk sekitar seribu pengguna serupa sebelum disk menjadi masalah.</li>
+<li>Jeda proyek: bila tidak ada satu pun permintaan selama seminggu, Auth, sinkron, dan AI berhenti sampai dipulihkan manual. Untuk aplikasi publik yang tidak ingin tiba-tiba mati, Pro atau aktivitas terjadwal diperlukan. Tanpa cadangan, data cloud yang rusak tidak bisa dipulihkan dari Supabase; salinan lokal di HP dan fitur ekspor menjadi satu-satunya cadangan.</li>
+<li>Batas Auth bawaan (dokumentasi Supabase): email dari SMTP bawaan 2 per jam di semua paket (untuk seluruh proyek); sign-up/sign-in/reset 30 permintaan per 5 menit per IP; endpoint token (login, refresh) 150 per 5 menit per IP; reset password dan konfirmasi 1 per 60 detik per pengguna. Semua bisa diubah di dashboard (ketersediaan di paket Free belum kuverifikasi). <strong>[cek]</strong>
+<ul>
+<li>Akibat langsung: tanpa SMTP sendiri, pendaftaran email dan reset kata sandi gagal setelah 2 email per jam. Ini sudah ada di <code>docs/LOGIN_BARU_DASHBOARD.md</code> langkah 3; statusnya belum dikerjakan.</li>
+<li>Akibat tidak langsung: jaringan yang berbagi satu IP (kampus, sebagian jaringan seluler) menghabiskan 150 permintaan token per 5 menit bersama-sama, dan pengguna sah bisa menerima 429. Perlu dipertimbangkan setelah ada pengguna di satu lokasi.</li>
+</ul></li>
+<li><strong>[cek]</strong> Pengaturan yang tidak terbaca dari sini: Max rows, Skip nonce checks (matikan setelah tes Google), Confirm email, minimum panjang kata sandi, SMTP, CAPTCHA, Leaked password protection (hanya paket berbayar, setahuku).</li>
+</ul>
+<h3 id="35-distribusi">3.5 Distribusi<a class="anchor" href="#35-distribusi" aria-label="Tautan ke bagian ini">#</a></h3>
+<ul>
+<li>Play Store: akun pribadi baru wajib uji tertutup dengan minimal 12 penguji yang ikut berturut-turut 14 hari, lalu mengajukan akses produksi; peninjauan biasanya sekitar 7 hari. Jika aplikasi memerlukan login, kredensial uji harus disediakan di Play Console.</li>
+<li>GitHub Releases/IzzyOnDroid: tanpa syarat itu (lihat pembahasan sebelumnya).</li>
+</ul>
+<h2 id="4-dikonfirmasi-aman">4. Dikonfirmasi aman<a class="anchor" href="#4-dikonfirmasi-aman" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Tidak ada indeks atau kebijakan RLS yang menimbulkan peringatan performa selain 8 indeks yang belum terpakai (INFO; abaikan sampai ada trafik nyata).</li>
+<li><code>ai-proxy</code> menolak tanpa JWT valid, batas akun dihitung atomik di SQL, dan anggaran penyedia dicek sebelum dipanggil.</li>
+<li>Nonce Google sudah dihash (v2.2.122) dan login Discord kembali ke aplikasi (log 10 Des 19:17 WIB).</li>
+</ul>
+<h2 id="5-belum-diuji-atau-belum-bisa-dilihat">5. Belum diuji atau belum bisa dilihat<a class="anchor" href="#5-belum-diuji-atau-belum-bisa-dilihat" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Semua temuan kode (S-1 sampai S-3) berasal dari pembacaan source, belum dijalankan.</li>
+<li>Nilai Max rows, status layar persetujuan Google, konfigurasi SMTP, batas laju Auth di dashboard, dan status Business Verification Meta tidak terbaca dari sini.</li>
+<li>Perkiraan kapasitas (36 akun, seribu pengguna) memakai asumsi kasar dari data 4 pengguna dan angka <code>[GUESS]</code> di kode; jangan diperlakukan sebagai angka pasti.</li>
+</ul>
+<h2 id="6-rencana-berurutan">6. Rencana berurutan<a class="anchor" href="#6-rencana-berurutan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li>Claude, v2.2.123: paginasi tarik dan dorong sinkron dengan tes unit (S-1). Bisa dikerjakan segera tanpa keputusan tambahan.</li>
+<li>William: pasang SMTP sendiri di Supabase (Resend, Brevo, atau Gmail dengan sandi aplikasi) sebelum login email dibuka; periksa Max rows; periksa status layar persetujuan Google; daftarkan SHA-1/SHA-256 kunci rilis.</li>
+<li>William: putuskan Facebook (cek Verifikasi bisnis di Meta; bila terhalang, sembunyikan tombolnya di build publik).</li>
+<li>William: putuskan paket Supabase sebelum rilis publik (Pro $25 per bulan menghilangkan jeda dan menambah cadangan), atau terima risiko jeda dan jalankan ekspor berkala.</li>
+<li>Keputusan bersama: kebijakan batas AI saat pengguna bertambah (S-2), digabung dengan perbaikan B-1 dan B-2 di <code>ai-proxy</code> yang masih menunggu persetujuan William.</li>
+<li>Setelah rilis dibuka: pantau 429 di log Auth dan pemakaian anggaran penyedia per hari; sesuaikan.</li>
+</ol>
+<h2 id="7-sumber">7. Sumber<a class="anchor" href="#7-sumber" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Supabase, batas laju Auth: <a href="https://supabase.com/docs/guides/auth/rate-limits">https://supabase.com/docs/guides/auth/rate-limits</a></li>
+<li>Supabase, harga dan batas paket: <a href="https://supabase.com/pricing.md">https://supabase.com/pricing.md</a></li>
+<li>Meta, tingkat akses (Standard dan Advanced Access): <a href="https://developers.facebook.com/documentation/development/graph-api/overview/access-levels">https://developers.facebook.com/documentation/development/graph-api/overview/access-levels</a></li>
+<li>Meta, dari Development ke Live: <a href="https://developers.facebook.com/docs/development/release">https://developers.facebook.com/docs/development/release</a></li>
+<li>Meta, kustomisasi use case Facebook Login: <a href="https://developers.facebook.com/docs/development/create-an-app/facebook-login-use-case">https://developers.facebook.com/docs/development/create-an-app/facebook-login-use-case</a></li>
+<li>Google Cloud, kelola audiens aplikasi: <a href="https://support.google.com/cloud/answer/15549945">https://support.google.com/cloud/answer/15549945</a></li>
+<li>Google Play, syarat uji akun pribadi baru: <a href="https://support.google.com/googleplay/android-developer/answer/14151465">https://support.google.com/googleplay/android-developer/answer/14151465</a></li>
+<li>Discord, OAuth2 dan scope: <a href="https://docs.discord.com/developers/topics/oauth2">https://docs.discord.com/developers/topics/oauth2</a></li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

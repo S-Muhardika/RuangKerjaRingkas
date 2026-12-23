@@ -3,24 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruang Kerja Ringkas</title>
-<style>
-:root{--bg:#fff;--fg:#1c2420;--accent:#0f7a56}
-@media (prefers-color-scheme:dark){:root{--bg:#141917;--fg:#e6ece8;--accent:#3fd6a0}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,sans-serif}
-main{max-width:40rem;margin:0 auto;padding:2rem 1rem}
-a{color:var(--accent)}
-</style>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Ruang Kerja Ringkas — Ruang Kerja Ringkas</title>
+<meta name="description" content="Aplikasi Android untuk mengelola materi, tugas, flashcard, mind map, dan diskusi dengan AI dalam satu ruang kerja.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<main>
-<h1>Ruang Kerja Ringkas</h1>
-<p>Aplikasi Android untuk mengelola materi, tugas, flashcard, mind map, dan diskusi dengan AI dalam satu ruang kerja.</p>
-<ul>
-<li><a href="privasi.html">Kebijakan Privasi</a></li>
-<li><a href="hapus-akun.html">Hapus akun dan data</a></li>
-<li><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></li>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="privasi.html">Privasi</a><a href="hapus-akun.html">Hapus akun</a><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="audit/index.html">Audit</a><a href="riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Catatan Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="audit/index.html">Laporan audit</a><a href="riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<main id="isi" class="home">
+<section class="hero"><div class="in"><h1 id="ruang-kerja-ringkas">Ruang Kerja Ringkas</h1><p>Aplikasi Android untuk mengelola materi, tugas, flashcard, mind map, dan diskusi dengan AI dalam satu ruang kerja.</p></div></section>
+<div class="home-body"><h2 id="untuk-pengguna">Untuk pengguna<a class="anchor" href="#untuk-pengguna" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul class="entries primary">
+<li><a class="entry" href="privasi.html"><span class="t">Kebijakan Privasi</span><span class="d">Data apa yang tetap di perangkat, apa yang dikirim ke server, dan kapan.</span></a></li>
+<li><a class="entry" href="hapus-akun.html"><span class="t">Hapus akun dan data</span><span class="d">Cara menghapus akun dari dalam aplikasi atau lewat email.</span></a></li>
 </ul>
+<h2 id="dokumentasi-pengembang">Dokumentasi pengembang<a class="anchor" href="#dokumentasi-pengembang" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul class="entries">
+<li><a class="entry" href="ARSITEKTUR.html"><span class="t">Arsitektur</span><span class="d">Keadaan kode saat ini, lapisan, paket, dan status prinsip SOLID.</span></a></li>
+<li><a class="entry" href="KEPUTUSAN.html"><span class="t">Catatan Keputusan</span><span class="d">Keputusan desain yang membentuk kode, beserta alasannya.</span></a></li>
+<li><a class="entry" href="PANDUAN_PASANG_DAN_TES.html"><span class="t">Panduan Pasang dan Tes</span><span class="d">Urutan pasang, langkah migrasi, dan daftar tes di perangkat per versi.</span></a></li>
+<li><a class="entry" href="audit/index.html"><span class="t">Laporan audit</span><span class="d">Laporan audit dan perbaikan arsitektur, terutama November 2026.</span></a></li>
+<li><a class="entry" href="riwayat/index.html"><span class="t">Riwayat perubahan terperinci</span><span class="d">Arsip catatan kerja Oktober dan November 2026.</span></a></li>
+</ul>
+<h2 id="persiapan-rilis">Persiapan rilis<a class="anchor" href="#persiapan-rilis" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul class="entries">
+<li><a class="entry" href="PLAY_DATA_SAFETY.html"><span class="t">Bahan jawaban Data Safety</span><span class="d">Bahan mengisi formulir Data Safety di Play Console.</span></a></li>
+<li><a class="entry" href="VERIFIKASI_OAUTH_GOOGLE.html"><span class="t">Verifikasi OAuth Google</span><span class="d">Persiapan verifikasi scope Kalender.</span></a></li>
+<li><a class="entry" href="LOGIN_BARU_DASHBOARD.html"><span class="t">Pengaturan dashboard login baru</span><span class="d">Langkah di Supabase, Discord, dan Facebook.</span></a></li>
+</ul>
+<h2 id="kode-sumber">Kode sumber<a class="anchor" href="#kode-sumber" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Kode sumber ada di <a href="https://github.com/S-Muhardika/RuangKerjaRingkas">GitHub (lisensi MIT)</a>.</p>
+</div>
 </main>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
 </body>
 </html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>OCP: CrudStore dan daftar langkah sinkron (5 Des 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Dasar: audit-solid-ulang-dan-lisensi-29nov2026.md (O &quot;cukup&quot;) dan rencana K-22. ISP, DIP, dan SRP sudah selesai; ini langkah OCP terakhir. Perilaku tidak…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="ocp-crudstore-dan-daftar-langkah-sinkron-5-des-2026">OCP: CrudStore dan daftar langkah sinkron (5 Des 2026)</h1>
+<p>Dasar: <code>audit-solid-ulang-dan-lisensi-29nov2026.md</code> (O "cukup") dan rencana K-22. ISP, DIP, dan SRP sudah selesai; ini langkah OCP terakhir. Perilaku tidak berubah.</p>
+<h2 id="masalah">Masalah<a class="anchor" href="#masalah" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>LocalStorage</code> (476 baris) menulis pola yang sama untuk tiap entitas: baca daftar dari <code>StateFlow</code>, hitung daftar baru, tulis berkas, isi <code>StateFlow</code>. Ada ±35 salinan (tambah, ganti, hapus untuk 10 daftar). Menambah entitas berarti menyalin ±15 baris, dan kesalahan kecil di satu salinan (mis. lupa menghapus duplikat id) tidak terlihat.</li>
+<li><code>SyncManager</code> (294 baris) punya <code>pushX</code> dan <code>pullX</code> per entitas (11 fungsi hampir identik), dua daftar panggilan di <code>syncNow()</code>, dan <code>tableAndIdColumnFor</code> untuk tombstone. Menambah entitas berarti mengubah empat tempat.</li>
+</ul>
+<h2 id="hasil">Hasil<a class="anchor" href="#hasil" aria-label="Tautan ke bagian ini">#</a></h2>
+<h3 id="crudstoret-datadbcrudstorekt-81-baris"><code>CrudStore&lt;T&gt;</code> (<code>data/db/CrudStore.kt</code>, 81 baris)<a class="anchor" href="#crudstoret-datadbcrudstorekt-81-baris" aria-label="Tautan ke bagian ini">#</a></h3>
+<p>Operasi: <code>insertReplacing</code>, <code>append</code>, <code>replace</code>, <code>update(id, transform)</code>, <code>upsert(item, persist)</code>, <code>remove</code>, <code>replaceAll</code>, <code>clear</code>. Tiap operasi sama dengan salinan lama yang digantikannya:</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Entitas</th>
+<th>Tambah</th>
+<th>Ubah</th>
+<th>Hapus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ruang Kerja, Bab, utas Diskusi</td>
+<td><code>insertReplacing</code> (buang id sama)</td>
+<td><code>replace</code> / <code>update</code></td>
+<td><code>remove</code></td>
+</tr>
+<tr class="even">
+<td>Materi</td>
+<td><code>append</code></td>
+<td><code>upsert</code> (tambah bila belum ada)</td>
+<td><code>remove</code> + <code>replaceAll</code> chunk</td>
+</tr>
+<tr class="odd">
+<td>Tugas, Jadwal, Draf, Saran</td>
+<td><code>append</code></td>
+<td><code>replace</code></td>
+<td><code>remove</code></td>
+</tr>
+<tr class="even">
+<td>Pesan Diskusi</td>
+<td><code>append</code></td>
+<td><code>upsert(persist)</code></td>
+<td>lewat hapus utas</td>
+</tr>
+<tr class="odd">
+<td>Chunk</td>
+<td><code>replaceAll</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>CrudStore</code> tidak memegang kunci dan tidak menunggu pemuatan awal: <code>LocalStorage</code> tetap membungkus tiap panggilan dengan <code>mutate { ready(); ... }</code>, jadi kunci tulis (v2.2.83) dan gerbang pemuatan tidak berubah. Penulis berkas disuntik sebagai lambda (<code>fileStore.saveChecked</code>), sehingga kegagalan tulis tetap dilaporkan lewat <code>JsonFileStore.failures</code> dan tetap tidak membatalkan pembaruan memori (K-30).</p>
+<h3 id="syncstep-datasyncsyncstepskt-163-baris"><code>SyncStep</code> (<code>data/sync/SyncSteps.kt</code>, 163 baris)<a class="anchor" href="#syncstep-datasyncsyncstepskt-163-baris" aria-label="Tautan ke bagian ini">#</a></h3>
+<p>Antarmuka <code>SyncStep</code> (entitas, tabel, kolom id, <code>push</code>, <code>pull</code>). <code>standardSyncStep&lt;L, R&gt;</code> membangun langkah untuk lima entitas berbentuk standar; <code>FlashcardSyncStep</code> menampung flashcard (tanpa <code>updatedAt</code>, dilacak lewat <code>SyncMeta</code>). <code>syncSteps()</code> mengembalikan daftar dengan urutan lama (Ruang Kerja, Bab, Materi, flashcard, Tugas, Draf). <code>SyncManager</code> (294 → 171 baris) mengulang daftar itu untuk push dan pull, dan memakainya untuk memetakan tombstone.</p>
+<h2 id="yang-sengaja-tidak-digeneralkan">Yang sengaja tidak digeneralkan<a class="anchor" href="#yang-sengaja-tidak-digeneralkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>deleteChapter</code> dan <code>deleteWorkspace</code>: urutan anak-dulu-induk-terakhir dengan berhenti di kegagalan pertama adalah aturan bisnis (K-30), tetap memakai <code>commit</code>/<code>commitValue</code>.</li>
+<li><code>flashcards.json</code> (peta per Bab, bukan daftar) dan <code>chunks.json</code> (redesain ditunda).</li>
+<li><code>SyncLocalStore.applyRemote...</code> tetap satu pasang per entitas di antarmuka; menggeneralkannya mengubah kontrak <code>AppRepository</code> dan tidak memberi manfaat setara.</li>
+</ul>
+<h2 id="verifikasi">Verifikasi<a class="anchor" href="#verifikasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Kurung biasa dan kurawal seimbang di semua berkas yang disentuh; tidak ada lagi <code>fileStore.save(</code> di <code>LocalStorage</code> selain komentar.</li>
+<li>Tiap fungsi CRUD dibandingkan satu per satu dengan versi sebelumnya (urutan tulis dan memori, aturan duplikat id, <code>persist = false</code>, urutan <code>wipeAllLocalData</code>).</li>
+<li>Tes baru: <code>CrudStoreTest</code> (11) dan <code>SyncStepsTest</code> (3). <code>LocalStorageTest</code> dan <code>WriteFailureTest</code> yang sudah ada menjaga perilaku <code>LocalStorage</code> setelah perubahan.</li>
+<li>Belum dikompilasi. Titik paling berisiko: <code>standardSyncStep</code> (fungsi inline dengan tipe reified <code>R</code> di dalam objek anonim) memakai <code>upsert</code> dan <code>decodeList</code> Postgrest persis seperti kode lama, tetapi belum pernah dikompilasi dan kode sinkron tidak dapat diuji tanpa akun; PANDUAN memuat tes sinkron manual.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

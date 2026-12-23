@@ -3,24 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
 <title>Hapus Akun dan Data — Ruang Kerja Ringkas</title>
 <meta name="description" content="Cara menghapus akun dan data cloud aplikasi Ruang Kerja Ringkas.">
-<style>
-:root{--bg:#fff;--fg:#1c2420;--muted:#55605a;--line:#d9e0dc;--accent:#0f7a56;--card:#f4f7f5}
-@media (prefers-color-scheme:dark){:root{--bg:#141917;--fg:#e6ece8;--muted:#a3aea8;--line:#2c3631;--accent:#3fd6a0;--card:#1b221f}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:46rem;margin:0 auto;padding:1.5rem 1rem 4rem}
-h1{font-size:1.7rem;line-height:1.25;margin:.2rem 0 .3rem}
-h2{font-size:1.2rem;margin:2rem 0 .6rem;padding-top:.4rem;border-top:1px solid var(--line)}
-.muted{color:var(--muted);font-size:.92rem}
-a{color:var(--accent)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;margin:1rem 0}
-li{margin:.25rem 0}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<main>
+<!--nav-->
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="privasi.html">Privasi</a><a href="hapus-akun.html" aria-current="page">Hapus akun</a><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="audit/index.html">Audit</a><a href="riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html" aria-current="page">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="ARSITEKTUR.html">Arsitektur</a><a href="KEPUTUSAN.html">Catatan Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="audit/index.html">Laporan audit</a><a href="riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<!--/nav-->
+<main id="isi">
 <h1>Hapus Akun dan Data</h1>
 <p class="muted">Aplikasi: <strong>Ruang Kerja Ringkas</strong> (<code>com.ruangkerja.companion</code>) · Pengembang: Satrio Muhardika</p>
 
@@ -52,5 +47,8 @@ li{margin:.25rem 0}
 
 <div class="box">Informasi lengkap tentang data yang kami proses ada di <a href="privasi.html">Kebijakan Privasi</a>.</div>
 </main>
+<!--footer-->
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<!--/footer-->
 </body>
 </html>

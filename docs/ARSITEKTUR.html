@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Arsitektur Ruang Kerja Ringkas — Ruang Kerja Ringkas</title>
+<meta name="description" content="Dokumen ini menjelaskan keadaan kode saat ini (per 6 Desember 2026, versi 2.2.111; perubahan sesudahnya tercatat di PANDUANPASANGDANTES.md dan…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="privasi.html">Privasi</a><a href="hapus-akun.html">Hapus akun</a><a href="ARSITEKTUR.html" aria-current="page">Arsitektur</a><a href="KEPUTUSAN.html">Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="audit/index.html">Audit</a><a href="riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="ARSITEKTUR.html" aria-current="page">Arsitektur</a><a href="KEPUTUSAN.html">Catatan Keputusan</a><a href="PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="audit/index.html">Laporan audit</a><a href="riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#1-gambaran" title="1. Gambaran"><span class="c">1. Gambaran</span></a></li><li><a href="#2-lapisan-dan-aliran" title="2. Lapisan dan aliran"><span class="c">2. Lapisan dan aliran</span></a></li><li><a href="#3-paket" title="3. Paket"><span class="c">3. Paket</span></a></li><li><a href="#4-controller-domain" title="4. Controller domain"><span class="c">4. Controller domain</span></a></li><li><a href="#5-penyimpanan-lokal" title="5. Penyimpanan lokal"><span class="c">5. Penyimpanan lokal</span></a></li><li><a href="#6-sinkronisasi" title="6. Sinkronisasi"><span class="c">6. Sinkronisasi</span></a></li><li><a href="#7-jalur-ai" title="7. Jalur AI"><span class="c">7. Jalur AI</span></a></li><li><a href="#8-status-prinsip-solid" title="8. Status prinsip SOLID"><span class="c">8. Status prinsip SOLID</span></a></li><li><a href="#9-pengujian" title="9. Pengujian"><span class="c">9. Pengujian</span></a></li><li><a href="#10-hal-yang-diketahui-belum-rapi" title="10. Hal yang diketahui belum rapi"><span class="c">10. Hal yang diketahui belum rapi</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="index.html">Beranda</a></p>
+<h1 id="arsitektur-ruang-kerja-ringkas">Arsitektur Ruang Kerja Ringkas</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#1-gambaran" title="1. Gambaran"><span class="c">1. Gambaran</span></a></li><li><a href="#2-lapisan-dan-aliran" title="2. Lapisan dan aliran"><span class="c">2. Lapisan dan aliran</span></a></li><li><a href="#3-paket" title="3. Paket"><span class="c">3. Paket</span></a></li><li><a href="#4-controller-domain" title="4. Controller domain"><span class="c">4. Controller domain</span></a></li><li><a href="#5-penyimpanan-lokal" title="5. Penyimpanan lokal"><span class="c">5. Penyimpanan lokal</span></a></li><li><a href="#6-sinkronisasi" title="6. Sinkronisasi"><span class="c">6. Sinkronisasi</span></a></li><li><a href="#7-jalur-ai" title="7. Jalur AI"><span class="c">7. Jalur AI</span></a></li><li><a href="#8-status-prinsip-solid" title="8. Status prinsip SOLID"><span class="c">8. Status prinsip SOLID</span></a></li><li><a href="#9-pengujian" title="9. Pengujian"><span class="c">9. Pengujian</span></a></li><li><a href="#10-hal-yang-diketahui-belum-rapi" title="10. Hal yang diketahui belum rapi"><span class="c">10. Hal yang diketahui belum rapi</span></a></li></ul></nav></details>
+<p>Dokumen ini menjelaskan <strong>keadaan kode saat ini</strong> (per 6 Desember 2026, versi 2.2.111; perubahan sesudahnya tercatat di <a href="PANDUAN_PASANG_DAN_TES.html"><code>PANDUAN_PASANG_DAN_TES.md</code></a> dan <a href="KEPUTUSAN.html"><code>KEPUTUSAN.md</code></a>). Riwayat perubahan ada di <a href="https://github.com/S-Muhardika/RuangKerjaRingkas/blob/HEAD/CHANGELOG.md"><code>CHANGELOG.md</code></a>; alasan keputusan desain ada di <a href="KEPUTUSAN.html"><code>KEPUTUSAN.md</code></a>; dua subsistem besar punya dokumen sendiri: <a href="https://github.com/S-Muhardika/RuangKerjaRingkas/blob/HEAD/app/src/main/kotlin/com/ruangkerja/companion/editor/ARSITEKTUR_EDITOR.md"><code>ARSITEKTUR_EDITOR.md</code></a> dan <a href="https://github.com/S-Muhardika/RuangKerjaRingkas/blob/HEAD/app/src/main/kotlin/com/ruangkerja/companion/util/MINDMAP.md"><code>MINDMAP.md</code></a>.</p>
+<h2 id="1-gambaran">1. Gambaran<a class="anchor" href="#1-gambaran" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Aplikasi Android (Kotlin, Jetpack Compose, Material 3) satu modul <code>app</code>, paket dasar <code>com.ruangkerja.companion</code>. Hierarki isi: <strong>Ruang Kerja → Bab → Materi</strong>, dengan Tugas, Jadwal, Draft, Flashcard, Mind Map, dan Diskusi AI di sekitarnya. Data utama disimpan <strong>lokal</strong> sebagai berkas JSON; sinkronisasi ke Supabase bersifat opsional (setelah masuk dengan Google, email dan kata sandi, Discord, atau Facebook). AI dipanggil lewat satu edge function Supabase (<code>ai-proxy</code>) atau, bila pengguna mengaktifkan Fitur Lanjutan, langsung ke penyedia dengan key milik pengguna.</p>
+<h2 id="2-lapisan-dan-aliran">2. Lapisan dan aliran<a class="anchor" href="#2-lapisan-dan-aliran" aria-label="Tautan ke bagian ini">#</a></h2>
+<pre><code>UI (ui/screens, ui/components)
+   │  state: StateFlow            aksi: lambda / kelas aksi kecil
+   ▼
+AppViewModel  — fasad tipis (±540 baris), merakit controller; objek konkret diambil dari AppContainer
+   │
+   ▼
+Controller per domain (viewmodel/*Controller.kt)
+   │                         │
+   ▼                         ▼
+AppRepository  ──►  LocalStorage (data/db)        AiEngine ──► AiBackend
+   │                  JsonFileStore, mutex tulis        │         ├─ AiProxyClient (bawaan)
+   ▼                                                    │         ├─ GeminiDirectBackend (key pengguna)
+SyncManager ──► Supabase (opsional)                     │         └─ OpenAiCompatibleService (Groq/Cerebras/kustom)
+                                                        ▼
+                                         WebContentExtractor ◄─ JinaExtractor (impor URL)</code></pre>
+<p>Klien HTTP dan konfigurasi Json dipakai bersama: <code>network/HttpClients.kt</code> (satu klien dasar, empat turunan dengan batas waktu berbeda) dan <code>util/AppJson.kt</code>.</p>
+<h2 id="3-paket">3. Paket<a class="anchor" href="#3-paket" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Paket</th>
+<th>Isi</th>
+<th>Berkas / baris</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(akar)</td>
+<td><code>MainActivity</code> (komposisi aplikasi), <code>AppNavRoutes</code> (rute NavHost), <code>AppNavigation</code> (tab dan bilah bawah), <code>AppRootDialogs</code> (dialog tingkat akar), <code>RkrApplication</code> dan <code>AppContainer</code> (composition root)</td>
+<td>6 / ±900</td>
+</tr>
+<tr class="even">
+<td><code>viewmodel</code></td>
+<td><code>AppViewModel</code> (fasad) dan 17 controller domain</td>
+<td>18 / 2755</td>
+</tr>
+<tr class="odd">
+<td><code>data</code></td>
+<td><code>AppRepository</code> (satu pintu data, termasuk hapus bertingkat) dan antarmuka peran (<code>RepositoryRoles.kt</code>)</td>
+<td>2 / ±450</td>
+</tr>
+<tr class="even">
+<td><code>data/db</code></td>
+<td><code>Entities</code>, <code>LocalStorage</code>, <code>JsonFileStore</code>, model Mind Map</td>
+<td>4 / 824</td>
+</tr>
+<tr class="odd">
+<td><code>data/profile</code></td>
+<td>Profil pengguna: model dan aturan nama (<code>ProfileModels</code>), <code>ProfileStore</code> (Supabase <code>profiles</code>), <code>ProfileCache</code>, <code>AvatarLoader</code></td>
+<td>4 / ±290</td>
+</tr>
+<tr class="even">
+<td><code>data/sync</code></td>
+<td><code>SyncManager</code>, <code>SyncSteps</code> (satu langkah per entitas), <code>SyncMetaStore</code>, kontrak sinkron (<code>CloudSync</code>), model sinkron</td>
+<td>5 / ±700</td>
+</tr>
+<tr class="odd">
+<td><code>network</code></td>
+<td><code>AiEngine</code>, antarmuka peran AI, backend AI, <code>HttpClients</code>, Jina, kalender</td>
+<td>16 / ±1990</td>
+</tr>
+<tr class="even">
+<td><code>auth</code></td>
+<td>Login Supabase/Google, otorisasi Google Calendar</td>
+<td>2 / 302</td>
+</tr>
+<tr class="odd">
+<td><code>editor</code></td>
+<td>Editor blok (<code>core</code>, <code>commands</code>, <code>controller</code>)</td>
+<td>4 / 561 (controller)</td>
+</tr>
+<tr class="even">
+<td><code>rag</code></td>
+<td>Pemotongan teks dan pengambilan potongan</td>
+<td>1 / 149</td>
+</tr>
+<tr class="odd">
+<td><code>ocr</code></td>
+<td>OCR foto dan ekstraksi teks PDF</td>
+<td>3 / 98</td>
+</tr>
+<tr class="even">
+<td><code>report</code></td>
+<td>Pembuat laporan PDF</td>
+<td>1 / 459</td>
+</tr>
+<tr class="odd">
+<td><code>notification</code></td>
+<td>Receiver pengingat, saran draft, boot</td>
+<td>5 / 393</td>
+</tr>
+<tr class="even">
+<td><code>util</code></td>
+<td>Tanggal, Markdown, Mind Map (codec/parser/ops), pencocok draft, <code>AppJson</code></td>
+<td>14 / 1561</td>
+</tr>
+<tr class="odd">
+<td><code>ui/screens</code></td>
+<td>Layar, tab, dan bagian layar (termasuk <code>AkunScreen</code>)</td>
+<td>28 / ±7250</td>
+</tr>
+<tr class="even">
+<td><code>ui/components</code></td>
+<td>Komponen bersama, editor Compose, renderer Markdown, <code>ProfileAvatar</code></td>
+<td>14 / ±3210</td>
+</tr>
+<tr class="odd">
+<td><code>ui/theme</code></td>
+<td>Warna, tema, tipografi</td>
+<td>5 / 346</td>
+</tr>
+<tr class="even">
+<td><code>ui/assets</code></td>
+<td>Katalog aset RKR: ikon, ilustrasi Empty State (diwarnai ulang dari token tema), Content Preview</td>
+<td>5 / 289</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-controller-domain">4. Controller domain<a class="anchor" href="#4-controller-domain" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><code>AppViewModel</code> hanya merakit dan mendelegasikan; logika tiap domain ada di controller sendiri.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Controller</th>
+<th>Domain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>WorkspaceController</code>, <code>ChapterController</code></td>
+<td>Ruang Kerja; daftar Bab (tambah, pindah, duplikat, massal)</td>
+</tr>
+<tr class="even">
+<td><code>ChapterDetailController</code></td>
+<td>Bab yang dibuka, catatan, Ringkasan AI</td>
+</tr>
+<tr class="odd">
+<td><code>MaterialController</code></td>
+<td>Materi (CRUD, impor URL, aksi AI, reindex embedding RAG)</td>
+</tr>
+<tr class="even">
+<td><code>EditorController</code>, <code>ChapterGenerationController</code></td>
+<td>Target editor; pembuatan Bab lewat AI</td>
+</tr>
+<tr class="odd">
+<td><code>DiskusiController</code></td>
+<td>Thread dan pesan Diskusi, streaming, checkpoint, RAG</td>
+</tr>
+<tr class="even">
+<td><code>MindMapController</code>, <code>FlashcardController</code></td>
+<td>Mind Map; Flashcard</td>
+</tr>
+<tr class="odd">
+<td><code>TaskController</code>, <code>ScheduleController</code></td>
+<td>Tugas (kalender, pengingat); Jadwal rutin</td>
+</tr>
+<tr class="even">
+<td><code>DraftSuggestionController</code></td>
+<td>Draft dan saran pemindahan ke Bab</td>
+</tr>
+<tr class="odd">
+<td><code>SearchController</code></td>
+<td>Pencarian lintas data</td>
+</tr>
+<tr class="even">
+<td><code>PreferencesController</code></td>
+<td>Tema, aksen, bahasa, layout, notifikasi</td>
+</tr>
+<tr class="odd">
+<td><code>ExportController</code></td>
+<td>Ekspor, restore, laporan PDF</td>
+</tr>
+<tr class="even">
+<td><code>AccountSyncController</code></td>
+<td>Login, sinkron cloud, deteksi akun berbeda</td>
+</tr>
+<tr class="odd">
+<td><code>ProfileController</code></td>
+<td>Nama tampilan (disimpan di server), foto, nama depan untuk sapaan dan Diskusi (K-34, K-35)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>selectChapter()</code> dan <code>clearTransientState()</code> tetap di <code>AppViewModel</code> karena mengoordinasi beberapa domain.</p>
+<h2 id="5-penyimpanan-lokal">5. Penyimpanan lokal<a class="anchor" href="#5-penyimpanan-lokal" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><code>LocalStorage</code> memegang state di memori (<code>StateFlow</code>) dan menulis ke <code>filesDir</code> lewat <code>JsonFileStore</code>:</p>
+<ul>
+<li>Berkas: <code>workspaces.json</code>, <code>chapters.json</code>, <code>materials.json</code>, <code>tasks.json</code>, <code>drafts.json</code>, <code>flashcards.json</code>, <code>schedule_entries.json</code>, <code>suggestions.json</code>, <code>chat_threads.json</code>, <code>chat_messages.json</code>, <code>chunks.json</code> (embedding RAG).</li>
+<li>Penulisan atomik: tulis ke <code>.tmp</code> lalu <code>rename()</code>; berkas yang gagal di-parse dipindah ke karantina, tidak ditimpa.</li>
+<li>Semua fungsi tulis <code>LocalStorage</code> berjalan di bawah satu <code>Mutex</code> (<code>mutate</code>); pembacaan tidak dikunci.</li>
+<li>Kegagalan menulis tidak melempar, tetapi dilaporkan lewat <code>JsonFileStore.failures</code> (diteruskan ke <code>AppViewModel.storageWriteFailures</code>; <code>MainActivity</code> menampilkan pesan, paling sering sekali tiap 15 detik). Memori tetap diperbarui (K-30).</li>
+<li>Hapus Bab dan hapus Ruang Kerja menulis data anak lebih dulu dan induk terakhir, dan berhenti di kegagalan pertama; menghapus ulang menuntaskan sisanya.</li>
+<li>Penulisan pesan Diskusi saat streaming dibatasi (paling cepat tiap 700 ms; pasti saat selesai, gagal, atau dibatalkan).</li>
+<li>Hanya lokal (tidak ikut sinkron): jadwal rutin, Diskusi, saran draft, potongan RAG, status <code>favorited</code>.</li>
+</ul>
+<h2 id="6-sinkronisasi">6. Sinkronisasi<a class="anchor" href="#6-sinkronisasi" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><code>SyncManager</code> mendorong dan menarik enam tabel Supabase: <code>workspaces</code>, <code>chapters</code>, <code>materials</code>, <code>tasks</code>, <code>drafts</code>, <code>flashcard_sets</code>, dengan aturan <em>last-writer-wins</em> berbasis <code>updated_at</code> dan penanda hapus (tombstone). Sinkron berjalan setelah login dan atas permintaan pengguna; pengguna bisa memakai aplikasi sepenuhnya tanpa login (kecuali fitur AI bawaan, yang wajib login).</p>
+<h2 id="7-jalur-ai">7. Jalur AI<a class="anchor" href="#7-jalur-ai" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>AiEngine</code> memilih <code>AiBackend</code>: tanpa Fitur Lanjutan selalu <code>AiProxyClient</code> (edge function <code>ai-proxy</code>: kuota per akun, routing penyedia per fitur, fallback); dengan Fitur Lanjutan memakai key milik pengguna lewat <code>GeminiDirectBackend</code> atau <code>OpenAiCompatibleService</code>.</li>
+<li>Diskusi memakai streaming SSE pada jalur bawaan; jalur key pengguna dibungkus menjadi satu <code>Delta</code> dan satu <code>Done</code>.</li>
+<li>Impor URL memakai <code>WebContentExtractor</code> (implementasi <code>JinaExtractor</code>), lalu <code>MarkdownStructureCleaner</code>.</li>
+<li>Detail server: lihat <a href="audit/patch-ai-proxy-v58-thinking-29nov2026.html"><code>audit/patch-ai-proxy-v58-thinking-29nov2026.md</code></a> dan arsip <a href="riwayat/index.html"><code>riwayat/</code></a>.</li>
+</ul>
+<h2 id="8-status-prinsip-solid">8. Status prinsip SOLID<a class="anchor" href="#8-status-prinsip-solid" aria-label="Tautan ke bagian ini">#</a></h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Prinsip</th>
+<th>Status</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S</td>
+<td>Baik</td>
+<td><code>AppViewModel</code> 1632 → ±540 baris; 16 controller. Berkas UI besar sudah dipecah per tanggung jawab (v2.2.106 <code>NotebookEditor</code>; v2.2.108 <code>MainActivity</code> 750 → 255, <code>WorkspaceListScreen</code>, <code>TabMindMap</code>, <code>JadwalScreen</code>, <code>SettingsScreen</code>, <code>DraftEditor</code>, <code>CommonComponents</code>). Berkas Kotlin terbesar kini ±570 baris. Fungsi komposabel utama yang masih panjang (<code>WorkspaceListScreen</code>, <code>JadwalScreen</code>, <code>TabMindMap</code>, <code>RuangKerjaApp</code>) ditunda ke pekerjaan UI/UX.</td>
+</tr>
+<tr class="even">
+<td>O</td>
+<td>Baik (v2.2.109)</td>
+<td>Backend AI dapat ditambah lewat <code>AiBackend</code>; routing penyedia ada di server. Daftar data lokal memakai <code>CrudStore</code> generik; entitas sinkron didaftarkan sebagai <code>SyncStep</code> di <code>data/sync/SyncSteps.kt</code>. Entitas baru = satu deklarasi <code>CrudStore</code> di <code>LocalStorage</code>, satu elemen di <code>syncSteps()</code>, dan satu pasang <code>applyRemote...</code> di <code>SyncLocalStore</code>.</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>Tanpa pelanggaran yang diketahui</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>I</td>
+<td>Selesai untuk UI (v2.2.101)</td>
+<td>Layar kecil dan tab Catatan, Ringkasan, Materi, Flashcard, Diskusi, Aktivitas, Favorit, Mind Map, layar Jadwal, daftar Bab (<code>WorkspaceDetailScreen</code>), dan layar Editor Materi sudah menerima state dan aksi, bukan <code>AppViewModel</code>. <code>SettingsScreen</code> kini menerima paket kecil per grup (<code>SettingsTampilan</code>, <code>SettingsNotifikasi</code>, <code>SettingsData</code>) dan <code>AiSettings</code>; halaman Akun (<code>AkunScreen</code>, v2.2.111) menerima <code>ProfilUi</code> dan <code>AkunUi</code>, dan tampilan ringkas profil (header Beranda, menu samping, sapaan) menerima <code>ProfilRingkas</code>. Beranda (<code>WorkspaceListScreen</code>) menerima tiga paket (<code>DaftarRuangKerjaUi</code>, <code>BerandaDashboardUi</code>, <code>BerandaDraftUi</code>). <code>ChapterDetailScreen</code> menerima <code>ChapterDetailUi</code> (Bab, Materi, dan satu paket per tab). Tidak ada lagi layar atau tab di <code>ui/</code> yang menerima <code>AppViewModel</code>; perakitan paket ada di <code>MainActivity</code> (composition root).</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>Langkah 4 selesai</td>
+<td>Klien HTTP dan Json tunggal; klien disuntik lewat konstruktor; 12 controller bergantung pada antarmuka peran data (<code>data/RepositoryRoles.kt</code>) dan 6 controller AI pada antarmuka peran AI (<code>network/AiRoles.kt</code>); sinkron lewat <code>CloudSync</code>, <code>SyncLocalStore</code>, <code>SyncMetaStore</code>; sesi login lewat <code>AuthSession</code> (v2.2.102; <code>SyncManager</code>, <code>AccountSyncController</code>, <code>AiProxyClient</code>, <code>AiEngine</code> tidak lagi membaca <code>SupabaseAuthManager</code>), dan klien Postgrest disuntik ke <code>SyncManager</code> lewat fungsi. Composition root: <code>AppContainer</code> (malas) dimiliki <code>RkrApplication</code>, dan <code>AppViewModel</code> mengambil objek konkret dari sana (v2.2.105; sudah dikirim di v2.2.92 tetapi berkasnya belum terpasang di proyek). <code>AppRepository</code> bergantung pada antarmuka <code>LocalDataSource</code> (v2.2.103), bukan <code>LocalStorage</code>. <code>BootReceiver</code> dan <code>DraftSuggestionCheckReceiver</code> membaca data lewat <code>BackgroundDataReader</code> (v2.2.104), aturan keputusannya di <code>notification/ReceiverRules.kt</code>. Sisa DIP: keputusan soal <code>AppContainer</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-pengujian">9. Pengujian<a class="anchor" href="#9-pengujian" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><code>app/src/test</code>: <code>ChunkRetrievalTest</code> (pemotongan teks), <code>LocalStorageTest</code> (tulis atomik, karantina berkas rusak, tulis paralel, tulis tanpa persist), <code>WriteFailureTest</code> (kegagalan tulis dilaporkan, hapus bertingkat berhenti dan dapat diulang), <code>NotifyThrottleTest</code>, <code>CrudStoreTest</code> (operasi CRUD generik, urutan tulis, kegagalan tulis), <code>SyncStepsTest</code> (urutan dan pemetaan langkah sinkron), <code>HttpClientsTest</code> (batas waktu dan berbagi pool), <code>ScheduleControllerTest</code> dan <code>FlashcardControllerTest</code> (controller diuji dengan penyimpanan dan AI palsu). Controller lain kini dapat diuji dengan cara yang sama; tes tambahan belum ditulis.</p>
+<h2 id="10-hal-yang-diketahui-belum-rapi">10. Hal yang diketahui belum rapi<a class="anchor" href="#10-hal-yang-diketahui-belum-rapi" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Daftar lengkap dan urutan pengerjaan ada di <a href="audit/audit-solid-ulang-dan-lisensi-29nov2026.html"><code>audit/audit-solid-ulang-dan-lisensi-29nov2026.md</code></a> dan <a href="audit/dip-lapis-data-30nov2026.html"><code>audit/dip-lapis-data-30nov2026.md</code></a>. Ringkasnya: <code>chunks.json</code> menyimpan embedding sebagai teks JSON dan ditulis ulang utuh; R8/minify belum aktif (K-33); berkas Mind Map tersebar di tiga paket.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="privasi.html">Kebijakan Privasi</a><a href="hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>

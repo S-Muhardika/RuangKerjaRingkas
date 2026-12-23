@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Perbaikan startup: klien Supabase di main thread (2 Desember 2026, v2.2.94) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Sumber: dua berkas rkr-diagnostik-.txt dari OPPO CPH2631, 1 Desember 2026. Pencatat StartupDiagnostics menulis jejak main thread bila komposisi pertama…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="perbaikan-startup-klien-supabase-di-main-thread-2-desember-2026-v2294">Perbaikan startup: klien Supabase di main thread (2 Desember 2026, v2.2.94)</h1>
+<p>Sumber: dua berkas <code>rkr-diagnostik-*.txt</code> dari OPPO CPH2631, 1 Desember 2026. Pencatat <code>StartupDiagnostics</code> menulis jejak main thread bila komposisi pertama belum selesai dalam 6 detik.</p>
+<h2 id="temuan">Temuan<a class="anchor" href="#temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><strong>20261201-235659 (penyebab jelas).</strong> Main thread berada di <code>AppViewModel</code> → <code>AccountSyncController.&lt;init&gt;</code> (<code>val currentUser = SupabaseAuthManager.currentUser</code>) → inisialisasi object <code>SupabaseAuthManager</code> → pembuatan klien Supabase (Ktor <code>HttpClient</code>, plugin Auth dan Postgrest) → Ktor memuat <code>kotlin-reflect</code> (jejak <code>ProtoBuf</code>, <code>readBuiltinsPackageFragment</code>). Semua itu berjalan sinkron sebelum layar pertama muncul.</li>
+<li><strong>20261201-132807 (tidak cukup bukti).</strong> Main thread sedang menggambar satu frame (<code>View.draw</code>), tidak berada di kode aplikasi. Hanya menunjukkan penggambaran pertama yang lambat; penyebabnya tidak dapat disimpulkan dari satu jejak.</li>
+</ul>
+<h2 id="perbaikan">Perbaikan<a class="anchor" href="#perbaikan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p><code>AccountSyncController</code> tidak lagi menyentuh <code>SupabaseAuthManager</code> di main thread. <code>currentUser</code> menjadi <code>StateFlow</code> lokal (awal <code>null</code>) yang diisi coroutine di <code>Dispatchers.Default</code>; di thread itulah object diinisialisasi. Pemakai flow (login, sinkron, tunggu status setelah login, UI) tidak berubah. Nilai awal <code>null</code> sama dengan keadaan "belum login" yang memang ada selama auth-kt berstatus Initializing.</p>
+<p>Sengaja tidak dilakukan: pemanasan di <code>Application.onCreate</code>, karena proses yang dihidupkan receiver (alarm, boot) ikut membangun klien tanpa perlu.</p>
+<h2 id="sisa-risiko">Sisa risiko<a class="anchor" href="#sisa-risiko" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Bila pengguna menekan Sinkron atau Login sebelum inisialisasi latar selesai, <code>signInWithGoogle</code> dapat menunggu di main thread sebentar (jarang; <code>syncNow</code> sudah tertahan oleh pemeriksaan <code>currentUser</code>).</li>
+<li>Berkas 13:28 belum dijelaskan. Bila gejala berulang di peluncuran biasa, kirim berkas diagnostik baru.</li>
+</ul>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>

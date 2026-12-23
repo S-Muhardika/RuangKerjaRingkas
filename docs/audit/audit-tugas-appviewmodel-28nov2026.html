@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Audit dan pemecahan domain Tugas di AppViewModel (28 Nov 2026) — Ruang Kerja Ringkas</title>
+<meta name="description" content="Lanjutan audit SOLID 21 Nov, Kelompok C 10 (&quot;pecah AppViewModel jadi controller per-domain, pilot satu domain dulu&quot;). Pilot pertama:…">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../hapus-akun.html">Hapus akun</a><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a><a href="../audit/index.html" aria-current="page">Audit</a><a href="../riwayat/index.html">Riwayat</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Dokumentasi pengembang</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../PANDUAN_PASANG_DAN_TES.html">Panduan Pasang dan Tes</a><a href="../audit/index.html" aria-current="page">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Persiapan rilis</p><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../LOGIN_BARU_DASHBOARD.html">Login baru</a></nav></details></div></header>
+<div class="layout">
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../audit/index.html">Laporan audit</a></p>
+<h1 id="audit-dan-pemecahan-domain-tugas-di-appviewmodel-28-nov-2026">Audit dan pemecahan domain Tugas di <code>AppViewModel</code> (28 Nov 2026)</h1>
+<p>Lanjutan audit SOLID 21 Nov, Kelompok C #10 ("pecah <code>AppViewModel</code> jadi controller per-domain, pilot satu domain dulu"). Pilot pertama: <code>DraftSuggestionController</code> (v2.2.64). Domain ke-2 pilihan William ("pecah domain Tugas dulu"): Tugas. Hasil dikirim sebagai companion-v2.2.70.</p>
+<h2 id="1-audit-apa-yang-termasuk-domain-tugas">1. Audit: apa yang termasuk domain Tugas<a class="anchor" href="#1-audit-apa-yang-termasuk-domain-tugas" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Di <code>AppViewModel.kt</code> (1411 baris sebelum pemecahan):</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
+<thead>
+<tr class="header">
+<th>Anggota</th>
+<th>Jenis</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tasks</code></td>
+<td><code>StateFlow&lt;List&lt;Task&gt;&gt;</code></td>
+<td><code>repo.tasks().stateIn(viewModelScope, WhileSubscribed(5000), emptyList())</code></td>
+</tr>
+<tr class="even">
+<td><code>taskError</code>, <code>clearTaskError()</code></td>
+<td>state + aksi</td>
+<td>pesan error sinkron kalender / tanpa deadline</td>
+</tr>
+<tr class="odd">
+<td><code>addTask(...)</code></td>
+<td>aksi</td>
+<td>buat Task, opsional buat event kalender (Google bila ada token, kalau tidak kalender HP), jadwalkan pengingat</td>
+</tr>
+<tr class="even">
+<td><code>toggleTask(t)</code></td>
+<td>aksi</td>
+<td>siklus status 0→1→2→0; pengingat dibatalkan saat selesai, dijadwalkan ulang saat dibuka kembali</td>
+</tr>
+<tr class="odd">
+<td><code>deleteTask(id, token)</code></td>
+<td>aksi</td>
+<td>batalkan pengingat, hapus event kalender (best-effort), hapus dari repo</td>
+</tr>
+<tr class="even">
+<td><code>toggleCalendarSync(t, token)</code></td>
+<td>aksi</td>
+<td>tambah/hapus event kalender untuk tugas yang sudah ada</td>
+</tr>
+<tr class="odd">
+<td><code>toggleReminder(t)</code></td>
+<td>aksi</td>
+<td>nyalakan/matikan pengingat notifikasi lokal</td>
+</tr>
+<tr class="even">
+<td><code>toggleFavoriteTask(t)</code></td>
+<td>aksi</td>
+<td>tanda Favorit tugas (berada di blok Favorit lintas jenis)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ketergantungan keluar: <code>AppRepository</code> (insert/update/delete/tasks), <code>Application</code> (konteks untuk <code>NotificationHelper</code> dan <code>DeviceCalendarService</code>), <code>GoogleCalendarService</code> (objek statis), <code>NotificationHelper</code> (objek statis), <code>viewModelScope</code>.</p>
+<p>Pemanggil di UI (semua lewat nama publik <code>AppViewModel</code>, jadi tidak ikut berubah): <code>JadwalScreen</code> (tambah, hapus, sinkron, pengingat, centang, favorit, <code>taskError</code>), <code>WorkspaceListScreen</code> + <code>BerandaDashboard</code> (centang, daftar), <code>AktivitasScreen</code>, <code>FavoritScreen</code> (daftar, favorit), <code>MainActivity</code> (meneruskan <code>vm.tasks</code> ke <code>ProgressScreen</code>).</p>
+<p>Yang SENGAJA tidak ikut dipindah (domain lain): ekspor/impor Ruang Kerja yang membawa tugas (<code>allTasksOnce</code>, <code>insertTask</code> di bundle), karena itu bagian ekspor Ruang Kerja; dan <code>ScheduleEntry</code> (jadwal harian), domain terpisah walau letaknya bersebelahan.</p>
+<h2 id="2-temuan">2. Temuan<a class="anchor" href="#2-temuan" aria-label="Tautan ke bagian ini">#</a></h2>
+<ol type="1">
+<li><strong>Terisolasi.</strong> Tidak ada anggota Tugas yang dipakai fungsi non-Tugas di <code>AppViewModel</code> kecuali ekspor/impor (lewat repo, bukan lewat <code>tasks</code>). Satu-satunya pembaca <code>tasks.value</code> dari dalam adalah <code>deleteTask</code>.</li>
+<li><strong>Urutan inisialisasi.</strong> <code>tasks</code> adalah properti yang dihitung saat konstruksi. Controller baru harus dideklarasikan di atas properti yang mengambil flow-nya (pelajaran v2.2.63). <code>stateIn(WhileSubscribed)</code> tidak memulai aliran saat konstruksi, dan tidak ada blok <code>init</code> di controller, jadi kelas bug init-order tidak bisa terulang.</li>
+<li><strong>Kode ganda di dalam domain (tidak diubah, sengaja).</strong> Blok "buat event kalender (Google atau perangkat)" muncul di <code>addTask</code> dan <code>toggleCalendarSync</code>; blok "hapus event kalender" muncul di <code>deleteTask</code> dan <code>toggleCalendarSync</code>. Pesan error di tiap tempat berbeda. Pemecahan ini murni pindah (seperti pilot) supaya diff mudah diverifikasi; deduplikasi bisa jadi langkah kecil berikutnya.</li>
+<li><strong><code>deleteTask</code> membaca <code>tasks.value</code>.</strong> Aman selama ada yang mengumpulkan <code>tasks</code> (hanya <code>JadwalScreen</code> yang memanggilnya, dan layar itu mengumpulkan <code>tasks</code>). Kalau suatu saat dipanggil dari layar yang tidak mengumpulkan, nilainya bisa daftar awal kosong dan event kalender tidak terhapus. Tidak diubah.</li>
+<li><strong>Event Google Calendar yatim.</strong> Kalau token tidak didapat saat hapus (offline), event Google dibiarkan; ini terdokumentasi di komentar lama dan dipertahankan.</li>
+<li><strong><code>toggleFavoriteTask</code> mencap <code>updatedAt</code></strong> lewat <code>repo.updateTask</code> (sama seperti Favorit jenis lain, sudah tercatat 27 Nov).</li>
+<li><strong>Ketergantungan statis.</strong> <code>GoogleCalendarService</code>, <code>DeviceCalendarService</code>, <code>NotificationHelper</code> adalah objek statis; controller belum bisa diuji terpisah. Interface tipis (mis. gerbang kalender) bisa jadi langkah DIP nanti, belum dikerjakan.</li>
+</ol>
+<h2 id="3-hasil">3. Hasil<a class="anchor" href="#3-hasil" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li><code>viewmodel/TaskController.kt</code> (175 baris, <code>internal class TaskController(repo, scope, app)</code>): semua anggota di tabel di atas, dipotong-tempel apa adanya termasuk komentar sejarah (catatan "HUBUNGAN DeviceCalendarService / GoogleCalendarService / NotificationHelper"). Perubahan mekanis: <code>viewModelScope</code> → <code>scope</code>; <code>getApplication&lt;Application&gt;()</code> → <code>app</code>.</li>
+<li><code>AppViewModel.kt</code>: 1411 → 1293 baris. Controller dideklarasikan di bagian atas kelas, di bawah <code>draftSuggestions</code>. Blok Tasks tinggal delegasi satu-baris dengan nama publik sama; <code>toggleFavoriteTask</code> tetap di blok Favorit tapi mendelegasikan. Dua import yang tidak terpakai lagi dihapus.</li>
+<li>Tidak ada layar, resource, atau migrasi yang berubah.</li>
+</ul>
+<h2 id="4-verifikasi-dan-risiko">4. Verifikasi dan risiko<a class="anchor" href="#4-verifikasi-dan-risiko" aria-label="Tautan ke bagian ini">#</a></h2>
+<ul>
+<li>Frontend kompiler Kotlin dijalankan di seluruh source di sandbox: nol syntax error, nol deklarasi ganda, nol referensi tak terselesaikan ke <code>TaskController</code>/<code>taskController</code> atau nama delegasi. Error tersisa hanya karena library Android/coroutines tidak ada di sandbox (bukan hasil build sesungguhnya).</li>
+<li>Risiko utama: salah urutan inisialisasi (<code>taskController</code> dideklarasikan sebelum <code>val tasks = taskController.tasks</code>, sudah diverifikasi secara berurutan di file) dan salah label <code>return@launch</code> (label tetap <code>launch</code>).</li>
+<li>Tes manual di <code>docs/PANDUAN_PASANG_DAN_TES.md</code> bagian v2.2.70: tambah, centang, pengingat, sinkron kalender, tanpa deadline, hapus, favorit.</li>
+</ul>
+<h2 id="5-sisa-pemecahan-appviewmodel">5. Sisa pemecahan <code>AppViewModel</code><a class="anchor" href="#5-sisa-pemecahan-appviewmodel" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Domain berikutnya yang terpisah jelas di file yang sama: Jadwal (<code>ScheduleEntry</code>, ±15 baris), Favorit lintas jenis, lalu blok besar (CRUD Ruang Kerja/Bab/Materi, AI, Mind Map). Satu domain per zip.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+</body>
+</html>
