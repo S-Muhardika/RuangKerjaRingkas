@@ -295,6 +295,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun addChapter(wsId: String, name: String, desc: String = "") = chapterController.addChapter(wsId, name, desc)
     fun deleteChapter(id: String) = chapterController.deleteChapter(id)
     fun addChaptersBulk(wsId: String, items: List<Pair<String, String>>) = chapterController.addChaptersBulk(wsId, items)
+    suspend fun ensureDefaultChapter(wsId: String): String = chapterController.ensureDefaultChapter(wsId)
     fun updateChapterInfo(c: Chapter) = chapterController.updateChapterInfo(c)
     fun moveChapter(ch: Chapter, targetWsId: String) = chapterController.moveChapter(ch, targetWsId)
     fun duplicateChapter(ch: Chapter) = chapterController.duplicateChapter(ch)
@@ -382,6 +383,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Materi: logic lengkap (termasuk catatan [FIX]/[DIUBAH]/[KOREKSI] lama) ada di MaterialController.kt.
     fun addMaterial(chId: String, content: String, title: String = "") = materialController.addMaterial(chId, content, title)
     suspend fun importFromUrl(chId: String, url: String) = materialController.importFromUrl(chId, url)
+    suspend fun importFromUrlInto(url: String, target: suspend () -> String): String = materialController.importFromUrlInto(url, target)
     fun updateMaterial(id: String, chId: String, content: String, createdAt: Long, title: String = "") =
         materialController.updateMaterial(id, chId, content, createdAt, title)
     fun deleteMaterial(id: String) = materialController.deleteMaterial(id)

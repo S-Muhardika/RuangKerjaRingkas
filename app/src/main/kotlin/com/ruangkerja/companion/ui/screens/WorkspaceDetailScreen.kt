@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -62,7 +63,15 @@ class DaftarBabUi(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 // [UBAH, 3 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (16 anggota dipakai); kini [DaftarBabUi].
-fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) -> Unit, onBack: () -> Unit) {
+fun WorkspaceDetailScreen(
+    wsId: String,
+    daftar: DaftarBabUi,
+    // [BARU, v2.2.149] Tambah Materi dan Tugas langsung dari Ruang Kerja.
+    materi: TambahMateriUi,
+    tugas: TugasRuangKerjaUi,
+    onOpen: (String) -> Unit,
+    onBack: () -> Unit
+) {
     val chapters by daftar.chapters.collectAsStateWithLifecycle()
     val workspaces by daftar.workspaces.collectAsStateWithLifecycle()
     val layoutGrid by daftar.layoutGrid.collectAsStateWithLifecycle()
@@ -73,6 +82,11 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
     var showBulkAdd by remember { mutableStateOf(false) }
     var showAiGenerate by remember { mutableStateOf(false) }
     var showScanChooser by remember { mutableStateOf(false) }
+    // rememberSaveable: pemilih foto/PDF bisa membuat Activity dibuat ulang; dialognya harus tetap ada untuk menerima hasil.
+    var showAddMateri by rememberSaveable { mutableStateOf(false) }
+    var showTasks by rememberSaveable { mutableStateOf(false) }
+    val allTasks by tugas.tasks.collectAsStateWithLifecycle()
+    val openTaskCount = allTasks.count { it.workspaceId == wsId && it.status != 2 }
     var confirmDel by remember { mutableStateOf<Chapter?>(null) }
     var editChapter by remember { mutableStateOf<Chapter?>(null) }
     var moveChapterTarget by remember { mutableStateOf<Chapter?>(null) }
@@ -118,7 +132,10 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
     Scaffold(
         containerColor = AppBg,
         topBar = {
-            AppHeader(title = ws?.name ?: "Ruang Kerja", subtitle = "${chapters.size} bab", onBack = onBack) {
+            AppHeader(title = ws?.name ?: "Ruang Kerja", subtitle = "${chapters.size} bab" + if (openTaskCount > 0) " · $openTaskCount tugas" else "", onBack = onBack) {
+                IconButton(onClick = { showTasks = true }) {
+                    Icon(RkrIcon.TodoList.vector(), "Tugas Ruang Kerja", tint = AppTextMuted, modifier = Modifier.size(22.dp))
+                }
                 IconButton(onClick = { daftar.toggleLayout() }) {
                     Icon(
                         if (layoutGrid) RkrIcon.ViewList.vector() else RkrIcon.ViewGrid.vector(),
@@ -134,11 +151,11 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
                 Box(Modifier.fillMaxSize().padding(Spacing.lg), contentAlignment = Alignment.Center) {
                     EmptyView(
                         RkrIcon.BookOpen.vector(),
-                        "Belum ada bab",
-                        "Bab membagi materi dalam ruang kerja ini jadi bagian-bagian yang lebih mudah dikelola.",
-                        actionLabel = "Tambah Bab",
+                        "Belum ada materi",
+                        "Langsung tambahkan materi; bab \"Umum\" dibuat otomatis. Bab bisa diatur kapan saja lewat tombol +.",
+                        actionLabel = "Tambah Materi",
                         actionIcon = RkrIcon.Add.vector(),
-                        onAction = { showCreate = true },
+                        onAction = { showAddMateri = true },
                         illustration = RkrIllustration.EmptyWorkspace
                     )
                 }
@@ -197,11 +214,27 @@ fun WorkspaceDetailScreen(wsId: String, daftar: DaftarBabUi, onOpen: (String) ->
                     SpeedDialItem("Tambah Bab", RkrIcon.Add.vector()) { showCreate = true },
                     SpeedDialItem("Tambah Banyak Bab", RkrIcon.ListNumbered.vector()) { showBulkAdd = true },
                     SpeedDialItem("Buat Otomatis (AI)", RkrIcon.Sparkles.vector()) { showAiGenerate = true },
-                    SpeedDialItem("Scan Daftar Isi", RkrIcon.Scan.vector()) { showScanChooser = true }
+                    SpeedDialItem("Scan Daftar Isi", RkrIcon.Scan.vector()) { showScanChooser = true },
+                    SpeedDialItem("Tambah Materi", RkrIcon.ContentMateri.vector()) { showAddMateri = true }
                 )
             )
         }
     }
+
+    TambahMateriHost(
+        wsId = wsId,
+        chapters = chapters.filter { it.workspaceId == wsId },
+        visible = showAddMateri,
+        actions = materi,
+        onClose = { showAddMateri = false }
+    )
+
+    TugasRuangKerjaHost(
+        wsId = wsId,
+        visible = showTasks,
+        ui = tugas,
+        onClose = { showTasks = false }
+    )
 
     if (showCreate) {
         var name by remember { mutableStateOf("") }

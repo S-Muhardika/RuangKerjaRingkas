@@ -73,7 +73,9 @@ fun AddTaskSheet(
     isLoggedIn: Boolean,
     onDismiss: () -> Unit,
     onAdd: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?) -> Unit,
-    onCalendarUnavailable: (String) -> Unit
+    onCalendarUnavailable: (String) -> Unit,
+    // [BARU, v2.2.149] Ruang Kerja yang sudah terpilih saat lembar dibuka dari layar Ruang Kerja.
+    initialWorkspaceId: String? = null
 ) {
     var title by remember { mutableStateOf("") }
     var desc by remember { mutableStateOf("") }
@@ -85,7 +87,7 @@ fun AddTaskSheet(
     var reminderMinutes by remember { mutableIntStateOf(1440) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showWorkspacePicker by remember { mutableStateOf(false) }
-    var selectedWsId by remember { mutableStateOf<String?>(null) }
+    var selectedWsId by remember { mutableStateOf(initialWorkspaceId) }
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val context = LocalContext.current

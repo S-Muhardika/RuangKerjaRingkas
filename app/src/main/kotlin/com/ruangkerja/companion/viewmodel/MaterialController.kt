@@ -80,14 +80,22 @@ internal class MaterialController(
      * text) kalau nanti mau disediakan sebagai tombol opsional di editor, tapi SENGAJA TIDAK
      * otomatis lagi di sini.
      */
-    suspend fun importFromUrl(chId: String, url: String) {
+    suspend fun importFromUrl(chId: String, url: String) { importFromUrlInto(url) { chId } }
+
+    /**
+     * [BARU, v2.2.149] Sama dengan [importFromUrl], tetapi Bab tujuan baru ditentukan SETELAH isi halaman berhasil diambil,
+     * supaya impor yang gagal tidak meninggalkan Bab kosong. Mengembalikan id Bab yang dipakai.
+     */
+    suspend fun importFromUrlInto(url: String, target: suspend () -> String): String {
         val page = extractor.extract(url)
         val cleaned = com.ruangkerja.companion.util.MarkdownStructureCleaner.clean(page.content, sourceUrl = url)
         // [BARU, 29 Nov] Kalau setelah dirapikan tidak ada isi tersisa (halaman cuma berisi navigasi/tautan),
         // gagal dengan pesan jelas — dulu materi kosong tetap tersimpan diam-diam.
         if (cleaned.isBlank()) throw Exception("Isi halaman tidak dapat diambil (hanya berisi navigasi atau tautan).")
         // [BARU, 29 Nov] Judul halaman dari sumber ikut jadi judul materi (dulu selalu kosong).
+        val chId = target()
         addMaterial(chId, cleaned, page.title)
+        return chId
     }
     fun updateMaterial(id: String, chId: String, content: String, createdAt: Long, title: String = "") = scope.launch {
         val existing = materialStore.materialsOnce(chId).find { it.id == id }

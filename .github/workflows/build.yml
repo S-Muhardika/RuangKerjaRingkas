@@ -2,6 +2,7 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,9 +15,71 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.0.0"
-      - run: gradle assembleDebug
-      - run: mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/RKR-debug.apk
+
+      # Nilai diambil dari GitHub Secrets; tidak disimpan di repositori dan tidak dicetak ke log.
+      - name: Siapkan konfigurasi dan kunci tanda tangan
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          lengkap=ya
+          for nama in SUPABASE_URL SUPABASE_ANON_KEY GOOGLE_WEB_CLIENT_ID DEBUG_KEYSTORE_BASE64; do
+            if [ -z "${!nama}" ]; then
+              echo "::warning::Secret $nama belum diisi. APK ini tidak lengkap."
+              lengkap=tidak
+            fi
+          done
+
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nGOOGLE_WEB_CLIENT_ID=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" "$GOOGLE_WEB_CLIENT_ID" > local.properties
+
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            folder="$RUNNER_TEMP/android"
+            mkdir -p "$folder"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$folder/debug.keystore"
+            if ! keytool -list -keystore "$folder/debug.keystore" -storepass android -alias androiddebugkey > /dev/null; then
+              echo "::error::DEBUG_KEYSTORE_BASE64 bukan debug.keystore yang benar."
+              exit 1
+            fi
+            echo "ANDROID_USER_HOME=$folder" >> "$GITHUB_ENV"
+          fi
+
+          if [ "$lengkap" = ya ]; then
+            echo "NAMA_APK=RKR-debug" >> "$GITHUB_ENV"
+          else
+            echo "NAMA_APK=RKR-debug-TIDAK-LENGKAP" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        run: gradle assembleDebug
+
+      # Menggagalkan build bila APK ternyata tidak ditandatangani dengan kunci dari Secrets.
+      - name: Periksa tanda tangan APK
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_USER_HOME:-}" ]; then
+            echo "Kunci tanda tangan belum diisi, pemeriksaan dilewati."
+            exit 0
+          fi
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          dari_kunci="$(keytool -list -v -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android -alias androiddebugkey \
+            | awk '/SHA256:/ && !n++ {print $2}' | tr -d ':' | tr 'A-F' 'a-f')"
+          dari_apk="$("$apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk \
+            | awk '/certificate SHA-256 digest/ && !n++ {print $NF}')"
+          echo "Sidik jari kunci: $dari_kunci"
+          echo "Sidik jari APK  : $dari_apk"
+          if [ -z "$dari_kunci" ] || [ "$dari_kunci" != "$dari_apk" ]; then
+            echo "::error::Tanda tangan APK tidak cocok dengan kunci di Secrets."
+            exit 1
+          fi
+
+      - name: Ganti nama APK
+        run: mv app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/$NAMA_APK.apk"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: RKR-debug
+          name: ${{ env.NAMA_APK }}
           path: "**/build/outputs/apk/debug/*.apk"

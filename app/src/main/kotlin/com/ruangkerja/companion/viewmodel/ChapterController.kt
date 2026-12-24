@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -28,6 +29,8 @@ import kotlinx.coroutines.launch
 // di ChapterDetailController/MaterialController (29 Nov, v2.2.80); `selectChapter` jadi koordinator di AppViewModel.
 // Kelas ini `internal`, TANPA blok init.
 // ════════════════════════════════════════════════════════════════════════════════════════════
+internal const val DEFAULT_CHAPTER_NAME = "Umum"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ChapterController(
     private val chapterStore: ChapterStore,
@@ -46,6 +49,19 @@ internal class ChapterController(
         chapterStore.insertChapter(Chapter(workspaceId = wsId, name = name, description = desc, orderIndex = idx))
     }
     fun deleteChapter(id: String) = scope.launch { chapterStore.deleteChapter(id) }
+
+    /**
+     * [BARU, v2.2.149] Bab penampung untuk materi yang ditambahkan langsung dari Ruang Kerja yang belum punya Bab.
+     * Bab "Umum" yang sudah ada dipakai lagi; kalau tidak ada, dibuat. `chapterCount` dipanggil lebih dulu karena
+     * menunggu data lokal selesai dimuat.
+     */
+    suspend fun ensureDefaultChapter(wsId: String): String {
+        val count = chapterStore.chapterCount(wsId)
+        chapterStore.chapters(wsId).first().firstOrNull { it.name == DEFAULT_CHAPTER_NAME }?.let { return it.id }
+        val chapter = Chapter(workspaceId = wsId, name = DEFAULT_CHAPTER_NAME, orderIndex = count)
+        chapterStore.insertChapter(chapter)
+        return chapter.id
+    }
 
     /** Inti insert banyak bab sekaligus, orderIndex dihitung SEKALI di awal lalu naik manual
      *  per item — bukan query ulang tiap insert. `suspend` biasa (bukan scope.launch)

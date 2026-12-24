@@ -22,20 +22,26 @@ Catatan:
 - Tes unit memakai `mock-maker-subclass` (`app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`). Mockito 5 bawaan (inline) tidak dapat memasang agennya di JVM AndroidIDE, sehingga 18 tes yang memakai `mock()` gagal di perangkat; semua yang di-mock (`Context`, antarmuka sinkron) tidak final, jadi mock subclass cukup.
 
 ### Dokumen
+- Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
+
+## [2.2.149] - 2026-12-24 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Tambah Materi langsung dari layar Ruang Kerja: tulis, URL, galeri, kamera, atau PDF, dengan pilihan Bab tujuan.
+- Tugas per Ruang Kerja: lihat, ganti status, dan tambah; jumlah tugas terbuka tampil di judul layar.
+### Diubah
+- Ruang Kerja tanpa Bab tidak lagi mewajibkan pembuatan Bab lebih dulu; Bab "Umum" dibuat otomatis.
 
 ## [2.2.148] - 2026-12-23
 ### Ditambahkan
-- Pengaman hasil aksi editor "Tulis Ulang"/"Perbaiki"/"Ubah Nada": hasil AI yang menyusut lebih dari 35% dari teks asli, atau kehilangan angka yang ada di teks asli, kini ditolak (tidak diterapkan ke blok) alih-alih diam-diam dipakai — temuan audit TINGGI T1 (`docs/audit/audit-menyeluruh-21des2026.md`). Berkas baru: `editor/controller/AiResultValidation.kt` dan tesnya `AiResultValidationTest.kt`.
-- Tautan markdown `[label](url)` kini bisa diketuk (membuka alamatnya) saat materi dibaca dalam mode baca, untuk skema `http`/`https`; skema lain tetap digarisbawahi saja tanpa bisa diketuk. Mode edit (mengetik) tidak berubah sama sekali — masih tampil mentah seperti sebelumnya.
-- Hasil scan/OCR PDF dirapikan otomatis (buang spasi tepi baris, lipat baris kosong berlebih, rapikan penomoran daftar isi) sebelum ditampilkan. Berkas baru: `ocr/OcrTextCleaner.kt` dan tesnya `OcrTextCleanerTest.kt`.
+- Hasil "Tulis Ulang", "Perbaiki", dan "Ubah Nada" ditolak bila menyusut lebih dari 35% atau kehilangan angka dari teks asli.
+- Tautan `http`/`https` dapat diketuk pada mode baca.
 ### Diubah
-- Jatah konteks Diskusi (`AiPrompts.chatSystem`) dinaikkan dari 600 menjadi 6.000 karakter (`AiPrompts.CHAT_CONTEXT_MAX_CHARS`) — temuan audit SEDANG T3. Sebelumnya hasil pencarian RAG (sampai 5 kutipan, total sampai ~4.500 karakter) ikut terpotong jadi 600 karakter pertama saja sebelum sampai ke AI, sehingga 4 dari 5 kutipan RAG dan ringkasan bab cadangan terbuang diam-diam.
-- Batas halaman PDF untuk OCR dinaikkan dari 30 menjadi 50 halaman (`PdfTextExtractor.MAX_PAGES`).
+- Batas halaman PDF untuk pengenalan teks naik dari 30 menjadi 50; hasilnya dirapikan (spasi di ujung baris, baris kosong berlebih, penomoran daftar).
+### Diperbaiki
+- Diskusi hanya mengirim 600 karakter pertama konteks materi, sehingga sebagian besar kutipan hasil pencarian terbuang. Batasnya kini 6.000 karakter.
 ### Catatan
-- Dukungan tautan edit-mode penuh (tampilan tidak mentah saat mengetik, tombol sisip tautan di toolbar) BELUM dikerjakan sesi ini — butuh tipe gaya inline baru (mirip Bold/Italic) dengan data alamat per-rentang, yang berarti perubahan struktur data gaya editor dan penanganan ketuk-vs-taruh-kursor di mesin teks native. Ini perubahan bentuk kontrol yang lebih besar, sengaja tidak diborong di sesi ini — lihat laporan sesi untuk rinciannya.
-- Rencana "Rapikan OCR PDF" bagian B (baca langsung dari layer teks PDF, bukan render+OCR tiap halaman) dan C (rekonstruksi tabel dari posisi teks) BELUM dikerjakan — butuh dependency baru yang tidak bisa diverifikasi kompilasinya dari sandbox ini.
-- Angka ambang (penyusutan 35%, jatah konteks 6.000 karakter, batas 50 halaman) adalah keputusan berdasar penalaran dari kasus nyata yang tercatat di komentar kode, BUKAN hasil pengukuran kualitas langsung di perangkat — lihat `docs/PANDUAN_PASANG_DAN_TES.md` untuk apa yang masih perlu diuji nyata.
+- Tautan pada mode edit masih tampil sebagai teks markdown.
 
 ## [2.2.147] - 2026-12-22
 ### Diubah

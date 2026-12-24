@@ -124,6 +124,29 @@ internal fun NavGraphBuilder.workspaceRoute(vm: AppViewModel, nav: NavHostContro
                         toggleFavorite = { c -> vm.toggleFavoriteChapter(c) }
                     )
                 ),
+                materi = TambahMateriUi(
+                    addMaterial = { chId, content -> vm.addMaterial(chId, content) },
+                    importFromUrlInto = { url, target -> vm.importFromUrlInto(url, target) },
+                    ensureDefaultChapter = { wsId -> vm.ensureDefaultChapter(wsId) },
+                    openChapter = { chId -> vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId") },
+                    // Bab dibuka lebih dulu supaya tombol kembali dari editor mendarat di Bab tempat materi disimpan.
+                    writeNew = { chId ->
+                        vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId")
+                        vm.openEditor(java.util.UUID.randomUUID().toString(), chId, "", "", System.currentTimeMillis())
+                        nav.navigate("editor")
+                    }
+                ),
+                tugas = TugasRuangKerjaUi(
+                    tasks = vm.tasks,
+                    workspaces = vm.workspaces,
+                    currentUser = vm.currentUser,
+                    taskError = vm.taskError,
+                    clearError = { vm.clearTaskError() },
+                    add = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token ->
+                        vm.addTask(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token)
+                    },
+                    toggleDone = { t -> vm.toggleTask(t) }
+                ),
                 onOpen = { cId -> vm.clearTransientState(); vm.selectChapter(cId); nav.navigate("chapter/$cId") },
                 onBack = { nav.popBackStack() }
             )
