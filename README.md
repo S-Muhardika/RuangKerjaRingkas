@@ -21,6 +21,10 @@
 
 ---
 
+## Pengembangan dengan bantuan AI
+
+Ruang Kerja Ringkas dikembangkan oleh pemilik proyek dengan bantuan Claude, AI buatan Anthropic, dalam penulisan kode, audit, dan dokumentasi. Keputusan produk, pengujian di perangkat, dan rilis tetap menjadi tanggung jawab pemilik proyek. Catatan ini tentang proses pengembangan, bukan tentang penyedia AI di dalam aplikasi.
+
 ## 1. Ringkasan
 
 Ruang Kerja Ringkas membantu Anda mengumpulkan materi (ketik, tempel, foto/OCR, PDF, URL), merapikannya dalam hierarki **Ruang Kerja → Bab → Materi**, lalu memanfaatkan AI untuk meringkas, membuat mind map dan flashcard, serta berdiskusi tentang isi materi sendiri.
