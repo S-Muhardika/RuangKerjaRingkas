@@ -17,17 +17,15 @@ Catatan:
 - `docs/ARSITEKTUR.md` (keadaan arsitektur saat ini) dan `docs/KEPUTUSAN.md` (catatan keputusan arsitektur, K-01 sampai K-29).
 - `docs/audit/`: salinan laporan audit November 2026 beserta indeks, dan `docs/riwayat/`: arsip narasi lama changelog (Oktober dan November 2026) dengan jangkar per versi.
 ### Diubah
-- APK hasil GitHub Actions memakai konfigurasi dan kunci tanda tangan dari GitHub Secrets.
 - `CHANGELOG.md` ditulis ulang mengikuti Keep a Changelog 1.1.0: bagian `[Unreleased]`, tanggal ISO, kategori standar, satu entri per versi, bahasa formal, dan tautan ke arsip untuk versi lama.
 - `README.md` bagian 13 (dokumentasi) diperbaiki agar menunjuk ke berkas yang benar-benar ada.
 - Tes unit memakai `mock-maker-subclass` (`app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`). Mockito 5 bawaan (inline) tidak dapat memasang agennya di JVM AndroidIDE, sehingga 18 tes yang memakai `mock()` gagal di perangkat; semua yang di-mock (`Context`, antarmuka sinkron) tidak final, jadi mock subclass cukup.
 
 ### Dokumen
-- `README.md` mencatat bahwa pengembangan dibantu Claude, AI buatan Anthropic.
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.149] - 2026-12-24
+## [2.2.149] - 2026-12-24 (BELUM DIKONFIRMASI BUILD)
 ### Ditambahkan
 - Tambah Materi langsung dari layar Ruang Kerja: tulis, URL, galeri, kamera, atau PDF, dengan pilihan Bab tujuan.
 - Tugas per Ruang Kerja: lihat, ganti status, dan tambah; jumlah tugas terbuka tampil di judul layar.

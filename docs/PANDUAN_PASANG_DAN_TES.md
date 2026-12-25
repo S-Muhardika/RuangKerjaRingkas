@@ -4,12 +4,7 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## APK dari GitHub Actions (build berjalan; tanda tangan dan login belum diuji dengan secret)
-Pasang: salin `.github/workflows/build.yml`, lalu di GitHub buka Settings > Secrets and variables > Actions dan isi empat secret: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID` (nilainya sama dengan `local.properties`), dan `DEBUG_KEYSTORE_BASE64`.
-Isi `DEBUG_KEYSTORE_BASE64`: di terminal AndroidIDE jalankan `base64 -w0 ~/.android/debug.keystore > ~/ks.txt`, salin seluruh isi `~/ks.txt`, lalu jalankan `rm ~/ks.txt`. Jangan taruh berkas kunci di dalam folder proyek.
-Tes: push, buka run "Build APK", unduh artefak `RKR-debug`, pasang di atas aplikasi lama, lalu coba login. Bila Android menolak memasang, kunci di Secrets berbeda dengan kunci aplikasi terpasang; jangan copot aplikasi lama.
-
-## v2.2.149 — Tambah Materi dan Tugas langsung dari Ruang Kerja (build sukses; tes perilaku belum dilaporkan)
+## v2.2.149 — Tambah Materi dan Tugas langsung dari Ruang Kerja (BELUM DIKONFIRMASI BUILD)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build. Berkas baru: `ui/screens/TambahMateriDialog.kt`, `ui/screens/TugasRuangKerjaDialog.kt`, `util/WorkspaceTasks.kt`, dan `WorkspaceTasksTest.kt`. Tanpa migrasi data; server (ai-proxy) tidak berubah.
 Tes di HP:
 1. Ruang Kerja baru (tanpa Bab): ketuk "Tambah Materi" > "Tulis Materi", tulis, lalu kembali. Materi harus ada di Bab "Umum".
