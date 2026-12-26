@@ -79,7 +79,9 @@ jobs:
       - name: Ganti nama APK
         run: mv app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/$NAMA_APK.apk"
 
-      - uses: actions/upload-artifact@v4
+      # archive: false mengunggah APK apa adanya (tanpa ZIP); nama artefak mengikuti nama berkas.
+      - uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.NAMA_APK }}
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: app/build/outputs/apk/debug/${{ env.NAMA_APK }}.apk
+          archive: false
+          if-no-files-found: error

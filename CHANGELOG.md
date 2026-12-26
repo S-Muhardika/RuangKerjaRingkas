@@ -18,6 +18,7 @@ Catatan:
 - `docs/audit/`: salinan laporan audit November 2026 beserta indeks, dan `docs/riwayat/`: arsip narasi lama changelog (Oktober dan November 2026) dengan jangkar per versi.
 ### Diubah
 - APK hasil GitHub Actions memakai konfigurasi dan kunci tanda tangan dari GitHub Secrets.
+- APK hasil GitHub Actions diunduh langsung sebagai berkas `.apk`, tanpa ZIP.
 - `CHANGELOG.md` ditulis ulang mengikuti Keep a Changelog 1.1.0: bagian `[Unreleased]`, tanggal ISO, kategori standar, satu entri per versi, bahasa formal, dan tautan ke arsip untuk versi lama.
 - `README.md` bagian 13 (dokumentasi) diperbaiki agar menunjuk ke berkas yang benar-benar ada.
 - Tes unit memakai `mock-maker-subclass` (`app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`). Mockito 5 bawaan (inline) tidak dapat memasang agennya di JVM AndroidIDE, sehingga 18 tes yang memakai `mock()` gagal di perangkat; semua yang di-mock (`Context`, antarmuka sinkron) tidak final, jadi mock subclass cukup.
