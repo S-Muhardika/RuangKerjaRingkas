@@ -169,7 +169,7 @@ fun AddTaskSheet(
             }
             item {
                 Column {
-                    Text("Tugas Baru", color = AppText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("Todo Baru", color = AppText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text("Rencanakan hari, capai tujuan.", color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                 }
             }
@@ -183,7 +183,7 @@ fun AddTaskSheet(
             item {
                 AddTaskFieldRow(RkrIcon.ContentMateri.vector(), "Deskripsi (Opsional)") {
                     Column {
-                        AppInput(desc, { if (it.length <= 500) desc = it }, "Tambahkan detail tugas di sini...", singleLine = false, minLines = 2)
+                        AppInput(desc, { if (it.length <= 500) desc = it }, "Tambahkan detail todo di sini...", singleLine = false, minLines = 2)
                         Text("${desc.length}/500", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End).padding(top = 3.dp))
                     }
                 }

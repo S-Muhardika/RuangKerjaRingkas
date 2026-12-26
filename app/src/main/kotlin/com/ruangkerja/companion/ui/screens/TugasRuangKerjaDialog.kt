@@ -67,17 +67,17 @@ fun TugasRuangKerjaHost(wsId: String, visible: Boolean, ui: TugasRuangKerjaUi, o
     if (!visible) return
 
     val list = remember(tasks, wsId) { tasksForWorkspace(tasks, wsId) }
-    AppDialog("Tugas Ruang Kerja", onClose) {
+    AppDialog("Todo List Ruang Kerja", onClose) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (list.isEmpty()) {
-                Text("Belum ada tugas di ruang kerja ini.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                Text("Belum ada todo di ruang kerja ini.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp)
             } else {
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
                     items(list, key = { it.id }) { task -> WorkspaceTaskRow(task) { ui.toggleDone(task) } }
                 }
-                Text("Ketuk tugas untuk mengganti status. Ubah atau hapus lewat tab Jadwal.", color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp)
+                Text("Ketuk todo untuk mengganti status. Ubah atau hapus lewat tab Jadwal.", color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp)
             }
-            PrimaryBtn("Tambah Tugas", { showAdd = true }, Modifier.fillMaxWidth(), icon = RkrIcon.Add.vector())
+            PrimaryBtn("Tambah Todo", { showAdd = true }, Modifier.fillMaxWidth(), icon = RkrIcon.Add.vector())
             GhostBtn("Tutup", onClose, Modifier.fillMaxWidth())
         }
     }

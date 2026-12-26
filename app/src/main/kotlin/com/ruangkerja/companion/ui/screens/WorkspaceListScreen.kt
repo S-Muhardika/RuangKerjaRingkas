@@ -294,7 +294,7 @@ fun WorkspaceListScreen(
                         ) {
                             Icon(RkrIcon.Warning.vector(), null, tint = Danger, modifier = Modifier.size(17.dp))
                             Text(
-                                if (overdueTasks == 1) "1 tugas telah melewati deadline" else "$overdueTasks tugas telah melewati deadline",
+                                if (overdueTasks == 1) "1 todo telah melewati deadline" else "$overdueTasks todo telah melewati deadline",
                                 color = AppDanger, fontSize = 13.sp, fontWeight = FontWeight.Medium
                             )
                         }

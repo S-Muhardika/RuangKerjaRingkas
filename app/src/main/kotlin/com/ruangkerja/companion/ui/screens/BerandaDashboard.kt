@@ -118,7 +118,7 @@ private fun TodoHariIniSection(tasksToday: List<Task>, onToggle: (Task) -> Unit)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         EyebrowLabel("Todo Hari Ini")
         if (tasksToday.isEmpty()) {
-            EmptyHint(RkrIcon.TodoList.vector(), "Tidak ada tugas dengan tenggat hari ini.", modifier = Modifier.padding(top = 2.dp))
+            EmptyHint(RkrIcon.TodoList.vector(), "Tidak ada todo dengan tenggat hari ini.", modifier = Modifier.padding(top = 2.dp))
         } else {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(AppBgCard).border(1.dp, AppBorder, RoundedCornerShape(Radius.card))) {
                 tasksToday.forEachIndexed { idx, t ->
@@ -170,10 +170,10 @@ private fun ProgresRingRow(done: Int, active: Int, ratio: Float) {
             CompletionRing(ratio, size = 64.dp, stroke = 6.dp, fontSize = 14.sp)
             Column {
                 Text("Selesai", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("$done Tugas", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                Text("$done Todo", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Black)
                 Spacer(Modifier.height(4.dp))
                 Text("Aktif", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("$active Tugas", color = AppAccent, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                Text("$active Todo", color = AppAccent, fontSize = 13.sp, fontWeight = FontWeight.Black)
             }
         }
     }
@@ -267,7 +267,7 @@ private fun LanjutkanCard(chapter: Chapter, workspace: Workspace, tasks: List<Ta
                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)),
                 color = AppAccent, trackColor = AppBg
             )
-            Text("$wsDone/$wsTotal tugas selesai di ruang kerja ini", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
+            Text("$wsDone/$wsTotal todo selesai di ruang kerja ini", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
         }
     }
 }

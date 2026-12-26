@@ -55,8 +55,8 @@ object NotificationHelper {
     }
 
     fun createChannel(context: Context) = ensureChannel(
-        context, CHANNEL_ID, "Pengingat Tugas", NotificationManager.IMPORTANCE_HIGH,
-        "Notifikasi pengingat deadline tugas dari Ruang Kerja Ringkas"
+        context, CHANNEL_ID, "Pengingat Todo List", NotificationManager.IMPORTANCE_HIGH,
+        "Notifikasi pengingat deadline todo dari Ruang Kerja Ringkas"
     )
 
     fun createSuggestionChannel(context: Context) = ensureChannel(

@@ -214,7 +214,7 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
     }
 
     SettingsGroup(title = Str.groupNotifTitle, subtitle = Str.groupNotifSubtitle) {
-        SettingsRow(icon = RkrIcon.Moon.vector(), title = "Jam Tenang", desc = "Tunda pengingat tugas yang jatuh pukul 22:00–06:00 ke jam 06:00") {
+        SettingsRow(icon = RkrIcon.Moon.vector(), title = "Jam Tenang", desc = "Tunda pengingat todo yang jatuh pukul 22:00–06:00 ke jam 06:00") {
             Switch(checked = quietHours, onCheckedChange = { notifikasi.setQuietHoursEnabled(it) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = AppAccent, uncheckedThumbColor = Color.White, uncheckedTrackColor = AppBorder))
         }
         SettingsDivider()
@@ -261,7 +261,7 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
             }
         }
         SettingsDivider()
-        SettingsRow(icon = RkrIcon.Calendar.vector(), title = "Tugas & Deadline", desc = "Notifikasi lokal otomatis aktif saat menambahkan tugas dengan tanggal") {}
+        SettingsRow(icon = RkrIcon.Calendar.vector(), title = "Todo List & Deadline", desc = "Notifikasi lokal otomatis aktif saat menambahkan todo dengan tanggal") {}
     }
 }
 

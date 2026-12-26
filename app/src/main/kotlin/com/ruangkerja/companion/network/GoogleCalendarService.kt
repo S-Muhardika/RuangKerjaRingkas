@@ -70,7 +70,7 @@ object GoogleCalendarService {
 
         val req = GCalEventReq(
             summary = title,
-            description = description.ifBlank { "Tugas dari Ruang Kerja Ringkas" },
+            description = description.ifBlank { "Todo dari Ruang Kerja Ringkas" },
             start = GCalDateTime(start.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME), "Asia/Jakarta"),
             end = GCalDateTime(end.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME), "Asia/Jakarta"),
             reminders = GCalReminders(useDefault = false, overrides = listOf(

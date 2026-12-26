@@ -4,7 +4,11 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## APK rilis di GitHub Releases (belum dibangun dan belum diuji)
+## v2.2.150 — Istilah Jadwal dan Todo List (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: buka tab Jadwal; filter harus "Semua", "Jadwal", "Todo List". Cek juga Beranda, Progres, Aktivitas, Favorit, dan Ruang Kerja.
+
+## APK rilis di GitHub Releases (build, pemasangan, login, dan AI berhasil)
 Pasang: salin `app/build.gradle` dan `.github/workflows/release.yml`, lalu push ke `main`.
 Kunci (sekali saja): `keytool -genkeypair -v -keystore rkr-rilis.jks -alias rkr -keyalg RSA -keysize 4096 -validity 10000`. Cadangkan berkas dan password di dua tempat di luar folder proyek; bila hilang, pembaruan tidak bisa dipasang di atas aplikasi lama.
 Secrets: `RELEASE_KEYSTORE_BASE64` (hasil `base64 -w0 rkr-rilis.jks`) dan `RELEASE_KEYSTORE_PASSWORD`. Tiga secret konfigurasi yang sudah ada dipakai ulang.

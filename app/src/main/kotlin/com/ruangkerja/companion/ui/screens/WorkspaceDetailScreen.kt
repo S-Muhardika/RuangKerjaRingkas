@@ -132,9 +132,9 @@ fun WorkspaceDetailScreen(
     Scaffold(
         containerColor = AppBg,
         topBar = {
-            AppHeader(title = ws?.name ?: "Ruang Kerja", subtitle = "${chapters.size} bab" + if (openTaskCount > 0) " · $openTaskCount tugas" else "", onBack = onBack) {
+            AppHeader(title = ws?.name ?: "Ruang Kerja", subtitle = "${chapters.size} bab" + if (openTaskCount > 0) " · $openTaskCount todo" else "", onBack = onBack) {
                 IconButton(onClick = { showTasks = true }) {
-                    Icon(RkrIcon.TodoList.vector(), "Tugas Ruang Kerja", tint = AppTextMuted, modifier = Modifier.size(22.dp))
+                    Icon(RkrIcon.TodoList.vector(), "Todo List Ruang Kerja", tint = AppTextMuted, modifier = Modifier.size(22.dp))
                 }
                 IconButton(onClick = { daftar.toggleLayout() }) {
                     Icon(

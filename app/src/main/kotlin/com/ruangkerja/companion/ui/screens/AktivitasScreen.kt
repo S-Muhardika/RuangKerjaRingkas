@@ -166,10 +166,10 @@ private fun buildActivityEvents(
         if (t.createdAt >= cutoff) {
             val deadlineText = if (t.deadline.isNotBlank()) "Tenggat ${DateUtils.formatDeadlineDisplay(t.deadline)}" else null
             val ctx = listOfNotNull(wsLabel?.takeIf { it.isNotBlank() }, deadlineText).joinToString(" · ")
-            out.add(ActEvent("t-new-${t.id}", ActType.TUGAS, t.createdAt, t.title, joinSub("Menambahkan tugas", ctx), ActTarget.TASKS))
+            out.add(ActEvent("t-new-${t.id}", ActType.TUGAS, t.createdAt, t.title, joinSub("Menambahkan todo", ctx), ActTarget.TASKS))
         }
         if (t.status == 2 && t.updatedAt >= cutoff) {
-            out.add(ActEvent("t-done-${t.id}", ActType.TUGAS, t.updatedAt, t.title, joinSub("Menyelesaikan tugas", wsLabel), ActTarget.TASKS, taskDone = true))
+            out.add(ActEvent("t-done-${t.id}", ActType.TUGAS, t.updatedAt, t.title, joinSub("Menyelesaikan todo", wsLabel), ActTarget.TASKS, taskDone = true))
         }
     }
 
@@ -226,7 +226,7 @@ fun AktivitasScreen(
                     ActStatCard(ActType.MATERI, countMateri, "Materi", { filter = ActType.MATERI }, Modifier.weight(1f).fillMaxHeight())
                     ActStatCard(ActType.CATATAN, countCatatan, "Catatan", { filter = ActType.CATATAN }, Modifier.weight(1f).fillMaxHeight())
                     ActStatCard(ActType.RINGKASAN, countRingkasan, "Ringkasan", { filter = ActType.RINGKASAN }, Modifier.weight(1f).fillMaxHeight())
-                    ActStatCard(ActType.TUGAS, countTugasSelesai, "Tugas Selesai", { filter = ActType.TUGAS }, Modifier.weight(1f).fillMaxHeight())
+                    ActStatCard(ActType.TUGAS, countTugasSelesai, "Todo Selesai", { filter = ActType.TUGAS }, Modifier.weight(1f).fillMaxHeight())
                 }
             }
 
@@ -240,7 +240,7 @@ fun AktivitasScreen(
                         ActType.MATERI to "Materi",
                         ActType.CATATAN to "Catatan",
                         ActType.RINGKASAN to "Ringkasan",
-                        ActType.TUGAS to "Tugas"
+                        ActType.TUGAS to "Todo"
                     ).forEach { (v, l) ->
                         FilterChip(
                             selected = filter == v, onClick = { filter = v },
@@ -258,7 +258,7 @@ fun AktivitasScreen(
                         EmptyView(
                             RkrIcon.Activity.vector(),
                             "Belum ada aktivitas",
-                            "Materi, catatan, ringkasan, dan tugas yang dibuat atau diperbarui dalam 7 hari terakhir akan muncul di sini.",
+                            "Materi, catatan, ringkasan, dan todo yang dibuat atau diperbarui dalam 7 hari terakhir akan muncul di sini.",
                             illustration = RkrIllustration.EmptyActivity
                         )
                     }

@@ -57,7 +57,7 @@ fun TaskManageRow(
             CardMenuAction("Aktifkan Pengingat", RkrIcon.Bell.vector(), enabled = task.deadline.isNotBlank(), onClick = onToggleReminder),
         // [BARU, 27 Nov] Satu-satunya jalan menandai tugas sebagai Favorit.
         CardMenuAction(if (task.favorited) "Hapus dari Favorit" else "Tambah ke Favorit", RkrIcon.Favorite.vector(), onClick = onToggleFavorite),
-        CardMenuAction("Hapus Tugas", RkrIcon.Delete.vector(), danger = true, onClick = onDelete)
+        CardMenuAction("Hapus Todo", RkrIcon.Delete.vector(), danger = true, onClick = onDelete)
     )
     // Sengaja TANPA background/border kartu per tugas (arahan lama: tab Tugas jangan terlalu
     // ngandelin card) — aksen warna prioritas di kiri + garis tipis di bawah cukup misahin baris.

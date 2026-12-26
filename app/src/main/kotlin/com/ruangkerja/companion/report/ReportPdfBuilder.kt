@@ -190,7 +190,7 @@ object ReportPdfBuilder {
 
         // ── Ringkasan progres ──
         drawParagraph("Ringkasan Progres", 15f, Color.BLACK, bold = true, spaceAfter = 6f)
-        val progressLine = if (total > 0) "${data.chapters.size} bab   •   $done dari $total tugas selesai ($pct%)" else "${data.chapters.size} bab   •   Belum ada tugas"
+        val progressLine = if (total > 0) "${data.chapters.size} bab   •   $done dari $total todo selesai ($pct%)" else "${data.chapters.size} bab   •   Belum ada todo"
         drawParagraph(progressLine, 12f, Color.rgb(40, 40, 40), spaceAfter = 3f)
         drawParagraph("Dikerjakan: $inProgress     Belum dikerjakan: $todo", 11f, Color.GRAY, spaceAfter = 14f)
         drawDivider()
@@ -276,7 +276,7 @@ object ReportPdfBuilder {
         // ── Daftar tugas ──
         if (data.tasks.isNotEmpty()) {
             drawDivider()
-            drawParagraph("Daftar Tugas", 15f, Color.BLACK, bold = true, spaceAfter = 8f)
+            drawParagraph("Todo List", 15f, Color.BLACK, bold = true, spaceAfter = 8f)
             data.tasks.sortedBy { it.status }.forEachIndexed { i, t ->
                 val statusLabel = TASK_STATUS_LABEL.getOrElse(t.status) { "?" }
                 val deadlinePart = if (t.deadline.isNotBlank()) "  •  Tenggat: ${t.deadline}" else ""

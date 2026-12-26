@@ -29,7 +29,7 @@ object DeviceCalendarService {
         val values = ContentValues().apply {
             put(CalendarContract.Events.CALENDAR_ID, calendarId)
             put(CalendarContract.Events.TITLE, title)
-            put(CalendarContract.Events.DESCRIPTION, description.ifBlank { "Tugas dari Ruang Kerja Ringkas" })
+            put(CalendarContract.Events.DESCRIPTION, description.ifBlank { "Todo dari Ruang Kerja Ringkas" })
             put(CalendarContract.Events.DTSTART, startMillis)
             put(CalendarContract.Events.DTEND, endMillis)
             put(CalendarContract.Events.EVENT_TIMEZONE, "Asia/Jakarta")

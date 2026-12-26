@@ -64,10 +64,10 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                     CompletionRing(completionRatio)
                     Column {
                         Text("Selesai", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text("$done Tugas", color = AppText, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                        Text("$done Todo", color = AppText, fontSize = 18.sp, fontWeight = FontWeight.Black)
                         Spacer(Modifier.height(6.dp))
                         Text("Sisa Aktif", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text("$active Tugas", color = AppAccent, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                        Text("$active Todo", color = AppAccent, fontSize = 15.sp, fontWeight = FontWeight.Black)
                     }
                 }
             }
@@ -86,7 +86,7 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                 // Sengaja TANPA kartu — cuma kartu ringkasan paling atas yang dipertahankan
                 // sebagai "hero", sisanya jadi section polos biar Progres gak numpuk kartu.
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-                    EyebrowLabel("Tugas per Status")
+                    EyebrowLabel("Todo per Status")
                     listOf(Triple("Belum", tasks.count { it.status == 0 }, Danger), Triple("Dikerjakan", tasks.count { it.status == 1 }, Warn), Triple("Selesai", done, Success)).forEach { (l, c, col) ->
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -100,7 +100,7 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
             }
             item {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    EyebrowLabel("Peta Pembagian Tugas")
+                    EyebrowLabel("Peta Pembagian Todo")
                     if (workspaces.isEmpty()) {
                         EmptyHint(RkrIcon.Folder.vector(), "Belum ada ruang kerja.", modifier = Modifier.padding(top = 4.dp))
                     } else {
@@ -114,7 +114,7 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text(ws.name, color = AppText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                     Text(
-                                        if (wsTotal > 0) "$wsDone/$wsTotal Selesai" else "Belum ada tugas",
+                                        if (wsTotal > 0) "$wsDone/$wsTotal Selesai" else "Belum ada todo",
                                         color = identity, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(start = Spacing.sm)
                                     )

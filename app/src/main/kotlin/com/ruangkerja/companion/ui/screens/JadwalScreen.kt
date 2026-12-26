@@ -267,10 +267,10 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                     if (e.startTime.isNotBlank()) append(e.startTime)
                     if (e.endTime.isNotBlank()) append(" – ${e.endTime}")
                 }
-                list += UpcomingItem(d, false, e.title, timeRange.ifBlank { "Agenda" }, e)
+                list += UpcomingItem(d, false, e.title, timeRange.ifBlank { "Jadwal" }, e)
             }
             tasksOn(d).filter { it.status != 2 }.forEach { t ->
-                list += UpcomingItem(d, true, t.title, "Tenggat tugas")
+                list += UpcomingItem(d, true, t.title, "Tenggat todo")
             }
         }
         list.sortedBy { it.date }.take(5)
@@ -279,7 +279,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
     Scaffold(
         containerColor = AppBg,
         snackbarHost = { SnackbarHost(snackbarHost) },
-        topBar = { AppHeader(title = "Jadwal", subtitle = "Kelola agenda dan tugasmu di sini.") },
+        topBar = { AppHeader(title = "Jadwal", subtitle = "Kelola jadwal dan todo list Anda di sini.") },
         floatingActionButton = {
             // [UBAH, 25 Nov] Dulu langsung buka ScheduleEntryDialog (cuma Agenda). Sekarang buka
             // menu 2-pilihan dulu (Agenda/Tugas) — lihat JadwalCreateMenuSheet di bawah file ini.
@@ -315,7 +315,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (filterType == 1) {
-                            Text("Semua Tugas", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("Semua Todo", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text("${tasks.count { it.status != 2 }} aktif", color = AppTextMuted, fontSize = 12.sp)
                         } else {
                             Text(
@@ -328,7 +328,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(-1 to "Semua", 0 to "Agenda", 1 to "Tugas").forEach { (v, l) ->
+                        listOf(-1 to "Semua", 0 to "Jadwal", 1 to "Todo List").forEach { (v, l) ->
                             FilterChip(
                                 selected = filterType == v, onClick = { filterType = v },
                                 label = { Text(l, fontSize = 12.sp, fontWeight = if (filterType == v) FontWeight.SemiBold else FontWeight.Normal) },
@@ -343,9 +343,9 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
             if (filterType != 1) {
                 item {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        EyebrowLabel("Agenda")
+                        EyebrowLabel("Jadwal")
                         if (selectedAgenda.isEmpty()) {
-                            EmptyHint(RkrIcon.Calendar.vector(), "Tidak ada agenda di tanggal ini.", modifier = Modifier.padding(top = 2.dp))
+                            EmptyHint(RkrIcon.Calendar.vector(), "Tidak ada jadwal di tanggal ini.", modifier = Modifier.padding(top = 2.dp))
                         } else {
                             Column(Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card))) {
                                 selectedAgenda.forEachIndexed { idx, entry ->
@@ -363,7 +363,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         EyebrowLabel("Todo List")
                         if (selectedTasks.isEmpty()) {
-                            EmptyHint(RkrIcon.TodoList.vector(), "Tidak ada tugas dengan tenggat di tanggal ini.", modifier = Modifier.padding(top = 2.dp))
+                            EmptyHint(RkrIcon.TodoList.vector(), "Tidak ada todo dengan tenggat di tanggal ini.", modifier = Modifier.padding(top = 2.dp))
                         } else {
                             Column(Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card))) {
                                 selectedTasks.forEachIndexed { idx, t ->
@@ -404,9 +404,9 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                             if (taskStatusFilter == -1) {
                                 EmptyView(
                                     RkrIcon.TodoList.vector(),
-                                    "Belum ada tugas",
-                                    "Catat tugas dan tenggatnya di sini, lengkap dengan pengingat dan sinkron kalender.",
-                                    actionLabel = "Tambah Tugas",
+                                    "Belum ada todo",
+                                    "Catat todo dan tenggatnya di sini, lengkap dengan pengingat dan sinkron kalender.",
+                                    actionLabel = "Tambah Todo",
                                     actionIcon = RkrIcon.Add.vector(),
                                     onAction = { showAddTask = true },
                                     illustration = RkrIllustration.EmptyTasks
@@ -414,8 +414,8 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                             } else {
                                 EmptyView(
                                     RkrIcon.TodoList.vector(),
-                                    "Belum ada tugas \"${taskStatusLabel(taskStatusFilter)}\"",
-                                    "Tugas dengan status ini akan muncul di sini.",
+                                    "Belum ada todo \"${taskStatusLabel(taskStatusFilter)}\"",
+                                    "Todo dengan status ini akan muncul di sini.",
                                     actionLabel = "Tampilkan Semua",
                                     actionIcon = RkrIcon.Close.vector(),
                                     onAction = { taskStatusFilter = -1 },
@@ -440,9 +440,9 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
 
             if (filterType != 1) item {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    EyebrowLabel("Agenda Mendatang")
+                    EyebrowLabel("Mendatang")
                     if (upcoming.isEmpty()) {
-                        EmptyHint(RkrIcon.Calendar.vector(), "Tidak ada agenda/tugas dalam 14 hari ke depan.", modifier = Modifier.padding(top = 2.dp))
+                        EmptyHint(RkrIcon.Calendar.vector(), "Tidak ada jadwal atau todo dalam 14 hari ke depan.", modifier = Modifier.padding(top = 2.dp))
                     } else {
                         Column(Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card))) {
                             upcoming.forEachIndexed { idx, u ->

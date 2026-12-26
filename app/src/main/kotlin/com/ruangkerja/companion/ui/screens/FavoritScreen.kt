@@ -117,7 +117,7 @@ fun FavoritScreen(
                     RkrIllustrationImage(RkrIllustration.EmptyFavorite)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Belum ada favorit. Ketuk ikon hati di Ruang Kerja, Bab, Materi, Tugas, atau Draft buat nandain di sini.",
+                        "Belum ada favorit. Ketuk ikon hati di Ruang Kerja, Bab, Materi, Todo, atau Draft untuk menandainya di sini.",
                         color = AppTextDim, fontSize = 13.sp, textAlign = TextAlign.Center
                     )
                 }
@@ -177,7 +177,7 @@ fun FavoritScreen(
                     }
                 }
                 if (favTasks.isNotEmpty()) {
-                    item(key = "hdr-task") { EyebrowLabel("Tugas") }
+                    item(key = "hdr-task") { EyebrowLabel("Todo List") }
                     item(key = "card-task") {
                         FavoriteGroupCard(favTasks) { t ->
                             FavoriteRow(

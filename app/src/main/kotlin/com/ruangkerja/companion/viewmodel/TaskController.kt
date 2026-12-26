@@ -96,7 +96,7 @@ internal class TaskController(
                     task = task.copy(calendarEventId = eventId)
                 }
             } catch (e: Exception) {
-                _taskError.value = "Tugas disimpan, tapi gagal sinkron ke kalender: ${e.message}"
+                _taskError.value = "Todo disimpan, tapi gagal sinkron ke kalender: ${e.message}"
             }
         }
         taskStore.insertTask(task)
@@ -143,7 +143,7 @@ internal class TaskController(
             }
             taskStore.updateTask(t.copy(calendarEventId = null, googleCalendarEventId = null))
         } else {
-            if (t.deadline.isBlank()) { _taskError.value = "Tugas ini belum punya deadline."; return@launch }
+            if (t.deadline.isBlank()) { _taskError.value = "Todo ini belum punya deadline."; return@launch }
             try {
                 if (googleAccessToken != null) {
                     val eventId = GoogleCalendarService.addTask(googleAccessToken, t.title, t.description, t.deadline)
@@ -162,7 +162,7 @@ internal class TaskController(
             NotificationHelper.cancelReminder(app, t.id)
             taskStore.updateTask(t.copy(reminderEnabled = false))
         } else {
-            if (t.deadline.isBlank()) { _taskError.value = "Tugas ini belum punya deadline."; return@launch }
+            if (t.deadline.isBlank()) { _taskError.value = "Todo ini belum punya deadline."; return@launch }
             val updated = t.copy(reminderEnabled = true)
             taskStore.updateTask(updated)
             NotificationHelper.scheduleReminder(app, updated)

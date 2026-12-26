@@ -62,7 +62,7 @@ internal fun JadwalCreateMenuSheet(onDismiss: () -> Unit, onCreateAgenda: () -> 
                     onCreateAgenda(); closeSheet()
                 }
                 HorizontalDivider(color = AppBorder.copy(alpha = 0.4f))
-                JadwalCreateMenuRow(RkrIcon.TodoList.vector(), "Todo List", "Tugas dengan tenggat, prioritas, dan pengingat.") {
+                JadwalCreateMenuRow(RkrIcon.TodoList.vector(), "Todo List", "Todo dengan tenggat, prioritas, dan pengingat.") {
                     onCreateTask(); closeSheet()
                 }
             }

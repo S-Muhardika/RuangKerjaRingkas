@@ -49,15 +49,15 @@ private val idL10n = L10n(
     groupAkunTitle = "Akun & Sinkronisasi", groupAkunSubtitle = "Opsional — semua fitur tetap berjalan penuh tanpa login",
     groupDataTitle = "Data & Privasi", groupDataSubtitle = "Kelola data yang tersimpan di perangkat Anda",
     languageRowTitle = "Bahasa", languageRowDesc = "Pilih bahasa tampilan aplikasi",
-    exportTitle = "Ekspor Data", exportDesc = "Unduh seluruh Ruang Kerja, materi, dan tugas sebagai file Zip",
+    exportTitle = "Ekspor Data", exportDesc = "Unduh seluruh Ruang Kerja, materi, dan todo sebagai file Zip",
     importTitle = "Impor Data", importDesc = "Pulihkan dari file backup Zip (kebalikan dari Ekspor Data)",
     importButton = "Impor", importingButton = "Memproses…",
     importConfirmTitle = "Impor Data Backup?",
-    importConfirmText = "Data dari file backup akan ditulis ke perangkat ini. Ruang Kerja/bab/materi/tugas yang ID-nya sama dengan yang ada sekarang akan DITIMPA oleh isi file backup. Lanjutkan?",
+    importConfirmText = "Data dari file backup akan ditulis ke perangkat ini. Ruang Kerja/bab/materi/todo yang ID-nya sama dengan yang ada sekarang akan DITIMPA oleh isi file backup. Lanjutkan?",
     importConfirmButton = "Pilih File & Impor", cancelButton = "Batal",
     importSuccess = { n -> "Berhasil memulihkan $n ruang kerja." },
     importError = { msg -> "Gagal mengimpor: $msg" },
-    navHome = "Beranda", navTasks = "Tugas", navProgress = "Progres",
+    navHome = "Beranda", navTasks = "Todo List", navProgress = "Progres",
     navActivity = "Aktivitas", navSchedule = "Jadwal"
 )
 
