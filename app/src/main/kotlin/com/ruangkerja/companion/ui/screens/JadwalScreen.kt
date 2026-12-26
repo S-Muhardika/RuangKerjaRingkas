@@ -123,7 +123,7 @@ class JadwalTugas(
     val currentUser: StateFlow<AuthUser?>,
     val taskError: StateFlow<String?>,
     val clearError: () -> Unit,
-    val add: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?) -> Unit,
+    val add: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?, deadlineTime: String) -> Unit,
     val delete: (taskId: String, googleToken: String?) -> Unit,
     val toggleCalendarSync: (Task, googleToken: String?) -> Unit,
     val toggleReminder: (Task) -> Unit,
@@ -247,7 +247,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
     fun agendaOn(date: LocalDate): List<ScheduleEntry> =
         scheduleEntries.filter { date.dayOfWeek.value in it.daysOfWeek }.sortedBy { scheduleEntryMinutes(it.startTime) }
     fun tasksOn(date: LocalDate): List<Task> =
-        tasks.filter { it.deadline == date.toString() }
+        tasks.filter { it.deadline == date.toString() }.sortedBy { it.deadlineTime }
 
     val selectedAgenda = remember(scheduleEntries, selectedDate) { agendaOn(selectedDate) }
     val selectedTasks = remember(tasks, selectedDate) { tasksOn(selectedDate) }
@@ -270,7 +270,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                 list += UpcomingItem(d, false, e.title, timeRange.ifBlank { "Jadwal" }, e)
             }
             tasksOn(d).filter { it.status != 2 }.forEach { t ->
-                list += UpcomingItem(d, true, t.title, "Tenggat todo")
+                list += UpcomingItem(d, true, t.title, if (t.deadlineTime.isBlank()) "Tenggat todo" else "Tenggat ${t.deadlineTime}")
             }
         }
         list.sortedBy { it.date }.take(5)
@@ -488,8 +488,8 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
             workspaces = workspaces,
             isLoggedIn = currentUser != null,
             onDismiss = { showAddTask = false },
-            onAdd = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token ->
-                tugas.add(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token)
+            onAdd = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token, time ->
+                tugas.add(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token, time)
             },
             onCalendarUnavailable = { msg -> scope.launch { snackbarHost.showSnackbar(msg) } }
         )

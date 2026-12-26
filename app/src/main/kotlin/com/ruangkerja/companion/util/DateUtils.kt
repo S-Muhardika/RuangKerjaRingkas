@@ -46,6 +46,7 @@ object DateUtils {
     private val ID_LOCALE = Locale("id", "ID")
     private val DISPLAY_SHORT = DateTimeFormatter.ofPattern("d MMM yyyy", ID_LOCALE)   // "25 Sep 2026"
     private val DISPLAY_LONG = DateTimeFormatter.ofPattern("d MMMM yyyy", ID_LOCALE)   // "25 September 2026"
+    private val DISPLAY_WITH_DAY = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", ID_LOCALE) // "Jum, 25 Sep 2026"
 
     fun currentInstant(): Instant = Instant.now(clock)
     fun currentZoned(): ZonedDateTime = ZonedDateTime.now(clock.withZone(userZoneId))
@@ -91,10 +92,30 @@ object DateUtils {
     fun deadlineMomentMillis(deadline: String, hour: Int = 9, minute: Int = 0): Long? =
         deadlineZoned(deadline, hour, minute)?.toInstant()?.toEpochMilli()
 
+    /** "HH:mm" → (jam, menit). Kosong atau format salah dianggap 09:00. */
+    fun parseTime(time: String): Pair<Int, Int> {
+        val h = time.substringBefore(':', "").toIntOrNull()
+        val m = time.substringAfter(':', "").toIntOrNull()
+        return if (h != null && m != null && h in 0..23 && m in 0..59) h to m else 9 to 0
+    }
+
+    /** Momen tenggat Todo (tanggal + jam opsional) dalam WIB. */
+    fun taskDue(deadline: String, time: String): ZonedDateTime? {
+        val (h, m) = parseTime(time)
+        return deadlineZoned(deadline, h, m)
+    }
+
+    /** "Min, 27 Des 2026" */
+    fun formatDateWithDay(deadline: String): String = parseDeadline(deadline)?.format(DISPLAY_WITH_DAY) ?: deadline
+
+    /** "27 Des 2026" atau "27 Des 2026 · 14:30" */
+    fun formatTaskDeadline(deadline: String, time: String): String =
+        formatDeadlineDisplay(deadline) + if (time.isBlank()) "" else " · $time"
+
     /** Apakah "sekarang" (real time, lewat clock di atas) udah lewat jam 09:00 WIB di tanggal
      * deadline. */
-    fun isDeadlineOverdue(deadline: String): Boolean {
-        val due = deadlineZoned(deadline)?.toInstant() ?: return false
+    fun isDeadlineOverdue(deadline: String, time: String = ""): Boolean {
+        val due = taskDue(deadline, time)?.toInstant() ?: return false
         return due.isBefore(currentInstant())
     }
 

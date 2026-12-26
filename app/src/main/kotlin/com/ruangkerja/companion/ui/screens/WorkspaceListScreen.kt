@@ -283,7 +283,7 @@ fun WorkspaceListScreen(
                     // plus jadi elemen paling "berkotak" yang tersisa padahal arah Beranda udah
                     // dikurangin kotaknya dari beberapa ronde sebelumnya. Banner overdue TETAP
                     // ada karena itu genuinely actionable, beda kelas sama statistik vanity.
-                    val overdueTasks = tasks.count { it.status != 2 && DateUtils.isDeadlineOverdue(it.deadline) }
+                    val overdueTasks = tasks.count { it.status != 2 && DateUtils.isDeadlineOverdue(it.deadline, it.deadlineTime) }
                     if (overdueTasks > 0) {
                         Row(
                             Modifier

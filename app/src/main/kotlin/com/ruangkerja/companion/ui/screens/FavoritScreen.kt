@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import com.ruangkerja.companion.util.DateUtils
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -183,7 +184,7 @@ fun FavoritScreen(
                             FavoriteRow(
                                 icon = RkrIcon.TodoList.vector(),
                                 title = t.title,
-                                subtitle = if (t.deadline.isNotBlank()) "Tenggat: ${t.deadline}" else null,
+                                subtitle = if (t.deadline.isNotBlank()) "Tenggat: ${DateUtils.formatTaskDeadline(t.deadline, t.deadlineTime)}" else null,
                                 favorited = true,
                                 onToggleFavorite = { actions.toggleTask(t) },
                                 // Belum ada rute per-tugas — arahkan ke layar Tugas (daftar datar).

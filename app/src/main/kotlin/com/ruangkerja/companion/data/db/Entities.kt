@@ -118,6 +118,7 @@ data class Task(
     val title: String,
     val description: String = "",
     val deadline: String = "",
+    val deadlineTime: String = "",       // "HH:mm"; kosong = tanpa jam (dianggap 09:00)
     val priority: Int = 1,
     val status: Int = 0,
     val workspaceId: String? = null,

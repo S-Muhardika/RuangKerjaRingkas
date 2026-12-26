@@ -31,7 +31,7 @@ class TugasRuangKerjaUi(
     val currentUser: StateFlow<AuthUser?>,
     val taskError: StateFlow<String?>,
     val clearError: () -> Unit,
-    val add: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?) -> Unit,
+    val add: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?, deadlineTime: String) -> Unit,
     val toggleDone: (Task) -> Unit
 )
 
@@ -101,7 +101,7 @@ private fun WorkspaceTaskRow(task: Task, onToggle: () -> Unit) {
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
                 textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
             )
-            val deadline = if (task.deadline.isBlank()) "" else " · " + DateUtils.formatDeadlineDisplay(task.deadline)
+            val deadline = if (task.deadline.isBlank()) "" else " · " + DateUtils.formatTaskDeadline(task.deadline, task.deadlineTime)
             Text(taskStatusLabel(task.status) + deadline, color = AppTextMuted, fontSize = 12.sp)
         }
     }

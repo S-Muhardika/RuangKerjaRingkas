@@ -164,7 +164,7 @@ private fun buildActivityEvents(
     for (t in tasks) {
         val wsLabel = t.workspaceId?.let { wsName[it] }
         if (t.createdAt >= cutoff) {
-            val deadlineText = if (t.deadline.isNotBlank()) "Tenggat ${DateUtils.formatDeadlineDisplay(t.deadline)}" else null
+            val deadlineText = if (t.deadline.isNotBlank()) "Tenggat ${DateUtils.formatTaskDeadline(t.deadline, t.deadlineTime)}" else null
             val ctx = listOfNotNull(wsLabel?.takeIf { it.isNotBlank() }, deadlineText).joinToString(" · ")
             out.add(ActEvent("t-new-${t.id}", ActType.TUGAS, t.createdAt, t.title, joinSub("Menambahkan todo", ctx), ActTarget.TASKS))
         }

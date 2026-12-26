@@ -75,10 +75,11 @@ internal class TaskController(
     fun addTask(
         title: String, desc: String, deadline: String, priority: Int,
         syncCalendar: Boolean = false, reminderEnabled: Boolean = false, reminderMinutes: Int = 1440,
-        wsId: String? = null, googleAccessToken: String? = null
+        wsId: String? = null, googleAccessToken: String? = null, deadlineTime: String = ""
     ) = scope.launch {
         var task = Task(
             title = title, description = desc, deadline = deadline, priority = priority,
+            deadlineTime = if (deadline.isBlank()) "" else deadlineTime,
             workspaceId = wsId,
             reminderEnabled = reminderEnabled && deadline.isNotBlank(),
             reminderMinutesBefore = reminderMinutes
@@ -89,10 +90,10 @@ internal class TaskController(
                 // Calendar (lihat TaskScreen.kt: ensureGoogleCalendarAccess) — kalau nggak login,
                 // tetap jalan kayak sebelumnya lewat DeviceCalendarService (kalender on-device).
                 if (googleAccessToken != null) {
-                    val eventId = GoogleCalendarService.addTask(googleAccessToken, title, desc, deadline)
+                    val eventId = GoogleCalendarService.addTask(googleAccessToken, title, desc, deadline, deadlineTime)
                     task = task.copy(googleCalendarEventId = eventId)
                 } else {
-                    val eventId = DeviceCalendarService.addTask(app, title, desc, deadline)
+                    val eventId = DeviceCalendarService.addTask(app, title, desc, deadline, deadlineTime)
                     task = task.copy(calendarEventId = eventId)
                 }
             } catch (e: Exception) {
@@ -146,10 +147,10 @@ internal class TaskController(
             if (t.deadline.isBlank()) { _taskError.value = "Todo ini belum punya deadline."; return@launch }
             try {
                 if (googleAccessToken != null) {
-                    val eventId = GoogleCalendarService.addTask(googleAccessToken, t.title, t.description, t.deadline)
+                    val eventId = GoogleCalendarService.addTask(googleAccessToken, t.title, t.description, t.deadline, t.deadlineTime)
                     taskStore.updateTask(t.copy(googleCalendarEventId = eventId))
                 } else {
-                    val eventId = DeviceCalendarService.addTask(app, t.title, t.description, t.deadline)
+                    val eventId = DeviceCalendarService.addTask(app, t.title, t.description, t.deadline, t.deadlineTime)
                     taskStore.updateTask(t.copy(calendarEventId = eventId))
                 }
             } catch (e: Exception) { _taskError.value = "Gagal sinkron ke kalender: ${e.message}" }

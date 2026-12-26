@@ -72,7 +72,7 @@ fun AddTaskSheet(
     workspaces: List<Workspace>,
     isLoggedIn: Boolean,
     onDismiss: () -> Unit,
-    onAdd: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?) -> Unit,
+    onAdd: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?, deadlineTime: String) -> Unit,
     onCalendarUnavailable: (String) -> Unit,
     // [BARU, v2.2.149] Ruang Kerja yang sudah terpilih saat lembar dibuka dari layar Ruang Kerja.
     initialWorkspaceId: String? = null
@@ -80,6 +80,8 @@ fun AddTaskSheet(
     var title by remember { mutableStateOf("") }
     var desc by remember { mutableStateOf("") }
     var deadline by remember { mutableStateOf("") }
+    var deadlineTime by remember { mutableStateOf("") }
+    var showTimePicker by remember { mutableStateOf(false) }
     var priority by remember { mutableIntStateOf(1) }
     var syncCalendar by remember { mutableStateOf(false) }
     var googleCalToken by remember { mutableStateOf<String?>(null) }
@@ -195,12 +197,37 @@ fun AddTaskSheet(
                 AddTaskFieldRow(RkrIcon.Calendar.vector(), "Deadline (Opsional)") {
                     Row(Modifier.fillMaxWidth().clickable { showDatePicker = true }, verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (deadline.isBlank()) "Pilih tanggal" else DateUtils.formatDeadlineDisplay(deadline),
+                            if (deadline.isBlank()) "Pilih tanggal" else DateUtils.formatDateWithDay(deadline),
                             color = if (deadline.isBlank()) AppTextDim else AppText, fontSize = 13.sp, modifier = Modifier.weight(1f)
                         )
                         if (deadline.isNotBlank()) {
-                            IconButton(onClick = { deadline = ""; syncCalendar = false; googleCalToken = null; reminderOn = false }, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = { deadline = ""; deadlineTime = ""; syncCalendar = false; googleCalToken = null; reminderOn = false }, modifier = Modifier.size(40.dp)) {
                                 Icon(RkrIcon.Close.vector(), "Hapus tanggal", tint = AppTextDim, modifier = Modifier.size(14.dp))
+                            }
+                        } else {
+                            Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
+
+            item {
+                AddTaskFieldRow(RkrIcon.Clock.vector(), "Jam (Opsional)") {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable {
+                            // Jam butuh tanggal: pilih tanggal dulu, lalu pemilih jam terbuka.
+                            if (deadline.isBlank()) { pendingAfterDate = { showTimePicker = true }; showDatePicker = true }
+                            else showTimePicker = true
+                        },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            deadlineTime.ifBlank { "Pilih jam" },
+                            color = if (deadlineTime.isBlank()) AppTextDim else AppText, fontSize = 13.sp, modifier = Modifier.weight(1f)
+                        )
+                        if (deadlineTime.isNotBlank()) {
+                            IconButton(onClick = { deadlineTime = "" }, modifier = Modifier.size(40.dp)) {
+                                Icon(RkrIcon.Close.vector(), "Hapus jam", tint = AppTextDim, modifier = Modifier.size(14.dp))
                             }
                         } else {
                             Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
@@ -303,7 +330,7 @@ fun AddTaskSheet(
                     Button(
                         onClick = {
                             if (title.isNotBlank()) {
-                                onAdd(title.trim(), desc.trim(), deadline.trim(), priority, syncCalendar, reminderOn, reminderMinutes, selectedWsId, googleCalToken)
+                                onAdd(title.trim(), desc.trim(), deadline.trim(), priority, syncCalendar, reminderOn, reminderMinutes, selectedWsId, googleCalToken, deadlineTime)
                                 closeAddSheet()
                             }
                         },
@@ -324,6 +351,23 @@ fun AddTaskSheet(
         )
     }
 
+    if (showTimePicker) {
+        val (hour, minute) = DateUtils.parseTime(deadlineTime)
+        val timeState = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            containerColor = AppBgCard,
+            text = { TimePicker(state = timeState) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deadlineTime = "%02d:%02d".format(timeState.hour, timeState.minute)
+                    showTimePicker = false
+                }) { Text("Pilih", color = AppAccent, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text("Batal", color = AppTextMuted) } }
+        )
+    }
+
     if (showDatePicker) {
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = DateUtils.deadlineToUtcMillis(deadline) ?: System.currentTimeMillis())
         DatePickerDialog(
@@ -340,7 +384,16 @@ fun AddTaskSheet(
             dismissButton = { TextButton(onClick = { showDatePicker = false; pendingAfterDate = null }) { Text("Batal", color = AppTextMuted) } },
             colors = DatePickerDefaults.colors(containerColor = AppBgCard)
         ) {
-            DatePicker(state = pickerState, showModeToggle = false)
+            DatePicker(
+                state = pickerState,
+                showModeToggle = false,
+                headline = {
+                    val label = pickerState.selectedDateMillis
+                        ?.let { DateUtils.formatDateWithDay(DateUtils.utcMillisToDeadline(it)) }
+                        ?: "Pilih tanggal"
+                    Text(label, fontSize = 24.sp, modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp))
+                }
+            )
         }
     }
 }

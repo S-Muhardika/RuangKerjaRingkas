@@ -120,21 +120,20 @@ internal fun CalendarMonthCard(
     onSelectDate: (LocalDate) -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.md)
+        Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.sm)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevMonth, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onPrevMonth, modifier = Modifier.size(40.dp)) {
                 Icon(RkrIcon.ChevronLeft.vector(), "Bulan sebelumnya", tint = AppTextMuted, modifier = Modifier.size(20.dp))
             }
             Text(
                 visibleMonth.atDay(1).format(MONTH_YEAR_FMT).replaceFirstChar { it.uppercase() },
-                color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold
+                color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold
             )
-            IconButton(onClick = onNextMonth, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onNextMonth, modifier = Modifier.size(40.dp)) {
                 Icon(RkrIcon.ChevronRight.vector(), "Bulan berikutnya", tint = AppTextMuted, modifier = Modifier.size(20.dp))
             }
         }
-        Spacer(Modifier.height(Spacing.sm))
         Row(Modifier.fillMaxWidth()) {
             WEEKDAY_HEADERS.forEach { d ->
                 Text(d, color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
@@ -185,7 +184,7 @@ internal fun CalendarDayCell(
 ) {
     Box(
         modifier
-            .aspectRatio(1f)
+            .height(34.dp)
             .then(
                 if (date != null) {
                     val d = date
@@ -197,7 +196,7 @@ internal fun CalendarDayCell(
         if (date != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    Modifier.size(28.dp).clip(CircleShape).background(if (isSelected) AppAccent else androidx.compose.ui.graphics.Color.Transparent),
+                    Modifier.size(24.dp).clip(CircleShape).background(if (isSelected) AppAccent else androidx.compose.ui.graphics.Color.Transparent),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -207,10 +206,10 @@ internal fun CalendarDayCell(
                             isToday -> AppAccent
                             else -> AppText
                         },
-                        fontSize = 13.sp, fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal
+                        fontSize = 12.sp, fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal
                     )
                 }
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(1.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(5.dp)) {
                     if (hasAgenda) Box(Modifier.size(5.dp).clip(CircleShape).background(Success))
                     if (hasTask) Box(Modifier.size(5.dp).clip(CircleShape).background(Warn))

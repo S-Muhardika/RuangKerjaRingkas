@@ -119,6 +119,7 @@ data class RemoteTask(
     val title: String,
     val description: String,
     val deadline: String,
+    @SerialName("deadline_time") val deadlineTime: String,
     val priority: Int,
     val status: Int,
     @SerialName("workspace_id") val workspaceId: String? = null,
@@ -135,7 +136,7 @@ data class RemoteTask(
 
 fun Task.toRemote(userId: String): RemoteTask = RemoteTask(
     id = id, userId = userId, title = title, description = description, deadline = deadline,
-    priority = priority, status = status, workspaceId = workspaceId,
+    deadlineTime = deadlineTime, priority = priority, status = status, workspaceId = workspaceId,
     reminderEnabled = reminderEnabled, reminderMinutesBefore = reminderMinutesBefore,
     googleCalendarEventId = googleCalendarEventId,
     createdAt = createdAt, updatedAt = updatedAt
@@ -148,7 +149,7 @@ fun Task.toRemote(userId: String): RemoteTask = RemoteTask(
 // di local storage). googleCalendarEventId BEDA — itu valid lintas-device, jadi diisi LANGSUNG
 // dari remote di sini kayak field lain, tanpa perlu di-merge lagi di AppRepository.
 fun RemoteTask.toLocal(): Task = Task(
-    id = id, title = title, description = description, deadline = deadline, priority = priority,
+    id = id, title = title, description = description, deadline = deadline, deadlineTime = deadlineTime, priority = priority,
     status = status, workspaceId = workspaceId, createdAt = createdAt,
     calendarEventId = null, googleCalendarEventId = googleCalendarEventId, reminderEnabled = reminderEnabled,
     reminderMinutesBefore = reminderMinutesBefore, updatedAt = updatedAt

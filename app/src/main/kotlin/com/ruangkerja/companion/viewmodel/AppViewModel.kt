@@ -488,8 +488,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun addTask(
         title: String, desc: String, deadline: String, priority: Int,
         syncCalendar: Boolean = false, reminderEnabled: Boolean = false, reminderMinutes: Int = 1440,
-        wsId: String? = null, googleAccessToken: String? = null
-    ) = taskController.addTask(title, desc, deadline, priority, syncCalendar, reminderEnabled, reminderMinutes, wsId, googleAccessToken)
+        wsId: String? = null, googleAccessToken: String? = null, deadlineTime: String = ""
+    ) = taskController.addTask(title, desc, deadline, priority, syncCalendar, reminderEnabled, reminderMinutes, wsId, googleAccessToken, deadlineTime)
     fun toggleTask(t: Task) = taskController.toggleTask(t)
     fun deleteTask(id: String, googleAccessToken: String? = null) = taskController.deleteTask(id, googleAccessToken)
     fun toggleCalendarSync(t: Task, googleAccessToken: String? = null) = taskController.toggleCalendarSync(t, googleAccessToken)

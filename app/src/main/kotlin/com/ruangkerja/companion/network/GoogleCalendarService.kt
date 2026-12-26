@@ -64,9 +64,9 @@ object GoogleCalendarService {
      * Event dibikin jam 09.00–10.00 WIB, pengingat 1 hari & 1 jam sebelumnya — niru persis
      * konvensi DeviceCalendarService.addTask() biar perilakunya konsisten dari sisi user, terlepas
      * dari jalur mana yang kepake (device atau akun Google). */
-    suspend fun addTask(accessToken: String, title: String, description: String = "", deadlineDate: String): String = withContext(Dispatchers.IO) {
-        val start = DateUtils.deadlineZoned(deadlineDate, 9, 0) ?: throw Exception("Format tanggal tidak valid.")
-        val end = DateUtils.deadlineZoned(deadlineDate, 10, 0)!!
+    suspend fun addTask(accessToken: String, title: String, description: String = "", deadlineDate: String, deadlineTime: String = ""): String = withContext(Dispatchers.IO) {
+        val start = DateUtils.taskDue(deadlineDate, deadlineTime) ?: throw Exception("Format tanggal tidak valid.")
+        val end = start.plusHours(1)
 
         val req = GCalEventReq(
             summary = title,

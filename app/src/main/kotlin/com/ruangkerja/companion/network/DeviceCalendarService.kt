@@ -18,9 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object DeviceCalendarService {
-    suspend fun addTask(context: Context, title: String, description: String = "", deadlineDate: String): Long = withContext(Dispatchers.IO) {
-        val startMillis = DateUtils.deadlineMomentMillis(deadlineDate, 9, 0) ?: throw Exception("Format tanggal tidak valid.")
-        val endMillis = DateUtils.deadlineMomentMillis(deadlineDate, 10, 0)!!
+    suspend fun addTask(context: Context, title: String, description: String = "", deadlineDate: String, deadlineTime: String = ""): Long = withContext(Dispatchers.IO) {
+        val startMillis = DateUtils.taskDue(deadlineDate, deadlineTime)?.toInstant()?.toEpochMilli() ?: throw Exception("Format tanggal tidak valid.")
+        val endMillis = startMillis + 60 * 60_000L
         val calendarId = try {
             getDefaultCalendarId(context)
         } catch (e: SecurityException) {

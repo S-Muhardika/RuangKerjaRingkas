@@ -142,8 +142,8 @@ internal fun NavGraphBuilder.workspaceRoute(vm: AppViewModel, nav: NavHostContro
                     currentUser = vm.currentUser,
                     taskError = vm.taskError,
                     clearError = { vm.clearTaskError() },
-                    add = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token ->
-                        vm.addTask(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token)
+                    add = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token, time ->
+                        vm.addTask(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token, time)
                     },
                     toggleDone = { t -> vm.toggleTask(t) }
                 ),
@@ -265,8 +265,8 @@ internal fun NavGraphBuilder.scheduleRoute(vm: AppViewModel) {
                     currentUser = vm.currentUser,
                     taskError = vm.taskError,
                     clearError = { vm.clearTaskError() },
-                    add = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token ->
-                        vm.addTask(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token)
+                    add = { title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token, time ->
+                        vm.addTask(title, desc, deadline, priority, syncCalendar, reminderOn, reminderMinutes, wsId, token, time)
                     },
                     delete = { id, token -> vm.deleteTask(id, token) },
                     toggleCalendarSync = { t, token -> vm.toggleCalendarSync(t, token) },

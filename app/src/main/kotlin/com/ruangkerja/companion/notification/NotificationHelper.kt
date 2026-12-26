@@ -93,7 +93,7 @@ object NotificationHelper {
     /** Jadwalin pengingat. Kalau waktunya udah lewat atau reminder nonaktif, nggak ngapa-ngapain. */
     fun scheduleReminder(context: Context, task: Task) {
         if (!task.reminderEnabled || task.status == 2) return
-        val due = DateUtils.deadlineMomentMillis(task.deadline) ?: return
+        val due = DateUtils.taskDue(task.deadline, task.deadlineTime)?.toInstant()?.toEpochMilli() ?: return
         var triggerAt = due - task.reminderMinutesBefore * 60_000L
         if (triggerAt <= System.currentTimeMillis()) return
         triggerAt = applyQuietHours(context, triggerAt)

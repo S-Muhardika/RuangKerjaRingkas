@@ -279,7 +279,7 @@ object ReportPdfBuilder {
             drawParagraph("Todo List", 15f, Color.BLACK, bold = true, spaceAfter = 8f)
             data.tasks.sortedBy { it.status }.forEachIndexed { i, t ->
                 val statusLabel = TASK_STATUS_LABEL.getOrElse(t.status) { "?" }
-                val deadlinePart = if (t.deadline.isNotBlank()) "  •  Tenggat: ${t.deadline}" else ""
+                val deadlinePart = if (t.deadline.isNotBlank()) "  •  Tenggat: ${t.deadline} ${t.deadlineTime}".trimEnd() else ""
                 drawParagraph("•  ${t.title}  —  $statusLabel$deadlinePart", 11.5f, Color.rgb(40, 40, 40), spaceBefore = if (i > 0) 3f else 0f, spaceAfter = 2f, indent = 16f)
             }
         }
