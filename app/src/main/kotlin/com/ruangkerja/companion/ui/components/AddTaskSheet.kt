@@ -86,6 +86,8 @@ fun AddTaskSheet(
     var reminderOn by remember { mutableStateOf(false) }
     var reminderMinutes by remember { mutableIntStateOf(1440) }
     var showDatePicker by remember { mutableStateOf(false) }
+    // Opsi yang diketuk sebelum ada tanggal; dijalankan setelah tanggal dipilih.
+    var pendingAfterDate by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showWorkspacePicker by remember { mutableStateOf(false) }
     var selectedWsId by remember { mutableStateOf(initialWorkspaceId) }
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -241,23 +243,33 @@ fun AddTaskSheet(
                 AddTaskSyncToggleRow(
                     title = "Sinkron ke Kalender",
                     desc = if (isLoggedIn) "Buat acara otomatis di Google Calendar akun Anda." else "Buat acara otomatis di aplikasi kalender HP.",
-                    checked = syncCalendar, enabled = deadline.isNotBlank(), icon = RkrIcon.Calendar.vector(),
+                    checked = syncCalendar, icon = RkrIcon.Calendar.vector(),
                     onCheckedChange = { checked ->
-                        if (checked) ensureGoogleCalendarAccess(
-                            onDeviceFallback = { syncCalendar = true },
-                            onGoogleToken = { token -> googleCalToken = token; syncCalendar = true }
-                        ) else { syncCalendar = false; googleCalToken = null }
+                        if (checked) {
+                            val enable: () -> Unit = {
+                                ensureGoogleCalendarAccess(
+                                    onDeviceFallback = { syncCalendar = true },
+                                    onGoogleToken = { token -> googleCalToken = token; syncCalendar = true }
+                                )
+                            }
+                            if (deadline.isBlank()) { pendingAfterDate = enable; showDatePicker = true } else enable()
+                        } else { syncCalendar = false; googleCalToken = null }
                     },
-                    disabledHint = if (deadline.isBlank()) "Isi deadline terlebih dahulu untuk mengaktifkan ini" else null
+                    hint = if (deadline.isBlank()) "Saat diaktifkan, Anda akan diminta memilih tanggal." else null
                 )
             }
 
             item {
                 AddTaskSyncToggleRow(
                     title = "Ingatkan Aku", desc = "Notifikasi lokal sebelum deadline.",
-                    checked = reminderOn, enabled = deadline.isNotBlank(), icon = RkrIcon.Bell.vector(), showDivider = false,
-                    onCheckedChange = { checked -> if (checked) ensureNotificationPermission { reminderOn = true } else reminderOn = false },
-                    disabledHint = if (deadline.isBlank()) "Isi deadline terlebih dahulu untuk mengaktifkan ini" else null
+                    checked = reminderOn, icon = RkrIcon.Bell.vector(), showDivider = false,
+                    onCheckedChange = { checked ->
+                        if (checked) {
+                            val enable: () -> Unit = { ensureNotificationPermission { reminderOn = true } }
+                            if (deadline.isBlank()) { pendingAfterDate = enable; showDatePicker = true } else enable()
+                        } else reminderOn = false
+                    },
+                    hint = if (deadline.isBlank()) "Saat diaktifkan, Anda akan diminta memilih tanggal." else null
                 ) {
                     if (reminderOn) {
                         Row(Modifier.padding(top = 6.dp, start = 27.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -315,14 +327,17 @@ fun AddTaskSheet(
     if (showDatePicker) {
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = DateUtils.deadlineToUtcMillis(deadline) ?: System.currentTimeMillis())
         DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
+            onDismissRequest = { showDatePicker = false; pendingAfterDate = null },
             confirmButton = {
                 TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { deadline = DateUtils.utcMillisToDeadline(it) }
+                    val picked = pickerState.selectedDateMillis
+                    picked?.let { deadline = DateUtils.utcMillisToDeadline(it) }
                     showDatePicker = false
+                    if (picked != null) pendingAfterDate?.invoke()
+                    pendingAfterDate = null
                 }) { Text("Pilih", color = AppAccent, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Batal", color = AppTextMuted) } },
+            dismissButton = { TextButton(onClick = { showDatePicker = false; pendingAfterDate = null }) { Text("Batal", color = AppTextMuted) } },
             colors = DatePickerDefaults.colors(containerColor = AppBgCard)
         ) {
             DatePicker(state = pickerState, showModeToggle = false)
@@ -382,8 +397,8 @@ private fun AddTaskWorkspacePickerRow(name: String, selected: Boolean, onClick: 
 /** Baris toggle reusable buat opsi kalender/pengingat — dipindah apa adanya dari TaskScreen.kt. */
 @Composable
 private fun AddTaskSyncToggleRow(
-    title: String, desc: String, checked: Boolean, enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit, disabledHint: String? = null,
+    title: String, desc: String, checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit, hint: String? = null,
     icon: ImageVector? = null, showDivider: Boolean = true,
     extra: @Composable () -> Unit = {}
 ) {
@@ -394,10 +409,10 @@ private fun AddTaskSyncToggleRow(
                 Column(Modifier.weight(1f).padding(end = Spacing.sm)) {
                     Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = AppText)
                     Text(desc, fontSize = 12.sp, color = AppTextMuted, lineHeight = 16.sp)
-                    if (!enabled && disabledHint != null) Text(disabledHint, fontSize = 12.sp, color = AppTextDim, modifier = Modifier.padding(top = 2.dp))
+                    if (hint != null) Text(hint, fontSize = 12.sp, color = AppTextDim, modifier = Modifier.padding(top = 2.dp))
                 }
                 Switch(
-                    checked = checked, enabled = enabled, onCheckedChange = onCheckedChange,
+                    checked = checked, onCheckedChange = onCheckedChange,
                     colors = SwitchDefaults.colors(checkedThumbColor = AppAccent, checkedTrackColor = AppAccent.copy(alpha = 0.4f)),
                     modifier = Modifier.scale(0.85f)
                 )

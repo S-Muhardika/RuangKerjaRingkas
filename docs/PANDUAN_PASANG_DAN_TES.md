@@ -4,7 +4,11 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.150 — Istilah Jadwal dan Todo List (belum dibangun)
+## v2.2.151 — Pemilih tanggal dari tombol sinkron dan pengingat (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: tambah Todo List tanpa tanggal, lalu nyalakan "Sinkron ke Kalender". Pemilih tanggal harus terbuka; setelah "Pilih", tombol menyala. Ulangi untuk "Ingatkan Aku". Jika dibatalkan, tombol tetap mati dan tanggal tetap kosong.
+
+## v2.2.150 — Istilah Jadwal dan Todo List (build dan uji di perangkat berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
 Tes: buka tab Jadwal; filter harus "Semua", "Jadwal", "Todo List". Cek juga Beranda, Progres, Aktivitas, Favorit, dan Ruang Kerja.
 
