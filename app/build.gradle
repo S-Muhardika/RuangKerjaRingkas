@@ -41,8 +41,24 @@ android {
         buildConfigField "String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId}\""
     }
 
+    // Kunci rilis dibaca dari environment (diisi workflow "Rilis APK"), tidak pernah dari repo.
+    // Tanpa variabel itu, build debug berjalan seperti biasa dan APK rilis tidak ditandatangani.
+    def berkasKunciRilis = System.getenv('RELEASE_KEYSTORE_FILE')
+
+    signingConfigs {
+        if (berkasKunciRilis) {
+            release {
+                storeFile file(berkasKunciRilis)
+                storePassword System.getenv('RELEASE_KEYSTORE_PASSWORD')
+                keyAlias 'rkr'
+                keyPassword System.getenv('RELEASE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (berkasKunciRilis) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

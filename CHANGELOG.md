@@ -14,6 +14,7 @@ Catatan:
 
 ## [Unreleased]
 ### Ditambahkan
+- Workflow "Rilis APK": membangun APK rilis bertanda tangan dan menyimpannya sebagai draf GitHub Release (BELUM DIKONFIRMASI BUILD).
 - `docs/ARSITEKTUR.md` (keadaan arsitektur saat ini) dan `docs/KEPUTUSAN.md` (catatan keputusan arsitektur, K-01 sampai K-29).
 - `docs/audit/`: salinan laporan audit November 2026 beserta indeks, dan `docs/riwayat/`: arsip narasi lama changelog (Oktober dan November 2026) dengan jangkar per versi.
 ### Diubah

@@ -1,0 +1,72 @@
+name: Rilis APK
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rilis:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.0.0"
+
+      # Berbeda dari build debug: satu secret kosong saja sudah menggagalkan rilis.
+      - name: Siapkan konfigurasi dan kunci rilis
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for nama in SUPABASE_URL SUPABASE_ANON_KEY GOOGLE_WEB_CLIENT_ID RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD; do
+            if [ -z "${!nama}" ]; then
+              echo "::error::Secret $nama belum diisi."
+              exit 1
+            fi
+          done
+
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nGOOGLE_WEB_CLIENT_ID=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" "$GOOGLE_WEB_CLIENT_ID" > local.properties
+
+          kunci="$RUNNER_TEMP/rkr-rilis.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$kunci"
+          if ! keytool -list -keystore "$kunci" -storepass:env RELEASE_KEYSTORE_PASSWORD -alias rkr > /dev/null; then
+            echo "::error::Kunci atau password rilis salah (alias harus rkr)."
+            exit 1
+          fi
+          echo "RELEASE_KEYSTORE_FILE=$kunci" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease
+
+      - name: Periksa tanda tangan dan buat draf Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release.apk
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$apksigner" verify --print-certs "$apk"
+
+          versi="$(sed -n "s/^ *versionName *'\([^']*\)'.*/\1/p" app/build.gradle)"
+          [ -n "$versi" ] || { echo "::error::versionName tidak terbaca."; exit 1; }
+          cp "$apk" "RKR-v$versi.apk"
+          sha256sum "RKR-v$versi.apk" > "RKR-v$versi.apk.sha256"
+
+          # Draf: belum terlihat publik sampai dipublikasikan manual.
+          gh release create "v$versi" "RKR-v$versi.apk" "RKR-v$versi.apk.sha256" \
+            --draft --target "$GITHUB_SHA" --title "RKR v$versi" \
+            --notes "Lihat CHANGELOG.md untuk rincian perubahan."
