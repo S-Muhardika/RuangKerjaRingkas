@@ -174,9 +174,6 @@ fun WorkspaceListScreen(
             }
         }
     }
-    val doneTasks = tasks.count { it.status == 2 }
-    val activeTasks = tasks.count { it.status != 2 }
-    val completionRatio = if (tasks.isEmpty()) 0f else doneTasks.toFloat() / tasks.size
     // DateUtils.currentZoned()/.todayDateString() — pola & sumber jam SAMA PERSIS kayak `hour`
     // di bawah (userZoneId terpusat), BUKAN Calendar.getInstance()/java.util.Date langsung.
     // [HOTFIX, 17 Nov — William lapor force close setelah v2.2.42] Dibungkus try/catch — baris
@@ -195,7 +192,7 @@ fun WorkspaceListScreen(
     // DateUtils.todayDateString() APA ADANYA (string sama persis), BUKAN parsing tanggal manual —
     // kalau format Task.deadline ternyata beda dari todayDateString(), daftar ini akan tampil
     // kosong (gagal AMAN, bukan nampilin data salah/crash), bukan ketebak-tebak formatnya di sini.
-    val tasksToday = remember(tasks, todayStr) { tasks.filter { it.status != 2 && it.deadline == todayStr } }
+    val tasksToday = remember(tasks, todayStr) { tasks.filter { it.deadline == todayStr }.sortedBy { it.status == 2 } }
     var showCreate by remember { mutableStateOf(false) }
     var showScheduleDialog by remember { mutableStateOf(false) }
     var editingSchedule by remember { mutableStateOf<ScheduleEntry?>(null) }
@@ -325,7 +322,6 @@ fun WorkspaceListScreen(
                             item {
                                 BerandaDashboard(
                                     greeting = greeting,
-                                    doneTasks = doneTasks, activeTasks = activeTasks, completionRatio = completionRatio,
                                     lastChapterCard = lastChapterCard, tasks = tasks, tasksToday = tasksToday,
                                     todayScheduleEntries = todayScheduleEntries, materiTerbaru = materiTerbaru,
                                     onOpenChapter = onOpenChapter,
@@ -363,7 +359,6 @@ fun WorkspaceListScreen(
                             item(span = { GridItemSpan(maxLineSpan) }) {
                                 BerandaDashboard(
                                     greeting = greeting,
-                                    doneTasks = doneTasks, activeTasks = activeTasks, completionRatio = completionRatio,
                                     lastChapterCard = lastChapterCard, tasks = tasks, tasksToday = tasksToday,
                                     todayScheduleEntries = todayScheduleEntries, materiTerbaru = materiTerbaru,
                                     onOpenChapter = onOpenChapter,
@@ -389,7 +384,6 @@ fun WorkspaceListScreen(
                             item {
                                 BerandaDashboard(
                                     greeting = greeting,
-                                    doneTasks = doneTasks, activeTasks = activeTasks, completionRatio = completionRatio,
                                     lastChapterCard = lastChapterCard, tasks = tasks, tasksToday = tasksToday,
                                     todayScheduleEntries = todayScheduleEntries, materiTerbaru = materiTerbaru,
                                     onOpenChapter = onOpenChapter,

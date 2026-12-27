@@ -60,9 +60,6 @@ import com.ruangkerja.companion.ui.theme.*
 @Composable
 internal fun BerandaDashboard(
     greeting: String,
-    doneTasks: Int,
-    activeTasks: Int,
-    completionRatio: Float,
     lastChapterCard: Pair<Chapter, Workspace>?,
     tasks: List<Task>,
     tasksToday: List<Task>,
@@ -79,7 +76,6 @@ internal fun BerandaDashboard(
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xxl)) {
         GreetingHeader(greeting)
-        ProgresRingRow(doneTasks, activeTasks, completionRatio)
         TodoHariIniSection(tasksToday, onToggleTask)
         AksesCepatRow(onOpenDraft, onOpenFavorit, onOpenSchedule, onOpenTasks)
         lastChapterCard?.let { (ch, ws) -> LanjutkanCard(ch, ws, tasks) { onOpenChapter(ch.id) } }
@@ -113,7 +109,10 @@ private fun GreetingHeader(greeting: String) {
 @Composable
 private fun TodoHariIniSection(tasksToday: List<Task>, onToggle: (Task) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        EyebrowLabel("Todo Hari Ini")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            EyebrowLabel("Todo Hari Ini")
+            if (tasksToday.isNotEmpty()) Text("${tasksToday.count { it.status == 2 }}/${tasksToday.size} selesai", color = AppTextMuted, fontSize = 13.sp)
+        }
         if (tasksToday.isEmpty()) {
             EmptyHint(RkrIcon.TodoList.vector(), "Tidak ada todo dengan tenggat hari ini.", modifier = Modifier.padding(top = 2.dp))
         } else {
@@ -143,36 +142,6 @@ private fun TodoHariIniRow(task: Task, onToggle: (Task) -> Unit) {
             textDecoration = if (task.status == 2) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
             modifier = Modifier.weight(1f)
         )
-    }
-}
-
-/** Kartu ringkasan Progres — ring-nya REUSE CompletionRing dari ProgressScreen.kt (satu
- *  package yang sama, lihat catatan `internal` di sana), BUKAN implementasi Canvas baru yang
- *  kebetulan mirip. Isinya sengaja identik sama hero row tab Progres (done/aktif), cuma versi
- *  ringkas buat Beranda. */
-// [UBAH, 23 Nov — laporan William: kartu Progres di Beranda kegedean] Ring dikecilin lewat
-// parameter baru CompletionRing(size/stroke/fontSize) — lihat ProgressScreen.kt, tab Progres
-// sendiri NOL berubah (dia manggil CompletionRing tanpa parameter ini). Padding kartu & font teks
-// di kolom kanan ikut dikecilin proporsional. [CATATAN JUJUR] tebakan terbaik, belum diukur di
-// device beneran — gampang disetel lagi kalau masih kurang/kelebihan kecil.
-@Composable
-private fun ProgresRingRow(done: Int, active: Int, ratio: Float) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        EyebrowLabel("Progres")
-        Row(
-            Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            CompletionRing(ratio, size = 64.dp, stroke = 6.dp, fontSize = 14.sp)
-            Column {
-                Text("Selesai", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("$done Todo", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Black)
-                Spacer(Modifier.height(4.dp))
-                Text("Aktif", color = AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("$active Todo", color = AppAccent, fontSize = 13.sp, fontWeight = FontWeight.Black)
-            }
-        }
     }
 }
 

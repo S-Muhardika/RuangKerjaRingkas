@@ -4,7 +4,11 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.153 — Poles tampilan tahap 1 (belum dibangun)
+## v2.2.154 — Progres pindah ke Aktivitas (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: buat dua todo bertenggat hari ini, centang satu di Beranda (hitungan "1/2 selesai", yang selesai turun ke bawah), lalu buka Aktivitas dan cocokkan kartu progres.
+
+## v2.2.153 — Poles tampilan tahap 1 (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
 Tes: lihat Beranda, Jadwal, Progres, Pengaturan, detail bab, dan satu dialog, di mode gelap dan terang. Cari teks terpotong di tombol atau kartu.
 

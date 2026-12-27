@@ -218,7 +218,10 @@ fun AktivitasScreen(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(Spacing.lg, Spacing.xs, Spacing.lg, Spacing.xxl)
         ) {
+            item(key = "progres") { ProgresTodoCard(tasks) }
+
             item(key = "stats") {
+                Text("$ACT_WINDOW_DAYS Hari Terakhir", color = AppText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = Spacing.xl, bottom = Spacing.sm))
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -302,6 +305,37 @@ fun AktivitasScreen(
                         color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.lg)
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Ringkasan seluruh todo (dipindah dari Beranda): cincin persentase dan jumlah per status. */
+@Composable
+private fun ProgresTodoCard(tasks: List<Task>) {
+    val done = tasks.count { it.status == 2 }
+    val ratio = if (tasks.isEmpty()) 0f else done.toFloat() / tasks.size
+    val shape = RoundedCornerShape(Radius.card)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text("Progres Semua Todo", color = AppText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Row(
+            Modifier.fillMaxWidth().background(AppBgCard, shape).border(1.dp, AppBorder, shape).padding(Spacing.lg),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
+        ) {
+            CompletionRing(ratio, size = 72.dp, stroke = 7.dp, fontSize = 15.sp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                listOf(
+                    Triple("Belum", tasks.count { it.status == 0 }, Danger),
+                    Triple("Dikerjakan", tasks.count { it.status == 1 }, Warn),
+                    Triple("Selesai", done, Success)
+                ).forEach { (label, count, color) ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+                        Text(label, color = AppTextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text("$count", color = AppText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
