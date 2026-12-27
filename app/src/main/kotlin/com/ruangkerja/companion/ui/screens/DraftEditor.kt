@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -316,7 +317,8 @@ fun DraftEditorOverlay(
                     if (flatContent.isBlank()) {
                         Text("Draf ini masih kosong. Ketuk Edit untuk mulai menulis.", color = AppTextDim, fontSize = 13.sp, lineHeight = 20.sp)
                     } else {
-                        MarkdownText(flatContent)
+                        // Tekan lama untuk memilih dan menyalin teks.
+                        SelectionContainer { MarkdownText(flatContent) }
                     }
                     Spacer(Modifier.height(48.dp))
                 }

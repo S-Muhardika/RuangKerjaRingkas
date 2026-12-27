@@ -4,7 +4,11 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.154 — Progres pindah ke Aktivitas (belum dibangun)
+## v2.2.155 — Pilih dan salin teks di mode baca (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: buka Materi dan Draf berisi, tekan lama teksnya, geser pegangan seleksi melewati beberapa paragraf, salin, lalu tempel di tempat lain. Cek juga gulir layar tetap lancar.
+
+## v2.2.154 — Progres pindah ke Aktivitas
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
 Tes: buat dua todo bertenggat hari ini, centang satu di Beranda (hitungan "1/2 selesai", yang selesai turun ke bawah), lalu buka Aktivitas dan cocokkan kartu progres.
 

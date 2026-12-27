@@ -29,7 +29,11 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.154] - 2026-12-27 (BELUM DIKONFIRMASI BUILD)
+## [2.2.155] - 2026-12-27 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Teks di mode baca Materi dan Draf dapat dipilih dan disalin (tekan lama).
+
+## [2.2.154] - 2026-12-27
 ### Diubah
 - Ringkasan progres todo dipindah dari Beranda ke bagian atas tab Aktivitas, ditambah jumlah per status.
 - "Todo Hari Ini" di Beranda menampilkan hitungan selesai; todo yang sudah dicentang tetap terlihat di bagian bawah daftar.
