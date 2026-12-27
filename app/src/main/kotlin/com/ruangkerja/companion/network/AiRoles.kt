@@ -53,4 +53,6 @@ interface AiSettings {
     fun savedCustomConfig(): AiCustomConfig?
     fun saveCustomConfig(provider: AiProvider, key: String, baseUrl: String, model: String)
     fun clearCustomConfig()
+    /** Pemakaian kuota AI bawaan hari ini (akun dan perangkat). */
+    suspend fun usage(): AiUsage
 }

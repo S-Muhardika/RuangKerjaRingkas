@@ -38,7 +38,7 @@ internal class PreferencesController(
     val themeMode: StateFlow<ThemeMode> = _themeMode
 
     private val _accent = MutableStateFlow(
-        AccentChoice.entries.find { it.name == prefs.getString("accent_choice", "INDIGO") } ?: AccentChoice.INDIGO
+        AccentChoice.entries.find { it.name == prefs.getString("accent_choice", "EMERALD") } ?: AccentChoice.EMERALD
     )
     val accent: StateFlow<AccentChoice> = _accent
 

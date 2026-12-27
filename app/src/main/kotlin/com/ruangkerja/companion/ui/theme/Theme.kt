@@ -11,14 +11,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 val LocalIsDark    = compositionLocalOf { true }
-val LocalAppAccent = compositionLocalOf { AccentChoice.INDIGO }
+val LocalAppAccent = compositionLocalOf { AccentChoice.EMERALD }
 
 enum class ThemeMode { LIGHT, DARK, AUTO }
 
 @Composable
 fun AppTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
-    accent: AccentChoice = AccentChoice.INDIGO,
+    accent: AccentChoice = AccentChoice.EMERALD,
     language: AppLanguage = AppLanguage.ID,
     content: @Composable () -> Unit
 ) {

@@ -77,7 +77,7 @@ class SettingsData(
 )
 
 /** Halaman di dalam Pengaturan. `null` berarti daftar kategori. */
-private enum class SettingsPage { TAMPILAN, NOTIFIKASI, LANJUTAN, DATA, TENTANG }
+private enum class SettingsPage { TAMPILAN, NOTIFIKASI, LANJUTAN, PENGGUNAAN, KONEKSI, DATA, TENTANG }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,6 +99,8 @@ fun SettingsScreen(
         SettingsPage.TAMPILAN -> Str.groupTampilanTitle
         SettingsPage.NOTIFIKASI -> Str.groupNotifTitle
         SettingsPage.LANJUTAN -> Str.groupLanjutanTitle
+        SettingsPage.PENGGUNAAN -> "Penggunaan AI"
+        SettingsPage.KONEKSI -> "Koneksi"
         SettingsPage.DATA -> Str.groupDataTitle
         SettingsPage.TENTANG -> "Tentang"
     }
@@ -119,6 +121,8 @@ fun SettingsScreen(
                     SettingsPage.TAMPILAN -> TampilanGroup(tampilan)
                     SettingsPage.NOTIFIKASI -> NotifikasiGroup(notifikasi)
                     SettingsPage.LANJUTAN -> LanjutanGroup(ai)
+                    SettingsPage.PENGGUNAAN -> PenggunaanGroup(ai)
+                    SettingsPage.KONEKSI -> KoneksiGroup()
                     SettingsPage.DATA -> DataGroup(dataOps)
                     SettingsPage.TENTANG -> TentangGroup()
                 }
@@ -158,6 +162,11 @@ private fun KategoriList(
             RkrIcon.Sliders.vector(), Str.groupLanjutanTitle,
             if (ai.advancedEnabled) "Aktif" else "Nonaktif"
         ) { onOpen(SettingsPage.LANJUTAN) }
+    }
+    SettingsCard {
+        KategoriRow(RkrIcon.Activity.vector(), "Penggunaan AI", "Sisa kuota AI hari ini") { onOpen(SettingsPage.PENGGUNAAN) }
+        SettingsDivider()
+        KategoriRow(RkrIcon.Sync.vector(), "Koneksi", "Google Kalender") { onOpen(SettingsPage.KONEKSI) }
     }
     SettingsCard {
         KategoriRow(RkrIcon.Download.vector(), Str.groupDataTitle, "Cadangan, laporan galat, dan privasi") { onOpen(SettingsPage.DATA) }

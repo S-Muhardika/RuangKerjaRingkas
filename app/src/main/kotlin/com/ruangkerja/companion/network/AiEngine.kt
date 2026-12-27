@@ -182,6 +182,8 @@ class AiEngine(private val context: Context, private val auth: AuthSession) :
     // Lazy & dipertahankan (bukan dibuat ulang per panggilan).
     private val proxyClient by lazy { AiProxyClient(context, auth) }
 
+    override suspend fun usage(): AiUsage = proxyClient.usage()
+
     private fun defaultBackend(): AiBackend = proxyClient
 
     private fun backendFor(cfg: AiCustomConfig): AiBackend = when (cfg.provider) {

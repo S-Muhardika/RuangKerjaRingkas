@@ -69,6 +69,12 @@ import com.ruangkerja.companion.util.AppJson
 // default false/tidak terkirim.
 @Serializable data class EdgeChatReq(val action: String, val system: String, val messages: List<EdgeChatMsg>, val maxTokens: Int, val feature: String, val deviceId: String, val thinkingLevel: String? = null, val stream: Boolean = false)
 @Serializable data class EdgeChatResp(val text: String? = null, val error: String? = null)
+/** Balasan action "stats" ai-proxy; hanya bagian yang dipakai halaman Penggunaan AI. */
+@Serializable data class AiQuota(val count: Int = 0, val cap: Int = 0) {
+    val left: Int get() = (cap - count).coerceAtLeast(0)
+}
+@Serializable data class AiUsage(val account: AiQuota, val device: AiQuota)
+@Serializable data class EdgeStatsReq(val action: String, val deviceId: String)
 @Serializable data class EdgeEmbedReq(val action: String, val texts: List<String>, val taskType: String, val deviceId: String)
 @Serializable data class EdgeEmbedResp(val embeddings: List<List<Float>>? = null, val error: String? = null)
 
@@ -108,6 +114,17 @@ class AiProxyClient(
     }
 
     private val json = AppJson
+
+    /** Pemakaian AI bawaan hari ini. Tidak memakai kuota. Melempar [AiException] bila belum masuk atau gagal. */
+    suspend fun usage(): AiUsage {
+        val (code, body) = edgePost(json.encodeToString(EdgeStatsReq.serializer(), EdgeStatsReq("stats", deviceId())))
+        if (code !in 200..299) throw edgeFailure(code, body)
+        return try {
+            json.decodeFromString(AiUsage.serializer(), body)
+        } catch (e: IllegalArgumentException) {
+            throw AiException(AiFailure.SERVER, "Data pemakaian dari server tidak dapat dibaca.")
+        }
+    }
 
     // ── Jalur default (bukan BYOK): edge function `ai-proxy` di Supabase ──────────────────────────
     // Key provider bawaan cuma ada di secrets server (nggak pernah nyampe ke APK), dan rantai

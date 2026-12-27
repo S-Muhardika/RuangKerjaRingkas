@@ -30,7 +30,16 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.158] - 2026-12-27 (BELUM DIKONFIRMASI BUILD)
+## [2.2.159] - 2026-12-27 (BELUM DIKONFIRMASI BUILD)
+
+### Ditambahkan
+- Pengaturan: halaman Penggunaan AI (sisa kuota harian akun dan perangkat).
+- Pengaturan: halaman Koneksi (status Google Kalender, sambungkan, dan kelola di akun Google).
+
+### Diubah
+- Warna aksen bawaan menjadi Emerald. Pilihan yang sudah disimpan pengguna tidak berubah.
+
+## [2.2.158] - 2026-12-27
 ### Diubah
 - Pengaturan menjadi daftar kategori (Tampilan, Notifikasi, Fitur Lanjutan, Data & Privasi, Tentang); tiap kategori punya halaman sendiri.
 - Halaman Data & Privasi dipisah menjadi "Cadangan" dan "Privasi"; versi dan lisensi pindah ke "Tentang".
