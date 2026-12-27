@@ -38,7 +38,6 @@ internal fun DataGroup(dataOps: SettingsData) {
     var exporting by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     var showImportConfirm by remember { mutableStateOf(false) }
-    var showLicenses by remember { mutableStateOf(false) }
     var diagnosticsOn by remember { mutableStateOf(DiagnosticsPrefs.isEnabled(context)) }
     var showReportSample by remember { mutableStateOf(false) }
 
@@ -55,7 +54,7 @@ internal fun DataGroup(dataOps: SettingsData) {
         }
     }
 
-    SettingsGroup(title = Str.groupDataTitle, subtitle = Str.groupDataSubtitle) {
+    SettingsGroup(title = "Cadangan", subtitle = Str.groupDataSubtitle) {
         SettingsRow(icon = RkrIcon.Download.vector(), title = Str.exportTitle, desc = Str.exportDesc) {
             GhostBtn(if (exporting) "Menyiapkan…" else "Ekspor", {
                 if (!exporting) {
@@ -79,7 +78,9 @@ internal fun DataGroup(dataOps: SettingsData) {
                 if (!importing) showImportConfirm = true
             }, icon = RkrIcon.Upload.vector(), enabled = !importing)
         }
-        SettingsDivider()
+    }
+
+    SettingsGroup(title = "Privasi", subtitle = "Apa yang dikirim dari perangkat Anda") {
         // [BARU, 13 Des — v2.2.129] Laporan galat otomatis: BAWAAN MENYALA (keputusan William), dimatikan di sini.
         SettingsRow(
             icon = RkrIcon.Warning.vector(), title = "Laporan Galat Otomatis",
@@ -96,8 +97,6 @@ internal fun DataGroup(dataOps: SettingsData) {
             GhostBtn("Lihat", { showReportSample = true })
         }
         SettingsDivider()
-        SettingsRow(icon = RkrIcon.Info.vector(), title = "Versi Aplikasi", desc = "Ruang Kerja Ringkas v${BuildConfig.VERSION_NAME}") {}
-        SettingsDivider()
         // [BARU, 7 Des — v2.2.117] Kebijakan privasi dan petunjuk hapus akun (halaman web; dibuka di peramban).
         SettingsRow(icon = RkrIcon.Link.vector(), title = "Kebijakan Privasi", desc = "Data apa yang diproses dan ke mana dikirim") {
             GhostBtn("Buka", { runCatching { uriHandler.openUri(LegalLinks.PRIVACY_POLICY) } })
@@ -107,18 +106,12 @@ internal fun DataGroup(dataOps: SettingsData) {
             GhostBtn("Buka", { runCatching { uriHandler.openUri(LegalLinks.ACCOUNT_DELETION) } })
         }
         SettingsDivider()
-        // [BARU, 6 Des — kesiapan rilis] Atribusi lisensi aplikasi dan pustaka pihak ketiga.
-        SettingsRow(icon = RkrIcon.File.vector(), title = "Lisensi Sumber Terbuka", desc = "Lisensi aplikasi dan pustaka pihak ketiga") {
-            GhostBtn("Lihat", { showLicenses = true })
-        }
-        SettingsDivider()
         Text(
             "Semua data Anda (catatan, todo, draf, dan lainnya) tersimpan lokal di perangkat Anda secara default. Apabila Anda masuk, sebagian data disinkronkan ke akun cloud milik Anda sendiri. Selain itu, data hanya terkirim ke server saat Anda menggunakan fitur AI, dan laporan galat teknis bila saklar di atas menyala.",
             color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm)
         )
     }
 
-    if (showLicenses) LicensesDialog(onDismiss = { showLicenses = false })
     if (showReportSample) CrashReportSampleDialog(onDismiss = { showReportSample = false })
 
     // Konfirmasi SEBELUM buka file picker — impor bisa nimpa data yang ID-nya sama, jadi user
@@ -139,6 +132,21 @@ internal fun DataGroup(dataOps: SettingsData) {
             dismissButton = { TextButton(onClick = { showImportConfirm = false }) { Text(Str.cancelButton, color = AppTextMuted) } }
         )
     }
+}
+
+// ── Halaman Tentang ───────────────────────────────────────
+@Composable
+internal fun TentangGroup() {
+    var showLicenses by remember { mutableStateOf(false) }
+    SettingsCard {
+        SettingsRow(icon = RkrIcon.Info.vector(), title = "Versi Aplikasi", desc = "Ruang Kerja Ringkas v${BuildConfig.VERSION_NAME}") {}
+        SettingsDivider()
+        // [BARU, 6 Des — kesiapan rilis] Atribusi lisensi aplikasi dan pustaka pihak ketiga.
+        SettingsRow(icon = RkrIcon.File.vector(), title = "Lisensi Sumber Terbuka", desc = "Lisensi aplikasi dan pustaka pihak ketiga") {
+            GhostBtn("Lihat", { showLicenses = true })
+        }
+    }
+    if (showLicenses) LicensesDialog(onDismiss = { showLicenses = false })
 }
 
 // [BARU, 13 Des — v2.2.129] Menjelaskan secara terbuka apa yang dikirim laporan galat, ke mana, dan berapa lama disimpan,

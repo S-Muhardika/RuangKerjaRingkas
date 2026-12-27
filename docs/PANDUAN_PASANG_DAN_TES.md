@@ -10,6 +10,10 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
+## v2.2.158 — Pengaturan per kategori (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: buka tiap kategori, tekan kembali (harus ke daftar, lalu keluar); ringkasan di daftar berubah setelah ganti tema, bahasa, notifikasi, dan Fitur Lanjutan; ekspor dan impor cadangan; buka lisensi. Cek mode gelap dan terang.
+
 ## v2.2.157 — Bagian, Catatan, dan catatan langsung di Workspace (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa (satu berkas baru: `data/db/RootNotes.kt`), lalu push. Tanpa migrasi data. Zip ini sudah berisi perubahan v2.2.156.
 Tes: di Workspace kosong tambah catatan lewat tulis, URL, dan PDF, pastikan tidak muncul Bagian; sematkan, favorit, hapus; buka "Ringkasan & Alat AI"; tambah Bagian lalu pilih tujuan di dialog Tambah Catatan; duplikat Workspace dan cek catatannya; pindahkan draf ke Workspace; sinkronkan akun.

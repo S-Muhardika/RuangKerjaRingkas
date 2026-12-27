@@ -35,7 +35,7 @@ internal fun LanjutanGroup(ai: AiSettings) {
     var enabled by remember { mutableStateOf(ai.advancedEnabled) }
     val hasSaved = remember(enabled) { ai.savedCustomConfig() != null }
 
-    SettingsGroup(title = Str.groupLanjutanTitle, subtitle = Str.groupLanjutanSubtitle) {
+    SettingsGroup(title = "", subtitle = Str.groupLanjutanSubtitle) {
         SettingsRow(
             icon = RkrIcon.Sliders.vector(), title = "Aktifkan Fitur Lanjutan",
             desc = when {

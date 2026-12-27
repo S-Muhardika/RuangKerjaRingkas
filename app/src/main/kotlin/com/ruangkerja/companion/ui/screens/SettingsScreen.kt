@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.*
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.core.content.ContextCompat
+import com.ruangkerja.companion.BuildConfig
 import com.ruangkerja.companion.auth.AuthUser
 import com.ruangkerja.companion.network.AiSettings
 import com.ruangkerja.companion.ui.components.*
@@ -73,8 +76,13 @@ class SettingsData(
     val restoreFromFile: suspend (Uri) -> Result<Int>
 )
 
+/** Halaman di dalam Pengaturan. `null` berarti daftar kategori. */
+private enum class SettingsPage { TAMPILAN, NOTIFIKASI, LANJUTAN, DATA, TENTANG }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+// [UBAH, v2.2.158] Satu halaman panjang diganti daftar kategori; tiap kategori punya halaman sendiri. Perpindahan halaman
+// disimpan di sini (bukan rute navigasi), supaya paket parameter dan perakitan di AppNavRoutes tidak berubah.
 fun SettingsScreen(
     tampilan: SettingsTampilan,
     ai: AiSettings,
@@ -82,20 +90,87 @@ fun SettingsScreen(
     dataOps: SettingsData,
     onBack: () -> Unit
 ) {
+    // rememberSaveable: pemilih berkas impor bisa membuat Activity dibuat ulang; halaman Data harus tetap terbuka.
+    var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    BackHandler(enabled = page != null) { page = null }
+
+    val title = when (page) {
+        null -> Str.settingsTitle
+        SettingsPage.TAMPILAN -> Str.groupTampilanTitle
+        SettingsPage.NOTIFIKASI -> Str.groupNotifTitle
+        SettingsPage.LANJUTAN -> Str.groupLanjutanTitle
+        SettingsPage.DATA -> Str.groupDataTitle
+        SettingsPage.TENTANG -> "Tentang"
+    }
+
     Scaffold(
         containerColor = AppBg,
-        topBar = { AppHeader(title = Str.settingsTitle, onBack = onBack) }
+        topBar = { AppHeader(title = title, onBack = { if (page != null) page = null else onBack() }) }
     ) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xl)
-        ) {
-            Spacer(Modifier.height(Spacing.lg))
-            TampilanGroup(tampilan)
-            LanjutanGroup(ai)
-            NotifikasiGroup(notifikasi)
-            DataGroup(dataOps)
-            Spacer(Modifier.height(Spacing.lg))
+        // key: tiap halaman punya posisi gulir sendiri.
+        key(page) {
+            Column(
+                Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xl)
+            ) {
+                Spacer(Modifier.height(Spacing.xs))
+                when (page) {
+                    null -> KategoriList(tampilan, ai, notifikasi) { page = it }
+                    SettingsPage.TAMPILAN -> TampilanGroup(tampilan)
+                    SettingsPage.NOTIFIKASI -> NotifikasiGroup(notifikasi)
+                    SettingsPage.LANJUTAN -> LanjutanGroup(ai)
+                    SettingsPage.DATA -> DataGroup(dataOps)
+                    SettingsPage.TENTANG -> TentangGroup()
+                }
+                Spacer(Modifier.height(Spacing.lg))
+            }
+        }
+    }
+}
+
+// ── Daftar kategori ───────────────────────────────────────
+@Composable
+private fun KategoriList(
+    tampilan: SettingsTampilan,
+    ai: AiSettings,
+    notifikasi: SettingsNotifikasi,
+    onOpen: (SettingsPage) -> Unit
+) {
+    val themeMode by tampilan.themeMode.collectAsState()
+    val language by tampilan.language.collectAsState()
+    val quietHours by notifikasi.quietHoursEnabled.collectAsState()
+    val dailyReminder by notifikasi.dailyReminderEnabled.collectAsState()
+    val draftNotif by notifikasi.draftSuggestionNotifEnabled.collectAsState()
+    val activeCount = listOf(quietHours, dailyReminder, draftNotif).count { it }
+
+    SettingsCard {
+        KategoriRow(
+            RkrIcon.Sun.vector(), Str.groupTampilanTitle,
+            "${if (themeMode == ThemeMode.DARK) "Mode Gelap" else "Mode Terang"} · ${language.label}"
+        ) { onOpen(SettingsPage.TAMPILAN) }
+        SettingsDivider()
+        KategoriRow(
+            RkrIcon.Bell.vector(), Str.groupNotifTitle,
+            if (activeCount == 0) "Semua pilihan nonaktif" else "$activeCount pilihan aktif"
+        ) { onOpen(SettingsPage.NOTIFIKASI) }
+        SettingsDivider()
+        KategoriRow(
+            RkrIcon.Sliders.vector(), Str.groupLanjutanTitle,
+            if (ai.advancedEnabled) "Aktif" else "Nonaktif"
+        ) { onOpen(SettingsPage.LANJUTAN) }
+    }
+    SettingsCard {
+        KategoriRow(RkrIcon.Download.vector(), Str.groupDataTitle, "Cadangan, laporan galat, dan privasi") { onOpen(SettingsPage.DATA) }
+        SettingsDivider()
+        KategoriRow(RkrIcon.Info.vector(), "Tentang", "Ruang Kerja Ringkas v${BuildConfig.VERSION_NAME}") { onOpen(SettingsPage.TENTANG) }
+    }
+}
+
+@Composable
+private fun KategoriRow(icon: ImageVector, title: String, desc: String, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.control)).clickable(onClick = onClick)) {
+        SettingsRow(icon = icon, title = title, desc = desc) {
+            Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -107,7 +182,7 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
     val accent by tampilan.accent.collectAsState()
     val darkActive = themeMode == ThemeMode.DARK
 
-    SettingsGroup(title = Str.groupTampilanTitle, subtitle = Str.groupTampilanSubtitle) {
+    SettingsGroup(title = "", subtitle = Str.groupTampilanSubtitle) {
         SettingsRow(
             icon = if (darkActive) RkrIcon.Moon.vector() else RkrIcon.Sun.vector(),
             title = if (darkActive) "Mode Gelap" else "Mode Terang",
@@ -213,7 +288,7 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
         permWarning = (dailyReminder || draftSuggestionNotif) && !hasNotifPermission()
     }
 
-    SettingsGroup(title = Str.groupNotifTitle, subtitle = Str.groupNotifSubtitle) {
+    SettingsGroup(title = "", subtitle = Str.groupNotifSubtitle) {
         SettingsRow(icon = RkrIcon.Moon.vector(), title = "Jam Tenang", desc = "Tunda pengingat todo yang jatuh pukul 22:00–06:00 ke jam 06:00") {
             Switch(checked = quietHours, onCheckedChange = { notifikasi.setQuietHoursEnabled(it) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = AppAccent, uncheckedThumbColor = Color.White, uncheckedTrackColor = AppBorder))
         }
@@ -269,13 +344,18 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
 @Composable
 internal fun SettingsGroup(title: String, subtitle: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-        Text(subtitle, color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(bottom = Spacing.sm))
-        Column(
-            Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.lg),
-            content = content
-        )
+        if (title.isNotBlank()) Text(title, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        if (subtitle.isNotBlank()) Text(subtitle, color = AppTextMuted, fontSize = 12.sp, modifier = Modifier.padding(bottom = Spacing.sm))
+        SettingsCard(content)
     }
+}
+
+@Composable
+internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.lg),
+        content = content
+    )
 }
 
 @Composable
