@@ -16,29 +16,30 @@ REPO = 'https://github.com/S-Muhardika/RuangKerjaRingkas'
 SITE = 'Ruang Kerja Ringkas'
 
 # navigasi lebar (desktop): (label, tujuan, kunci halaman aktif)
+TEKNIS = ('ARSITEKTUR.html', 'KEPUTUSAN.html', 'audit/', 'riwayat/')
+RILIS = ('VERIFIKASI_OAUTH_GOOGLE.html', 'PLAY_DATA_SAFETY.html', 'LOGIN_BARU_DASHBOARD.html')
 NAV = [
-    ('Privasi', 'privasi.html', 'privasi.html'),
-    ('Hapus akun', 'hapus-akun.html', 'hapus-akun.html'),
-    ('Arsitektur', 'ARSITEKTUR.html', 'ARSITEKTUR.html'),
-    ('Keputusan', 'KEPUTUSAN.html', 'KEPUTUSAN.html'),
-    ('Panduan', 'PANDUAN_PASANG_DAN_TES.html', 'PANDUAN_PASANG_DAN_TES.html'),
-    ('Audit', 'audit/index.html', 'audit/'),
-    ('Riwayat', 'riwayat/index.html', 'riwayat/'),
+    ('Privasi', 'privasi.html', ('privasi.html', 'hapus-akun.html')),
+    ('Panduan', 'PANDUAN_PASANG_DAN_TES.html', ('PANDUAN_PASANG_DAN_TES.html', 'panduan/')),
+    ('Teknis', 'index.html#teknis', TEKNIS),
+    ('Rilis', 'index.html#rilis-publik', RILIS),
 ]
 # menu HP: dikelompokkan menurut keperluan pembaca
 MENU = [
     ('Untuk pengguna', [('Kebijakan Privasi', 'privasi.html', 'privasi.html'),
                         ('Hapus akun dan data', 'hapus-akun.html', 'hapus-akun.html')]),
-    ('Dokumentasi pengembang', [('Arsitektur', 'ARSITEKTUR.html', 'ARSITEKTUR.html'),
-                                ('Catatan Keputusan', 'KEPUTUSAN.html', 'KEPUTUSAN.html'),
-                                ('Panduan Pasang dan Tes', 'PANDUAN_PASANG_DAN_TES.html', 'PANDUAN_PASANG_DAN_TES.html'),
-                                ('Laporan audit', 'audit/index.html', 'audit/'),
-                                ('Riwayat perubahan', 'riwayat/index.html', 'riwayat/')]),
-    ('Persiapan rilis', [('Bahan Data Safety', 'PLAY_DATA_SAFETY.html', 'PLAY_DATA_SAFETY.html'),
-                         ('Verifikasi OAuth Google', 'VERIFIKASI_OAUTH_GOOGLE.html', 'VERIFIKASI_OAUTH_GOOGLE.html'),
-                         ('Login baru', 'LOGIN_BARU_DASHBOARD.html', 'LOGIN_BARU_DASHBOARD.html')]),
+    ('Panduan', [('Versi terbaru', 'PANDUAN_PASANG_DAN_TES.html', 'PANDUAN_PASANG_DAN_TES.html'),
+                 ('APK rilis', 'panduan/apk-rilis.html', 'panduan/apk-rilis.html')]),
+    ('Teknis', [('Arsitektur', 'ARSITEKTUR.html', 'ARSITEKTUR.html'),
+                ('Catatan Keputusan', 'KEPUTUSAN.html', 'KEPUTUSAN.html'),
+                ('Laporan audit', 'audit/index.html', 'audit/'),
+                ('Riwayat perubahan', 'riwayat/index.html', 'riwayat/')]),
+    ('Rilis publik', [('Verifikasi OAuth Google', 'VERIFIKASI_OAUTH_GOOGLE.html', 'VERIFIKASI_OAUTH_GOOGLE.html'),
+                      ('Bahan Data Safety', 'PLAY_DATA_SAFETY.html', 'PLAY_DATA_SAFETY.html'),
+                      ('Dashboard login', 'LOGIN_BARU_DASHBOARD.html', 'LOGIN_BARU_DASHBOARD.html')]),
 ]
 SECTIONS = {'audit': ('Laporan audit', 'audit/index.html'),
+            'panduan': ('Panduan', 'PANDUAN_PASANG_DAN_TES.html'),
             'riwayat': ('Riwayat perubahan', 'riwayat/index.html')}
 SKIP_DIRS = {'_build', 'assets'}
 TOC_MIN_H2 = 6
@@ -73,6 +74,8 @@ def out_name(rel):
 
 
 def is_current(page, key):
+    if isinstance(key, tuple):
+        return any(is_current(page, k) for k in key)
     return page == key or (key.endswith('/') and page.startswith(key))
 
 
@@ -213,7 +216,7 @@ def render(rel):
     is_home = out == 'index.html'
     n_h2 = len(re.findall(r'<h2 id=', body))
     toc = toc_items(body) if (n_h2 >= TOC_MIN_H2 and not is_home) else ''
-    if os.path.basename(rel) == 'PANDUAN_PASANG_DAN_TES.md':
+    if os.path.basename(rel) == 'PANDUAN_PASANG_DAN_TES.md' or rel.startswith('panduan/'):
         body = decorate_versions(body)
     body = add_anchors(body)
 

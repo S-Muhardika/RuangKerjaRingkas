@@ -83,6 +83,7 @@ Klien HTTP dan konfigurasi Json dipakai bersama: `network/HttpClients.kt` (satu 
 - Kegagalan menulis tidak melempar, tetapi dilaporkan lewat `JsonFileStore.failures` (diteruskan ke `AppViewModel.storageWriteFailures`; `MainActivity` menampilkan pesan, paling sering sekali tiap 15 detik). Memori tetap diperbarui (K-30).
 - Hapus Bab dan hapus Ruang Kerja menulis data anak lebih dulu dan induk terakhir, dan berhenti di kegagalan pertama; menghapus ulang menuntaskan sisanya.
 - Penulisan pesan Diskusi saat streaming dibatasi (paling cepat tiap 700 ms; pasti saat selesai, gagal, atau dibatalkan).
+- Di layar, Bab disebut Bagian dan Materi disebut Catatan. Catatan tanpa Bagian disimpan di satu Bab tersembunyi per Workspace (`data/db/RootNotes.kt`, K-66).
 - Hanya lokal (tidak ikut sinkron): jadwal rutin, Diskusi, saran draft, potongan RAG, status `favorited`.
 
 ## 6. Sinkronisasi

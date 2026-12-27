@@ -13,6 +13,8 @@ Disusun 7 Desember 2026 (v2.2.117). Ini bahan kerja untuk pemilik proyek; pengaj
 | A. Ajukan verifikasi `calendar.events` | Fitur Kalender Google tersedia untuk semua pengguna. Butuh halaman privasi di domain yang terverifikasi, video demo, dan waktu tunggu tinjauan (hari sampai minggu). |
 | B. Rilis publik dulu tanpa Kalender Google | Sembunyikan tombol sinkron Kalender Google; Kalender perangkat (izin Android) tetap jalan dan tidak perlu verifikasi. Ajukan verifikasi menyusul. Perlu perubahan kecil di aplikasi (belum dikerjakan). |
 
+**Belum punya domain sendiri:** verifikasi (pilihan A) kemungkinan besar tertahan di syarat domain. Tanpa verifikasi, fitur Kalender Google tetap dibatasi 100 pengguna baru dan menampilkan peringatan "aplikasi belum diverifikasi".
+
 ## 3. Isian layar persetujuan (OAuth consent screen)
 - Nama aplikasi: Ruang Kerja Ringkas
 - Email dukungan pengguna dan kontak pengembang: satriomuhardika211@gmail.com
@@ -22,7 +24,7 @@ Disusun 7 Desember 2026 (v2.2.117). Ini bahan kerja untuk pemilik proyek; pengaj
 - Scope: `.../auth/calendar.events` (bersama scope dasar).
 
 ## 4. Penjelasan penggunaan scope (isi di formulir verifikasi, bahasa Inggris)
-> Ruang Kerja Ringkas is a workspace app for notes, materials, and tasks. When a user adds a task with a deadline and explicitly turns on "sync to Google Calendar", the app creates one event for that task in the user's primary calendar (starting at 09:00 on the deadline date), and deletes that event if the user deletes the task or removes its calendar sync. The `calendar.events` scope is the narrowest scope that allows creating and deleting events; the app does not read, list, or modify any other events, and does not request access to calendars themselves. The access token is obtained on the device through Google Play services at the moment the user triggers the action and is never sent to or stored on our servers. Event data (title, description, date) comes only from the task the user chose to sync.
+> Ruang Kerja Ringkas is a workspace app for notes, materials, and tasks. When a user adds a task with a deadline and explicitly turns on "sync to Google Calendar", the app creates one event for that task in the user's primary calendar (on the deadline date, at the time the user chose, or 09:00 if none), and deletes that event if the user deletes the task or removes its calendar sync. The `calendar.events` scope is the narrowest scope that allows creating and deleting events; the app does not read, list, or modify any other events, and does not request access to calendars themselves. The access token is obtained on the device through Google Play services at the moment the user triggers the action and is never sent to or stored on our servers. Event data (title, description, date) comes only from the task the user chose to sync.
 
 Catatan jujur untuk pemeriksa internal: kode memakai `POST .../events` dan `DELETE .../events/{id}` (lihat `GoogleCalendarService.kt`). Tidak ada pembacaan daftar event.
 
