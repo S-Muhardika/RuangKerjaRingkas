@@ -285,6 +285,7 @@ internal fun NavGraphBuilder.scheduleRoute(vm: AppViewModel) {
                     toggleCalendarSync = { t, token -> vm.toggleCalendarSync(t, token) },
                     toggleReminder = { t -> vm.toggleReminder(t) },
                     toggleDone = { t -> vm.toggleTask(t) },
+                    toggleProgress = { t -> vm.toggleTaskProgress(t) },
                     toggleFavorite = { t -> vm.toggleFavoriteTask(t) }
                 )
             )

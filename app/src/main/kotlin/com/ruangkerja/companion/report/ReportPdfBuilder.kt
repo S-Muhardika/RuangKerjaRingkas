@@ -192,7 +192,7 @@ object ReportPdfBuilder {
 
         // ── Ringkasan progres ──
         drawParagraph("Ringkasan Progres", 15f, Color.BLACK, bold = true, spaceAfter = 6f)
-        val progressLine = if (total > 0) "${data.chapters.count { !it.isRootNotes }} bagian   •   $done dari $total todo selesai ($pct%)" else "${data.chapters.count { !it.isRootNotes }} bagian   •   Belum ada todo"
+        val progressLine = if (total > 0) "${data.chapters.count { !it.chapter.isRootNotes }} bagian   •   $done dari $total todo selesai ($pct%)" else "${data.chapters.count { !it.chapter.isRootNotes }} bagian   •   Belum ada todo"
         drawParagraph(progressLine, 12f, Color.rgb(40, 40, 40), spaceAfter = 3f)
         drawParagraph("Dikerjakan: $inProgress     Belum dikerjakan: $todo", 11f, Color.GRAY, spaceAfter = 14f)
         drawDivider()

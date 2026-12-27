@@ -35,6 +35,8 @@ Catatan:
 ### Diubah
 - Istilah "Bab" menjadi "Bagian" dan "Materi" menjadi "Catatan"; aktivitas draf diberi label "Draft".
 - Bab "Umum" otomatis dari versi sebelumnya tampil sebagai catatan langsung di Workspace.
+### Diperbaiki
+- Aksi "Tandai Dikerjakan" di tab Jadwal tersambung, dan laporan PDF menghitung Bagian dengan benar.
 
 ## [2.2.156] - 2026-12-27 (BELUM DIKONFIRMASI BUILD)
 ### Diubah
