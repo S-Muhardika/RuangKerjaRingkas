@@ -1,6 +1,7 @@
 package com.ruangkerja.companion.ui.screens
 
 // [BARU, v2.2.159] Halaman Penggunaan AI dan Koneksi.
+// [UBAH, v2.2.160] Kuota akun dan perangkat digabung jadi satu angka.
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,12 +59,13 @@ internal fun PenggunaanGroup(ai: AiSettings) {
         val failure = error
         when {
             data != null -> {
+                // Server membatasi per akun dan per perangkat dengan cara hitung berbeda; yang ditampilkan hanya batas
+                // yang paling cepat habis, supaya pengguna melihat satu angka saja.
+                val quota = if (data.account.left <= data.device.left) data.account else data.device
                 Text("Sisa permintaan hari ini", color = AppTextMuted, fontSize = 12.sp)
-                Text("${minOf(data.account.left, data.device.left)}", color = AppText, fontWeight = FontWeight.Bold, fontSize = 32.sp)
-                Spacer(Modifier.height(Spacing.md))
-                QuotaBar("Akun ini", data.account)
-                Spacer(Modifier.height(Spacing.md))
-                QuotaBar("Perangkat ini", data.device)
+                Text("${quota.left}", color = AppText, fontWeight = FontWeight.Bold, fontSize = 32.sp)
+                Spacer(Modifier.height(Spacing.sm))
+                QuotaBar(quota)
                 Spacer(Modifier.height(Spacing.md))
                 Text(
                     "Diatur ulang setiap hari pukul ${resetTimeLabel()}. API key milik sendiri tidak mengurangi kuota ini.",
@@ -83,11 +85,8 @@ internal fun PenggunaanGroup(ai: AiSettings) {
 }
 
 @Composable
-private fun QuotaBar(label: String, quota: AiQuota) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = AppText, fontSize = 13.sp)
-        Text("${minOf(quota.count, quota.cap)} dari ${quota.cap} terpakai", color = AppTextMuted, fontSize = 12.sp)
-    }
+private fun QuotaBar(quota: AiQuota) {
+    Text("${minOf(quota.count, quota.cap)} dari ${quota.cap} terpakai", color = AppTextMuted, fontSize = 12.sp)
     Spacer(Modifier.height(6.dp))
     LinearProgressIndicator(
         progress = { if (quota.cap > 0) (quota.count.toFloat() / quota.cap).coerceIn(0f, 1f) else 0f },

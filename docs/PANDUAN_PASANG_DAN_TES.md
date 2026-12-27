@@ -10,6 +10,10 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
+## v2.2.160 — Satu angka kuota AI (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+Tes: buka Penggunaan AI, pastikan hanya ada satu angka sisa dan satu bilah.
+
 ## v2.2.159 — Penggunaan AI, Koneksi, aksen Emerald (belum dibangun)
 Pasang: salin berkas dari zip ke path yang sama, timpa (satu berkas baru: `ui/screens/SettingsServiceGroups.kt`), lalu push. Tanpa migrasi data dan tanpa perubahan server.
 Tes: buka Penggunaan AI (sudah masuk, belum masuk, mode pesawat), pakai satu fitur AI lalu Muat Ulang; buka Koneksi, sambungkan Google Kalender; pada pemasangan baru aksen harus Emerald.
