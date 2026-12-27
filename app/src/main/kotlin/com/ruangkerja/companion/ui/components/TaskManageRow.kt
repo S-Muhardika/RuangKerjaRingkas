@@ -38,6 +38,7 @@ fun taskStatusLabel(s: Int) = when (s) { 2 -> "Selesai"; 1 -> "Dikerjakan"; else
 fun TaskManageRow(
     task: Task,
     onToggle: () -> Unit,
+    onToggleProgress: () -> Unit,
     onDelete: () -> Unit,
     onToggleCalendar: () -> Unit,
     onToggleReminder: () -> Unit,
@@ -46,7 +47,10 @@ fun TaskManageRow(
 ) {
     val pColor = taskRowPriColor(task.priority)
     val calendarSynced = task.calendarEventId != null || task.googleCalendarEventId != null
-    val menuActions = listOf(
+    val menuActions = listOfNotNull(
+        if (task.status != 2)
+            CardMenuAction(if (task.status == 1) "Batalkan Status Dikerjakan" else "Tandai Dikerjakan", RkrIcon.Clock.vector(), onClick = onToggleProgress)
+        else null,
         if (calendarSynced)
             CardMenuAction("Hapus dari Kalender", RkrIcon.CalendarOff.vector(), onClick = onToggleCalendar)
         else
@@ -66,7 +70,7 @@ fun TaskManageRow(
             Box(Modifier.width(3.dp).fillMaxHeight().background(pColor))
             Row(Modifier.padding(vertical = Spacing.md, horizontal = Spacing.sm).weight(1f), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 IconButton(onClick = onToggle, modifier = Modifier.size(24.dp).padding(top = 2.dp)) {
-                    Icon(if (task.status == 2) RkrIcon.Success.vector() else RkrIcon.Radio.vector(), if (task.status == 2) "Tandai belum selesai" else "Tandai selesai", tint = if (task.status == 2) Success else AppBorder, modifier = Modifier.size(21.dp))
+                    Icon(if (task.status == 2) RkrIcon.Success.vector() else RkrIcon.Radio.vector(), if (task.status == 2) "Tandai belum selesai" else "Tandai selesai", tint = when (task.status) { 2 -> Success; 1 -> Warn; else -> AppBorder }, modifier = Modifier.size(21.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(task.title, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = if (task.status == 2) AppTextDim else AppText, textDecoration = if (task.status == 2) TextDecoration.LineThrough else TextDecoration.None)

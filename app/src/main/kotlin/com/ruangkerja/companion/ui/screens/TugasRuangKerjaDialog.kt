@@ -93,7 +93,7 @@ private fun WorkspaceTaskRow(task: Task, onToggle: () -> Unit) {
     ) {
         Icon(
             if (done) RkrIcon.Success.vector() else RkrIcon.Radio.vector(), null,
-            tint = if (done) Success else AppTextDim, modifier = Modifier.size(21.dp)
+            tint = if (done) Success else if (task.status == 1) Warn else AppTextDim, modifier = Modifier.size(21.dp)
         )
         Column(Modifier.weight(1f)) {
             Text(

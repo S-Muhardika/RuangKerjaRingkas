@@ -128,6 +128,7 @@ class JadwalTugas(
     val toggleCalendarSync: (Task, googleToken: String?) -> Unit,
     val toggleReminder: (Task) -> Unit,
     val toggleDone: (Task) -> Unit,
+    val toggleProgress: (Task) -> Unit,
     val toggleFavorite: (Task) -> Unit
 )
 
@@ -371,6 +372,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                                     TaskManageRow(
                                         task = t,
                                         onToggle = { tugas.toggleDone(t) },
+                                        onToggleProgress = { tugas.toggleProgress(t) },
                                         onDelete = { deleteTaskFull(t) },
                                         onToggleCalendar = { toggleCalendarFull(t) },
                                         onToggleReminder = { toggleReminderFull(t) },
@@ -429,6 +431,7 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
                         TaskManageRow(
                             task = t,
                             onToggle = { tugas.toggleDone(t) },
+                            onToggleProgress = { tugas.toggleProgress(t) },
                             onDelete = { deleteTaskFull(t) },
                             onToggleCalendar = { toggleCalendarFull(t) },
                             onToggleReminder = { toggleReminderFull(t) },

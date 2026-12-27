@@ -104,8 +104,13 @@ internal class TaskController(
         if (task.reminderEnabled) NotificationHelper.scheduleReminder(app, task)
     }
 
-    fun toggleTask(t: Task) = scope.launch {
-        val newStatus = when (t.status) { 0 -> 1; 1 -> 2; else -> 0 }
+    /** Ketukan pada lingkaran: selesai, atau batal selesai. */
+    fun toggleTask(t: Task) = setStatus(t, if (t.status == 2) 0 else 2)
+
+    /** Lewat menu: tandai sedang dikerjakan, atau batalkan tanda itu. */
+    fun toggleTaskProgress(t: Task) = setStatus(t, if (t.status == 1) 0 else 1)
+
+    private fun setStatus(t: Task, newStatus: Int) = scope.launch {
         val updated = t.copy(status = newStatus)
         taskStore.updateTask(updated)
         if (newStatus == 2) NotificationHelper.cancelReminder(app, t.id)

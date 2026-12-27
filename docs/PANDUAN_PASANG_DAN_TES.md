@@ -4,7 +4,11 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
-## v2.2.155 — Pilih dan salin teks di mode baca (belum dibangun)
+## v2.2.156 — Ketuk todo langsung selesai (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: ketuk lingkaran todo di Beranda, Jadwal, dan daftar todo Ruang Kerja (sekali selesai, sekali lagi batal). Di Jadwal, pilih "Tandai Dikerjakan" dari menu dan cek lingkaran kuning serta hitungan di Aktivitas.
+
+## v2.2.155 — Pilih dan salin teks di mode baca (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
 Tes: buka Materi dan Draf berisi, tekan lama teksnya, geser pegangan seleksi melewati beberapa paragraf, salin, lalu tempel di tempat lain. Cek juga gulir layar tetap lancar.
 

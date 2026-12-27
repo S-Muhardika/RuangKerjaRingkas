@@ -134,7 +134,7 @@ private fun TodoHariIniRow(task: Task, onToggle: (Task) -> Unit) {
     ) {
         Icon(
             if (task.status == 2) RkrIcon.Success.vector() else RkrIcon.Radio.vector(),
-            null, tint = if (task.status == 2) Success else AppTextMuted, modifier = Modifier.size(20.dp)
+            null, tint = if (task.status == 2) Success else if (task.status == 1) Warn else AppTextMuted, modifier = Modifier.size(20.dp)
         )
         Text(
             task.title, color = if (task.status == 2) AppTextDim else AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
