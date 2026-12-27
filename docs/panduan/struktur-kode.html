@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<title>Panduan: Struktur kode dan fondasi — Ruang Kerja Ringkas</title>
+<meta name="description" content="Urutan pasang dan daftar tes v2.2.65 sampai v2.2.110. Kembali ke versi terbaru dan daftar kategori.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6a49'/%3E%3Cpath d='M9 8h10a4 4 0 0 1 0 8H9zm0 8h8l6 8h-5l-5-6H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="site-header"><div class="bar"><a class="brand" href="../index.html">Ruang Kerja Ringkas</a><nav class="wide" aria-label="Navigasi situs"><a href="../privasi.html">Privasi</a><a href="../PANDUAN_PASANG_DAN_TES.html" aria-current="page">Panduan</a><a href="../index.html#teknis">Teknis</a><a href="../index.html#rilis-publik">Rilis</a></nav><details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="Menu situs"><p>Untuk pengguna</p><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a><p>Panduan</p><a href="../PANDUAN_PASANG_DAN_TES.html">Versi terbaru</a><a href="../panduan/apk-rilis.html">APK rilis</a><p>Teknis</p><a href="../ARSITEKTUR.html">Arsitektur</a><a href="../KEPUTUSAN.html">Catatan Keputusan</a><a href="../audit/index.html">Laporan audit</a><a href="../riwayat/index.html">Riwayat perubahan</a><p>Rilis publik</p><a href="../VERIFIKASI_OAUTH_GOOGLE.html">Verifikasi OAuth Google</a><a href="../PLAY_DATA_SAFETY.html">Bahan Data Safety</a><a href="../LOGIN_BARU_DASHBOARD.html">Dashboard login</a></nav></details></div></header>
+<div class="layout has-rail">
+<aside class="rail" aria-label="Di halaman ini"><p class="rail-title">Di halaman ini</p><nav><ul><li><a href="#v22110--kesiapan-rilis-layar-lisensi-credentials-stabil-dokumen-data-safety-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.110 — Kesiapan rilis: layar lisensi, credentials stabil, dokumen Data Safety (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.110 — Kesiapan rilis: layar lisensi, credentials stabil, dokumen Data Safety</span></a></li><li><a href="#v22109--ocp-crudstore-generik-dan-daftar-langkah-sinkron-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.109 — OCP: CrudStore generik dan daftar langkah sinkron (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.109 — OCP: CrudStore generik dan daftar langkah sinkron</span></a></li><li><a href="#v22108--srp-langkah-2-pecah-tujuh-berkas-ui-terbesar-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.108 — SRP langkah 2: pecah tujuh berkas UI terbesar (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.108 — SRP langkah 2: pecah tujuh berkas UI terbesar</span></a></li><li><a href="#v22107--fondasi-data-kegagalan-tulis-terlihat-dan-hapus-bertingkat-yang-aman-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.107 — Fondasi data: kegagalan tulis terlihat dan hapus bertingkat yang aman (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.107 — Fondasi data: kegagalan tulis terlihat dan hapus bertingkat yang aman</span></a></li><li><a href="#v22106--srp-langkah-1-pecah-notebookeditor-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.106 — SRP langkah 1: pecah NotebookEditor (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.106 — SRP langkah 1: pecah NotebookEditor</span></a></li><li><a href="#v22105--dip-langkah-8-appcontainer-dan-rkrapplication-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.105 — DIP langkah 8: AppContainer dan RkrApplication (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.105 — DIP langkah 8: AppContainer dan RkrApplication</span></a></li><li><a href="#v22104--dip-langkah-7-pembaca-data-latar-belakang-untuk-receiver-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.104 — DIP langkah 7: pembaca data latar belakang untuk receiver (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.104 — DIP langkah 7: pembaca data latar belakang untuk receiver</span></a></li><li><a href="#v22103--dip-langkah-6-antarmuka-localdatasource-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.103 — DIP langkah 6: antarmuka LocalDataSource (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.103 — DIP langkah 6: antarmuka LocalDataSource</span></a></li><li><a href="#v22102--dip-langkah-5-antarmuka-authsession-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.102 — DIP langkah 5: antarmuka AuthSession (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.102 — DIP langkah 5: antarmuka AuthSession</span></a></li><li><a href="#v22101--isp-batch-3-langkah-7-chapterdetailscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.101 — ISP batch 3, langkah 7: ChapterDetailScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.101 — ISP batch 3, langkah 7: ChapterDetailScreen</span></a></li><li><a href="#v22100--isp-batch-3-langkah-6b-workspacelistscreen-bagian-dasbor-jadwal-dan-draft-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.100 — ISP batch 3, langkah 6b: WorkspaceListScreen, bagian dasbor, Jadwal, dan Draft (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.100 — ISP batch 3, langkah 6b: WorkspaceListScreen, bagian dasbor, Jadwal, dan Draft</span></a></li><li><a href="#v2299--isp-batch-3-langkah-6a-workspacelistscreen-bagian-daftar-ruang-kerja-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.99 — ISP batch 3, langkah 6a: WorkspaceListScreen, bagian daftar Ruang Kerja (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.99 — ISP batch 3, langkah 6a: WorkspaceListScreen, bagian daftar Ruang Kerja</span></a></li><li><a href="#v2298--isp-batch-3-langkah-5-workspacedetailscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.98 — ISP batch 3, langkah 5: WorkspaceDetailScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.98 — ISP batch 3, langkah 5: WorkspaceDetailScreen</span></a></li><li><a href="#v2297--isp-batch-3-langkah-4-tabmindmap-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.97 — ISP batch 3, langkah 4: TabMindMap (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.97 — ISP batch 3, langkah 4: TabMindMap</span></a></li><li><a href="#v2296--isp-batch-3-langkah-3-jadwalscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.96 — ISP batch 3, langkah 3: JadwalScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.96 — ISP batch 3, langkah 3: JadwalScreen</span></a></li><li><a href="#v2295--isp-batch-3-langkah-2-tabmateri-dan-notebookeditorscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.95 — ISP batch 3, langkah 2: TabMateri dan NotebookEditorScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.95 — ISP batch 3, langkah 2: TabMateri dan NotebookEditorScreen</span></a></li><li><a href="#v2294--perbaikan-startup-klien-supabase-tidak-lagi-dibuat-di-main-thread-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.94 — Perbaikan startup: klien Supabase tidak lagi dibuat di main thread (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.94 — Perbaikan startup: klien Supabase tidak lagi dibuat di main thread</span></a></li><li><a href="#v2293--isp-batch-3-langkah-1-settingsscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.93 — ISP batch 3, langkah 1: SettingsScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.93 — ISP batch 3, langkah 1: SettingsScreen</span></a></li><li><a href="#v2292--dip-langkah-4-composition-root-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.92 — DIP langkah 4: composition root (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.92 — DIP langkah 4: composition root</span></a></li><li><a href="#v2291--dip-langkah-3-antarmuka-aiengine-dan-sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.91 — DIP langkah 3: antarmuka AiEngine dan sinkronisasi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.91 — DIP langkah 3: antarmuka AiEngine dan sinkronisasi</span></a></li><li><a href="#v2290--dip-langkah-2-antarmuka-peran-untuk-lapisan-data-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.90 — DIP langkah 2: antarmuka peran untuk lapisan data (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.90 — DIP langkah 2: antarmuka peran untuk lapisan data</span></a></li><li><a href="#v2289--dip-lapis-data-langkah-1-satu-klien-http-dan-satu-json-rev2-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.89 — DIP lapis data langkah 1: satu klien HTTP dan satu Json (rev2: build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.89 — DIP lapis data langkah 1: satu klien HTTP dan satu Json</span></a></li><li><a href="#v2288--isp-aktivitas-favorit-flashcard-diskusi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.88 — ISP Aktivitas, Favorit, Flashcard, Diskusi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.88 — ISP Aktivitas, Favorit, Flashcard, Diskusi</span></a></li><li><a href="#v2287--isp-layar-kecil-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.87 — ISP layar kecil (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.87 — ISP layar kecil</span></a></li><li><a href="#v2286--hapus-layar-debug-cek-limit-ai-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.86 — Hapus layar debug &quot;Cek Limit AI&quot; (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.86 — Hapus layar debug "Cek Limit AI"</span></a></li><li><a href="#v2285--tulis-disk-streaming-diskusi-dibatasi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.85 — Tulis disk streaming Diskusi dibatasi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.85 — Tulis disk streaming Diskusi dibatasi</span></a></li><li><a href="#v2284--pembersihan-dead-code-dan-regex-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.84 — Pembersihan dead code dan Regex (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.84 — Pembersihan dead code dan Regex</span></a></li><li><a href="#v2283--kunci-tulis-penyimpanan-lokal-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.83 — Kunci tulis penyimpanan lokal (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.83 — Kunci tulis penyimpanan lokal</span></a></li><li><a href="#v2282--perbaikan-impor-url-jina-dan-interface-pengekstrak-belum-dites" title="v2.2.82 — Perbaikan impor URL (Jina) dan interface pengekstrak (belum dites)"><span class="c">v2.2.82 — Perbaikan impor URL (Jina) dan interface pengekstrak</span></a></li><li><a href="#v2281--pecah-domain-diskusi-belum-dites" title="v2.2.81 — Pecah domain Diskusi (belum dites)"><span class="c">v2.2.81 — Pecah domain Diskusi</span></a></li><li><a href="#v2280--pecah-detail-bab-materi-dan-ringkasan-ai-belum-dites" title="v2.2.80 — Pecah Detail Bab, Materi, dan Ringkasan AI (belum dites)"><span class="c">v2.2.80 — Pecah Detail Bab, Materi, dan Ringkasan AI</span></a></li><li><a href="#v2279--pecah-domain-bab-daftar-belum-dites" title="v2.2.79 — Pecah domain Bab (daftar) (belum dites)"><span class="c">v2.2.79 — Pecah domain Bab (daftar)</span></a></li><li><a href="#v2278--pecah-empat-domain-kecil-build-sukses-rev2-tes-perilaku-belum-dilaporkan" title="v2.2.78 — Pecah empat domain kecil (build sukses rev2; tes perilaku belum dilaporkan)"><span class="c">v2.2.78 — Pecah empat domain kecil</span></a></li><li><a href="#v2277--pecah-domain-akun--sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.77 — Pecah domain Akun &amp;amp; Sinkronisasi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.77 — Pecah domain Akun &amp; Sinkronisasi</span></a></li><li><a href="#v2276--pecah-domain-eksporbackup-belum-dites" title="v2.2.76 — Pecah domain Ekspor/Backup (belum dites)"><span class="c">v2.2.76 — Pecah domain Ekspor/Backup</span></a></li><li><a href="#v2275--pecah-domain-preferensi-build-sukses-tes-perilaku-ditunda-william" title="v2.2.75 — Pecah domain Preferensi (build sukses; tes perilaku ditunda William)"><span class="c">v2.2.75 — Pecah domain Preferensi</span></a></li><li><a href="#v2274--pecah-domain-flashcard-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.74 — Pecah domain Flashcard (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.74 — Pecah domain Flashcard</span></a></li><li><a href="#v2273--pecah-domain-mind-map-belum-dites" title="v2.2.73 — Pecah domain Mind Map (belum dites)"><span class="c">v2.2.73 — Pecah domain Mind Map</span></a></li><li><a href="#v2272--pecah-domain-jadwal-belum-dites" title="v2.2.72 — Pecah domain Jadwal (belum dites)"><span class="c">v2.2.72 — Pecah domain Jadwal</span></a></li><li><a href="#v2271--saklar-fitur-lanjutan-mati--selalu-ai-bawaan-rkr-belum-dites" title="v2.2.71 — Saklar Fitur Lanjutan mati = selalu AI bawaan RKR (belum dites)"><span class="c">v2.2.71 — Saklar Fitur Lanjutan mati = selalu AI bawaan RKR</span></a></li><li><a href="#v2270--pecah-domain-tugas-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.70 — Pecah domain Tugas (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.70 — Pecah domain Tugas</span></a></li><li><a href="#v2269--pecah-geminiservice-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.69 — Pecah GeminiService (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.69 — Pecah GeminiService</span></a></li><li><a href="#v2268--rename-file-sudah-dites-william-build-sukses" title="v2.2.68 — Rename file (sudah dites William: build sukses)"><span class="c">v2.2.68 — Rename file</span></a></li><li><a href="#v2267--favorit-sudah-dites-william-jalan" title="v2.2.67 — Favorit (sudah dites William: jalan)"><span class="c">v2.2.67 — Favorit</span></a></li><li><a href="#v2266--pindai-draft-lama-sudah-dites-william-aman" title="v2.2.66 — Pindai draft lama (sudah dites William: aman)"><span class="c">v2.2.66 — Pindai draft lama</span></a></li><li><a href="#v2265--judul-draft-ikut-sinkron-sudah-dites-william-aman" title="v2.2.65 — Judul draft ikut sinkron (sudah dites William: aman)"><span class="c">v2.2.65 — Judul draft ikut sinkron</span></a></li></ul></nav></aside>
+<main id="isi">
+<p class="crumbs"><a href="../index.html">Beranda</a> › <a href="../PANDUAN_PASANG_DAN_TES.html">Panduan</a></p>
+<h1 id="panduan-struktur-kode-dan-fondasi">Panduan: Struktur kode dan fondasi</h1>
+<details class="toc-inline"><summary>Di halaman ini</summary><nav aria-label="Di halaman ini"><ul><li><a href="#v22110--kesiapan-rilis-layar-lisensi-credentials-stabil-dokumen-data-safety-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.110 — Kesiapan rilis: layar lisensi, credentials stabil, dokumen Data Safety (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.110 — Kesiapan rilis: layar lisensi, credentials stabil, dokumen Data Safety</span></a></li><li><a href="#v22109--ocp-crudstore-generik-dan-daftar-langkah-sinkron-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.109 — OCP: CrudStore generik dan daftar langkah sinkron (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.109 — OCP: CrudStore generik dan daftar langkah sinkron</span></a></li><li><a href="#v22108--srp-langkah-2-pecah-tujuh-berkas-ui-terbesar-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.108 — SRP langkah 2: pecah tujuh berkas UI terbesar (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.108 — SRP langkah 2: pecah tujuh berkas UI terbesar</span></a></li><li><a href="#v22107--fondasi-data-kegagalan-tulis-terlihat-dan-hapus-bertingkat-yang-aman-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.107 — Fondasi data: kegagalan tulis terlihat dan hapus bertingkat yang aman (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.107 — Fondasi data: kegagalan tulis terlihat dan hapus bertingkat yang aman</span></a></li><li><a href="#v22106--srp-langkah-1-pecah-notebookeditor-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.106 — SRP langkah 1: pecah NotebookEditor (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.106 — SRP langkah 1: pecah NotebookEditor</span></a></li><li><a href="#v22105--dip-langkah-8-appcontainer-dan-rkrapplication-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.105 — DIP langkah 8: AppContainer dan RkrApplication (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.105 — DIP langkah 8: AppContainer dan RkrApplication</span></a></li><li><a href="#v22104--dip-langkah-7-pembaca-data-latar-belakang-untuk-receiver-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.104 — DIP langkah 7: pembaca data latar belakang untuk receiver (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.104 — DIP langkah 7: pembaca data latar belakang untuk receiver</span></a></li><li><a href="#v22103--dip-langkah-6-antarmuka-localdatasource-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.103 — DIP langkah 6: antarmuka LocalDataSource (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.103 — DIP langkah 6: antarmuka LocalDataSource</span></a></li><li><a href="#v22102--dip-langkah-5-antarmuka-authsession-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.102 — DIP langkah 5: antarmuka AuthSession (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.102 — DIP langkah 5: antarmuka AuthSession</span></a></li><li><a href="#v22101--isp-batch-3-langkah-7-chapterdetailscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.101 — ISP batch 3, langkah 7: ChapterDetailScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.101 — ISP batch 3, langkah 7: ChapterDetailScreen</span></a></li><li><a href="#v22100--isp-batch-3-langkah-6b-workspacelistscreen-bagian-dasbor-jadwal-dan-draft-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.100 — ISP batch 3, langkah 6b: WorkspaceListScreen, bagian dasbor, Jadwal, dan Draft (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.100 — ISP batch 3, langkah 6b: WorkspaceListScreen, bagian dasbor, Jadwal, dan Draft</span></a></li><li><a href="#v2299--isp-batch-3-langkah-6a-workspacelistscreen-bagian-daftar-ruang-kerja-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.99 — ISP batch 3, langkah 6a: WorkspaceListScreen, bagian daftar Ruang Kerja (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.99 — ISP batch 3, langkah 6a: WorkspaceListScreen, bagian daftar Ruang Kerja</span></a></li><li><a href="#v2298--isp-batch-3-langkah-5-workspacedetailscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.98 — ISP batch 3, langkah 5: WorkspaceDetailScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.98 — ISP batch 3, langkah 5: WorkspaceDetailScreen</span></a></li><li><a href="#v2297--isp-batch-3-langkah-4-tabmindmap-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.97 — ISP batch 3, langkah 4: TabMindMap (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.97 — ISP batch 3, langkah 4: TabMindMap</span></a></li><li><a href="#v2296--isp-batch-3-langkah-3-jadwalscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.96 — ISP batch 3, langkah 3: JadwalScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.96 — ISP batch 3, langkah 3: JadwalScreen</span></a></li><li><a href="#v2295--isp-batch-3-langkah-2-tabmateri-dan-notebookeditorscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.95 — ISP batch 3, langkah 2: TabMateri dan NotebookEditorScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.95 — ISP batch 3, langkah 2: TabMateri dan NotebookEditorScreen</span></a></li><li><a href="#v2294--perbaikan-startup-klien-supabase-tidak-lagi-dibuat-di-main-thread-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.94 — Perbaikan startup: klien Supabase tidak lagi dibuat di main thread (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.94 — Perbaikan startup: klien Supabase tidak lagi dibuat di main thread</span></a></li><li><a href="#v2293--isp-batch-3-langkah-1-settingsscreen-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.93 — ISP batch 3, langkah 1: SettingsScreen (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.93 — ISP batch 3, langkah 1: SettingsScreen</span></a></li><li><a href="#v2292--dip-langkah-4-composition-root-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.92 — DIP langkah 4: composition root (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.92 — DIP langkah 4: composition root</span></a></li><li><a href="#v2291--dip-langkah-3-antarmuka-aiengine-dan-sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.91 — DIP langkah 3: antarmuka AiEngine dan sinkronisasi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.91 — DIP langkah 3: antarmuka AiEngine dan sinkronisasi</span></a></li><li><a href="#v2290--dip-langkah-2-antarmuka-peran-untuk-lapisan-data-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.90 — DIP langkah 2: antarmuka peran untuk lapisan data (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.90 — DIP langkah 2: antarmuka peran untuk lapisan data</span></a></li><li><a href="#v2289--dip-lapis-data-langkah-1-satu-klien-http-dan-satu-json-rev2-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.89 — DIP lapis data langkah 1: satu klien HTTP dan satu Json (rev2: build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.89 — DIP lapis data langkah 1: satu klien HTTP dan satu Json</span></a></li><li><a href="#v2288--isp-aktivitas-favorit-flashcard-diskusi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.88 — ISP Aktivitas, Favorit, Flashcard, Diskusi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.88 — ISP Aktivitas, Favorit, Flashcard, Diskusi</span></a></li><li><a href="#v2287--isp-layar-kecil-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.87 — ISP layar kecil (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.87 — ISP layar kecil</span></a></li><li><a href="#v2286--hapus-layar-debug-cek-limit-ai-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.86 — Hapus layar debug &quot;Cek Limit AI&quot; (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.86 — Hapus layar debug "Cek Limit AI"</span></a></li><li><a href="#v2285--tulis-disk-streaming-diskusi-dibatasi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.85 — Tulis disk streaming Diskusi dibatasi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.85 — Tulis disk streaming Diskusi dibatasi</span></a></li><li><a href="#v2284--pembersihan-dead-code-dan-regex-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.84 — Pembersihan dead code dan Regex (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.84 — Pembersihan dead code dan Regex</span></a></li><li><a href="#v2283--kunci-tulis-penyimpanan-lokal-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.83 — Kunci tulis penyimpanan lokal (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.83 — Kunci tulis penyimpanan lokal</span></a></li><li><a href="#v2282--perbaikan-impor-url-jina-dan-interface-pengekstrak-belum-dites" title="v2.2.82 — Perbaikan impor URL (Jina) dan interface pengekstrak (belum dites)"><span class="c">v2.2.82 — Perbaikan impor URL (Jina) dan interface pengekstrak</span></a></li><li><a href="#v2281--pecah-domain-diskusi-belum-dites" title="v2.2.81 — Pecah domain Diskusi (belum dites)"><span class="c">v2.2.81 — Pecah domain Diskusi</span></a></li><li><a href="#v2280--pecah-detail-bab-materi-dan-ringkasan-ai-belum-dites" title="v2.2.80 — Pecah Detail Bab, Materi, dan Ringkasan AI (belum dites)"><span class="c">v2.2.80 — Pecah Detail Bab, Materi, dan Ringkasan AI</span></a></li><li><a href="#v2279--pecah-domain-bab-daftar-belum-dites" title="v2.2.79 — Pecah domain Bab (daftar) (belum dites)"><span class="c">v2.2.79 — Pecah domain Bab (daftar)</span></a></li><li><a href="#v2278--pecah-empat-domain-kecil-build-sukses-rev2-tes-perilaku-belum-dilaporkan" title="v2.2.78 — Pecah empat domain kecil (build sukses rev2; tes perilaku belum dilaporkan)"><span class="c">v2.2.78 — Pecah empat domain kecil</span></a></li><li><a href="#v2277--pecah-domain-akun--sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.77 — Pecah domain Akun &amp;amp; Sinkronisasi (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.77 — Pecah domain Akun &amp; Sinkronisasi</span></a></li><li><a href="#v2276--pecah-domain-eksporbackup-belum-dites" title="v2.2.76 — Pecah domain Ekspor/Backup (belum dites)"><span class="c">v2.2.76 — Pecah domain Ekspor/Backup</span></a></li><li><a href="#v2275--pecah-domain-preferensi-build-sukses-tes-perilaku-ditunda-william" title="v2.2.75 — Pecah domain Preferensi (build sukses; tes perilaku ditunda William)"><span class="c">v2.2.75 — Pecah domain Preferensi</span></a></li><li><a href="#v2274--pecah-domain-flashcard-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.74 — Pecah domain Flashcard (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.74 — Pecah domain Flashcard</span></a></li><li><a href="#v2273--pecah-domain-mind-map-belum-dites" title="v2.2.73 — Pecah domain Mind Map (belum dites)"><span class="c">v2.2.73 — Pecah domain Mind Map</span></a></li><li><a href="#v2272--pecah-domain-jadwal-belum-dites" title="v2.2.72 — Pecah domain Jadwal (belum dites)"><span class="c">v2.2.72 — Pecah domain Jadwal</span></a></li><li><a href="#v2271--saklar-fitur-lanjutan-mati--selalu-ai-bawaan-rkr-belum-dites" title="v2.2.71 — Saklar Fitur Lanjutan mati = selalu AI bawaan RKR (belum dites)"><span class="c">v2.2.71 — Saklar Fitur Lanjutan mati = selalu AI bawaan RKR</span></a></li><li><a href="#v2270--pecah-domain-tugas-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.70 — Pecah domain Tugas (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.70 — Pecah domain Tugas</span></a></li><li><a href="#v2269--pecah-geminiservice-build-sukses-tes-perilaku-belum-dilaporkan" title="v2.2.69 — Pecah GeminiService (build sukses; tes perilaku belum dilaporkan)"><span class="c">v2.2.69 — Pecah GeminiService</span></a></li><li><a href="#v2268--rename-file-sudah-dites-william-build-sukses" title="v2.2.68 — Rename file (sudah dites William: build sukses)"><span class="c">v2.2.68 — Rename file</span></a></li><li><a href="#v2267--favorit-sudah-dites-william-jalan" title="v2.2.67 — Favorit (sudah dites William: jalan)"><span class="c">v2.2.67 — Favorit</span></a></li><li><a href="#v2266--pindai-draft-lama-sudah-dites-william-aman" title="v2.2.66 — Pindai draft lama (sudah dites William: aman)"><span class="c">v2.2.66 — Pindai draft lama</span></a></li><li><a href="#v2265--judul-draft-ikut-sinkron-sudah-dites-william-aman" title="v2.2.65 — Judul draft ikut sinkron (sudah dites William: aman)"><span class="c">v2.2.65 — Judul draft ikut sinkron</span></a></li></ul></nav></details>
+<p>Urutan pasang dan daftar tes v2.2.65 sampai v2.2.110. Kembali ke <a href="../PANDUAN_PASANG_DAN_TES.html">versi terbaru dan daftar kategori</a>.</p>
+<h2 id="v22110--kesiapan-rilis-layar-lisensi-credentials-stabil-dokumen-data-safety-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.110</span><span class="ttl">Kesiapan rilis: layar lisensi, credentials stabil, dokumen Data Safety</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22110--kesiapan-rilis-layar-lisensi-credentials-stabil-dokumen-data-safety-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Satu berkas baru di <code>main</code> (<code>ui/screens/LicensesDialog.kt</code>); tidak ada yang perlu dihapus. Gradle akan mengunduh <code>androidx.credentials</code> 1.6.0; sinkronkan proyek bila diminta. Bila build gagal, kirim pesan galatnya apa adanya (kemungkinan: <code>SupabaseAuthManager.kt</code> bila ada API yang hanya ada di 1.7 alpha; sepengetahuan saya tidak ada). Tes di HP:</p>
+<ol type="1">
+<li>Pengaturan &gt; Data &amp; Privasi: baris "Lisensi Sumber Terbuka" tampil di bawah "Versi Aplikasi"; ketuk Lihat: dialog dapat digulir dan ditutup; teks terbaca di tema terang dan gelap.</li>
+<li>Login Google (wajib, karena <code>androidx.credentials</code> berganti versi): keluar dari akun lalu masuk lagi lewat tombol masuk di Pengaturan. Pilih akun, pastikan masuk berhasil dan nama atau email tampil.</li>
+<li>Sinkron setelah login berhasil, dan fitur AI bawaan (butuh login) menjawab.</li>
+<li>Batalkan pemilih akun di tengah proses: aplikasi tidak macet dan tidak menampilkan galat aneh.</li>
+</ol>
+<h2 id="v22109--ocp-crudstore-generik-dan-daftar-langkah-sinkron-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.109</span><span class="ttl">OCP: CrudStore generik dan daftar langkah sinkron</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22109--ocp-crudstore-generik-dan-daftar-langkah-sinkron-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Berkas baru: <code>data/db/CrudStore.kt</code>, <code>data/sync/SyncSteps.kt</code>, dan dua berkas tes. Tidak ada berkas yang perlu dihapus. Jalankan <code>./gradlew test</code>: ada 14 tes baru (11 <code>CrudStoreTest</code>, 3 <code>SyncStepsTest</code>); <code>LocalStorageTest</code> dan <code>WriteFailureTest</code> yang sudah ada harus tetap lulus, karena merekalah yang menjaga perilaku <code>LocalStorage</code>. Bila build gagal, kirim pesan galatnya apa adanya (titik paling mungkin: <code>standardSyncStep</code> di <code>SyncSteps.kt</code>, fungsi inline dengan tipe reified yang belum pernah dikompilasi). Tes di HP (perilaku harus sama persis seperti sebelumnya):</p>
+<ol type="1">
+<li>Buat, ubah nama, sematkan, dan hapus Ruang Kerja, Bab, dan Materi; tutup paksa aplikasi lalu buka lagi: semuanya tetap seperti terakhir.</li>
+<li>Tugas, Jadwal, dan Draf: tambah, ubah, hapus, lalu buka ulang aplikasi.</li>
+<li>Diskusi: kirim pesan dengan jawaban streaming, buat utas kedua, hapus utas: pesan utas yang dihapus ikut hilang, utas lain utuh.</li>
+<li>Hapus Materi yang sudah di-embed lalu tanya di Diskusi: tidak ada kutipan dari Materi yang sudah dihapus.</li>
+<li>Sinkronisasi (wajib, karena kode sinkron tidak bisa diuji tanpa akun): login Google, tekan Sinkron di Pengaturan. Pastikan berhasil; ubah satu Ruang Kerja, Bab, Materi, Tugas, dan Draf, hapus satu Bab, sinkron lagi, lalu cek di HP kedua atau setelah masuk ulang bahwa perubahan dan penghapusan tiba. Flashcard: buat satu set, sinkron, lalu cek di perangkat lain.</li>
+<li>Ganti akun Google lalu tekan "Pindah ke Akun Ini": data lokal lama terhapus, data akun baru muncul.</li>
+</ol>
+<h2 id="v22108--srp-langkah-2-pecah-tujuh-berkas-ui-terbesar-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.108</span><span class="ttl">SRP langkah 2: pecah tujuh berkas UI terbesar</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22108--srp-langkah-2-pecah-tujuh-berkas-ui-terbesar-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada 10 berkas baru (<code>AppRootDialogs.kt</code>, <code>AppNavigation.kt</code>, <code>AppNavRoutes.kt</code>, <code>WorkspaceListParts.kt</code>, <code>MindMapDialogs.kt</code>, <code>JadwalParts.kt</code>, <code>SettingsAiGroups.kt</code>, <code>SettingsAccountGroups.kt</code>, <code>DraftText.kt</code>, <code>ScheduleEntryParts.kt</code>); tidak ada berkas yang perlu dihapus. Tidak ada perubahan perilaku, jadi seluruh tampilan harus sama persis seperti sebelumnya. Bila build gagal, kirim pesan galatnya apa adanya (kemungkinan paling besar: referensi ke deklarasi <code>private</code> yang terlewat atau impor yang kurang). Tes di HP (jelajahi semua layar yang disentuh):</p>
+<ol type="1">
+<li>Beranda: buka menu buat (tombol +), buat Ruang Kerja, tekan lama kartu untuk menu aksi, ganti tampilan daftar dan grid, buka drawer dari Beranda.</li>
+<li>Bilah bawah: pindah antara Beranda, Aktivitas, dan Jadwal; masuk ke Bab lalu kembali; bilah bawah tersembunyi di luar tiga tab itu.</li>
+<li>Bab, tab Mind Map: ketuk node (lembar detail), ubah node, ganti kategori, tambah node, tautkan node, buka garis besar.</li>
+<li>Jadwal: ganti bulan, ketuk tanggal, buka menu buat, tambah entri jadwal lewat dialog, lihat daftar mendatang.</li>
+<li>Pengaturan: buka tiap grup (Tampilan, Notifikasi, AI dan Lanjutan, Akun, Data); isi kunci Jina; ubah konfigurasi API; tekan Masuk dan Keluar akun; ekspor dan impor data.</li>
+<li>Draf: buat Draf, ketik dengan format tebal, miring, judul, dan daftar; tutup dan buka lagi, isi harus sama.</li>
+<li>Dialog tingkat akar: tutup Draf yang berisi kata kunci nama Ruang Kerja, dan buka Draf dari Pusat Notifikasi; dialog pencocokan Draf harus tetap muncul di layar mana pun.</li>
+<li>Putar layar dan buka kembali aplikasi dari recent apps: tampilan dan posisi tetap.</li>
+</ol>
+<h2 id="v22107--fondasi-data-kegagalan-tulis-terlihat-dan-hapus-bertingkat-yang-aman-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.107</span><span class="ttl">Fondasi data: kegagalan tulis terlihat dan hapus bertingkat yang aman</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22107--fondasi-data-kegagalan-tulis-terlihat-dan-hapus-bertingkat-yang-aman-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada dua berkas baru di <code>main</code> (<code>util/NotifyThrottle.kt</code>) dan dua berkas tes baru; tidak ada berkas yang perlu dihapus. Revisi 2 menambahkan <code>ui/screens/ChapterDetailScreen.kt</code> (isinya sama dengan v2.2.101): bila build menolak <code>ChapterDetailUi</code>, <code>RingkasanUi</code>, atau <code>FlashcardUi</code> sebagai "Unresolved reference" di rute Bab <code>MainActivity</code>, berkas itu di proyek masih versi sebelum v2.2.101. Jalankan <code>./gradlew test</code>: ada 7 tes baru (4 di <code>WriteFailureTest</code>, 3 di <code>NotifyThrottleTest</code>). Tes perilaku di HP (perilaku normal harus sama persis seperti sebelumnya):</p>
+<ol type="1">
+<li>Hapus sebuah Bab yang punya Materi, Flashcard, dan percakapan Diskusi: Bab hilang dan tidak ada sisa di Bab lain.</li>
+<li>Hapus sebuah Ruang Kerja yang punya beberapa Bab, Tugas, dan Flashcard: Ruang Kerja dan Bab hilang; Tugas yang tertaut tetap ada tetapi tanpa Ruang Kerja.</li>
+<li>Buat Flashcard dengan AI lalu tutup paksa aplikasi dan buka lagi: Flashcard tetap ada.</li>
+<li>Pesan "Data tidak dapat disimpan..." sulit dipancing di HP (butuh penyimpanan penuh). Bila suatu saat muncul, catat apa yang sedang dikerjakan, lalu kosongkan ruang penyimpanan dan ulangi.</li>
+</ol>
+<h2 id="v22106--srp-langkah-1-pecah-notebookeditor-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.106</span><span class="ttl">SRP langkah 1: pecah NotebookEditor</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22106--srp-langkah-1-pecah-notebookeditor-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada dua berkas baru (<code>EditorBlockList.kt</code>, <code>EditorToolbar.kt</code>, keduanya di <code>ui/components/</code>); tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku editor harus sama persis seperti sebelumnya):</p>
+<ol type="1">
+<li>Buka sebuah Materi di editor: judul, isi, dan jumlah kata/karakter tampil benar.</li>
+<li>Toolbar: tekan Bold, Italic, Underline, Coret, Bullet, Nomor, Kode, dan chip Normal/Judul/Subjudul; tombolnya menyala sesuai posisi kursor (pindahkan kursor ke teks tebal, ke judul, ke daftar: status tombol ikut berubah).</li>
+<li>Sisipkan Tabel, Kotak Contoh, dan Gambar; hapus Tabel dan Kotak Contoh dengan tombol silang.</li>
+<li>Menu AI (ikon bintang): enam aksi tampil, aksi berjalan, pil "AI sedang menulis…" muncul, dan galat tampil sebagai pesan.</li>
+<li>Urungkan dan Ulangi dari header; pil "Disimpan otomatis" muncul setelah berhenti mengetik; ikon Simpan menampilkan "Tersimpan".</li>
+<li>Ketuk ruang kosong di bawah teks: kursor pindah ke akhir blok terakhir dan keyboard terbuka. Pada Kotak Contoh, ketuk lalu keyboard terbuka juga.</li>
+<li>Seret seleksi teks panjang: tidak lebih berat dari sebelumnya.</li>
+</ol>
+<h2 id="v22105--dip-langkah-8-appcontainer-dan-rkrapplication-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.105</span><span class="ttl">DIP langkah 8: AppContainer dan RkrApplication</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22105--dip-langkah-8-appcontainer-dan-rkrapplication-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada dua berkas baru (<code>AppContainer.kt</code>, <code>RkrApplication.kt</code>) dan <code>AndroidManifest.xml</code> ikut berubah (atribut <code>android:name</code> pada <code>&lt;application&gt;</code>); tidak ada berkas yang perlu dihapus. Pastikan KEDUA berkas baru itu ikut disalin: tanpa <code>RkrApplication.kt</code> atau tanpa perubahan manifest, aplikasi tetap jalan memakai cadangan <code>AppContainer(app)</code>, tetapi <code>LocalStorage</code> kembali satu per <code>AppViewModel</code>. Tes (perilaku harus sama seperti sebelumnya; ini menyentuh jalur pembuatan semua data):</p>
+<ol type="1">
+<li>Buka aplikasi dari keadaan tertutup: layar pertama tampil secepat sebelumnya dan semua data lama ada.</li>
+<li>Lakukan satu hal di tiap area: tambah Ruang Kerja dan Bab, tambah Materi, buat Ringkasan (AI), kirim pesan Diskusi, ganti tema di Pengaturan.</li>
+<li>Pengaturan &gt; Akun: masuk dengan Google, Sinkron Sekarang, lalu Keluar.</li>
+<li>Tutup paksa aplikasi lalu buka lagi: data dan sesi login tetap ada.</li>
+<li>Restart HP dengan pengingat tugas aktif: pengingat tetap berbunyi (menguji proses yang dihidupkan receiver tanpa membuat container).</li>
+<li>Tombol Kembali sampai keluar aplikasi lalu buka lagi: aplikasi terbuka normal (menguji <code>AppViewModel</code> baru memakai container yang sama).</li>
+</ol>
+<h2 id="v22104--dip-langkah-7-pembaca-data-latar-belakang-untuk-receiver-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.104</span><span class="ttl">DIP langkah 7: pembaca data latar belakang untuk receiver</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22104--dip-langkah-7-pembaca-data-latar-belakang-untuk-receiver-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada empat berkas baru (dua di <code>main</code>, dua tes); tidak ada berkas yang perlu dihapus. Jalankan <code>./gradlew test</code>: ada 10 tes baru (3 di <code>BackgroundDataReaderTest</code>, 7 di <code>ReceiverRulesTest</code>); semuanya harus lulus. Tes perilaku di HP:</p>
+<ol type="1">
+<li>Buat Tugas dengan pengingat aktif, restart HP; pengingat tetap berbunyi pada waktunya (menguji <code>BootReceiver</code>).</li>
+<li>Aktifkan Pengingat Harian dan Saran Draf, restart HP, lalu cek keduanya masih aktif (alarm terpasang ulang).</li>
+<li>Saran Draf: buat draf yang cocok dengan sebuah Ruang Kerja, diamkan lebih dari 7 hari (atau ubah tanggal HP), notifikasi saran muncul pada jam pengecekan; draf yang baru disimpan atau sedang ditunda tidak memicu notifikasi.</li>
+</ol>
+<h2 id="v22103--dip-langkah-6-antarmuka-localdatasource-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.103</span><span class="ttl">DIP langkah 6: antarmuka LocalDataSource</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22103--dip-langkah-6-antarmuka-localdatasource-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada satu berkas baru (<code>data/db/LocalDataSource.kt</code>); tidak ada berkas yang perlu dihapus. Tes (perilaku harus sama seperti sebelumnya; ini perubahan tipe saja, tetapi semua data lokal lewat jalur ini):</p>
+<ol type="1">
+<li>Buka aplikasi: Ruang Kerja, Bab, Materi, Tugas, dan Draf yang sudah ada tampil lengkap (tidak ada yang hilang atau kosong).</li>
+<li>Tambah, ubah, dan hapus satu Ruang Kerja, Bab, Materi, Tugas, entri Jadwal, dan Draf; tutup paksa aplikasi lalu buka lagi: perubahan tetap ada.</li>
+<li>Hapus sebuah Bab yang punya Flashcard dan Diskusi, lalu cek tidak ada sisa Flashcard atau percakapan yatim di Bab lain.</li>
+<li>Diskusi: kirim pesan dan biarkan jawaban AI mengalir sampai selesai; tutup lalu buka lagi, pesan tersimpan utuh tanpa pesan ganda.</li>
+<li>Pengaturan &gt; Akun: Pindah Akun membersihkan data lokal akun lama (bila bisa dites).</li>
+<li>Ekspor Data menghasilkan berkas dengan isi yang lengkap.</li>
+</ol>
+<h2 id="v22102--dip-langkah-5-antarmuka-authsession-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.102</span><span class="ttl">DIP langkah 5: antarmuka AuthSession</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22102--dip-langkah-5-antarmuka-authsession-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Ada dua berkas baru (<code>auth/AuthSession.kt</code>, <code>auth/SupabaseAuthSession.kt</code>); tidak ada berkas yang perlu dihapus. Tes (perilaku harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Buka aplikasi dari keadaan tertutup: layar pertama tampil secepat sebelumnya (tidak macet beberapa detik; ini menguji bahwa perbaikan startup v2.2.94 masih berlaku).</li>
+<li>Pengaturan &gt; Akun: status "belum masuk" tampil; tombol Masuk dengan Google membuka pilihan akun; setelah masuk, email tampil dan sinkron otomatis berjalan.</li>
+<li>Sinkron Sekarang berhasil; Keluar mengembalikan ke keadaan belum masuk.</li>
+<li>Dalam keadaan belum masuk, fitur AI bawaan (misalnya Ringkasan) menampilkan pesan "butuh masuk"; setelah masuk, fitur yang sama berjalan normal.</li>
+<li>Tutup lalu buka lagi aplikasi: sesi login tetap ada (tidak keluar sendiri).</li>
+<li>Jadwal: tugas dengan sinkron kalender masih bisa dipakai (layar ini ikut membaca status login).</li>
+</ol>
+<h2 id="v22101--isp-batch-3-langkah-7-chapterdetailscreen-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.101</span><span class="ttl">ISP batch 3, langkah 7: ChapterDetailScreen</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22101--isp-batch-3-langkah-7-chapterdetailscreen-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (layar detail Bab harus tampil dan berperilaku sama seperti sebelumnya; semua tab ikut dites karena perakitannya dipindah):</p>
+<ol type="1">
+<li>Buka sebuah Bab: judul dan deskripsi Bab tampil di header; tab Materi, Catatan, Ringkasan, Mind Map, Flashcard, dan Diskusi bisa dipindah dengan ketuk maupun geser (di tab Mind Map geser layar tidak berpindah tab).</li>
+<li>Materi: tambah Materi baru, impor dari URL, buka editor, sematkan (pin), tandai Favorit, dan hapus.</li>
+<li>Catatan: ketik, tutup Bab, buka lagi; catatan tetap tersimpan.</li>
+<li>Ringkasan: buat ringkasan; pesan galat (bila ada) bisa ditutup.</li>
+<li>Mind Map: buat dengan AI, dari Ringkasan, dari kerangka, dan manual; tambah, ubah, hapus, dan geser simpul; tambah dan hapus tautan; hapus peta.</li>
+<li>Flashcard: buat dengan AI, tambah kartu manual, hapus kartu, tutup pesan galat.</li>
+<li>Diskusi: kirim pesan, buat percakapan baru, ganti dan hapus percakapan, ubah tingkat berpikir, batalkan jawaban yang sedang berjalan.</li>
+<li>Pindah ke Bab lain dari daftar Bab: isi tiap tab berganti sesuai Bab yang dibuka.</li>
+</ol>
+<h2 id="v22100--isp-batch-3-langkah-6b-workspacelistscreen-bagian-dasbor-jadwal-dan-draft-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.100</span><span class="ttl">ISP batch 3, langkah 6b: WorkspaceListScreen, bagian dasbor, Jadwal, dan Draft</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v22100--isp-batch-3-langkah-6b-workspacelistscreen-bagian-dasbor-jadwal-dan-draft-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku Beranda harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Dasbor: Progres (jumlah Tugas selesai dan aktif), kartu Lanjutkan, Materi Terbaru, dan Akses Cepat (Draft, Favorit, Kalender, Todo List) tampil dan bisa dibuka.</li>
+<li>Tugas Hari Ini: centang satu Tugas dan statusnya berubah.</li>
+<li>Jadwal Hari Ini: tombol + menambah agenda; ketuk satu baris untuk mengubah atau menghapus agenda.</li>
+<li>Tombol + (kanan bawah) lalu Draft: editor Draft layar penuh terbuka; tulis sesuatu, simpan otomatis berjalan, tutup, dan saran pindah ke Bab tetap muncul seperti biasa. Hapus Draft kosong tidak meninggalkan sisa.</li>
+<li>Draft dari menu samping tetap membuka editor yang sama.</li>
+<li>Daftar Ruang Kerja (bagian v2.2.99) tetap bekerja: buat, ubah nama, duplikat, hapus, ganti tampilan, cari.</li>
+</ol>
+<h2 id="v2299--isp-batch-3-langkah-6a-workspacelistscreen-bagian-daftar-ruang-kerja-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.99</span><span class="ttl">ISP batch 3, langkah 6a: WorkspaceListScreen, bagian daftar Ruang Kerja</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2299--isp-batch-3-langkah-6a-workspacelistscreen-bagian-daftar-ruang-kerja-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku Beranda harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Beranda: daftar Ruang Kerja tampil (pertama kali sesaat tampil pemuat, lalu daftar atau keadaan kosong); tombol ganti tampilan Grid dan Daftar bekerja dan pilihan tetap tersimpan.</li>
+<li>Tombol +: buat Ruang Kerja baru; Draft baru tetap terbuka seperti biasa.</li>
+<li>Menu kartu: Ubah nama, Duplikat, Ekspor (berkas JSON terbagikan), Buat Laporan PDF (pesan "tersimpan di Documents/Ruang Kerja"), Pin ke atas dan lepas, tambah dan hapus Favorit, Hapus (dengan konfirmasi).</li>
+<li>Cari: pencarian Ruang Kerja, Bab, dan Materi; hasilnya bisa dibuka.</li>
+<li>Pindahkan Draft manual dari menu samping: dialog "Pindahkan ke Ruang Kerja" tampil, daftar Ruang Kerja bisa dipilih, dan Batal menutupnya.</li>
+<li>Dasbor (Progres, Jadwal Hari Ini, Akses Cepat, Materi Terbaru) tetap tampil dan berfungsi seperti sebelumnya.</li>
+</ol>
+<h2 id="v2298--isp-batch-3-langkah-5-workspacedetailscreen-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.98</span><span class="ttl">ISP batch 3, langkah 5: WorkspaceDetailScreen</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2298--isp-batch-3-langkah-5-workspacedetailscreen-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku halaman daftar Bab harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Buka sebuah Ruang Kerja: daftar Bab tampil; tombol di kanan atas mengganti tampilan Grid dan Daftar, dan pilihan tetap tersimpan setelah aplikasi ditutup dan dibuka lagi.</li>
+<li>Tombol +: Tambah Bab, Tambah Banyak Bab, Buat Otomatis (AI) dari topik, dan Scan Daftar Isi (foto, kamera, PDF); status dan pesan galat pembuatan Bab tampil di atas.</li>
+<li>Menu kartu Bab: Edit (nama dan deskripsi), Duplikat, Pindahkan ke Ruang Kerja lain, Ekspor Bab (berkas JSON terbagikan), tambah dan hapus Favorit, Hapus (dengan konfirmasi).</li>
+<li>Ketuk Bab untuk membuka detailnya; kembali ke daftar dan jumlah Bab di judul benar.</li>
+</ol>
+<h2 id="v2297--isp-batch-3-langkah-4-tabmindmap-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.97</span><span class="ttl">ISP batch 3, langkah 4: TabMindMap</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2297--isp-batch-3-langkah-4-tabmindmap-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku tab Mind Map harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Bab tanpa peta: buat dengan AI dari materi, dari Ringkasan, dari Outline, dan buat manual; pesan galat AI (bila ada) tampil.</li>
+<li>Peta yang sudah ada: geser dan zoom kanvas (swipe antar tab tidak aktif di tab ini), ketuk node, ciut/buka cabang, Fokus, filter kategori.</li>
+<li>Mode Edit: ubah node (label, kategori, hubungan, urutan, rincian), tambah node anak, geser urutan node, hapus node, buat dan hapus cross-link.</li>
+<li>Perkaya dengan AI; Hapus peta lalu buat ulang.</li>
+<li>Pindah ke bab lain dan kembali: peta bab masing-masing tetap benar.</li>
+</ol>
+<h2 id="v2296--isp-batch-3-langkah-3-jadwalscreen-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.96</span><span class="ttl">ISP batch 3, langkah 3: JadwalScreen</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2296--isp-batch-3-langkah-3-jadwalscreen-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku tab Jadwal harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Kalender: ganti bulan, pilih tanggal; titik hijau (Agenda) dan kuning (Tugas) tetap muncul; daftar "Agenda Mendatang" benar.</li>
+<li>Agenda: tombol + lalu Jadwal; tambah, ubah, dan hapus agenda.</li>
+<li>Tugas: tombol + lalu Todo List; tambah tugas dengan tenggat, prioritas, dan Ruang Kerja. Centang selesai, tandai favorit, hapus.</li>
+<li>Menu titik tiga pada tugas: sinkron ke kalender (Google bila sudah login, kalender HP bila belum), pengingat (izin notifikasi tetap diminta), hapus tugas yang sudah tersinkron.</li>
+<li>Kartu Todo List di Beranda dan item Favorit tugas tetap membuka Jadwal langsung di chip Tugas.</li>
+<li>Pesan galat tugas (bila ada) tampil sebagai snackbar.</li>
+</ol>
+<h2 id="v2295--isp-batch-3-langkah-2-tabmateri-dan-notebookeditorscreen-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.95</span><span class="ttl">ISP batch 3, langkah 2: TabMateri dan NotebookEditorScreen</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2295--isp-batch-3-langkah-2-tabmateri-dan-notebookeditorscreen-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku tab Materi serta editor harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Tab Materi: daftar materi tampil; tombol + lalu Tulis Materi membuka editor; simpan, lalu kembali dan materi muncul di daftar.</li>
+<li>Impor dari URL (Jina), Foto dari Galeri, Ambil Foto, dan Impor PDF: hasilnya masuk sebagai materi baru.</li>
+<li>Ketuk materi untuk membuka editor; tahan untuk mode pilih. Dalam mode pilih: sematkan, favorit, ekspor Markdown, bagikan, dan hapus; tombol kembali HP membatalkan pilihan lebih dulu.</li>
+<li>Editor: aksi teks AI (jika diaktifkan) dan sisipkan gambar; tutup editor dengan tombol kembali.</li>
+<li><code>./gradlew :app:testDebugUnitTest</code> tetap lulus.</li>
+</ol>
+<h2 id="v2294--perbaikan-startup-klien-supabase-tidak-lagi-dibuat-di-main-thread-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.94</span><span class="ttl">Perbaikan startup: klien Supabase tidak lagi dibuat di main thread</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2294--perbaikan-startup-klien-supabase-tidak-lagi-dibuat-di-main-thread-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes:</p>
+<ol type="1">
+<li>Buka aplikasi dari keadaan mati total (tutup dari daftar aplikasi terbaru): layar pertama harus muncul lebih cepat, tanpa macet di splash. Bila masih lambat, kirim berkas <code>rkr-diagnostik-*.txt</code> yang baru di folder Unduh.</li>
+<li>Pengguna yang sudah login: status login di Pengaturan muncul sesudah beberapa saat (awalnya "belum login" sesaat, lalu berubah); fitur AI bawaan dan Sinkron tetap berjalan.</li>
+<li>Login Google lalu Sinkron otomatis; Keluar; ganti akun.</li>
+</ol>
+<h2 id="v2293--isp-batch-3-langkah-1-settingsscreen-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.93</span><span class="ttl">ISP batch 3, langkah 1: SettingsScreen</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2293--isp-batch-3-langkah-1-settingsscreen-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (tampilan dan perilaku Pengaturan harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Tampilan: ganti mode gelap, warna aksen, dan bahasa; pilihan tetap tersimpan setelah aplikasi ditutup dan dibuka lagi.</li>
+<li>Fitur Lanjutan: nyalakan, isi dan simpan API key, hapus konfigurasi; simpan dan hapus kunci Jina.</li>
+<li>Notifikasi: jam tenang, pengingat harian, saran draft (izin notifikasi tetap diminta seperti biasa).</li>
+<li>Akun: login Google, Sinkron, Keluar, ganti akun.</li>
+<li>Data: Ekspor dan Impor (pemulihan) dari berkas.</li>
+</ol>
+<h2 id="v2292--dip-langkah-4-composition-root-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.92</span><span class="ttl">DIP langkah 4: composition root</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2292--dip-langkah-4-composition-root-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Berkas baru: <code>AppContainer.kt</code> dan <code>RkrApplication.kt</code>. <code>AndroidManifest.xml</code> ikut berubah (atribut <code>android:name</code>); tidak ada berkas yang perlu dihapus. Tes (perilaku harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Aplikasi terbuka normal; data Ruang Kerja, Bab, Materi tetap tampil (tidak ada data ganda atau hilang).</li>
+<li>Putar layar atau ganti tema/bahasa lalu kembali: data tetap sama, tidak ada layar kosong sesaat.</li>
+<li>Diskusi (kirim pesan), impor URL (Jina), Login Google dan Sinkron, ganti akun.</li>
+<li>Pengingat Tugas dan Jadwal tetap berbunyi; boot ulang HP lalu pengingat tetap terpasang.</li>
+<li><code>./gradlew :app:testDebugUnitTest</code> tetap lulus.</li>
+</ol>
+<h2 id="v2291--dip-langkah-3-antarmuka-aiengine-dan-sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.91</span><span class="ttl">DIP langkah 3: antarmuka AiEngine dan sinkronisasi</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2291--dip-langkah-3-antarmuka-aiengine-dan-sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (perilaku harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Diskusi: kirim pesan (mengalir), batalkan, ganti tingkat berpikir; jawaban dengan RAG (embedding materi).</li>
+<li>Ringkasan AI, Mind Map (buat dan perkaya), Flashcard (buat dengan AI), aksi teks AI pada Materi, pembuatan Bab dari topik/teks.</li>
+<li>Pengaturan Fitur Lanjutan: nyalakan, isi dan simpan API key, hapus konfigurasi; kunci Jina.</li>
+<li>Login Google lalu Sinkron; ganti ke akun lain (cadangan dibuat, data ditarik ulang).</li>
+<li><code>./gradlew :app:testDebugUnitTest</code>: <code>FlashcardControllerTest</code> (6 tes) dan <code>ScheduleControllerTest</code> (3 tes) harus lulus.</li>
+</ol>
+<h2 id="v2290--dip-langkah-2-antarmuka-peran-untuk-lapisan-data-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.90</span><span class="ttl">DIP langkah 2: antarmuka peran untuk lapisan data</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2290--dip-langkah-2-antarmuka-peran-untuk-lapisan-data-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tidak ada berkas yang perlu dihapus. Tes (perilaku harus sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Beranda dan Ruang Kerja: tambah, ubah nama, hapus Ruang Kerja; Bab ikut terhapus.</li>
+<li>Bab: tambah, pindah, duplikat, hapus; Materi (tambah, ubah, hapus, impor URL); Flashcard (buat dan simpan).</li>
+<li>Diskusi: kirim pesan, batalkan, buat/pilih/hapus utas; pencarian; Jadwal; Tugas; Draft dan saran pindah ke Bab.</li>
+<li>Ekspor dan restore; ganti akun (cadangan) dan sinkron.</li>
+<li><code>./gradlew :app:testDebugUnitTest</code>: <code>ScheduleControllerTest</code> (3 tes) harus lulus, tes lain tetap lulus.</li>
+</ol>
+<h2 id="v2289--dip-lapis-data-langkah-1-satu-klien-http-dan-satu-json-rev2-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.89</span><span class="ttl">DIP lapis data langkah 1: satu klien HTTP dan satu Json</span><span class="chip pend">rev2: build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2289--dip-lapis-data-langkah-1-satu-klien-http-dan-satu-json-rev2-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang (rev2): salin berkas dari zip ke path yang sama, timpa (yang berubah dari rilis pertama hanya <code>AppViewModel.kt</code>). Hapus manual <code>network/AiHttpClient.kt</code> (di zip isinya kosong; kalau dibiarkan tetap aman). Tes (perilaku harus sama):</p>
+<ol type="1">
+<li>Diskusi: kirim pesan (jalur ai-proxy), lalu coba dengan API key Gemini pribadi dan Groq/Cerebras kalau ada.</li>
+<li>Materi: impor dari URL (Jina) dan tambah Tugas dengan pengingat kalender Google (jika dipakai).</li>
+<li>Ekspor/restore, ganti akun (cadangan JSON), dan boot ulang HP (pengingat Tugas tetap jadi).</li>
+<li><code>./gradlew :app:testDebugUnitTest</code>: <code>HttpClientsTest</code> (4 tes) harus lulus.</li>
+</ol>
+<h2 id="v2288--isp-aktivitas-favorit-flashcard-diskusi-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.88</span><span class="ttl">ISP Aktivitas, Favorit, Flashcard, Diskusi</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2288--isp-aktivitas-favorit-flashcard-diskusi-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: salin berkas dari zip ke path yang sama, timpa, lalu build seperti biasa. Tes (semua harus berperilaku sama seperti sebelumnya):</p>
+<ol type="1">
+<li>Tab Aktivitas: linimasa 7 hari terakhir tampil; ketuk draft membuka editor draft; ketuk bab/tugas berpindah layar.</li>
+<li>Favorit: tandai/lepas hati pada Ruang Kerja, Bab, Materi, Tugas, dan Draft; daftar ikut berubah. Ketuk draft membuka editor.</li>
+<li>Tab Flashcard: buat kartu dengan AI, tambah kartu manual, hapus kartu, pesan galat bisa ditutup.</li>
+<li>Tab Diskusi: kirim pesan, batalkan saat mengalir, buat/pilih/hapus utas, ganti tingkat berpikir.</li>
+</ol>
+<h2 id="v2287--isp-layar-kecil-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.87</span><span class="ttl">ISP layar kecil</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2287--isp-layar-kecil-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip, build. Tidak ada file baru atau penghapusan.</p>
+<p>Tes (semuanya harus persis seperti sebelumnya):</p>
+<ol type="1">
+<li>Beranda &gt; ikon cari: ketik kata, hasil muncul; ketuk hasil Ruang Kerja/Bab/Materi membuka tujuannya.</li>
+<li>Bab &gt; tab Catatan: ketik lalu Simpan; tutup-buka bab, catatan tetap ada.</li>
+<li>Bab &gt; tab Ringkasan: tombol buat ringkasan, loading, pesan error + tombol Tutup.</li>
+<li>Pusat Notifikasi: daftar saran draft tampil; ketuk satu membuka ulang saran.</li>
+<li>Draft: buat draft baru (tombol di Beranda), ketik, tunggu autosave, tutup; buka lagi dari daftar draft; kosongkan isi lalu tutup (draft terhapus); menu "Hapus"; saran pindah ke Ruang Kerja muncul seperti biasa.</li>
+</ol>
+<h2 id="v2286--hapus-layar-debug-cek-limit-ai-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.86</span><span class="ttl">Hapus layar debug "Cek Limit AI"</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2286--hapus-layar-debug-cek-limit-ai-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip, lalu hapus manual <code>app/src/main/kotlin/com/ruangkerja/companion/debug/AiUsageDebugActivity.kt</code> (sudah dikosongkan di zip) dan foldernya.</p>
+<p>Tes:</p>
+<ol type="1">
+<li>Build sukses; di app drawer HP hanya ada SATU ikon (Ruang Kerja Ringkas). Kalau ikon "Cek Limit AI" masih ada, itu sisa pemasangan lama: pasang ulang/hapus app lalu pasang lagi.</li>
+<li>Chat Diskusi, Ringkasan AI, dan embedding (simpan materi) tetap jalan lewat server.</li>
+</ol>
+<h2 id="v2285--tulis-disk-streaming-diskusi-dibatasi-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.85</span><span class="ttl">Tulis disk streaming Diskusi dibatasi</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2285--tulis-disk-streaming-diskusi-dibatasi-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: zip ini KUMULATIF dengan v2.2.84 (cukup pasang yang ini; hapus manual tiga file resource di bagian v2.2.84).</p>
+<p>Tes:</p>
+<ol type="1">
+<li>Diskusi: kirim pertanyaan yang jawabannya panjang. Teks tetap mengalir halus seperti sebelumnya.</li>
+<li>Biarkan jawaban selesai, tutup paksa app, buka lagi: jawaban lengkap dan status Selesai.</li>
+<li>Kirim pertanyaan panjang, lalu tutup paksa app SAAT jawaban masih mengalir. Saat dibuka lagi, sebagian jawaban sebelum ±1 detik terakhir masih ada.</li>
+<li>Tombol batalkan: jawaban sebagian tersimpan dengan status Dibatalkan.</li>
+<li>Matikan internet di tengah jawaban: pesan berstatus Gagal tersimpan dengan teks sebagian.</li>
+<li><code>./gradlew test</code>: tes baru di <code>LocalStorageTest</code> lulus.</li>
+</ol>
+<h2 id="v2284--pembersihan-dead-code-dan-regex-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.84</span><span class="ttl">Pembersihan dead code dan Regex</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2284--pembersihan-dead-code-dan-regex-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu HAPUS MANUAL tiga file resource sisa templat (zip tidak bisa menghapus): <code>app/src/main/res/layout/activity_main.xml</code>, <code>app/src/main/res/xml/interaction_service.xml</code>, <code>app/src/main/res/xml/recognition_service.xml</code>. Lalu Sync Gradle dan build.</p>
+<p>Tes (semuanya harus tampil dan berfungsi seperti sebelumnya):</p>
+<ol type="1">
+<li>Tema terang dan gelap: warna kartu, tombol bahaya/sukses/peringatan tidak berubah.</li>
+<li>Editor materi/draft: tombol daftar bernomor dan daftar poin (nyalakan/matikan di baris yang sudah bernomor).</li>
+<li>Tabel: sisipkan tabel, edit sel, lihat di mode baca (baris pemisah <code>---</code> tidak tampil sebagai data).</li>
+<li>Ekspor PDF laporan Ruang Kerja: judul, <strong>tebal</strong>, <em>miring</em>, <code>kode</code> tampil benar.</li>
+<li>Mind map: impor dari teks dan tambah simpul; Impor URL tetap jalan.</li>
+<li><code>./gradlew test</code> tetap lulus.</li>
+</ol>
+<h2 id="v2283--kunci-tulis-penyimpanan-lokal-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.83</span><span class="ttl">Kunci tulis penyimpanan lokal</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2283--kunci-tulis-penyimpanan-lokal-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build. Tidak ada file baru, migrasi, atau penghapusan.</p>
+<p>Tes:</p>
+<ol type="1">
+<li>Pakai app seperti biasa: buat Ruang Kerja/Bab/Materi/Tugas, edit, hapus. Semua tetap tersimpan setelah app ditutup paksa lalu dibuka lagi.</li>
+<li>Diskusi: kirim pesan lalu, selagi jawaban mengalir, tambah Tugas atau ubah materi. Pesan Diskusi dan perubahan lain sama-sama tersimpan.</li>
+<li>Opsional, di AndroidIDE: jalankan <code>./gradlew test</code>. Tes baru <code>insert paralel dari banyak coroutine tidak ada yang hilang</code> harus lulus (60 dari 60).</li>
+</ol>
+<h2 id="v2282--perbaikan-impor-url-jina-dan-interface-pengekstrak-belum-dites"><span class="ver">v2.2.82</span><span class="ttl">Perbaikan impor URL (Jina) dan interface pengekstrak</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2282--perbaikan-impor-url-jina-dan-interface-pengekstrak-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (satu file baru: <code>network/WebContentExtractor.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes:</p>
+<ol type="1">
+<li>Impor dari URL artikel biasa (mis. Wikipedia atau blog): materi baru muncul dengan JUDUL terisi dari judul halaman, isi tanpa URL gambar dan tanpa tautan kosong <code>[](...)</code>.</li>
+<li>Impor URL yang salah ketik atau tidak ada (404), dan saat mode pesawat: muncul pesan error berbahasa Indonesia yang jelas, bukan "HTTP 404" mentah atau pesan teknis.</li>
+<li>Pengaturan &gt; Lanjutan (aktifkan Fitur Lanjutan) &gt; "Pengambilan Konten Web": isi Jina API key, Simpan, lalu impor URL lagi; hapus key lewat "Hapus key". Kalau punya key tidak valid, impor menampilkan "API key Jina ditolak".</li>
+<li>Impor beberapa URL berturut-turut sampai kena batas: harus muncul pesan "sedang sibuk" (bukan gagal diam-diam), dan percobaan ulang otomatis terjadi sebelumnya.</li>
+<li>Diskusi: kirim pesan lalu langsung pindah ke percakapan lain saat menunggu, dengan sengaja gagal (mode pesawat): pesan error tidak boleh muncul di percakapan yang baru dibuka.</li>
+</ol>
+<h2 id="v2281--pecah-domain-diskusi-belum-dites"><span class="ver">v2.2.81</span><span class="ttl">Pecah domain Diskusi</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2281--pecah-domain-diskusi-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (satu file baru: <code>viewmodel/DiskusiController.kt</code>; <code>AppViewModel.kt</code> ikut berubah). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Buka Bab A yang sudah punya riwayat Diskusi: percakapan TERAKHIR terbuka otomatis. Pindah ke Bab B: riwayat Bab A tidak sempat muncul sekilas. Bab tanpa percakapan: tampilan kosong.</li>
+<li>Kirim pesan pertama di bab tanpa percakapan: thread baru muncul di riwayat dengan judul dari pesan itu, jawaban mengalir bertahap (streaming), lalu selesai.</li>
+<li>Tombol stop saat jawaban mengalir: jawaban berhenti, teks yang sudah masuk tetap ada (bukan pesan "Error"). Kirim pesan berikutnya: pesan yang dibatalkan tidak ikut terbaca AI.</li>
+<li>"Percakapan baru", pilih percakapan lama dari riwayat, dan hapus percakapan (yang sedang dibuka maupun bukan) bekerja.</li>
+<li>Salam singkat ("Hai", "Terima kasih") dijawab tanpa menunggu pencarian materi; pertanyaan tentang isi materi tetap dijawab berdasarkan materi. Pemilih level thinking tetap kepilih setelah app dibuka ulang.</li>
+</ol>
+<h2 id="v2280--pecah-detail-bab-materi-dan-ringkasan-ai-belum-dites"><span class="ver">v2.2.80</span><span class="ttl">Pecah Detail Bab, Materi, dan Ringkasan AI</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2280--pecah-detail-bab-materi-dan-ringkasan-ai-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (dua file baru: <code>viewmodel/ChapterDetailController.kt</code> dan <code>viewmodel/MaterialController.kt</code>; <code>AppViewModel.kt</code> dan <code>ChapterController.kt</code> (komentar saja) ikut berubah). Tidak ada migrasi dan tidak ada file yang harus dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Buka Bab A lalu Bab B: Bab B tidak sempat menampilkan isi Bab A sekilas. Buka lagi Bab A: Mind Map, Flashcard, dan riwayat Diskusi terakhir ikut berganti.</li>
+<li>Tambah materi baru, lalu ubah: tersimpan. Di Diskusi, pertanyaan tentang isi materi itu dijawab berdasarkan materi (RAG terindeks).</li>
+<li>Impor materi dari URL: masuk sebagai materi baru dengan struktur rapi. Pin dan hapus materi bekerja.</li>
+<li>Di editor materi, aksi AI di teks terpilih (rapikan/ringkas dst.) tetap mengganti teks; kalau gagal muncul Toast pesan error.</li>
+<li>Tombol Ringkas dengan AI di tab Ringkasan: loading muncul, hasil tersimpan; bab tanpa materi menampilkan "Tambahkan materi dulu."; simpan catatan/ringkasan manual langsung tampil di layar.</li>
+</ol>
+<h2 id="v2279--pecah-domain-bab-daftar-belum-dites"><span class="ver">v2.2.79</span><span class="ttl">Pecah domain Bab (daftar)</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2279--pecah-domain-bab-daftar-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (satu file baru: <code>viewmodel/ChapterController.kt</code>; <code>WorkspaceController.kt</code> dan <code>ChapterGenerationController.kt</code> ikut berubah). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Buka sebuah Ruang Kerja: daftar Bab muncul sesuai urutan. Tambah Bab satu per satu (nama saja, dan dengan deskripsi).</li>
+<li>Tambah Bab massal (tempel daftar, dan nomor otomatis): semua Bab masuk di akhir daftar, baris kosong dilewati.</li>
+<li>Ubah nama/deskripsi Bab, lalu pindahkan Bab ke Ruang Kerja lain: muncul di Ruang Kerja tujuan, hilang dari asal.</li>
+<li>Duplikat Bab: salinan "(Salinan)" muncul dengan materi dan flashcard yang sama, tidak jadi favorit. Hapus Bab: hilang.</li>
+<li>Duplikat Ruang Kerja (memakai fungsi salin yang sama): isi Bab, materi, flashcard ikut tersalin. Pembuatan Bab dengan AI masih menambahkan Bab di akhir daftar.</li>
+</ol>
+<h2 id="v2278--pecah-empat-domain-kecil-build-sukses-rev2-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.78</span><span class="ttl">Pecah empat domain kecil</span><span class="chip pend">build sukses rev2; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2278--pecah-empat-domain-kecil-build-sukses-rev2-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (empat file baru di <code>viewmodel/</code>: <code>SearchController.kt</code>, <code>WorkspaceController.kt</code>, <code>EditorController.kt</code>, <code>ChapterGenerationController.kt</code>; dua file layar ikut berubah: <code>SearchScreen.kt</code>, <code>TabMateri.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Pencarian: ketik 2 huruf atau lebih; hasil Ruang Kerja, Bab, dan Materi muncul dan bisa dibuka (hasil Materi membuka Bab-nya).</li>
+<li>Ruang Kerja: tambah, ubah nama/warna, pin, hapus. "Duplikat": salinan muncul dengan akhiran "(Salinan)", berisi semua bab, materi, dan flashcard, serta tidak ikut jadi favorit.</li>
+<li>Editor Materi: buka materi baru dan materi lama dari tab Materi; editor terbuka dengan isi yang benar, simpan lalu kembali: perubahan tersimpan.</li>
+<li>Pembuatan Bab AI: dari topik (Ruang Kerja &gt; buat bab dengan AI) dan dari pindaian teks: indikator loading tampil, bab muncul di akhir daftar. Mode pesawat: muncul pesan error.</li>
+<li>Duplikat satu Bab (bukan Ruang Kerja) masih berjalan, karena memakai fungsi salin yang sama.</li>
+</ol>
+<h2 id="v2277--pecah-domain-akun--sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.77</span><span class="ttl">Pecah domain Akun &amp; Sinkronisasi</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2277--pecah-domain-akun--sinkronisasi-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (satu file baru: <code>viewmodel/AccountSyncController.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (Pengaturan &gt; Akun; perilaku seharusnya sama persis; perlu koneksi internet):</p>
+<ol type="1">
+<li>Masuk dengan Google: indikator loading tampil, lalu status login berubah, dan sinkron otomatis berjalan (waktu "terakhir sinkron" terisi).</li>
+<li>Tombol "Sinkron Sekarang": berjalan, waktu terakhir sinkron diperbarui. Matikan internet lalu coba: muncul pesan error, bukan crash.</li>
+<li>Keluar: status kembali ke belum login.</li>
+<li>Kalau punya dua akun: masuk dengan akun BERBEDA dari yang terakhir disinkron: muncul peringatan dan tombol "Pindah ke Akun Ini"; sinkron tidak berjalan otomatis sebelum dikonfirmasi. Setelah "Pindah ke Akun Ini": data akun baru tampil.</li>
+</ol>
+<h2 id="v2276--pecah-domain-eksporbackup-belum-dites"><span class="ver">v2.2.76</span><span class="ttl">Pecah domain Ekspor/Backup</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2276--pecah-domain-eksporbackup-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (satu file baru: <code>viewmodel/ExportController.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus. Format file ekspor tidak berubah.</p>
+<p>Tes (perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Pengaturan &gt; Ekspor Data: file .zip terbentuk dan bisa dibagikan. Lalu "Pulihkan dari file" dengan zip itu: muncul konfirmasi, data kembali, dan jumlah Ruang Kerja yang dilaporkan benar.</li>
+<li>Menu Ruang Kerja &gt; Ekspor: file .json terbentuk dan bisa dibagikan.</li>
+<li>Menu Ruang Kerja &gt; Laporan Belajar (PDF): PDF tersimpan di Documents/Ruang Kerja dan bisa dibuka.</li>
+<li>Menu Bab &gt; Ekspor: file .json terbentuk dan bisa dibagikan.</li>
+<li>Pulihkan dari file yang BUKAN hasil ekspor (mis. zip lain): muncul pesan error, bukan crash.</li>
+</ol>
+<h2 id="v2275--pecah-domain-preferensi-build-sukses-tes-perilaku-ditunda-william"><span class="ver">v2.2.75</span><span class="ttl">Pecah domain Preferensi</span><span class="chip pend">build sukses; tes perilaku ditunda William</span><a class="anchor" href="#v2275--pecah-domain-preferensi-build-sukses-tes-perilaku-ditunda-william" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (satu file baru: <code>viewmodel/PreferencesController.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus. Pengaturan lama pengguna tetap terbaca (nama key tidak berubah), jadi TIDAK perlu hapus data aplikasi.</p>
+<p>Tes (di Pengaturan; perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Ganti tema terang/gelap dan aksen warna: berubah langsung. Tutup app sepenuhnya lalu buka lagi: pilihan masih sama.</li>
+<li>Ganti bahasa: berubah dan tetap setelah app dibuka ulang.</li>
+<li>Beranda: ganti tampilan grid/daftar. Setelah app dibuka ulang, pilihan tetap.</li>
+<li>Hidupkan "Pengingat Harian": alarm terjadwal (notifikasi muncul sesuai jadwal; kalau perlu tes cepat, pakai cara yang biasa kamu pakai). Matikan: tidak ada notifikasi lagi.</li>
+<li>Hidupkan lalu matikan "Notifikasi Saran Draft" dan "Jam Tenang": saklar mengikuti dan tetap setelah app dibuka ulang.</li>
+</ol>
+<h2 id="v2274--pecah-domain-flashcard-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.74</span><span class="ttl">Pecah domain Flashcard</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2274--pecah-domain-flashcard-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (dua file baru: <code>FlashcardController.kt</code> dan <code>MindMapController.kt</code>; zip ini sudah mencakup v2.2.73). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis; semua di tab Flashcard sebuah Bab):</p>
+<ol type="1">
+<li>Bab dengan ringkasan: "Buat dengan AI". Kartu muncul dan ditambahkan di bawah kartu yang sudah ada.</li>
+<li>Tambah kartu manual (depan dan belakang), lalu hapus satu kartu.</li>
+<li>Tutup app sepenuhnya lalu buka Bab yang sama: kartu masih ada. Pindah ke Bab lain: kartu Bab itu yang tampil, bukan kartu Bab sebelumnya.</li>
+<li>Mode pesawat lalu "Buat dengan AI": muncul pesan error di tab Flashcard. Buka Bab lain lalu kembali: pesan error hilang.</li>
+</ol>
+<h2 id="v2273--pecah-domain-mind-map-belum-dites"><span class="ver">v2.2.73</span><span class="ttl">Pecah domain Mind Map</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2273--pecah-domain-mind-map-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (ada satu file baru: <code>viewmodel/MindMapController.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis; semua di tab Mind Map sebuah Bab):</p>
+<ol type="1">
+<li>Bab yang sudah punya ringkasan: "Buat dengan AI". Peta muncul; indikator loading tampil lalu hilang.</li>
+<li>"Dari ringkasan" (tanpa AI), lalu "Lengkapi dengan AI": kategori/hubungan terisi, label dan hierarki tidak berubah.</li>
+<li>Edit manual: tambah node, ubah label/kategori, geser naik/turun, tambah dan hapus tautan, hapus node.</li>
+<li>Tutup app sepenuhnya lalu buka Bab yang sama: peta masih ada (tersimpan). Pindah ke Bab lain: peta Bab itu yang tampil, bukan peta Bab sebelumnya.</li>
+<li>"Hapus peta": peta hilang dan tidak muncul lagi setelah app dibuka ulang.</li>
+<li>Mode pesawat lalu "Buat dengan AI": muncul pesan error, bukan crash.</li>
+</ol>
+<h2 id="v2272--pecah-domain-jadwal-belum-dites"><span class="ver">v2.2.72</span><span class="ttl">Pecah domain Jadwal</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2272--pecah-domain-jadwal-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build (ada satu file baru: <code>viewmodel/ScheduleController.kt</code>). Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis):</p>
+<ol type="1">
+<li>Layar Jadwal: tambah jadwal rutin (judul, jam, lokasi, pilih hari): muncul di hari yang dipilih dan di kartu "Jadwal Hari Ini" Beranda (kalau hari ini termasuk).</li>
+<li>Coba simpan tanpa judul, atau tanpa memilih hari: tidak ada yang tersimpan.</li>
+<li>Ubah jadwal (jam atau hari): perubahan tampil di Jadwal dan Beranda.</li>
+<li>Hapus jadwal: hilang dari keduanya.</li>
+<li>Tutup app sepenuhnya lalu buka lagi: jadwal masih ada (lokal).</li>
+</ol>
+<h2 id="v2271--saklar-fitur-lanjutan-mati--selalu-ai-bawaan-rkr-belum-dites"><span class="ver">v2.2.71</span><span class="ttl">Saklar Fitur Lanjutan mati = selalu AI bawaan RKR</span><span class="chip pend">belum dites</span><a class="anchor" href="#v2271--saklar-fitur-lanjutan-mati--selalu-ai-bawaan-rkr-belum-dites" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build. Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (di Pengaturan &gt; Fitur Lanjutan; key Gemini terisi di form):</p>
+<ol type="1">
+<li>Saklar MATI, key tetap terisi: kirim pesan di Diskusi. Balasan mengalir bertahap (streaming = tanda lewat ai-proxy; lewat Gemini langsung balasan datang sekaligus). Ringkas satu Materi: berhasil.</li>
+<li>Saklar MATI, logout, pakai fitur AI: muncul pesan "butuh masuk (login)". Sebelumnya, dengan key lama tersimpan, AI tetap jalan tanpa login.</li>
+<li>Saklar HIDUP dengan key Gemini valid: Diskusi datang sekaligus (tanpa streaming), fitur AI lain berhasil tanpa login.</li>
+<li>Matikan saklar lalu hidupkan lagi: form masih berisi key tadi (key tidak terhapus).</li>
+<li>Materi baru yang di-embed lalu ditanya di Diskusi (saklar mati): jawaban masih memakai konteks materi.</li>
+</ol>
+<h2 id="v2270--pecah-domain-tugas-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.70</span><span class="ttl">Pecah domain Tugas</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2270--pecah-domain-tugas-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build. Tidak ada migrasi dan tidak ada file yang perlu dihapus.</p>
+<p>Tes (perilaku seharusnya sama persis, semua lewat layar Jadwal kecuali dicatat):</p>
+<ol type="1">
+<li>Buat tugas baru dengan deadline: muncul di daftar Jadwal dan di kartu Tugas Beranda.</li>
+<li>Ketuk centang tugas tiga kali: status berganti belum → proses → selesai → belum. Dari Beranda juga bisa.</li>
+<li>Aktifkan "Ingatkan Aku" pada tugas berdeadline: pengingat terjadwal. Tandai selesai: pengingat dibatalkan.</li>
+<li>Aktifkan "Sinkron ke Kalender" (login Google: ke Google Calendar; tanpa login: ke kalender HP). Matikan lagi: event hilang.</li>
+<li>Aktifkan sinkron atau pengingat pada tugas TANPA deadline: muncul pesan "Tugas ini belum punya deadline."</li>
+<li>Hapus tugas yang tersinkron: tugas hilang dan event kalendernya ikut terhapus.</li>
+<li>Tandai tugas Favorit dari menu, buka tab Favorit: tugas ada di sana.</li>
+</ol>
+<h2 id="v2269--pecah-geminiservice-build-sukses-tes-perilaku-belum-dilaporkan"><span class="ver">v2.2.69</span><span class="ttl">Pecah GeminiService</span><span class="chip pend">build sukses; tes perilaku belum dilaporkan</span><a class="anchor" href="#v2269--pecah-geminiservice-build-sukses-tes-perilaku-belum-dilaporkan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build. Tidak ada migrasi.</p>
+<p>Setelah build sukses, hapus satu file kosong (isinya hanya komentar, tidak ada yang memanggil):</p>
+<ol type="1">
+<li><code>app/src/main/kotlin/com/ruangkerja/companion/network/GeminiService.kt</code></li>
+</ol>
+<p>Tes (perilaku seharusnya sama persis; yang dicek jalur yang lewat kode baru):</p>
+<ol type="1">
+<li>Login, buka Diskusi, kirim pesan: balasan mengalir bertahap (streaming lewat ai-proxy). Tekan Stop di tengah jawaban: berhenti.</li>
+<li>Ringkas satu Materi, buat Mind Map, dan buat Kartu: ketiganya berhasil (jalur ai-proxy non-streaming).</li>
+<li>Buka Materi yang sudah di-embed dan tanya di Diskusi: jawaban masih memakai konteks materi (embedding lewat ai-proxy).</li>
+<li>Logout lalu pakai fitur AI: muncul pesan "butuh masuk (login)", bukan crash.</li>
+<li>Layar debug statistik AI (AiUsageDebugActivity): angka provider/perangkat/akun tampil.</li>
+<li>Hanya kalau punya key sendiri: Pengaturan &gt; Lanjutan, isi key Gemini, ulangi langkah 1 dan 2. Balasan Diskusi datang sekaligus (tanpa streaming), dan fitur lain berhasil tanpa login.</li>
+</ol>
+<h2 id="v2268--rename-file-sudah-dites-william-build-sukses"><span class="ver">v2.2.68</span><span class="ttl">Rename file</span><span class="chip ok">sudah dites William: build sukses</span><a class="anchor" href="#v2268--rename-file-sudah-dites-william-build-sukses" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: timpa file dari zip lalu build. Tidak ada migrasi.</p>
+<p>Setelah build sukses, hapus tiga file kosong dari project (isinya hanya komentar, tidak ada yang memanggil):</p>
+<ol type="1">
+<li><code>app/src/main/kotlin/com/ruangkerja/companion/network/CalendarService.kt</code></li>
+<li><code>app/src/main/kotlin/com/ruangkerja/companion/util/ChapterNamer.kt</code></li>
+<li><code>app/src/main/kotlin/com/ruangkerja/companion/ui/screens/TaskScreen.kt</code></li>
+</ol>
+<p>Tes: karena tidak ada perubahan perilaku, cukup pastikan build sukses dan tiga alur ini masih jalan: tambah Tugas dengan "Sinkron ke Kalender" (kalender perangkat), pindahkan draft ke Ruang Kerja (nama Bab usulan muncul), dan judul draft di drawer tampil seperti biasa.</p>
+<h2 id="v2267--favorit-sudah-dites-william-jalan"><span class="ver">v2.2.67</span><span class="ttl">Favorit</span><span class="chip ok">sudah dites William: jalan</span><a class="anchor" href="#v2267--favorit-sudah-dites-william-jalan" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: tidak ada migrasi database. Timpa file dari zip, build, pasang.</p>
+<p>Tes di perangkat:</p>
+<ol type="1">
+<li>Beranda → menu titik tiga kartu Ruang Kerja → "Tambah ke Favorit" → buka Beranda → Favorit: Ruang Kerja itu muncul.</li>
+<li>Ulangi untuk Bab (menu kartu bab), Tugas (menu baris tugas di Jadwal), Draft (menu titik tiga di drawer).</li>
+<li>Materi: tahan lama satu atau beberapa materi → ikon hati di bilah atas → muncul di Favorit.</li>
+<li>Sinkron, lalu cek Favorit lagi: tandanya harus tetap ada (Ruang Kerja, Bab, Materi, Tugas, Draft).</li>
+<li>Edit isi draft favorit lalu simpan, edit materi favorit lalu simpan: tandanya harus tetap ada.</li>
+<li>Duplikat Ruang Kerja/Bab favorit: salinannya tidak ikut favorit.</li>
+<li>Di layar Favorit, ikon hati melepas favorit seperti biasa.</li>
+</ol>
+<p>Catatan: status favorit hanya tersimpan di perangkat ini, tidak ikut sinkron antar-perangkat.</p>
+<h2 id="v2266--pindai-draft-lama-sudah-dites-william-aman"><span class="ver">v2.2.66</span><span class="ttl">Pindai draft lama</span><span class="chip ok">sudah dites William: aman</span><a class="anchor" href="#v2266--pindai-draft-lama-sudah-dites-william-aman" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: tidak ada migrasi. Efek yang diharapkan: draft lama yang cocok nama Ruang Kerja muncul sebagai saran di Notifikasi; pop-up maksimal satu per app dibuka.</p>
+<h2 id="v2265--judul-draft-ikut-sinkron-sudah-dites-william-aman"><span class="ver">v2.2.65</span><span class="ttl">Judul draft ikut sinkron</span><span class="chip ok">sudah dites William: aman</span><a class="anchor" href="#v2265--judul-draft-ikut-sinkron-sudah-dites-william-aman" aria-label="Tautan ke bagian ini">#</a></h2>
+<p>Pasang: migrasi <code>supabase/migrations/20261127_drafts_title.sql</code> harus jalan SEBELUM app dipasang (sudah dijalankan ke Supabase RKR pada 27 Nov 2026). Tanpa kolom <code>title</code>, sinkron gagal; tidak ada data yang rusak dan aman diulang.</p>
+</main>
+</div>
+<footer class="site-footer"><div class="in"><div><strong>Pengguna</strong><a href="../privasi.html">Kebijakan Privasi</a><a href="../hapus-akun.html">Hapus akun dan data</a></div><div><strong>Pengembang</strong><a href="../index.html">Semua dokumentasi</a><a href="https://github.com/S-Muhardika/RuangKerjaRingkas">Kode sumber (MIT)</a></div></div></footer>
+<a class="totop" href="#isi" aria-label="Ke atas halaman"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></a>
+<script>
+(function(){var l=document.querySelectorAll('.rail a[href^="#"]');if(!l.length||!('IntersectionObserver'in window))return;
+var m={};l.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});var cur,r=document.querySelector('.rail');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=m[e.target.id];if(!a)return;
+if(cur)cur.removeAttribute('aria-current');a.setAttribute('aria-current','true');cur=a;
+if(r.scrollHeight>r.clientHeight)r.scrollTop=a.offsetTop-r.clientHeight/3})},{rootMargin:'-70px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h)})})();
+</script>
+</body>
+</html>
