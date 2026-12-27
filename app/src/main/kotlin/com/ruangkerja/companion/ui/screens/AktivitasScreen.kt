@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.data.db.displayName
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -125,7 +126,7 @@ private fun buildActivityEvents(
     val chById = chapters.associateBy { it.id }
     val out = ArrayList<ActEvent>()
 
-    fun chapterName(c: Chapter): String = c.name.ifBlank { "(Tanpa Judul Bab)" }
+    fun chapterName(c: Chapter): String = c.displayName.ifBlank { "(Tanpa Judul Bagian)" }
     fun chapterContext(chapterId: String): String? {
         val c = chById[chapterId] ?: return null
         val w = wsName[c.workspaceId]
@@ -135,12 +136,12 @@ private fun buildActivityEvents(
     for (m in materials) {
         val chapterKnown = chById.containsKey(m.chapterId)
         val target = if (chapterKnown) ActTarget.CHAPTER else ActTarget.NONE
-        val title = m.title.ifBlank { "Materi tanpa judul" }
+        val title = m.title.ifBlank { "Catatan tanpa judul" }
         val ctx = chapterContext(m.chapterId)
         if (m.createdAt >= cutoff) {
-            out.add(ActEvent("m-${m.id}", ActType.MATERI, m.createdAt, title, joinSub("Menambahkan materi", ctx), target, m.chapterId))
+            out.add(ActEvent("m-${m.id}", ActType.MATERI, m.createdAt, title, joinSub("Menambahkan catatan", ctx), target, m.chapterId))
         } else if (m.updatedAt >= cutoff && m.updatedAt - m.createdAt > ACT_EDIT_THRESHOLD_MS) {
-            out.add(ActEvent("m-${m.id}", ActType.MATERI, m.updatedAt, title, joinSub("Memperbarui materi", ctx), target, m.chapterId))
+            out.add(ActEvent("m-${m.id}", ActType.MATERI, m.updatedAt, title, joinSub("Memperbarui catatan", ctx), target, m.chapterId))
         }
     }
 
@@ -155,9 +156,9 @@ private fun buildActivityEvents(
         if (d.title.isBlank() && d.content.isBlank()) continue
         val title = draftDisplayTitle(d)
         if (d.createdAt >= cutoff) {
-            out.add(ActEvent("d-${d.id}", ActType.CATATAN, d.createdAt, title, "Membuat catatan cepat", ActTarget.DRAFT, d.id))
+            out.add(ActEvent("d-${d.id}", ActType.CATATAN, d.createdAt, title, "Membuat draft", ActTarget.DRAFT, d.id))
         } else if (d.updatedAt >= cutoff && d.updatedAt - d.createdAt > ACT_EDIT_THRESHOLD_MS) {
-            out.add(ActEvent("d-${d.id}", ActType.CATATAN, d.updatedAt, title, "Memperbarui catatan cepat", ActTarget.DRAFT, d.id))
+            out.add(ActEvent("d-${d.id}", ActType.CATATAN, d.updatedAt, title, "Memperbarui draft", ActTarget.DRAFT, d.id))
         }
     }
 
@@ -226,8 +227,8 @@ fun AktivitasScreen(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                    ActStatCard(ActType.MATERI, countMateri, "Materi", { filter = ActType.MATERI }, Modifier.weight(1f).fillMaxHeight())
-                    ActStatCard(ActType.CATATAN, countCatatan, "Catatan", { filter = ActType.CATATAN }, Modifier.weight(1f).fillMaxHeight())
+                    ActStatCard(ActType.MATERI, countMateri, "Catatan", { filter = ActType.MATERI }, Modifier.weight(1f).fillMaxHeight())
+                    ActStatCard(ActType.CATATAN, countCatatan, "Draft", { filter = ActType.CATATAN }, Modifier.weight(1f).fillMaxHeight())
                     ActStatCard(ActType.RINGKASAN, countRingkasan, "Ringkasan", { filter = ActType.RINGKASAN }, Modifier.weight(1f).fillMaxHeight())
                     ActStatCard(ActType.TUGAS, countTugasSelesai, "Todo Selesai", { filter = ActType.TUGAS }, Modifier.weight(1f).fillMaxHeight())
                 }
@@ -240,8 +241,8 @@ fun AktivitasScreen(
                 ) {
                     listOf<Pair<ActType?, String>>(
                         null to "Semua",
-                        ActType.MATERI to "Materi",
-                        ActType.CATATAN to "Catatan",
+                        ActType.MATERI to "Catatan",
+                        ActType.CATATAN to "Draft",
                         ActType.RINGKASAN to "Ringkasan",
                         ActType.TUGAS to "Todo"
                     ).forEach { (v, l) ->
@@ -261,7 +262,7 @@ fun AktivitasScreen(
                         EmptyView(
                             RkrIcon.Activity.vector(),
                             "Belum ada aktivitas",
-                            "Materi, catatan, ringkasan, dan todo yang dibuat atau diperbarui dalam 7 hari terakhir akan muncul di sini.",
+                            "Catatan, draft, ringkasan, dan todo yang dibuat atau diperbarui dalam 7 hari terakhir akan muncul di sini.",
                             illustration = RkrIllustration.EmptyActivity
                         )
                     }

@@ -1,5 +1,7 @@
 package com.ruangkerja.companion.report
 
+import com.ruangkerja.companion.data.db.displayName
+import com.ruangkerja.companion.data.db.isRootNotes
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Color
@@ -190,7 +192,7 @@ object ReportPdfBuilder {
 
         // ── Ringkasan progres ──
         drawParagraph("Ringkasan Progres", 15f, Color.BLACK, bold = true, spaceAfter = 6f)
-        val progressLine = if (total > 0) "${data.chapters.size} bab   •   $done dari $total todo selesai ($pct%)" else "${data.chapters.size} bab   •   Belum ada todo"
+        val progressLine = if (total > 0) "${data.chapters.count { !it.isRootNotes }} bagian   •   $done dari $total todo selesai ($pct%)" else "${data.chapters.count { !it.isRootNotes }} bagian   •   Belum ada todo"
         drawParagraph(progressLine, 12f, Color.rgb(40, 40, 40), spaceAfter = 3f)
         drawParagraph("Dikerjakan: $inProgress     Belum dikerjakan: $todo", 11f, Color.GRAY, spaceAfter = 14f)
         drawDivider()
@@ -199,26 +201,26 @@ object ReportPdfBuilder {
         // permintaan user), dengan penomoran bertingkat: 1 = bab, 1.1 = materi, 1.1.1 = heading
         // (Judul/H1) di dalam isi materi. Heading level 2 (Subjudul) ditebalin tapi TANPA nomor
         // sendiri, biar penomorannya gak sampe 4 tingkat. ──
-        drawParagraph("Rincian Bab", 15f, Color.BLACK, bold = true, spaceAfter = 8f)
+        drawParagraph("Rincian Bagian", 15f, Color.BLACK, bold = true, spaceAfter = 8f)
         if (data.chapters.isEmpty()) {
-            drawParagraph("Belum ada bab di ruang kerja ini.", 11f, Color.GRAY, spaceAfter = 8f)
+            drawParagraph("Belum ada bagian di ruang kerja ini.", 11f, Color.GRAY, spaceAfter = 8f)
         } else {
             data.chapters.forEachIndexed { i, cd ->
                 val ch = cd.chapter
-                drawParagraph("${i + 1}. ${ch.name}", 13f, Color.BLACK, bold = true, spaceBefore = if (i > 0) 14f else 0f, spaceAfter = 3f)
+                drawParagraph("${i + 1}. ${ch.displayName}", 13f, Color.BLACK, bold = true, spaceBefore = if (i > 0) 14f else 0f, spaceAfter = 3f)
                 if (ch.description.isNotBlank()) drawParagraph(ch.description, 11f, Color.rgb(90, 90, 90), spaceAfter = 3f, indent = 16f)
                 val metaParts = buildList {
-                    add("${cd.materials.size} materi")
+                    add("${cd.materials.size} catatan")
                     if (cd.flashcardCount > 0) add("${cd.flashcardCount} flashcard")
                 }
                 drawParagraph(metaParts.joinToString("   •   "), 10.5f, Color.GRAY, spaceAfter = 6f, indent = 16f)
 
                 if (cd.materials.isEmpty()) {
-                    drawParagraph("Belum ada materi di bab ini.", 10.5f, Color.GRAY, spaceAfter = 4f, indent = 16f)
+                    drawParagraph("Belum ada catatan di bagian ini.", 10.5f, Color.GRAY, spaceAfter = 4f, indent = 16f)
                 }
                 cd.materials.forEachIndexed { j, mat ->
                     val matNum = "${i + 1}.${j + 1}"
-                    drawParagraph("$matNum  ${mat.title.ifBlank { "Materi ${j + 1}" }}", 12f, Color.rgb(25, 25, 25), bold = true, spaceBefore = 8f, spaceAfter = 4f, indent = 16f)
+                    drawParagraph("$matNum  ${mat.title.ifBlank { "Catatan ${j + 1}" }}", 12f, Color.rgb(25, 25, 25), bold = true, spaceBefore = 8f, spaceAfter = 4f, indent = 16f)
                     if (mat.content.isBlank()) {
                         drawParagraph("(kosong)", 10.5f, Color.GRAY, spaceAfter = 4f, indent = 32f)
                     } else {

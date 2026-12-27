@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruangkerja.companion.data.db.*
+import com.ruangkerja.companion.data.db.isRootNotes
 import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.assets.*
 import com.ruangkerja.companion.ui.theme.*
@@ -33,7 +34,7 @@ import kotlinx.coroutines.withContext
 // bakal nyisain "** penting" nongol di judul). Ganti ke markdownToPlainPreview() yang nutup
 // semua kasus itu (lihat util/MarkdownPreview.kt) — perilaku lain (ambil baris pertama non-
 // blank, batas 60 karakter, fallback "Tanpa judul") TETAP SAMA.
-private fun materialDisplayTitle(mat: Material): String {
+internal fun materialDisplayTitle(mat: Material): String {
     if (mat.title.isNotBlank()) return mat.title
     val firstLine = mat.content.lineSequence().firstOrNull { it.isNotBlank() } ?: return "Tanpa judul"
     return markdownToPlainPreview(firstLine).take(60).ifBlank { "Tanpa judul" }
@@ -135,7 +136,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 EyebrowLabel("URL Halaman Web", modifier = Modifier.padding(bottom = 4.dp))
                 AppInput(urlInput, { urlInput = it }, "https://contoh.com/artikel/...", caps = TextCaps.None)
-                Text("Konten teks akan diekstraksi otomatis dan disimpan sebagai materi.", color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp)
+                Text("Konten teks akan diekstraksi otomatis dan disimpan sebagai catatan.", color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp)
                 if (urlLoading) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp, color = AppAccent)
@@ -187,7 +188,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
     }
 
     val speedDialItems = listOf(
-        SpeedDialItem("Tulis Materi", RkrIcon.Edit.vector()) { openManualEditor() },
+        SpeedDialItem("Tulis Catatan", RkrIcon.Edit.vector()) { openManualEditor() },
         SpeedDialItem("Impor dari URL", RkrIcon.Link.vector()) { showUrlDialog = true },
         SpeedDialItem("Foto dari Galeri", RkrIcon.Image.vector()) {
             photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -234,9 +235,9 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         EmptyView(
                             RkrIcon.ContentMateri.vector(),
-                            "Belum ada materi di bab ini",
+                            if (ch.isRootNotes) "Belum ada catatan" else "Belum ada catatan di bagian ini",
                             "Tulis manual, atau impor dari URL, foto, maupun PDF lewat tombol + di kanan bawah.",
-                            actionLabel = "Tulis Materi",
+                            actionLabel = "Tulis Catatan",
                             actionIcon = RkrIcon.Edit.vector(),
                             onAction = { openManualEditor() },
                             illustration = RkrIllustration.EmptyBab
@@ -246,7 +247,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
             } else {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        EyebrowLabel("Materi Tersimpan (${mats.size})")
+                        EyebrowLabel("Catatan Tersimpan (${mats.size})")
                         if (!selectionMode) {
                             Text("Tahan untuk memilih", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(end = 2.dp))
                         }
@@ -343,7 +344,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                     val uris = withContext(Dispatchers.IO) {
                                         selected.map { mat ->
                                             val dir = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
-                                            val safe = materialDisplayTitle(mat).replace(Regex("[^A-Za-z0-9 _-]"), "").take(40).ifBlank { "materi" }
+                                            val safe = materialDisplayTitle(mat).replace(Regex("[^A-Za-z0-9 _-]"), "").take(40).ifBlank { "catatan" }
                                             val file = java.io.File(dir, "${safe}_${System.currentTimeMillis()}_${mat.id.take(6)}.md")
                                             file.writeText(mat.content)
                                             androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -354,7 +355,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                         putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, ArrayList(uris))
                                         addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     }
-                                    context.startActivity(android.content.Intent.createChooser(intent, "Ekspor Materi"))
+                                    context.startActivity(android.content.Intent.createChooser(intent, "Ekspor Catatan"))
                                     selectionMode = false; selectedIds = emptySet()
                                 } catch (e: Exception) { Toast.makeText(context, "Gagal ekspor: ${e.message}", Toast.LENGTH_SHORT).show() }
                             }
@@ -366,7 +367,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                 type = "text/plain"
                                 putExtra(android.content.Intent.EXTRA_TEXT, combined)
                             }
-                            context.startActivity(android.content.Intent.createChooser(intent, "Bagikan Materi"))
+                            context.startActivity(android.content.Intent.createChooser(intent, "Bagikan Catatan"))
                             selectionMode = false; selectedIds = emptySet()
                         }) { Icon(RkrIcon.Share.vector(), "Bagikan", tint = AppTextDim, modifier = Modifier.size(20.dp)) }
                         IconButton(onClick = { showBulkDeleteConfirm = true }) {
@@ -380,9 +381,9 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
     }
 
     if (showBulkDeleteConfirm) {
-        AppDialog("Hapus ${selectedIds.size} materi?", { showBulkDeleteConfirm = false }) {
+        AppDialog("Hapus ${selectedIds.size} catatan?", { showBulkDeleteConfirm = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                Text("Materi yang dihapus tidak bisa dikembalikan.", color = AppTextDim, fontSize = 13.sp, lineHeight = 18.sp)
+                Text("Catatan yang dihapus tidak bisa dikembalikan.", color = AppTextDim, fontSize = 13.sp, lineHeight = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     GhostBtn("Batal", { showBulkDeleteConfirm = false }, Modifier.weight(1f))
                     GhostBtn(

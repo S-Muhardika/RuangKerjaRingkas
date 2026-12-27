@@ -62,7 +62,7 @@ fun SearchOverlay(
                 ) {
                     IconButton(onClick = onDismiss) { Icon(RkrIcon.Back.vector(), "Tutup", tint = AppText) }
                     AppInput(
-                        query, { query = it }, "Cari materi, bab, atau ruang kerja…", caps = TextCaps.None,
+                        query, { query = it }, "Cari catatan, bagian, atau ruang kerja…", caps = TextCaps.None,
                         modifier = Modifier.weight(1f).focusRequester(focusRequester)
                     )
                 }
@@ -109,8 +109,8 @@ private fun SearchHint(text: String, icon: ImageVector, muted: Boolean = false, 
 private fun SearchResultRow(r: SearchResult, onClick: () -> Unit) {
     val (icon, label, tint) = when (r.type) {
         "workspace" -> Triple(RkrIcon.Folder.vector(), "Ruang Kerja", AppAccent)
-        "chapter"   -> Triple(RkrIcon.BookOpen.vector(), "Bab", Warn)
-        else        -> Triple(RkrIcon.ContentMateri.vector(), "Materi", Success)
+        "chapter"   -> Triple(RkrIcon.BookOpen.vector(), "Bagian", Warn)
+        else        -> Triple(RkrIcon.ContentMateri.vector(), "Catatan", Success)
     }
     AppCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {

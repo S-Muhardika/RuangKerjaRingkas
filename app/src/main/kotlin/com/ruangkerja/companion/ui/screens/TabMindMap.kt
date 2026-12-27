@@ -87,9 +87,9 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
         ) {
             RkrIllustrationImage(RkrIllustration.EmptyMindMap)
             Spacer(Modifier.height(Spacing.md))
-            Text("Belum ada mind map untuk bab ini", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text("Belum ada mind map untuk bagian ini", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("Mind map ini menunjukkan struktur pengetahuan materi (konsep, bagian-bagiannya, dan hubungan antar-konsep), bukan alur pengerjaan.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Spacing.md))
+            Text("Mind map ini menunjukkan struktur pengetahuan catatan (konsep, bagian-bagiannya, dan hubungan antar-konsep), bukan alur pengerjaan.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Spacing.md))
             mmState.error?.let {
                 Spacer(Modifier.height(Spacing.sm))
                 Text(it, color = AppDanger, fontSize = 12.sp, textAlign = TextAlign.Center)
@@ -143,7 +143,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 when {
                     !loading -> "Butuh internet — AI menyusun struktur adaptif, kategori, urutan, dan hubungan antar-konsep"
                     waitSeconds < 20 -> "AI sedang menyusun mind map, harap tunggu beberapa saat. Biasanya 15–60 detik."
-                    else -> "Masih disusun — materi yang panjang butuh waktu lebih lama. Biarkan aplikasi tetap terbuka sampai selesai."
+                    else -> "Masih disusun — catatan yang panjang butuh waktu lebih lama. Biarkan aplikasi tetap terbuka sampai selesai."
                 },
                 color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm)

@@ -213,7 +213,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                     Spacer(Modifier.height(14.dp))
                     Text("Tanyakan sesuatu tentang ${ch.name}", color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(4.dp))
-                    if (ch.summary != null) Text("Ringkasan bab digunakan sebagai konteks jawaban.", color = AppTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    if (ch.summary != null) Text("Ringkasan bagian digunakan sebagai konteks jawaban.", color = AppTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
                     else Text("Buat ringkasan terlebih dahulu untuk jawaban yang lebih kontekstual.", color = AppTextMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
                 }
             }

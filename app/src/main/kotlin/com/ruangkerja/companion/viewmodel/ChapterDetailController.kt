@@ -61,7 +61,7 @@ internal class ChapterDetailController(
         try {
             val mats = materialStore.materialsOnce(ch.id)
             val text = (mats.map { it.content } + listOfNotNull(extra.ifBlank { null })).joinToString("\n\n")
-            if (text.isBlank()) { _sumState.value = AiState(error = "Tambahkan materi dulu."); return@launch }
+            if (text.isBlank()) { _sumState.value = AiState(error = "Tambahkan catatan dulu."); return@launch }
             saveSummary(ch, summarizer.summarize(text))
             _sumState.value = AiState()
         } catch (e: Exception) { _sumState.value = AiState(error = e.message) }

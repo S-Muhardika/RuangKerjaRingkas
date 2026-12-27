@@ -46,13 +46,13 @@ internal class ChapterGenerationController(
             val arr = parseChapterJsonArray(request())
             if (arr.isEmpty()) _chapterGenState.value = AiState(error = emptyMessage)
             else chapters.insertChaptersBulk(wsId, arr.map { it.title to it.description })
-        } catch (e: Exception) { _chapterGenState.value = AiState(error = e.message ?: "Gagal membuat bab.") }
+        } catch (e: Exception) { _chapterGenState.value = AiState(error = e.message ?: "Gagal membuat bagian.") }
         finally { _chapterGenLoading.value = false; onDone() }
     }
 
     fun generateChaptersFromTopic(wsId: String, topic: String, count: Int?, onDone: () -> Unit = {}) =
-        generateChapters(wsId, "AI tidak menghasilkan bab apa pun. Coba lagi.", onDone) { chapterGenerator.chaptersFromTopic(topic, count) }
+        generateChapters(wsId, "AI tidak menghasilkan bagian apa pun. Coba lagi.", onDone) { chapterGenerator.chaptersFromTopic(topic, count) }
 
     fun generateChaptersFromText(wsId: String, text: String, onDone: () -> Unit = {}) =
-        generateChapters(wsId, "Tidak ada bab yang terdeteksi dari hasil pemindaian ini.", onDone) { chapterGenerator.chaptersFromText(text) }
+        generateChapters(wsId, "Tidak ada bagian yang terdeteksi dari hasil pemindaian ini.", onDone) { chapterGenerator.chaptersFromText(text) }
 }

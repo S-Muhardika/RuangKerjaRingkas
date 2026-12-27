@@ -76,7 +76,7 @@ internal class DraftSuggestionController(
         val draft = _manualMoveWorkspacePicker.value ?: return
         _manualMoveWorkspacePicker.value = null
         scope.launch {
-            val chapters = chapterStore.allChaptersOnce().filter { it.workspaceId == workspace.id }
+            val chapters = withRootNotes(workspace.id, chapterStore.allChaptersOnce().filter { it.workspaceId == workspace.id })
             _chapterPicker.value = Triple(draft, workspace, chapters)
         }
     }
@@ -322,18 +322,21 @@ internal class DraftSuggestionController(
         val (draft, match) = _draftMatch.value ?: return
         _draftMatch.value = null
         scope.launch {
-            val siblingChapters = chapterStore.allChaptersOnce().filter { it.workspaceId == match.workspace.id }
-            if (siblingChapters.size > 1) {
-                _chapterPicker.value = Triple(draft, match.workspace, siblingChapters)
+            val targets = withRootNotes(match.workspace.id, chapterStore.allChaptersOnce().filter { it.workspaceId == match.workspace.id })
+            if (targets.size > 1) {
+                _chapterPicker.value = Triple(draft, match.workspace, targets)
             } else {
-                val chapter = siblingChapters.firstOrNull()
-                if (chapter != null) {
-                    finishMoveDraft(draft, match.workspace, match.confidence, chapter)
-                } else {
-                    promptNewChapterName(draft, match.workspace, match.confidence, 0)
-                }
+                // Workspace tanpa Bagian: draft langsung menjadi catatan di Workspace.
+                finishMoveDraft(draft, match.workspace, match.confidence, targets.first())
             }
         }
+    }
+
+    /** Pilihan "langsung di Workspace" selalu ada; penampungnya baru disimpan kalau benar-benar dipakai. */
+    private fun withRootNotes(workspaceId: String, chapters: List<Chapter>): List<Chapter> {
+        val root = chapters.firstOrNull { it.isRootNotes }
+            ?: Chapter(id = rootChapterId(workspaceId), workspaceId = workspaceId, name = "Catatan", orderIndex = chapters.size)
+        return listOf(root) + chapters.filterNot { it.id == root.id }
     }
 
     /** Chapter picker ditutup TANPA milih bab (back/tap luar) — draft tetep draft, gak jadi dipindah. */
@@ -371,6 +374,7 @@ internal class DraftSuggestionController(
     /** Draft jadi Material baru di bawah [chapter], draft ASLINYA dihapus (pindah, bukan
      *  disalin/digandakan), suggestion-nya direkam ACCEPTED + nama bab tujuan buat histori. */
     private suspend fun finishMoveDraft(draft: Draft, workspace: Workspace, confidence: MatchConfidence, chapter: Chapter) {
+        if (chapter.isRootNotes && chapterStore.allChaptersOnce().none { it.id == chapter.id }) chapterStore.insertChapter(chapter)
         materialStore.insertMaterial(Material(chapterId = chapter.id, title = draft.title, content = draft.content))
         draftStore.deleteDraft(draft.id)
         upsertSuggestionStatus(draft, workspace, confidence, "ACCEPTED", resolvedChapterName = chapter.name)

@@ -4,6 +4,10 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.157 — Bagian, Catatan, dan catatan langsung di Workspace (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa (satu berkas baru: `data/db/RootNotes.kt`), lalu push. Tanpa migrasi data. Zip ini sudah berisi perubahan v2.2.156.
+Tes: di Workspace kosong tambah catatan lewat tulis, URL, dan PDF, pastikan tidak muncul Bagian; sematkan, favorit, hapus; buka "Ringkasan & Alat AI"; tambah Bagian lalu pilih tujuan di dialog Tambah Catatan; duplikat Workspace dan cek catatannya; pindahkan draf ke Workspace; sinkronkan akun.
+
 ## v2.2.156 — Ketuk todo langsung selesai (belum dibangun)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
 Tes: ketuk lingkaran todo di Beranda, Jadwal, dan daftar todo Ruang Kerja (sekali selesai, sekali lagi batal). Di Jadwal, pilih "Tandai Dikerjakan" dari menu dan cek lingkaran kuning serta hitungan di Aktivitas.

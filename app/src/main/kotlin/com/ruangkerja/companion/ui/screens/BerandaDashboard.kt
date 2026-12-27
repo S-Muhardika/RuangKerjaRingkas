@@ -224,7 +224,7 @@ private fun LanjutkanCard(chapter: Chapter, workspace: Workspace, tasks: List<Ta
             Icon(RkrIcon.ChevronRight.vector(), null, tint = AppAccent, modifier = Modifier.size(16.dp))
         }
         Spacer(Modifier.height(2.dp))
-        Text(chapter.name, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(chapter.displayName, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         Text(workspace.name, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
         if (wsTotal > 0) {
             Spacer(Modifier.height(6.dp))
@@ -248,7 +248,7 @@ private fun LanjutkanCard(chapter: Chapter, workspace: Workspace, tasks: List<Ta
 private fun MateriTerbaruSection(items: List<MateriTerbaruRow>, onOpenChapter: (String) -> Unit) {
     if (items.isEmpty()) return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        EyebrowLabel("Materi Terbaru")
+        EyebrowLabel("Catatan Terbaru")
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(AppBgCard).border(1.dp, AppBorder, RoundedCornerShape(Radius.card))) {
             items.forEachIndexed { idx, row ->
                 if (idx > 0) HorizontalDivider(color = AppBorder.copy(alpha = 0.4f))
@@ -266,7 +266,7 @@ private fun MateriTerbaruRowItem(row: MateriTerbaruRow, onClick: () -> Unit) {
     ) {
         IconBox(RkrIcon.ContentMateri.vector(), size = 36, shape = CircleShape)
         Column(Modifier.weight(1f)) {
-            Text(row.material.title.ifBlank { "(Tanpa Judul Materi)" }, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(row.material.title.ifBlank { "(Tanpa Judul Catatan)" }, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text("${row.chapterName} · ${row.workspaceName}", color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
         }
         Icon(RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))

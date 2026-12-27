@@ -58,7 +58,7 @@ internal fun CreateMenuSheet(onDismiss: () -> Unit, onCreateWorkspace: () -> Uni
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(AppBgMuted)) {
-                CreateMenuRow(RkrIcon.Folder.vector(), "Workspace", "Buat ruang kerja baru untuk materi dan bab Anda.") {
+                CreateMenuRow(RkrIcon.Folder.vector(), "Workspace", "Buat ruang kerja baru untuk catatan dan bagian Anda.") {
                     onCreateWorkspace(); closeSheet()
                 }
                 HorizontalDivider(color = AppBorder.copy(alpha = 0.4f))

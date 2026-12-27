@@ -161,7 +161,7 @@ internal class ExportController(
         val ch = chapterStore.chapter(chId) ?: return@withContext null
         val bundle = ChapterExportBundle(chapter = ch, materials = materialStore.materialsOnce(chId), flashcards = flashcardStore.flashcards(chId))
         val dir = java.io.File(app.cacheDir, "exports").apply { mkdirs() }
-        val safe = ch.name.replace(Regex("[^A-Za-z0-9 _-]"), "").take(40).ifBlank { "bab" }
+        val safe = ch.name.replace(Regex("[^A-Za-z0-9 _-]"), "").take(40).ifBlank { "bagian" }
         val file = java.io.File(dir, "ruangkerja_bab_${safe}_${System.currentTimeMillis()}.json")
         file.writeText(AppJson.encodeToString(bundle))
         file

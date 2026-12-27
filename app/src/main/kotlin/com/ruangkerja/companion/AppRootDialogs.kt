@@ -1,5 +1,6 @@
 package com.ruangkerja.companion
 
+import com.ruangkerja.companion.data.db.isRootNotes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -124,12 +125,12 @@ internal fun AppRootDialogs(vm: AppViewModel) {
     // punya lebih dari 1 bab — biar draft nyasar ke bab yang relevan, bukan asal dump.
     val chapterPicker by vm.chapterPicker.collectAsStateWithLifecycle()
     chapterPicker?.let { (draft, ws, chapters) ->
-        AppDialog("Pilih Bab Tujuan", { vm.cancelChapterPicker() }) {
+        AppDialog("Pilih Bagian Tujuan", { vm.cancelChapterPicker() }) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 chapters.forEach { ch ->
-                    GhostBtn(ch.name.ifBlank { "(Tanpa Judul Bab)" }, { vm.moveDraftToChapter(ch) }, Modifier.fillMaxWidth())
+                    GhostBtn(if (ch.isRootNotes) "Langsung di Workspace" else ch.name.ifBlank { "(Tanpa Judul Bagian)" }, { vm.moveDraftToChapter(ch) }, Modifier.fillMaxWidth())
                 }
-                GhostBtn("+ Buat Bab Baru", { vm.moveDraftToNewChapter() }, Modifier.fillMaxWidth())
+                GhostBtn("+ Buat Bagian Baru", { vm.moveDraftToNewChapter() }, Modifier.fillMaxWidth())
             }
         }
     }
@@ -143,13 +144,13 @@ internal fun AppRootDialogs(vm: AppViewModel) {
     val newChapterPrompt by vm.newChapterPrompt.collectAsStateWithLifecycle()
     newChapterPrompt?.let { prompt ->
         var name by remember(prompt) { mutableStateOf(prompt.suggestedName) }
-        AppDialog("Nama Bab Baru", { vm.cancelNewChapterPrompt() }) {
+        AppDialog("Nama Bagian Baru", { vm.cancelNewChapterPrompt() }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Draft \"${draftDisplayTitle(prompt.draft)}\" akan dipindahkan ke Bab baru di Ruang Kerja \"${prompt.workspace.name}\".",
+                    "Draft \"${draftDisplayTitle(prompt.draft)}\" akan dipindahkan ke Bagian baru di Ruang Kerja \"${prompt.workspace.name}\".",
                     color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp
                 )
-                AppInputFlat(name, { name = it }, "Nama Bab")
+                AppInputFlat(name, { name = it }, "Nama Bagian")
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = 4.dp)) {
                     GhostBtn("Batal", { vm.cancelNewChapterPrompt() }, Modifier.weight(1f))
                     PrimaryBtn("Buat & Pindahkan", { vm.confirmNewChapterName(name) }, Modifier.weight(2f), enabled = name.isNotBlank())

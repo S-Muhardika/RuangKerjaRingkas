@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.data.db.displayName
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -53,7 +54,7 @@ import kotlinx.coroutines.launch
  * bisa dipanggil dari file ini.
  */
 private val TABS = listOf(
-    "Materi"    to RkrIcon.ContentMateri,
+    "Catatan"    to RkrIcon.ContentMateri,
     "Ringkasan" to RkrIcon.ContentRingkasan,
     "Mind Map"  to RkrIcon.ContentMindMap,
     "Flashcard" to RkrIcon.ContentFlashcard,
@@ -125,7 +126,7 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
     // 3 tombol navigasi, bukan gesture). Disamain strukturnya di sini.
     Scaffold(
         containerColor = AppBg,
-        topBar = { AppHeader(title = ch?.name ?: "Bab", subtitle = ch?.description?.takeIf { it.isNotBlank() }, onBack = onBack) }
+        topBar = { AppHeader(title = ch?.displayName ?: "Bagian", subtitle = ch?.description?.takeIf { it.isNotBlank() }, onBack = onBack) }
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad).background(AppBg)) {
             val chapter = ch

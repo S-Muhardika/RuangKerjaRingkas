@@ -46,9 +46,9 @@ internal fun TabRingkasan(
                 EmptyView(
                     RkrIcon.ContentRingkasan.vector(),
                     "Belum ada ringkasan",
-                    if (mats.isEmpty()) "Tambahkan materi dulu di tab Materi, baru ringkasan bisa dibuat AI."
-                    else "AI bisa merangkum semua materi yang sudah Anda tambahkan di bab ini.",
-                    actionLabel = if (mats.isNotEmpty()) "Buat Ringkasan dari Materi" else null,
+                    if (mats.isEmpty()) "Tambahkan catatan dulu di tab Catatan, baru ringkasan bisa dibuat AI."
+                    else "AI bisa merangkum semua catatan yang sudah Anda tambahkan di bagian ini.",
+                    actionLabel = if (mats.isNotEmpty()) "Buat Ringkasan dari Catatan" else null,
                     actionIcon = if (mats.isNotEmpty()) RkrIcon.Sparkles.vector() else null,
                     actionLoading = state.loading,
                     onAction = if (mats.isNotEmpty()) onSummarize else null,

@@ -453,7 +453,7 @@ fun NotebookEditor(
                         .padding(horizontal = 20.dp, vertical = 16.dp)
                 ) {
                     if (liveText.isBlank()) {
-                        Text("Materi ini masih kosong. Ketuk ikon pensil untuk mulai menulis.", color = AppTextDim, fontSize = 13.sp, lineHeight = 20.sp)
+                        Text("Catatan ini masih kosong. Ketuk ikon pensil untuk mulai menulis.", color = AppTextDim, fontSize = 13.sp, lineHeight = 20.sp)
                     } else {
                         // Tekan lama untuk memilih dan menyalin teks.
                         SelectionContainer { MarkdownText(liveText) }

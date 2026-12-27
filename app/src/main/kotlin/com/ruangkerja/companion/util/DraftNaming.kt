@@ -14,7 +14,7 @@ import com.ruangkerja.companion.data.db.Draft
 // AppViewModel.confirmNewChapterName() tetap nanya & biarin user ganti manual dulu sebelum
 // Bab-nya beneran dibikin (masukan William: "perlu konfirmasi user, kalau nggak setuju user
 // boleh bikin nama sendiri").
-private val FALLBACK_PREFIXES = listOf("Catatan", "Ringkasan", "Seputar", "Materi", "Catatan Singkat")
+private val FALLBACK_PREFIXES = listOf("Catatan", "Ringkasan", "Seputar", "Catatan Singkat")
 
 /** Draft yang punya judul → judul itu sendiri udah nama yang pas & variatif secara alami (beda
  *  tiap draft, gak perlu dihias apa-apa). Draft TANPA judul (draft "Catatan Cepat" memang

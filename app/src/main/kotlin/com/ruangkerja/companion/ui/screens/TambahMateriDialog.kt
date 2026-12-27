@@ -24,12 +24,12 @@ class TambahMateriUi(
     val importFromUrlInto: suspend (url: String, target: suspend () -> String) -> String,
     val ensureDefaultChapter: suspend (workspaceId: String) -> String,
     val openChapter: (chapterId: String) -> Unit,
-    val writeNew: (chapterId: String) -> Unit
+    val writeNew: (chapterId: String, inSection: Boolean) -> Unit
 )
 
 /**
- * [BARU, v2.2.149] Menambah materi langsung dari Ruang Kerja: pilih Bab tujuan lalu sumbernya. Ruang Kerja yang belum
- * punya Bab memakai Bab "Umum", yang baru dibuat setelah isinya benar-benar ada (OCR atau impor berhasil).
+ * [BARU, v2.2.149] Menambah catatan langsung dari Workspace. [UBAH, v2.2.157] Bawaannya langsung di Workspace
+ * (penampung tersembunyi, dibuat setelah isinya benar-benar ada); Bagian bisa dipilih kalau sudah ada.
  *
  * Host ini selalu ada di komposisi layar, juga saat [visible] bernilai false, supaya pemilih foto, kamera, dan PDF tetap
  * terdaftar untuk menerima hasil.
@@ -46,7 +46,7 @@ fun TambahMateriHost(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Bab tujuan yang dikunci saat sumber dipilih. String kosong = Ruang Kerja belum punya Bab (pakai "Umum").
+    // Bagian tujuan yang dikunci saat sumber dipilih. String kosong = langsung di Workspace.
     var pendingTarget by rememberSaveable { mutableStateOf("") }
     var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
     var showUrl by remember { mutableStateOf(false) }
@@ -55,7 +55,7 @@ fun TambahMateriHost(
     var error by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
 
-    val targetId = chapters.firstOrNull { it.id == selectedId }?.id ?: chapters.firstOrNull()?.id
+    val targetId = chapters.firstOrNull { it.id == selectedId }?.id // null = langsung di Workspace
 
     val resolveTarget: suspend () -> String = { pendingTarget.ifBlank { actions.ensureDefaultChapter(wsId) } }
 
@@ -70,11 +70,11 @@ fun TambahMateriHost(
             try {
                 val chId = block()
                 reset(); onClose()
-                actions.openChapter(chId)
+                if (pendingTarget.isNotBlank()) actions.openChapter(chId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Gagal menambahkan materi."
+                error = e.message ?: "Gagal menambahkan catatan."
                 progress = null
             }
         }
@@ -113,24 +113,22 @@ fun TambahMateriHost(
     if (!visible) return
 
     val busy = progress != null
-    AppDialog("Tambah Materi", { close() }) {
+    AppDialog("Tambah Catatan", { close() }) {
         Column(
             Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (chapters.isEmpty()) {
-                Text("Disimpan di bab \"Umum\" yang dibuat otomatis.", color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-            } else {
-                EyebrowLabel("Simpan di Bab")
+            if (chapters.isNotEmpty()) {
+                EyebrowLabel("Simpan di")
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    chapters.forEach { ch ->
+                    (listOf<Pair<String?, String>>(null to "Workspace") + chapters.map { it.id to it.name }).forEach { (id, name) ->
                         FilterChip(
-                            selected = ch.id == targetId,
+                            selected = id == targetId,
                             enabled = !busy,
-                            onClick = { selectedId = ch.id },
-                            label = { Text(ch.name, fontSize = 12.sp, maxLines = 1) },
+                            onClick = { selectedId = id },
+                            label = { Text(name, fontSize = 12.sp, maxLines = 1) },
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = AppAccent.copy(alpha = 0.15f), selectedLabelColor = AppAccent, containerColor = AppBgMuted, labelColor = AppTextMuted),
-                            border = FilterChipDefaults.filterChipBorder(enabled = !busy, selected = ch.id == targetId, borderColor = AppBorder, selectedBorderColor = AppAccent)
+                            border = FilterChipDefaults.filterChipBorder(enabled = !busy, selected = id == targetId, borderColor = AppBorder, selectedBorderColor = AppAccent)
                         )
                     }
                 }
@@ -144,13 +142,13 @@ fun TambahMateriHost(
             }
             error?.let { Text(it, color = AppDanger, fontSize = 12.sp) }
 
-            GhostBtn("Tulis Materi", {
+            GhostBtn("Tulis Catatan", {
                 pendingTarget = targetId.orEmpty()
                 progress = "Membuka editor..."
                 job = scope.launch {
                     val chId = resolveTarget()
                     reset(); onClose()
-                    actions.writeNew(chId)
+                    actions.writeNew(chId, pendingTarget.isNotBlank())
                 }
             }, Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Edit.vector())
 

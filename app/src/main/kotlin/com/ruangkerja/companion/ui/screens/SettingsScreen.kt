@@ -218,7 +218,7 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
             Switch(checked = quietHours, onCheckedChange = { notifikasi.setQuietHoursEnabled(it) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = AppAccent, uncheckedThumbColor = Color.White, uncheckedTrackColor = AppBorder))
         }
         SettingsDivider()
-        SettingsRow(icon = RkrIcon.Clock.vector(), title = "Pengingat Harian", desc = "Notif jam 8 malam kalau belum buka bab apapun hari ini") {
+        SettingsRow(icon = RkrIcon.Clock.vector(), title = "Pengingat Harian", desc = "Notif jam 8 malam kalau belum buka bagian apapun hari ini") {
             Switch(
                 checked = dailyReminder,
                 onCheckedChange = { checked ->

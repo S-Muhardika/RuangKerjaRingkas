@@ -81,7 +81,7 @@ internal fun JinaKeySection(ai: AiSettings) {
         Icon(if (expanded) RkrIcon.ChevronDown.vector() else RkrIcon.ChevronRight.vector(), null, tint = AppTextDim, modifier = Modifier.size(18.dp))
         Column(Modifier.weight(1f)) {
             Text("Pengambilan Konten Web", color = AppText, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-            Text("API key Jina untuk impor materi dari URL (opsional)", color = AppTextDim, fontSize = 12.sp)
+            Text("API key Jina untuk impor catatan dari URL (opsional)", color = AppTextDim, fontSize = 12.sp)
         }
     }
 

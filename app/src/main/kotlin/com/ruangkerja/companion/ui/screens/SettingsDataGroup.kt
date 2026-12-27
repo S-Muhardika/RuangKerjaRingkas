@@ -83,7 +83,7 @@ internal fun DataGroup(dataOps: SettingsData) {
         // [BARU, 13 Des — v2.2.129] Laporan galat otomatis: BAWAAN MENYALA (keputusan William), dimatikan di sini.
         SettingsRow(
             icon = RkrIcon.Warning.vector(), title = "Laporan Galat Otomatis",
-            desc = "Kirim laporan teknis ke pengembang saat aplikasi crash atau macet ketika dibuka. Tanpa materi, todo, percakapan, atau data akun."
+            desc = "Kirim laporan teknis ke pengembang saat aplikasi crash atau macet ketika dibuka. Tanpa catatan, todo, percakapan, atau data akun."
         ) {
             Switch(
                 checked = diagnosticsOn,
@@ -113,7 +113,7 @@ internal fun DataGroup(dataOps: SettingsData) {
         }
         SettingsDivider()
         Text(
-            "Semua data Anda (materi, todo, draf, dan lainnya) tersimpan lokal di perangkat Anda secara default. Apabila Anda masuk, sebagian data disinkronkan ke akun cloud milik Anda sendiri. Selain itu, data hanya terkirim ke server saat Anda menggunakan fitur AI, dan laporan galat teknis bila saklar di atas menyala.",
+            "Semua data Anda (catatan, todo, draf, dan lainnya) tersimpan lokal di perangkat Anda secara default. Apabila Anda masuk, sebagian data disinkronkan ke akun cloud milik Anda sendiri. Selain itu, data hanya terkirim ke server saat Anda menggunakan fitur AI, dan laporan galat teknis bila saklar di atas menyala.",
             color = AppTextDim, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm)
         )
     }
@@ -165,7 +165,7 @@ private fun CrashReportSampleDialog(onDismiss: () -> Unit) {
             )
             Text("Tidak dikirim", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = Spacing.md))
             Text(
-                "Materi, todo, draf, percakapan, email, nama, dan ID akun. Laporan tidak ditautkan ke akun Anda. Seperti setiap permintaan internet, alamat IP terlihat oleh penyedia infrastruktur.",
+                "Catatan, todo, draf, percakapan, email, nama, dan ID akun. Laporan tidak ditautkan ke akun Anda. Seperti setiap permintaan internet, alamat IP terlihat oleh penyedia infrastruktur.",
                 color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp
             )
             Text("Contoh (jejak hanya karangan)", color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = Spacing.md))

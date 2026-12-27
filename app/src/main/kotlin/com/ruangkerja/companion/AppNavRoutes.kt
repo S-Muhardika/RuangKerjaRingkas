@@ -130,11 +130,24 @@ internal fun NavGraphBuilder.workspaceRoute(vm: AppViewModel, nav: NavHostContro
                     ensureDefaultChapter = { wsId -> vm.ensureDefaultChapter(wsId) },
                     openChapter = { chId -> vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId") },
                     // Bab dibuka lebih dulu supaya tombol kembali dari editor mendarat di Bab tempat materi disimpan.
-                    writeNew = { chId ->
-                        vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId")
+                    writeNew = { chId, inSection ->
+                        vm.clearTransientState(); vm.selectChapter(chId)
+                        if (inSection) nav.navigate("chapter/$chId")
                         vm.openEditor(java.util.UUID.randomUUID().toString(), chId, "", "", System.currentTimeMillis())
                         nav.navigate("editor")
                     }
+                ),
+                catatan = CatatanWorkspaceUi(
+                    materials = vm.allMaterials,
+                    open = { m ->
+                        vm.clearTransientState(); vm.selectChapter(m.chapterId)
+                        vm.openEditor(m.id, m.chapterId, m.title, m.content, m.createdAt)
+                        nav.navigate("editor")
+                    },
+                    togglePin = { m -> vm.togglePinMaterial(m) },
+                    toggleFavorite = { m -> vm.toggleFavoriteMaterial(m) },
+                    delete = { m -> vm.deleteMaterial(m.id) },
+                    openTools = { chId -> vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId") }
                 ),
                 tugas = TugasRuangKerjaUi(
                     tasks = vm.tasks,
@@ -272,7 +285,6 @@ internal fun NavGraphBuilder.scheduleRoute(vm: AppViewModel) {
                     toggleCalendarSync = { t, token -> vm.toggleCalendarSync(t, token) },
                     toggleReminder = { t -> vm.toggleReminder(t) },
                     toggleDone = { t -> vm.toggleTask(t) },
-                    toggleProgress = { t -> vm.toggleTaskProgress(t) },
                     toggleFavorite = { t -> vm.toggleFavoriteTask(t) }
                 )
             )

@@ -24,7 +24,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
         NotificationHelper.createChannel(context)
         val notif = NotificationHelper.buildNotification(
             context, "Belum ada aktivitas hari ini",
-            "Sempatkan membuka salah satu bab, walau hanya sebentar."
+            "Sempatkan membuka salah satu catatan, walau hanya sebentar."
         )
         NotificationManagerCompat.from(context).notify(NotificationHelper.DAILY_NOTIF_ID, notif)
     }

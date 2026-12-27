@@ -312,7 +312,7 @@ internal class DiskusiController(
         if (queryEmbedding.isNullOrEmpty()) return null
         val top = topKSimilar(queryEmbedding, chunks, k = 5)
         if (top.isEmpty()) return null
-        return "Kutipan relevan dari materi:\n" + top.joinToString("\n---\n") { it.text }
+        return "Kutipan relevan dari catatan:\n" + top.joinToString("\n---\n") { it.text }
     }
 
     // [BARU, 29 Nov — pintu buat koordinator AppViewModel] Dulu `_activeThreadId.value = ...` ditulis langsung

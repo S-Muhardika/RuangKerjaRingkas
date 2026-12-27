@@ -141,7 +141,7 @@ internal fun AkunGroup(akun: AkunUi) {
             text = {
                 Column {
                     Text(
-                        "Akun ${user?.email ?: "ini"} dan SEMUA datanya di cloud (ruang kerja, bab, materi, todo, flashcard, " +
+                        "Akun ${user?.email ?: "ini"} dan SEMUA datanya di cloud (ruang kerja, bagian, catatan, todo, flashcard, " +
                             "draf, profil) akan dihapus selamanya dan TIDAK bisa dikembalikan. Perangkat lain tidak akan bisa lagi mengakses data tersebut.\n\n" +
                             "Data yang sudah ada di perangkat ini tetap tersimpan. Event yang pernah dibuat di Google Calendar tidak ikut dihapus.",
                         color = AppTextMuted, lineHeight = 20.sp

@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.data.db.displayName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -118,7 +119,7 @@ fun FavoritScreen(
                     RkrIllustrationImage(RkrIllustration.EmptyFavorite)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Belum ada favorit. Ketuk ikon hati di Ruang Kerja, Bab, Materi, Todo, atau Draft untuk menandainya di sini.",
+                        "Belum ada favorit. Ketuk ikon hati di Ruang Kerja, Bagian, Catatan, Todo, atau Draft untuk menandainya di sini.",
                         color = AppTextDim, fontSize = 13.sp, textAlign = TextAlign.Center
                     )
                 }
@@ -145,12 +146,12 @@ fun FavoritScreen(
                     }
                 }
                 if (favChapters.isNotEmpty()) {
-                    item(key = "hdr-ch") { EyebrowLabel("Bab") }
+                    item(key = "hdr-ch") { EyebrowLabel("Bagian") }
                     item(key = "card-ch") {
                         FavoriteGroupCard(favChapters) { ch ->
                             FavoriteRow(
                                 icon = RkrIcon.BookOpen.vector(),
-                                title = ch.name.ifBlank { "(Tanpa Judul Bab)" },
+                                title = ch.displayName.ifBlank { "(Tanpa Judul Bagian)" },
                                 subtitle = wsById[ch.workspaceId]?.name,
                                 favorited = true,
                                 onToggleFavorite = { actions.toggleChapter(ch) },
@@ -160,15 +161,15 @@ fun FavoritScreen(
                     }
                 }
                 if (favMaterials.isNotEmpty()) {
-                    item(key = "hdr-mat") { EyebrowLabel("Materi") }
+                    item(key = "hdr-mat") { EyebrowLabel("Catatan") }
                     item(key = "card-mat") {
                         FavoriteGroupCard(favMaterials) { m ->
                             val chapter = chById[m.chapterId]
                             val wsName = chapter?.let { wsById[it.workspaceId]?.name }
                             FavoriteRow(
                                 icon = RkrIcon.ContentMateri.vector(),
-                                title = m.title.ifBlank { "(Tanpa Judul Materi)" },
-                                subtitle = listOfNotNull(chapter?.name, wsName).joinToString(" · ").ifBlank { null },
+                                title = m.title.ifBlank { "(Tanpa Judul Catatan)" },
+                                subtitle = listOfNotNull(chapter?.displayName, wsName).joinToString(" · ").ifBlank { null },
                                 favorited = true,
                                 onToggleFavorite = { actions.toggleMaterial(m) },
                                 // Belum ada layar detail Materi tersendiri — arahkan ke Bab induknya.

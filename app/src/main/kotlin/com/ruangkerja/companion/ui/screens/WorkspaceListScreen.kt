@@ -170,7 +170,7 @@ fun WorkspaceListScreen(
                 // harusnya gak mungkin tapi gagal AMAN kalau terjadi) DILEWATI, bukan nge-crash.
                 val ch = chById[m.chapterId] ?: return@mapNotNull null
                 val ws = wsById[ch.workspaceId] ?: return@mapNotNull null
-                MateriTerbaruRow(m, ch.name, ws.name)
+                MateriTerbaruRow(m, ch.displayName, ws.name)
             }
         }
     }
@@ -339,7 +339,7 @@ fun WorkspaceListScreen(
                                     EmptyView(
                                         RkrIcon.Folder.vector(),
                                         "Belum ada ruang kerja",
-                                        "Ruang kerja membantumu mengelompokkan bab dan materi per topik atau proyek.",
+                                        "Ruang kerja membantumu mengelompokkan bagian dan catatan per topik atau proyek.",
                                         actionLabel = "Buat Ruang Kerja",
                                         actionIcon = RkrIcon.Add.vector(),
                                         onAction = { showCreate = true },
@@ -565,7 +565,7 @@ fun WorkspaceListScreen(
             shape            = RoundedCornerShape(Radius.dialog),
             icon             = { Icon(RkrIcon.Delete.vector(), null, tint = Danger) },
             title            = { Text("Hapus Ruang Kerja?", color = AppText, fontWeight = FontWeight.Bold) },
-            text             = { Text("\"${ws.name}\" beserta semua bab dan materi di dalamnya akan dihapus permanen.", color = AppTextMuted, lineHeight = 20.sp) },
+            text             = { Text("\"${ws.name}\" beserta semua bagian dan catatan di dalamnya akan dihapus permanen.", color = AppTextMuted, lineHeight = 20.sp) },
             confirmButton    = { TextButton(onClick = { ruangKerja.delete(ws.id); confirmDel = null }) { Text("Hapus", color = AppDanger, fontWeight = FontWeight.Bold) } },
             dismissButton    = { TextButton(onClick = { confirmDel = null }) { Text("Batal", color = AppTextMuted) } }
         )
