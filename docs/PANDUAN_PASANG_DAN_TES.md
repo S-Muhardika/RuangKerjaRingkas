@@ -4,6 +4,10 @@ File ini menampung instruksi yang BUKAN riwayat perubahan: urutan pasang, langka
 dan daftar tes di perangkat. Riwayat perubahan tetap ringkas di `CHANGELOG.md` (root project).
 Versi terbaru di atas.
 
+## v2.2.153 — Poles tampilan tahap 1 (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Tanpa migrasi data.
+Tes: lihat Beranda, Jadwal, Progres, Pengaturan, detail bab, dan satu dialog, di mode gelap dan terang. Cari teks terpotong di tombol atau kartu.
+
 ## v2.2.152 — Jam Todo, kalender lebih kecil, nama hari (belum dibangun)
 Pasang: jalankan dulu `supabase/migrations/20261227_tasks_deadline_time.sql` (WAJIB sebelum aplikasi ini dipakai; tanpa kolom itu sinkron Todo gagal), lalu salin berkas, timpa, dan push.
 Tes: tambah Todo, pilih tanggal (nama hari tampil) dan pengingat lalu pilih "30 mnt" (untuk tes, pakai jam 32 menit dari sekarang); cek daftar menampilkan jam; nyalakan sinkron dan cek jam acara di kalender; sinkronkan akun lalu pulihkan di perangkat. Cek ukuran kalender di tab Jadwal.

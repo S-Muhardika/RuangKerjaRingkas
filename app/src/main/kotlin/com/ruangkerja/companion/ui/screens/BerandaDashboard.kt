@@ -77,7 +77,7 @@ internal fun BerandaDashboard(
     onAddSchedule: () -> Unit,
     onEditSchedule: (ScheduleEntry) -> Unit
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xxl)) {
         GreetingHeader(greeting)
         ProgresRingRow(doneTasks, activeTasks, completionRatio)
         TodoHariIniSection(tasksToday, onToggleTask)
@@ -100,12 +100,9 @@ internal data class MateriTerbaruRow(val material: Material, val chapterName: St
  *  di WorkspaceListScreen dari profil akun (data/profile), bukan dari AuthUser. */
 @Composable
 private fun GreetingHeader(greeting: String) {
-    Column(Modifier.fillMaxWidth()) {
-        Text(greeting, color = AppTextMuted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        Text(
-            "Ini ringkasan aktivitasmu hari ini.", color = AppText, fontSize = 19.sp, fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.3).sp, modifier = Modifier.padding(top = 1.dp)
-        )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(greeting, color = AppText, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+        Text("Ini ringkasan aktivitasmu hari ini.", color = AppTextMuted, fontSize = 14.sp, lineHeight = 20.sp)
     }
 }
 
@@ -163,7 +160,7 @@ private fun ProgresRingRow(done: Int, active: Int, ratio: Float) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         EyebrowLabel("Progres")
         Row(
-            Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.md),
+            Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
@@ -222,11 +219,11 @@ private fun AksesCepatItem(icon: ImageVector, label: String, modifier: Modifier 
             .background(AppBgCard)
             .border(1.dp, AppBorder.copy(alpha = if (enabled) 0.5f else 0.25f), RoundedCornerShape(Radius.card))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(vertical = Spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, null, tint = if (enabled) AppAccent else AppTextDim, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.height(4.dp))
+        IconBox(icon, tint = if (enabled) AppAccent else AppTextDim, size = 36, shape = CircleShape)
+        Spacer(Modifier.height(Spacing.sm))
         Text(label, color = if (enabled) AppText else AppTextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -247,7 +244,7 @@ private fun LanjutkanCard(chapter: Chapter, workspace: Workspace, tasks: List<Ta
             .clip(RoundedCornerShape(Radius.card))
             .background(AppAccentSoft)
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.md, vertical = 10.dp)
+            .padding(Spacing.lg)
     ) {
         // [UBAH, 26 Nov — laporan William: kartu "Lanjutkan" terlalu besar dibanding kartu lain]
         // Padding Spacing.lg(16dp) → md(12dp) horizontal/10dp vertikal (sama skala kartu Progres &
@@ -298,7 +295,7 @@ private fun MateriTerbaruRowItem(row: MateriTerbaruRow, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.lg, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(RkrIcon.ContentMateri.vector(), null, tint = AppAccent, modifier = Modifier.size(18.dp))
+        IconBox(RkrIcon.ContentMateri.vector(), size = 36, shape = CircleShape)
         Column(Modifier.weight(1f)) {
             Text(row.material.title.ifBlank { "(Tanpa Judul Materi)" }, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text("${row.chapterName} · ${row.workspaceName}", color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))

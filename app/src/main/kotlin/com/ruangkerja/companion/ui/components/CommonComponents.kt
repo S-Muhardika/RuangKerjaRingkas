@@ -156,10 +156,10 @@ fun Pill(text: String, color: Color, icon: ImageVector? = null) {
 
 // ── Section label ─────────────────────────────────────────
 @Composable
-fun EyebrowLabel(text: String, color: Color = AppTextMuted, modifier: Modifier = Modifier) {
+fun EyebrowLabel(text: String, color: Color = AppText, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(), color = color, fontSize = 12.sp,
-        fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
+        text, color = color, fontSize = 15.sp,
+        fontWeight = FontWeight.SemiBold,
         modifier = modifier
     )
 }
@@ -172,8 +172,8 @@ fun EyebrowLabel(text: String, color: Color = AppTextMuted, modifier: Modifier =
 @Composable
 fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, loading: Boolean = false, trailingIcon: Boolean = false) {
     Button(
-        onClick = onClick, modifier = modifier.height(44.dp), enabled = enabled && !loading,
-        shape = RoundedCornerShape(Radius.control),
+        onClick = onClick, modifier = modifier.height(48.dp), enabled = enabled && !loading,
+        shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(
             containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = AppAccent.copy(alpha = 0.3f), disabledContentColor = MaterialTheme.colorScheme.onPrimary
@@ -190,8 +190,8 @@ fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 @Composable
 fun GhostBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = AppText, icon: ImageVector? = null) {
     OutlinedButton(
-        onClick = onClick, modifier = modifier.height(44.dp), enabled = enabled,
-        shape = RoundedCornerShape(Radius.control),
+        onClick = onClick, modifier = modifier.height(48.dp), enabled = enabled,
+        shape = RoundedCornerShape(50),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
         border = BorderStroke(1.dp, AppBorder)
     ) {
@@ -339,9 +339,9 @@ fun EmptyView(
 // penuh bakal kelihatan numpuk kartu-dalam-kartu kalau dipasang di situ. ──
 @Composable
 fun EmptyHint(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Icon(icon, null, tint = AppTextDim, modifier = Modifier.size(14.dp))
-        Text(text, color = AppTextDim, fontSize = 13.sp)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        IconBox(icon, size = 32, shape = CircleShape)
+        Text(text, color = AppTextMuted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f, fill = false))
     }
 }
 
@@ -427,7 +427,7 @@ fun AppHeader(
             }
             Column(Modifier.weight(1f)) {
                 if (titleContent != null) titleContent()
-                else Text(title, color = AppText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else Text(title, color = AppText, fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) Text(subtitle, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
