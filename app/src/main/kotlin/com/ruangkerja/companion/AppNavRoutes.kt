@@ -341,7 +341,8 @@ internal fun NavGraphBuilder.settingsRoute(vm: AppViewModel, nav: NavHostControl
                 ),
                 dataOps = SettingsData(
                     buildExportFile = { vm.buildExportFile() },
-                    restoreFromFile = { vm.restoreFromFile(it) }
+                    restoreFromFile = { vm.restoreFromFile(it) },
+                    buildReportPdfFiles = { vm.buildReportPdfFiles() }
                 ),
                 onBack = { nav.popBackStack() }
             )

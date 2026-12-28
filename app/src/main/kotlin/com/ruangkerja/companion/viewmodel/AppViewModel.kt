@@ -198,6 +198,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun restoreFromFile(uri: android.net.Uri): Result<Int> = exportController.restoreFromFile(uri)
     suspend fun buildWorkspaceExportFile(wsId: String): java.io.File? = exportController.buildWorkspaceExportFile(wsId)
     suspend fun buildWorkspaceReportPdf(wsId: String): android.net.Uri? = exportController.buildWorkspaceReportPdf(wsId)
+    suspend fun buildReportPdfFiles(): List<java.io.File> = exportController.buildReportPdfFiles()
     suspend fun buildChapterExportFile(chId: String): java.io.File? = exportController.buildChapterExportFile(chId)
 
     // [FIX, 22 Sep — laporan William] Dulu ada isDrawerOpen di sini, dipakai RuangKerjaApp

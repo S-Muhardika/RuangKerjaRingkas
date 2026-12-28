@@ -10,7 +10,11 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.161 — Cadangan Google Drive (belum dibangun)
+## v2.2.162 — PDF terbaca di Google Drive (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+Tes: Cadangkan Sekarang, buka folder **Ruang Kerja Ringkas** di Drive, pastikan ada PDF tiap Workspace dan satu `.zip`; cadangkan lagi, PDF tidak boleh ganda; pulihkan.
+
+## v2.2.161 — Cadangan Google Drive (build berhasil)
 Sebelum tes, di Google Cloud Console (proyek OAuth yang sama): aktifkan **Google Drive API**, lalu di layar persetujuan OAuth tambahkan cakupan `https://www.googleapis.com/auth/drive.file`.
 Pasang: salin berkas dari zip ke path yang sama, timpa (dua berkas baru: `auth/GoogleDriveAuth.kt`, `network/GoogleDriveService.kt`), lalu push.
 Tes: Pengaturan → Koneksi → sambungkan Google Drive → Cadangkan Sekarang → cek berkas di Drive; ubah satu catatan, lalu Pulihkan Cadangan Terbaru; coba juga mode pesawat.

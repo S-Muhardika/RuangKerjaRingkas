@@ -149,6 +149,32 @@ internal class ExportController(
         ReportPdfBuilder.buildToDocuments(app, data)
     }
 
+    /** Laporan PDF tiap Workspace (isi catatan lengkap) di cache, untuk dibaca langsung di Google Drive. */
+    suspend fun buildReportPdfFiles(): List<java.io.File> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val chapters = chapterStore.allChaptersOnce()
+        val materials = materialStore.allMaterialsOnce()
+        val tasks = taskStore.allTasksOnce()
+        val used = mutableSetOf<String>()
+        workspaceStore.allWorkspacesOnce().map { ws ->
+            val chapterData = chapters.filter { it.workspaceId == ws.id }.sortedBy { it.orderIndex }.map { ch ->
+                ChapterReportData(
+                    chapter = ch,
+                    materials = materials.filter { it.chapterId == ch.id }.sortedBy { it.createdAt },
+                    flashcardCount = flashcardStore.flashcards(ch.id).size
+                )
+            }
+            val built = ReportPdfBuilder.build(app, WorkspaceReportData(workspace = ws, chapters = chapterData, tasks = tasks.filter { it.workspaceId == ws.id }))
+            // Dua Workspace bernama sama menghasilkan nama berkas sama: segera pindahkan tiap hasil ke nama yang unik.
+            var name = built.name
+            var n = 2
+            while (!used.add(name)) name = "${built.nameWithoutExtension} (${n++}).pdf"
+            val target = java.io.File(java.io.File(app.cacheDir, "drive-pdf").apply { mkdirs() }, name)
+            built.copyTo(target, overwrite = true)
+            built.delete()
+            target
+        }
+    }
+
     @Serializable
     private data class ChapterExportBundle(
         val exportedAt: Long = System.currentTimeMillis(),

@@ -73,7 +73,8 @@ class SettingsNotifikasi(
 /** Grup Data: ekspor dan pemulihan dari berkas. */
 class SettingsData(
     val buildExportFile: suspend () -> File,
-    val restoreFromFile: suspend (Uri) -> Result<Int>
+    val restoreFromFile: suspend (Uri) -> Result<Int>,
+    val buildReportPdfFiles: suspend () -> List<File>
 )
 
 /** Halaman di dalam Pengaturan. `null` berarti daftar kategori. */

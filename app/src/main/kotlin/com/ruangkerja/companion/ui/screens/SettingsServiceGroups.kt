@@ -221,18 +221,29 @@ private fun DriveCard(dataOps: SettingsData) {
         if (token != null) {
             SettingsDivider()
             Text(
-                "Cadangan berisi Workspace, Bagian, Catatan, dan Todo. Disimpan di Drive Anda, dan aplikasi hanya dapat melihat berkas yang dibuatnya sendiri.",
+                "Tiap Workspace disimpan sebagai PDF yang bisa dibaca di Drive, beserta satu berkas .zip untuk memulihkan data. Aplikasi hanya dapat melihat berkas yang dibuatnya sendiri.",
                 color = AppTextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(vertical = Spacing.md)
             )
             GhostBtn("Cadangkan Sekarang", {
                 withDrive("Mengunggah cadangan…") { access ->
+                    val folderId = GoogleDriveService.folder(access)
                     val file = dataOps.buildExportFile()
                     try {
-                        GoogleDriveService.upload(access, file)
+                        GoogleDriveService.upload(access, folderId, file)
                     } finally {
                         file.delete()
                     }
-                    status = "Cadangan tersimpan di Google Drive."
+                    status = "Menyiapkan PDF…"
+                    val pdfs = dataOps.buildReportPdfFiles()
+                    try {
+                        pdfs.forEachIndexed { index, pdf ->
+                            status = "Mengunggah PDF ${index + 1} dari ${pdfs.size}…"
+                            GoogleDriveService.putPdf(access, folderId, pdf)
+                        }
+                    } finally {
+                        pdfs.forEach { it.delete() }
+                    }
+                    status = "Tersimpan di folder Ruang Kerja Ringkas pada Google Drive."
                 }
             }, modifier = Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Upload.vector())
             Spacer(Modifier.height(Spacing.sm))

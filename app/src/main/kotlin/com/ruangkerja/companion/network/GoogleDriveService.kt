@@ -7,6 +7,8 @@ import com.ruangkerja.companion.util.AppJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.Request
@@ -41,16 +43,61 @@ object GoogleDriveService {
         )
     }
 
-    suspend fun upload(token: String, file: File): Unit = withContext(Dispatchers.IO) {
-        val name = PREFIX + SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.US).format(Date()) + ".zip"
-        // Nama hanya berisi huruf, angka, spasi, titik, dan strip, jadi aman disisipkan langsung ke JSON.
+    private const val FOLDER = "Ruang Kerja Ringkas"
+    private const val FOLDER_TYPE = "application/vnd.google-apps.folder"
+
+    private fun quote(value: String) = JsonPrimitive(value).toString()
+
+    /** Id berkas buatan aplikasi ini yang cocok dengan [query] Drive, atau null. */
+    private fun findId(token: String, query: String): String? {
+        val url = FILES.toHttpUrl().newBuilder()
+            .addQueryParameter("q", "$query and trashed=false")
+            .addQueryParameter("fields", "files(id,name)")
+            .build().toString()
+        return HttpClients.calendar.newCall(request(token, url).build()).execute().use { r ->
+            check(r)
+            AppJson.decodeFromString(DriveList.serializer(), r.body?.string().orEmpty()).files.firstOrNull()?.id
+        }
+    }
+
+    /** Folder "Ruang Kerja Ringkas" di Drive Saya; dibuat bila belum ada. */
+    suspend fun folder(token: String): String = withContext(Dispatchers.IO) {
+        findId(token, "name='$FOLDER' and mimeType='$FOLDER_TYPE'") ?: run {
+            val body = "{\"name\":${quote(FOLDER)},\"mimeType\":${quote(FOLDER_TYPE)}}"
+                .toRequestBody("application/json; charset=UTF-8".toMediaType())
+            HttpClients.calendar.newCall(request(token, "$FILES?fields=id,name").post(body).build()).execute().use { r ->
+                check(r)
+                AppJson.decodeFromString(DriveBackup.serializer(), r.body?.string().orEmpty()).id
+            }
+        }
+    }
+
+    private fun create(token: String, folderId: String, name: String, file: File, type: String) {
         val body = MultipartBody.Builder()
             .setType("multipart/related".toMediaType())
-            .addPart("{\"name\":\"$name\"}".toRequestBody("application/json; charset=UTF-8".toMediaType()))
-            .addPart(file.asRequestBody("application/zip".toMediaType()))
+            .addPart("{\"name\":${quote(name)},\"parents\":[${quote(folderId)}]}".toRequestBody("application/json; charset=UTF-8".toMediaType()))
+            .addPart(file.asRequestBody(type.toMediaType()))
             .build()
         val req = request(token, "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart").post(body).build()
         HttpClients.calendar.newCall(req).execute().use { check(it) }
+    }
+
+    /** Cadangan untuk dipulihkan: selalu berkas baru. */
+    suspend fun upload(token: String, folderId: String, file: File): Unit = withContext(Dispatchers.IO) {
+        val name = PREFIX + SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.US).format(Date()) + ".zip"
+        create(token, folderId, name, file, "application/zip")
+    }
+
+    /** PDF untuk dibaca: diperbarui di tempat bila namanya sudah ada, supaya tidak menumpuk. */
+    suspend fun putPdf(token: String, folderId: String, file: File): Unit = withContext(Dispatchers.IO) {
+        val escaped = file.name.replace("\\", "\\\\").replace("'", "\\'")
+        val existing = findId(token, "name='$escaped' and '$folderId' in parents")
+        if (existing == null) create(token, folderId, file.name, file, "application/pdf")
+        else {
+            val req = request(token, "https://www.googleapis.com/upload/drive/v3/files/$existing?uploadType=media")
+                .patch(file.asRequestBody("application/pdf".toMediaType())).build()
+            HttpClients.calendar.newCall(req).execute().use { check(it) }
+        }
     }
 
     /** Cadangan terbaru yang dibuat aplikasi ini, atau null bila belum ada. */
