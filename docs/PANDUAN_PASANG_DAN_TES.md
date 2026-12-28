@@ -10,7 +10,11 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.162 — PDF terbaca di Google Drive (belum dibangun)
+## v2.2.163 — Input catatan: kotak ikon, Bagikan, banyak foto (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa (dua berkas baru: `SharedInbox.kt`, `ui/screens/BagikanMasukDialog.kt`), lalu push.
+Tes: bagikan tautan dari Chrome, teks dari WhatsApp, 3 foto dari Galeri, dan PDF dari Drive, saat aplikasi tertutup dan saat terbuka; pilih 3 foto lewat Galeri; ketuk notifikasi saran draf saat aplikasi terbuka (harus ke Notifikasi); masuk dengan Google dan Facebook masih berhasil.
+
+## v2.2.162 — PDF terbaca di Google Drive (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 Tes: Cadangkan Sekarang, buka folder **Ruang Kerja Ringkas** di Drive, pastikan ada PDF tiap Workspace dan satu `.zip`; cadangkan lagi, PDF tidak boleh ganda; pulihkan.
 

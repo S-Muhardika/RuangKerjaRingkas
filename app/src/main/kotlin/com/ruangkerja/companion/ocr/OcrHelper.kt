@@ -28,4 +28,11 @@ object OcrHelper {
             ?: throw Exception("Tidak bisa membuka gambar")
         recognize(bitmap)
     }
+
+    /** [BARU, v2.2.163] Beberapa foto (mis. halaman buku) dibaca berurutan menjadi satu teks. */
+    suspend fun recognizeAll(context: Context, uris: List<Uri>, onProgress: (Int, Int) -> Unit): String =
+        uris.mapIndexed { index, uri ->
+            onProgress(index + 1, uris.size)
+            recognizeFromUri(context, uri).trim()
+        }.filter { it.isNotEmpty() }.joinToString("\n\n")
 }

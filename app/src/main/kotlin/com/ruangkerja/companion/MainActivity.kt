@@ -24,6 +24,24 @@ import com.ruangkerja.companion.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private var openNotifications by mutableStateOf(false)
+
+    // [BARU, v2.2.163] launchMode singleTask: aplikasi yang sedang terbuka menerima "Bagikan" dan ketukan notifikasi di sini.
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: android.content.Intent) {
+        if (intent.getBooleanExtra(com.ruangkerja.companion.notification.NotificationHelper.EXTRA_OPEN_NOTIFICATIONS, false)) {
+            openNotifications = true
+        }
+        if (!SharedInbox.accept(intent)) {
+            android.widget.Toast.makeText(this, "Jenis berkas ini belum didukung.", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // [BARU, 26 Nov — app v2.2.60 nyangkut di splash lalu ditendang keluar, logcat tidak ada]
         // Pencatat diagnostik startup (util/StartupDiagnostics.kt): kalau crash/macet, laporan teknis disimpan di folder
@@ -37,9 +55,8 @@ class MainActivity : ComponentActivity() {
         // [BARU, Fase 3 ekosistem draft] Notifikasi saran draft (NotificationHelper.
         // buildSuggestionNotification) nyisipin extra ini biar app kebuka LANGSUNG ke
         // halaman Notifikasi, bukan Beranda seperti biasa.
-        val openNotifications = intent?.getBooleanExtra(
-            com.ruangkerja.companion.notification.NotificationHelper.EXTRA_OPEN_NOTIFICATIONS, false
-        ) ?: false
+        // Hanya pada pembukaan baru: saat Activity dibuat ulang (mis. layar diputar), intent lama tidak diproses lagi.
+        if (savedInstanceState == null) intent?.let { handleIntent(it) }
         setContent {
             LaunchedEffect(Unit) { com.ruangkerja.companion.util.StartupDiagnostics.markFirstComposition() }
             val vm: AppViewModel = viewModel()
@@ -63,14 +80,14 @@ class MainActivity : ComponentActivity() {
             val accent by vm.accent.collectAsStateWithLifecycle()
             val language by vm.language.collectAsStateWithLifecycle()
             AppTheme(themeMode = themeMode, accent = accent, language = language) {
-                RuangKerjaApp(vm, openNotifications = openNotifications)
+                RuangKerjaApp(vm, openNotifications = openNotifications, onNotificationsOpened = { openNotifications = false })
             }
         }
     }
 }
 
 @Composable
-fun RuangKerjaApp(vm: AppViewModel, openNotifications: Boolean = false) {
+fun RuangKerjaApp(vm: AppViewModel, openNotifications: Boolean = false, onNotificationsOpened: () -> Unit = {}) {
     val nav = rememberNavController()
     // [BARU, 8 Des — v2.2.118, login baru] Dialog kata sandi baru setelah tautan "atur ulang kata sandi" dibuka dari email.
     // Hanya tampil bila sesi pemulihan benar-benar aktif (pengguna sudah masuk), dan di tingkat aplikasi karena tautan
@@ -129,7 +146,10 @@ fun RuangKerjaApp(vm: AppViewModel, openNotifications: Boolean = false) {
     // saran draft — navigate ke halaman Notifikasi abis NavHost-nya siap (startDestination
     // "home" udah sempat ke-compose dulu sebelum ini jalan).
     LaunchedEffect(openNotifications) {
-        if (openNotifications) nav.navigate("notifications")
+        if (openNotifications) {
+            nav.navigate("notifications")
+            onNotificationsOpened()
+        }
     }
 
     // Pindah dari Beranda saat drawer masih terbuka (mis. buka Notifikasi lewat notifikasi sistem):
@@ -260,4 +280,16 @@ fun RuangKerjaApp(vm: AppViewModel, openNotifications: Boolean = false) {
     // persis seperti sebelumnya. [TIDAK DIUJI DI COMPILER] sama kayak seluruh ronde Kelompok A
     // — lihat CHANGELOG.
     AppRootDialogs(vm)
+
+    SharedInbox.pending?.let { shared ->
+        val workspaces by vm.workspaces.collectAsStateWithLifecycle()
+        com.ruangkerja.companion.ui.screens.BagikanMasukDialog(
+            content = shared,
+            workspaces = workspaces,
+            ensureDefaultChapter = { wsId -> vm.ensureDefaultChapter(wsId) },
+            addMaterial = { chId, text, title -> vm.addMaterial(chId, text, title) },
+            importFromUrlInto = { url, target -> vm.importFromUrlInto(url, target) },
+            onDone = { SharedInbox.pending = null }
+        )
+    }
 }

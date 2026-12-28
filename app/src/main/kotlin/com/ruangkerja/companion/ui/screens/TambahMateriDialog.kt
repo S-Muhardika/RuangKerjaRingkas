@@ -1,13 +1,19 @@
 package com.ruangkerja.companion.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.*
 import com.ruangkerja.companion.data.db.Chapter
@@ -95,7 +101,17 @@ fun TambahMateriHost(
         chId
     }
 
-    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) runOcr(uri, false) }
+    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
+        if (uris.isNotEmpty()) runImport("Membaca teks...") {
+            val text = com.ruangkerja.companion.ocr.OcrHelper.recognizeAll(context, uris) { i, n ->
+                if (job?.isActive == true) progress = "Membaca foto $i dari $n..."
+            }
+            if (text.isBlank()) throw Exception("Tidak ada teks terdeteksi.")
+            val chId = resolveTarget()
+            actions.addMaterial(chId, text)
+            chId
+        }
+    }
     val pdfPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) runOcr(uri, true) }
     val cameraLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok ->
         val uri = pendingCameraUri
@@ -142,15 +158,35 @@ fun TambahMateriHost(
             }
             error?.let { Text(it, color = AppDanger, fontSize = 12.sp) }
 
-            GhostBtn("Tulis Catatan", {
-                pendingTarget = targetId.orEmpty()
-                progress = "Membuka editor..."
-                job = scope.launch {
-                    val chId = resolveTarget()
-                    reset(); onClose()
-                    actions.writeNew(chId, pendingTarget.isNotBlank())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SourceTile("Tulis", RkrIcon.Edit.vector(), !busy, Modifier.weight(1f)) {
+                    pendingTarget = targetId.orEmpty()
+                    progress = "Membuka editor..."
+                    job = scope.launch {
+                        val chId = resolveTarget()
+                        reset(); onClose()
+                        actions.writeNew(chId, pendingTarget.isNotBlank())
+                    }
                 }
-            }, Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Edit.vector())
+                SourceTile("URL", RkrIcon.Link.vector(), !busy, Modifier.weight(1f), selected = showUrl) { showUrl = !showUrl }
+                SourceTile("PDF", RkrIcon.File.vector(), !busy, Modifier.weight(1f)) {
+                    pendingTarget = targetId.orEmpty()
+                    pdfPicker.launch(arrayOf("application/pdf"))
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SourceTile("Galeri", RkrIcon.Image.vector(), !busy, Modifier.weight(1f)) {
+                    pendingTarget = targetId.orEmpty()
+                    photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+                SourceTile("Kamera", RkrIcon.Camera.vector(), !busy, Modifier.weight(1f)) {
+                    pendingTarget = targetId.orEmpty()
+                    val perm = android.Manifest.permission.CAMERA
+                    val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (granted) launchCamera() else camPermLauncher.launch(perm)
+                }
+                Spacer(Modifier.weight(1f))
+            }
 
             if (showUrl) {
                 AppInput(url, { url = it }, "https://contoh.com/artikel/...", caps = TextCaps.None)
@@ -159,24 +195,26 @@ fun TambahMateriHost(
                     val address = url.trim()
                     runImport("Mengambil konten...") { actions.importFromUrlInto(address) { resolveTarget() } }
                 }, Modifier.fillMaxWidth(), enabled = url.isNotBlank() && !busy, icon = RkrIcon.Link.vector())
-            } else {
-                GhostBtn("Impor dari URL", { showUrl = true }, Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Link.vector())
             }
-            GhostBtn("Foto dari Galeri", {
-                pendingTarget = targetId.orEmpty()
-                photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }, Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Image.vector())
-            GhostBtn("Ambil Foto", {
-                pendingTarget = targetId.orEmpty()
-                val perm = android.Manifest.permission.CAMERA
-                val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (granted) launchCamera() else camPermLauncher.launch(perm)
-            }, Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Camera.vector())
-            GhostBtn("Impor PDF", {
-                pendingTarget = targetId.orEmpty()
-                pdfPicker.launch(arrayOf("application/pdf"))
-            }, Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.File.vector())
             GhostBtn("Batal", { close() }, Modifier.fillMaxWidth())
         }
+    }
+}
+
+@Composable
+private fun SourceTile(label: String, icon: ImageVector, enabled: Boolean, modifier: Modifier, selected: Boolean = false, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(Radius.control)
+    Column(
+        modifier
+            .clip(shape)
+            .background(if (selected) AppAccentSoft else AppBgMuted)
+            .border(1.dp, if (selected) AppAccent else AppBorder, shape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(icon, null, tint = if (enabled) AppAccent else AppTextDim, modifier = Modifier.size(22.dp))
+        Text(label, color = if (enabled) AppText else AppTextDim, fontSize = 12.sp)
     }
 }

@@ -174,7 +174,18 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
         }
     }
 
-    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) runOcr(uri, false) }
+    fun runPhotos(uris: List<android.net.Uri>) {
+        ocrLoading = true; ocrError = null
+        scope.launch {
+            try {
+                val text = com.ruangkerja.companion.ocr.OcrHelper.recognizeAll(context, uris) { i, n -> ocrProgress = "Membaca foto $i dari $n..." }
+                if (text.isBlank()) ocrError = "Tidak ada teks terdeteksi." else actions.addMaterial(ch.id, text)
+            } catch (e: Exception) { ocrError = e.message }
+            finally { ocrLoading = false; ocrProgress = "" }
+        }
+    }
+
+    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(10)) { uris -> if (uris.isNotEmpty()) runPhotos(uris) }
     val pdfPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) runOcr(uri, true) }
     val cameraLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok -> if (ok) pendingCameraUri?.let { runOcr(it, false) } }
     val camPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
