@@ -122,7 +122,7 @@ fun SettingsScreen(
                     SettingsPage.NOTIFIKASI -> NotifikasiGroup(notifikasi)
                     SettingsPage.LANJUTAN -> LanjutanGroup(ai)
                     SettingsPage.PENGGUNAAN -> PenggunaanGroup(ai)
-                    SettingsPage.KONEKSI -> KoneksiGroup()
+                    SettingsPage.KONEKSI -> KoneksiGroup(dataOps)
                     SettingsPage.DATA -> DataGroup(dataOps)
                     SettingsPage.TENTANG -> TentangGroup()
                 }
@@ -166,7 +166,7 @@ private fun KategoriList(
     SettingsCard {
         KategoriRow(RkrIcon.Activity.vector(), "Penggunaan AI", "Sisa kuota AI hari ini") { onOpen(SettingsPage.PENGGUNAAN) }
         SettingsDivider()
-        KategoriRow(RkrIcon.Sync.vector(), "Koneksi", "Google Kalender") { onOpen(SettingsPage.KONEKSI) }
+        KategoriRow(RkrIcon.Sync.vector(), "Koneksi", "Google Kalender dan Google Drive") { onOpen(SettingsPage.KONEKSI) }
     }
     SettingsCard {
         KategoriRow(RkrIcon.Download.vector(), Str.groupDataTitle, "Cadangan, laporan galat, dan privasi") { onOpen(SettingsPage.DATA) }

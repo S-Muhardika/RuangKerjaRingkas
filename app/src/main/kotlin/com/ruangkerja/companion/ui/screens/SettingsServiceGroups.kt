@@ -1,8 +1,10 @@
 package com.ruangkerja.companion.ui.screens
 
 // [BARU, v2.2.159] Halaman Penggunaan AI dan Koneksi.
+// [UBAH, v2.2.161] Halaman Koneksi mendapat Google Drive (cadangkan dan pulihkan).
 // [UBAH, v2.2.160] Kuota akun dan perangkat digabung jadi satu angka.
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -14,6 +16,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.ruangkerja.companion.auth.GoogleCalendarAuth
+import com.ruangkerja.companion.auth.GoogleDriveAuth
+import com.ruangkerja.companion.network.DriveBackup
+import com.ruangkerja.companion.network.GoogleDriveService
 import com.ruangkerja.companion.network.AiException
 import com.ruangkerja.companion.network.AiQuota
 import com.ruangkerja.companion.network.AiSettings
@@ -23,6 +28,7 @@ import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -96,7 +102,7 @@ private fun QuotaBar(quota: AiQuota) {
 
 // ── Halaman Koneksi ───────────────────────────────────────
 @Composable
-internal fun KoneksiGroup() {
+internal fun KoneksiGroup(dataOps: SettingsData) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
@@ -142,5 +148,131 @@ internal fun KoneksiGroup() {
             )
             GhostBtn("Kelola di Akun Google", { uriHandler.openUri("https://myaccount.google.com/connections") }, modifier = Modifier.fillMaxWidth())
         }
+    }
+
+    DriveCard(dataOps)
+}
+
+// ── Google Drive ──────────────────────────────────────────
+@Composable
+private fun DriveCard(dataOps: SettingsData) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var token by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(true) }
+    var busy by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var pending by remember { mutableStateOf<DriveBackup?>(null) }
+
+    fun handle(outcome: GoogleDriveAuth.AuthOutcome) {
+        when (outcome) {
+            is GoogleDriveAuth.AuthOutcome.Authorized -> { token = outcome.accessToken; status = null }
+            is GoogleDriveAuth.AuthOutcome.Failed -> status = outcome.message
+            is GoogleDriveAuth.AuthOutcome.NeedsConsent -> {}
+        }
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        handle(GoogleDriveAuth.resultFromIntent(context, result.data))
+    }
+    // Saat halaman dibuka hanya memeriksa: layar izin baru muncul setelah tombol Sambungkan ditekan.
+    LaunchedEffect(Unit) {
+        val outcome = GoogleDriveAuth.authorize(context)
+        if (outcome is GoogleDriveAuth.AuthOutcome.Authorized) token = outcome.accessToken
+        checking = false
+    }
+
+    /** Ambil token baru (token lama bisa kedaluwarsa), lalu jalankan [block]. */
+    fun withDrive(progress: String, block: suspend (String) -> Unit) {
+        busy = true
+        status = progress
+        scope.launch {
+            try {
+                val outcome = GoogleDriveAuth.authorize(context)
+                if (outcome is GoogleDriveAuth.AuthOutcome.Authorized) block(outcome.accessToken)
+                else { token = null; status = "Sambungkan Google Drive lagi." }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                status = e.message ?: "Gagal menghubungi Google Drive."
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    SettingsCard {
+        SettingsRow(
+            icon = RkrIcon.CloudDone.vector(),
+            title = "Google Drive",
+            desc = when {
+                checking -> "Memeriksa…"
+                token != null -> "Tersambung"
+                else -> "Belum tersambung"
+            }
+        ) {
+            if (!checking && token == null) GhostBtn("Sambungkan", {
+                scope.launch {
+                    val outcome = GoogleDriveAuth.authorize(context)
+                    if (outcome is GoogleDriveAuth.AuthOutcome.NeedsConsent) launcher.launch(outcome.intentSenderRequest)
+                    else handle(outcome)
+                }
+            })
+        }
+        if (token != null) {
+            SettingsDivider()
+            Text(
+                "Cadangan berisi Workspace, Bagian, Catatan, dan Todo. Disimpan di Drive Anda, dan aplikasi hanya dapat melihat berkas yang dibuatnya sendiri.",
+                color = AppTextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(vertical = Spacing.md)
+            )
+            GhostBtn("Cadangkan Sekarang", {
+                withDrive("Mengunggah cadangan…") { access ->
+                    val file = dataOps.buildExportFile()
+                    try {
+                        GoogleDriveService.upload(access, file)
+                    } finally {
+                        file.delete()
+                    }
+                    status = "Cadangan tersimpan di Google Drive."
+                }
+            }, modifier = Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Upload.vector())
+            Spacer(Modifier.height(Spacing.sm))
+            GhostBtn("Pulihkan Cadangan Terbaru", {
+                withDrive("Mencari cadangan…") { access ->
+                    pending = GoogleDriveService.latest(access)
+                    status = if (pending == null) "Belum ada cadangan di Google Drive." else null
+                }
+            }, modifier = Modifier.fillMaxWidth(), enabled = !busy, icon = RkrIcon.Download.vector())
+        }
+        status?.let { Text(it, color = AppTextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = Spacing.sm)) }
+    }
+
+    pending?.let { backup ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            containerColor = AppBgCard,
+            title = { Text("Pulihkan cadangan?", color = AppText, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "${backup.name}\n\nData dengan ID yang sama di perangkat ini akan ditimpa isi cadangan. Data lain tidak dihapus.",
+                    color = AppTextMuted, lineHeight = 20.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pending = null
+                    withDrive("Memulihkan…") { access ->
+                        val file = File(context.cacheDir, "drive-restore.zip")
+                        try {
+                            GoogleDriveService.download(access, backup.id, file)
+                            val count = dataOps.restoreFromFile(Uri.fromFile(file)).getOrThrow()
+                            status = "Cadangan dipulihkan ($count Workspace)."
+                        } finally {
+                            file.delete()
+                        }
+                    }
+                }) { Text("Pulihkan", color = AppWarn, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text("Batal", color = AppTextMuted) } }
+        )
     }
 }
