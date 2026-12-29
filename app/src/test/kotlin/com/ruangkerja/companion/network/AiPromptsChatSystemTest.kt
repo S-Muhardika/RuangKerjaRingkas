@@ -5,13 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 6 Des — v2.2.111, halaman Akun] Nama pengguna di prompt Diskusi: opsional, dirapikan, dan selalu disertai aturan
- * "sebut hanya bila wajar". [UBAH, 22 Des] 2 tes baru ditambah untuk perbaikan jatah konteks (lihat AiPrompts.chatSystem).
- * Dijalankan & LULUS di sandbox lewat kotlinc murni (AiPrompts.kt + MindMapCategories.kt + TextCondenser.kt +
- * MindMapCondenser.kt tidak punya dependency Android/Compose) — bukan lagi "belum dijalankan"; tetap jalankan
- * `./gradlew :app:testDebugUnitTest` di AndroidIDE untuk konfirmasi penuh (classpath modul sebenarnya).
- */
 class AiPromptsChatSystemTest {
 
     @Test
@@ -51,10 +44,6 @@ class AiPromptsChatSystemTest {
         assertTrue(p.contains("NAMA PENGGUNA: Ani"))
     }
 
-    // [BARU, 22 Des — perbaikan T3 audit-menyeluruh-21des2026.md] ctx.take(600) SEBELUMNYA membuang
-    // hampir seluruh hasil RAG (sampai 5 kutipan x 900 karakter = ~4500 karakter, lihat
-    // DiskusiController.buildRagContext) sebelum sampai ke AI. 2 tes berikut membuktikan jatah baru
-    // (CHAT_CONTEXT_MAX_CHARS) benar-benar dipakai, dan tetap ADA batas (bukan tanpa batas sama sekali).
     @Test
     fun `konteks sepanjang hasil RAG penuh tidak lagi terpotong di 600 karakter`() {
         val ragSizedCtx = "Kutipan relevan dari materi:\n" + (1..5).joinToString("\n---\n") { "x".repeat(900) }

@@ -10,10 +10,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/**
- * [BARU, 13 Des — v2.2.129] Antrean laporan galat: simpan/baca, batas 3 berkas (yang tertua dibuang), berkas rusak tidak
- * membuat galat, dan penulisan tidak menyisakan berkas sementara. Belum dijalankan di sandbox (tanpa compiler).
- */
 class CrashReportStoreTest {
 
     @get:Rule

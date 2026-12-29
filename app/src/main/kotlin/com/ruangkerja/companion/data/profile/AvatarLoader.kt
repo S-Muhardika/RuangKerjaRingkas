@@ -11,22 +11,14 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 
-/** Sumber gambar foto profil. Controller hanya mengenal antarmuka ini (tes memakai pengganti tanpa jaringan). */
 interface AvatarSource {
-    /** Bitmap foto dari [url], atau null bila tidak aman, gagal diunduh, atau bukan gambar. Tidak melempar exception. */
     suspend fun load(url: String): Bitmap?
 }
 
-/** Sisi terpanjang foto setelah dikecilkan; foto tampil paling besar 72 dp, jadi 256 px sudah cukup tajam. */
 internal const val AVATAR_TARGET_PX = 256
 
-/** Batas ukuran unduhan foto. */
 internal const val AVATAR_MAX_BYTES = 2 * 1024 * 1024
 
-/**
- * Faktor pengecilan (pangkat dua) untuk `BitmapFactory.Options.inSampleSize` agar sisi terpanjang gambar tidak jauh di
- * atas [target]. Fungsi murni supaya bisa diuji.
- */
 internal fun sampleSizeFor(width: Int, height: Int, target: Int = AVATAR_TARGET_PX): Int {
     var sample = 1
     val longest = maxOf(width, height)
@@ -34,16 +26,6 @@ internal fun sampleSizeFor(width: Int, height: Int, target: Int = AVATAR_TARGET_
     return sample
 }
 
-/**
- * [BARU, 6 Des — v2.2.111] Mengunduh foto profil (URL dari Google, disimpan server di `profiles.avatar_url`). Tanpa
- * pustaka gambar tambahan: OkHttp + BitmapFactory sudah cukup untuk satu foto kecil.
- *
- * Aturan keamanan dan hemat data:
- *  - hanya https ([isSafeAvatarUrl]); klien [HttpClients.image] juga tidak mengikuti pengalihan https → http;
- *  - unduhan dibatasi [AVATAR_MAX_BYTES], dibaca bertahap sehingga tidak pernah memuat berkas besar ke memori;
- *  - hasil disimpan di cache memori (8 foto) dan di cache disk (`cacheDir/avatars`, nama berkas = hash URL), jadi foto
- *    tidak diunduh ulang tiap aplikasi dibuka. Folder cacheDir boleh dibersihkan sistem kapan saja.
- */
 internal class AvatarLoader(private val client: OkHttpClient, private val dir: File) : AvatarSource {
 
     private val memory = LruCache<String, Bitmap>(8)
@@ -72,7 +54,6 @@ internal class AvatarLoader(private val client: OkHttpClient, private val dir: F
             }
         }
 
-    /** Membaca stream paling banyak [AVATAR_MAX_BYTES]; null bila isinya lebih besar dari itu. */
     private fun readLimited(stream: java.io.InputStream): ByteArray? {
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(8 * 1024)
@@ -92,7 +73,6 @@ internal class AvatarLoader(private val client: OkHttpClient, private val dir: F
             dir.mkdirs()
             file.writeBytes(bytes)
         } catch (e: Exception) {
-            // Cache disk hanya penghemat; gagal menulis tidak boleh menggagalkan tampilan foto.
         }
     }
 

@@ -17,9 +17,7 @@ import com.ruangkerja.companion.viewmodel.AiState
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
-// ── TAB: RINGKASAN ────────────────────────────────────────
 @Composable
-// [UBAH, 30 Nov — audit SOLID ISP] Dulu menerima AppViewModel utuh (3 anggota dipakai); kini hanya state dan dua aksinya.
 internal fun TabRingkasan(
     ch: Chapter,
     mats: List<Material>,

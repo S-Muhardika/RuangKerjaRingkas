@@ -7,15 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 7 Des — v2.2.116, hapus akun] Penghapusan akun dari dalam aplikasi (syarat Google Play untuk aplikasi yang
-// punya pembuatan akun). Terpisah dari AccountSyncController supaya bisa diuji hanya dengan pengganti `CloudSync`.
-//
-// Yang dilakukan: minta `CloudSync.deleteAccount()` (server menghapus akun dan seluruh datanya, lalu HP mereset catatan
-// sinkron dan keluar). Sukses -> [onDeleted] dipanggil sekali (AppViewModel memakainya untuk melupakan profil di HP dan
-// mengosongkan status sinkron). Gagal -> [error] berisi pesan, akun TIDAK berubah, pengguna boleh mencoba lagi.
-// Konfirmasi ke pengguna (ketik kata kunci) ada di layar; controller ini tidak menanyakannya lagi.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class AccountDeletionController(
     private val scope: CoroutineScope,
     private val cloud: CloudSync,

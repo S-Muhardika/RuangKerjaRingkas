@@ -7,13 +7,6 @@ import com.ruangkerja.companion.util.DRAFT_DORMANT_MS
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * [BARU, 4 Des — audit SOLID DIP, langkah 7] Mengunci aturan keputusan receiver alarm (ReceiverRules.kt) tanpa Android.
- * Aturan "saran layak diberi notifikasi" punya riwayat perbaikan (masukan 17 Okt: jangan menagih draf yang baru disimpan
- * atau sedang ditunda), jadi tiap cabangnya diuji.
- *
- * CATATAN JUJUR: ditulis tanpa compiler; jalankan `./gradlew test` untuk memastikan.
- */
 class ReceiverRulesTest {
 
     private val now = 100L * 24 * 60 * 60 * 1000L

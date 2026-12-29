@@ -3,17 +3,6 @@ package com.ruangkerja.companion.ui.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 
-// ── Bahasa aplikasi — FONDASI multi-bahasa, bukan migrasi penuh. Ratusan string tersebar di
-// ~20 file layar (Task, Progress, Workspace, Flashcard, dst) — migrasi semuanya sekaligus
-// terlalu besar & berisiko buat satu sesi. Yang dicakup di sini: judul halaman + judul/subjudul
-// 5 grup di Pengaturan, teks fitur Impor/Ekspor Data, dan label 3 tab navigasi bawah (Beranda/
-// Tugas/Progres) — dipilih karena paling sering kelihatan (nav bar tampil di semua layar utama).
-// Layar lain nyusul bertahap, satu layar per sesi.
-//
-// CATATAN SOAL ARAB (RTL): teks Arab-nya bakal kebaca benar (Compose Text render skrip Arab
-// secara native), TAPI arah LAYOUT (posisi ikon, alignment kiri/kanan) belum ikut ke-mirror
-// otomatis ke kanan-ke-kiri cuma dari ganti teks doang — itu kerjaan terpisah (perlu atur
-// LayoutDirection), belum masuk sesi ini.
 enum class AppLanguage(val label: String) {
     ID("Indonesia"),
     EN("English"),
@@ -35,9 +24,6 @@ data class L10n(
     val importConfirmTitle: String, val importConfirmText: String, val importConfirmButton: String, val cancelButton: String,
     val importSuccess: (Int) -> String, val importError: (String) -> String,
     val navHome: String, val navTasks: String, val navProgress: String,
-    // [BARU, 18 Nov — restrukturisasi nav bawah jadi 3 tab: Beranda/Aktivitas/Jadwal]
-    // navTasks/navProgress di atas SENGAJA TETAP ADA (tidak dihapus) — rute "tasks"/"progress"
-    // masih hidup di NavHost (lihat MainActivity.kt), cuma lepas dari TABS/bottom-nav.
     val navActivity: String, val navSchedule: String
 )
 
@@ -143,8 +129,6 @@ private val jaL10n = L10n(
 
 val LocalAppLanguage = compositionLocalOf { AppLanguage.ID }
 
-/** Akses cepat ke bundel string sesuai bahasa aktif — pola sama kayak AppBg/AppText dkk di
- *  Theme.kt (auto switch, tanpa perlu passing parameter manual di tiap Composable). */
 val Str: L10n @Composable get() = when (LocalAppLanguage.current) {
     AppLanguage.EN -> enL10n
     AppLanguage.AR -> arL10n

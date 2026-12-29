@@ -28,11 +28,6 @@ import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.util.TABLE_SEPARATOR_CELL
 import com.ruangkerja.companion.ui.assets.*
 
-// ── Helper tabel markdown + grid tabel inline. Dipakai NotebookEditor DAN DraftEditor:
-// parseTableLines/buildTableMarkdown buat mecah & menyusun markdown tabel, TableGrid buat
-// nge-render tabel sebagai grid inline permanen di alur dokumen (live-preview) — bukan lewat
-// dialog terpisah lagi. ──
-
 internal fun parseTableLines(lines: List<String>): List<List<String>> {
     val cells = lines.map { r -> r.trim().trim('|').split("|").map { it.trim() } }
     val isSeparator: (List<String>) -> Boolean = { r -> r.isNotEmpty() && r.all { it.isBlank() || TABLE_SEPARATOR_CELL.matches(it) } }
@@ -49,16 +44,6 @@ internal fun buildTableMarkdown(rows: List<List<String>>): String {
     return listOf(header, sep, body).filter { it.isNotBlank() }.joinToString("\n")
 }
 
-// ── Grid tabel inline PERMANEN (hybrid: kode custom di luar editor teks, karena Compose Rich Editor
-// nggak punya tabel bawaan). [DIGABUNG, tahap 5 audit editor] Dulu ada DUA salinan identik —
-// InlineTableBlock (NotebookEditor.kt) dan DraftTableGrid (DraftEditor.kt, disalin "apa adanya biar
-// konsisten look-nya"); bedanya cuma callback [onFocus]. Sekarang satu komposabel, [onFocus] opsional:
-// - NotebookEditor mengisinya: tiap sel BasicTextField lapor lewat onFocus() saat disentuh. Tanpa itu
-//   focusedBlockIndex STALE (nunjuk blok lain/lama) kalau user mengetik di sel tabel lalu insert
-//   Tabel/Kotak Contoh lagi, dan insert-nya "lompat" ke tempat yang tak diduga (bug lama, sudah di-FIX).
-// - DraftEditor TIDAK mengisinya (null): tombol format toolbar Draft sengaja no-op saat fokus di sel
-//   tabel, jadi fokusnya tidak perlu dilacak. Tanpa onFocus, sel tidak memasang pengamat fokus sama
-//   sekali — perilaku Draft identik dengan sebelum digabung. ──
 @Composable
 internal fun TableGrid(rows: SnapshotStateList<SnapshotStateList<String>>, onDelete: () -> Unit, onFocus: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {

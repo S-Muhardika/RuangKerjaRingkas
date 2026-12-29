@@ -8,27 +8,13 @@ import com.ruangkerja.companion.network.CrashReportUploader
 import com.ruangkerja.companion.network.CrashUploadOutcome
 import java.io.File
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 26 Nov — app v2.2.60 "nyangkut di splash lalu ditendang keluar"] Pencatat diagnostik startup MINIMAL.
-// [DIUBAH, 13 Des — v2.2.129] Dulu menulis berkas `rkr-diagnostik-*.txt` ke folder Unduhan (lewat MediaStore). Berkas itu
-// DIHAPUS sepenuhnya: tidak ada lagi yang ditulis ke Unduhan. Sekarang:
-//   1. Exception yang tak tertangani di thread mana pun → laporan disimpan di folder PRIVAT aplikasi (CrashReportStore),
-//      lalu diteruskan ke handler bawaan (app tetap crash seperti biasa — ini hanya MENCATAT, tidak menelan error).
-//   2. "Jaga main thread": bila komposisi pertama belum selesai dalam [HANG_MS], tumpukan pemanggilan main thread dicatat.
-//   3. Pada peluncuran berikutnya, laporan yang tertunda dikirim ke Supabase milik pengembang (CrashReportUploader).
-// Seluruhnya mengikuti saklar "Laporan Galat Otomatis" (DiagnosticsPrefs; bawaan menyala). Bila dimatikan, tidak ada yang
-// dicatat atau dikirim, dan laporan tertunda dihapus. Yang dikirim hanya yang tertulis di CrashReport (tanpa pesan galat).
-// SEMUA jalur dibungkus try/catch: pencatat ini tidak boleh jadi penyebab crash baru.
-// ═══════════════════════════════════════════════════════════════════════════════════════════
 object StartupDiagnostics {
     private const val HANG_MS = 6000L
-    /** Jeda sebelum mengunggah, supaya tidak berebut sumber daya dengan startup. */
     private const val UPLOAD_DELAY_MS = 3000L
     @Volatile private var firstCompositionDone = false
     @Volatile private var installed = false
     @Volatile private var uploading = false
 
-    /** Dipanggil sedini mungkin di MainActivity.onCreate. Aman dipanggil berulang. */
     fun install(context: Context) {
         try {
             if (installed) return
@@ -59,7 +45,6 @@ object StartupDiagnostics {
                 }
             }, "rkr-startup-watchdog").apply { isDaemon = true }.start()
 
-            // Kirim laporan dari peluncuran sebelumnya. Di thread sendiri, jadi startup tidak menunggu jaringan.
             Thread({
                 try {
                     Thread.sleep(UPLOAD_DELAY_MS)
@@ -71,21 +56,15 @@ object StartupDiagnostics {
         }
     }
 
-    /** Dipanggil dari LaunchedEffect pertama di setContent — artinya komposisi pertama selesai. */
     fun markFirstComposition() {
         firstCompositionDone = true
     }
 
-    /** Dipakai saklar di Pengaturan. Dimatikan → laporan yang masih menunggu dikirim ikut dihapus. */
     fun setReportingEnabled(context: Context, enabled: Boolean) {
         DiagnosticsPrefs.setEnabled(context, enabled)
         if (!enabled) runCatching { store(context).clear() }
     }
 
-    /**
-     * Hanya dipanggil dari tombol uji di build DEBUG (dialog "Contoh Laporan"): menyimpan satu laporan uji lalu langsung
-     * mengirim antrean, supaya jalur kirim ke Supabase bisa dibuktikan tanpa menunggu crash sungguhan. Mengikuti saklar.
-     */
     fun sendTestReport(context: Context) {
         val appContext = context.applicationContext ?: context
         Thread({
@@ -97,7 +76,6 @@ object StartupDiagnostics {
         }, "rkr-diagnostics-test").start()
     }
 
-    /** Laporan contoh untuk dialog "Contoh Laporan": data perangkat nyata, jejak karangan. */
     fun sampleReport(context: Context): CrashReport = CrashReport.sample(
         reportId = runCatching { DiagnosticsPrefs.reportId(context) }.getOrDefault("(dibuat saat laporan pertama)"),
         appVersion = BuildConfig.VERSION_NAME.take(32),

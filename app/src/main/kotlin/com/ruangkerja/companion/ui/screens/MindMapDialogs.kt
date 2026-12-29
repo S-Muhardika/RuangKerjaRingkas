@@ -18,10 +18,6 @@ import com.ruangkerja.companion.util.MindMapCategories
 import com.ruangkerja.companion.util.MindMapOps
 import com.ruangkerja.companion.ui.assets.*
 
-// [PECAH, 5 Des — audit SOLID SRP] Dipindah apa adanya dari TabMindMap.kt (isi dan komentar tidak diubah; modifier
-// `private` pada deklarasi tingkat atas menjadi `internal` karena kini beda berkas).
-
-// ── Detail node (mode lihat) ──────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NodeDetailSheet(
@@ -63,9 +59,6 @@ internal fun NodeDetailSheet(
                 Text("Hubungan ke induk: ${node.relation}", color = AppTextMuted, fontSize = 13.sp)
             }
             if (node.note.isNotBlank()) {
-                // [FIX, 12 Nov — Tahap 1 arsitektur, audit "markdown mentah kelihatan"] note
-                // bisa hasil "Buat dengan AI"/"Lengkapi dengan AI" — MarkdownInlineText render
-                // bold/italic/strikethrough/kode-nya, bukan tampil mentah.
                 MarkdownInlineText(node.note, color = AppText, fontSize = 14.sp, lineHeight = 20.sp)
             }
             if (node.children.isNotEmpty()) {
@@ -89,7 +82,6 @@ internal fun NodeDetailSheet(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 if (canFocus) GhostBtn("Fokus", onFocus, Modifier.weight(1f))
-                // Sub-node bisa punya sub-node lagi: tombol ini ada di SETIAP node, di tingkat berapa pun.
                 GhostBtn("Sub-node", onAddChild, Modifier.weight(1f), icon = RkrIcon.Add.vector())
                 PrimaryBtn("Ubah", onEdit, Modifier.weight(1f))
             }
@@ -97,7 +89,6 @@ internal fun NodeDetailSheet(
     }
 }
 
-/** Teks satu cross-link di daftar: "→ menyebabkan · Node" / "← Node · menyebabkan"; tanpa label, tidak mengarang label generik. */
 internal fun linkText(outgoing: Boolean, relation: String, other: String): String = when {
     relation.isBlank() -> if (outgoing) "→ $other" else "← $other"
     outgoing -> "→ $relation · $other"
@@ -112,7 +103,6 @@ internal fun InfoChip(text: String) {
     )
 }
 
-// ── Edit node (mode edit) ─────────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NodeEditSheet(
@@ -152,7 +142,6 @@ internal fun NodeEditSheet(
         ) {
             EyebrowLabel(if (isRoot) "Ubah judul utama" else "Ubah node")
             if (path.size > 1) Text(path.dropLast(1).joinToString(" › ") { it.label }, color = AppTextDim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            // Struktur di ATAS (tambah sub-node, hubungkan, geser) supaya mudah ditemukan — sub-node bisa punya sub-node lagi.
             EyebrowLabel("Struktur")
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 OutlinedButton(onClick = onAddChild, shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder), colors = ButtonDefaults.outlinedButtonColors(contentColor = AppText), modifier = Modifier.weight(1f)) {
@@ -253,7 +242,6 @@ internal fun NodeEditSheet(
     }
 }
 
-// ── Pemilih kategori: kosakata sebagai saran, teks bebas tetap boleh ──
 @Composable
 internal fun CategoryPicker(selected: String, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
@@ -298,7 +286,6 @@ internal fun CategoryPicker(selected: String, onSelect: (String) -> Unit) {
     }
 }
 
-// ── Dialog: tambah node ──
 @Composable
 internal fun AddNodeDialog(parentLabel: String, onConfirm: (String, String) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf("") }
@@ -318,7 +305,6 @@ internal fun AddNodeDialog(parentLabel: String, onConfirm: (String, String) -> U
     }
 }
 
-// ── Dialog: cross-link (pilih node tujuan, lalu jenis hubungan) ──
 @Composable
 internal fun LinkDialog(data: MindMapData, from: MindMapNode, onConfirm: (String, String) -> Unit, onDismiss: () -> Unit) {
     var target by remember { mutableStateOf<MindMapNode?>(null) }

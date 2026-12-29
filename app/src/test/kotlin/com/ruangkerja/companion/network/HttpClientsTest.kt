@@ -5,11 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-/**
- * [BARU, 30 Nov — audit SOLID DIP, langkah 1] Menjaga dua hal: batas waktu tiap klien SAMA dengan sebelum disatukan,
- * dan ketiga klien berbagi connection pool + dispatcher (itu inti penyatuannya). Murni JVM, tanpa jaringan.
- * Belum dijalankan di sandbox (tanpa compiler); jalankan `./gradlew :app:testDebugUnitTest`.
- */
 class HttpClientsTest {
 
     @Test

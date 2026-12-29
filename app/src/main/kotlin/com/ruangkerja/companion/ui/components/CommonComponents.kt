@@ -25,10 +25,6 @@ import com.ruangkerja.companion.ui.assets.*
 import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.launch
 
-// ── CardOverflowMenu — menu titik tiga reusable buat card apapun. Dulu DropdownMenu (bubble
-// mengambang deket ikon), sekarang ModalBottomSheet (nyelip dari bawah, kayak referensi Drive
-// yang dikasih user) — dipicu SAMA PERSIS dari 2 jalur yang udah ada (tap titik tiga ATAU
-// tekan-lama item), soalnya keduanya udah sama-sama cuma nge-toggle `expanded` dari luar.
 data class CardMenuAction(
     val label: String,
     val icon: ImageVector,
@@ -64,8 +60,6 @@ fun CardOverflowMenu(actions: List<CardMenuAction>, modifier: Modifier = Modifie
                             Modifier
                                 .fillMaxWidth()
                                 .clickable(enabled = action.enabled) {
-                                    // Jalanin aksinya duluan (langsung, kayak versi DropdownMenu
-                                    // lama), animasi nutup sheet-nya nyusul di belakang.
                                     action.onClick()
                                     scope.launch { sheetState.hide() }.invokeOnCompletion { setExpanded(false) }
                                 }
@@ -93,7 +87,6 @@ fun CardOverflowMenu(actions: List<CardMenuAction>, modifier: Modifier = Modifie
     }
 }
 
-// ── AppCard — warm surface, soft shadow, radius dari token Radius.card ────
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppCard(
@@ -127,7 +120,6 @@ fun AppCard(
     )
 }
 
-// ── IconBox — accent-soft bg ──────────────────────────────
 @Composable
 fun IconBox(icon: ImageVector, tint: Color = AppAccent, bg: Color = AppAccentSoft, size: Int = 44, shape: Shape = RoundedCornerShape(Radius.card)) {
     Box(
@@ -138,7 +130,6 @@ fun IconBox(icon: ImageVector, tint: Color = AppAccent, bg: Color = AppAccentSof
     }
 }
 
-// ── Pill / badge ──────────────────────────────────────────
 @Composable
 fun Pill(text: String, color: Color, icon: ImageVector? = null) {
     Row(
@@ -154,7 +145,6 @@ fun Pill(text: String, color: Color, icon: ImageVector? = null) {
     }
 }
 
-// ── Section label ─────────────────────────────────────────
 @Composable
 fun EyebrowLabel(text: String, color: Color = AppText, modifier: Modifier = Modifier) {
     Text(
@@ -164,11 +154,6 @@ fun EyebrowLabel(text: String, color: Color = AppText, modifier: Modifier = Modi
     )
 }
 
-// ── PrimaryBtn ────────────────────────────────────────────
-// [UBAH, 19 Okt — ronde 4/4 redesign popup] Tambah `trailingIcon` (default false = PERSIS
-// perilaku lama, ikon di KIRI teks) — dibutuhkan buat tombol "Pindahkan →" di popup saran
-// draft (ikon panah di KANAN teks). Parameter baru di-taruh di AKHIR daftar, jadi semua
-// pemanggil lain yang udah ada tetap jalan tanpa ubahan.
 @Composable
 fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, loading: Boolean = false, trailingIcon: Boolean = false) {
     Button(
@@ -186,7 +171,6 @@ fun PrimaryBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     }
 }
 
-// ── GhostBtn ──────────────────────────────────────────────
 @Composable
 fun GhostBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = AppText, icon: ImageVector? = null) {
     OutlinedButton(
@@ -200,18 +184,14 @@ fun GhostBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, e
     }
 }
 
-// ── AppInput ──────────────────────────────────────────────
 @Composable
 fun AppInput(
     value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, singleLine: Boolean = true, minLines: Int = 1,
-    // [BARU, 8 Des — v2.2.118, login baru] Untuk kolom email dan kata sandi. Bawaan = perilaku lama (tidak ada pemakai lama yang berubah).
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
     trailing: (@Composable () -> Unit)? = null,
-    // [BARU, 12 Des — v2.2.125, form masuk email] Ikon di kiri kolom dan sudut yang bisa diubah. Bawaan = perilaku lama.
     leading: (@Composable () -> Unit)? = null,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(Radius.control),
-    // [BARU, 14 Des — v2.2.130] Huruf kapital otomatis. Bawaan = awal kalimat; judul/nama memakai Words; email, kata sandi, URL, pencarian memakai None.
     caps: TextCaps = TextCaps.Sentences
 ) {
     OutlinedTextField(
@@ -234,14 +214,6 @@ fun AppInput(
     )
 }
 
-// ── AppInputFlat — versi TANPA kotak/latar dari AppInput di atas. AppInput SENGAJA
-// dibiarin apa adanya (masih dipakai ~16 tempat lain di app ini) — field baru ini
-// buat dialog yang mau ikutin arah yang udah dimulai DraftEditorOverlay
-// (WorkspaceListScreen.kt: "dulu dialog kecil AppInput berkotak... sekarang TANPA
-// kotak/border, mirip rasa nulis di notebook beneran"). Bedanya sama draft: di sini
-// ada beberapa field berdekatan dalam satu dialog, jadi tetap dikasih garis tipis di
-// bawah tiap field (bukan kotak PENUH) — biar tetap ada pemisah antar-field tanpa
-// balik jadi "kotak-kotak numpuk". ──
 @Composable
 fun AppInputFlat(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, singleLine: Boolean = true, minLines: Int = 1, maxLength: Int? = null, caps: TextCaps = TextCaps.Sentences) {
     Column(modifier) {
@@ -263,10 +235,6 @@ fun AppInputFlat(value: String, onChange: (String) -> Unit, placeholder: String,
     }
 }
 
-// ── EmptyState — dashed card + badge ikon, dipakai buat semua kondisi "belum ada
-// data". EmptyIconBadge dipisah dari EmptyView supaya bisa dipakai berdiri sendiri
-// di tempat yang udah punya struktur/tombol sendiri (Mind Map, Diskusi, Search) —
-// biar nggak numpuk kartu di dalam kartu, tapi ikonnya tetap konsisten se-app. ──
 @Composable
 fun EmptyIconBadge(icon: ImageVector, tint: Color = AppAccent, bg: Color = AppAccentSoft, size: Int = 64) {
     Box(Modifier.size((size * 1.4f).dp), contentAlignment = Alignment.Center) {
@@ -284,10 +252,6 @@ fun EmptyIconBadge(icon: ImageVector, tint: Color = AppAccent, bg: Color = AppAc
     }
 }
 
-// Entrance halus (fade + scale) — bikin elemen kosong kerasa "muncul dengan sengaja"
-// pas layar dibuka, bukan cuma nongol diem kayak elemen statis biasa. Dipisah dari
-// EmptyView supaya dipakai bareng oleh tempat yang cuma pakai EmptyIconBadge polos
-// tanpa card (Mind Map, Diskusi, Search) — biar transisi masuknya konsisten se-app.
 @Composable
 fun Modifier.emptyEntrance(): Modifier {
     var visible by remember { mutableStateOf(false) }
@@ -306,7 +270,6 @@ fun EmptyView(
     actionIcon: ImageVector? = null,
     actionLoading: Boolean = false,
     onAction: (() -> Unit)? = null,
-    // [BARU, 6 Des — v2.2.112] Ilustrasi Empty State RKR (opsional); bila diisi, menggantikan lencana ikon.
     illustration: RkrIllustration? = null
 ) {
     Column(
@@ -325,8 +288,6 @@ fun EmptyView(
             Spacer(Modifier.height(6.dp))
             Text(sub, color = AppTextMuted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
         }
-        // Ajakan bertindak langsung di kartu kosong — bukan cuma nunjukin kondisi kosong,
-        // tapi juga jalan pintas buat ngisinya, tanpa harus nyari tombol lain di layar.
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
             PrimaryBtn(actionLabel, onAction, icon = actionIcon, loading = actionLoading)
@@ -334,9 +295,6 @@ fun EmptyView(
     }
 }
 
-// ── EmptyHint — versi ringkas satu baris, buat sub-bagian kecil di tengah halaman
-// yang udah rame konten lain (mis. daftar ringkas di dalam kartu Progress) — EmptyView
-// penuh bakal kelihatan numpuk kartu-dalam-kartu kalau dipasang di situ. ──
 @Composable
 fun EmptyHint(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -345,7 +303,6 @@ fun EmptyHint(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     }
 }
 
-// Helper for dashed border
 private fun Modifier.border(width: Dp, color: Color, shape: RoundedCornerShape, pathEffect: PathEffect): Modifier =
     this.drawBehind {
         val strokeWidth = width.toPx()
@@ -362,13 +319,6 @@ private fun Modifier.border(width: Dp, color: Color, shape: RoundedCornerShape, 
         )
     }
 
-// ── AppDialog ─────────────────────────────────────────────
-// [UBAH, 19 Okt — ronde 4/4 redesign popup] Tambah `icon` opsional (default null = PERSIS
-// perilaku lama, tanpa badge). Diselipin SEBELUM `content` (bukan sesudah) tapi tetap AMAN
-// buat semua ~18 pemanggil `AppDialog` yang ada di app ini (dicek satu-satu) — semuanya
-// manggil dengan persis 2 argumen posisi (title, onDismiss) + trailing lambda buat content,
-// gak ada yang lewatin argumen posisi ke-3, jadi `icon` otomatis jatuh ke default null dan
-// trailing lambda tetap ke-bind ke `content` (parameter TERAKHIR) seperti biasa.
 @Composable
 fun AppDialog(title: String, onDismiss: () -> Unit, icon: ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
@@ -390,28 +340,18 @@ fun AppDialog(title: String, onDismiss: () -> Unit, icon: ImageVector? = null, c
     }
 }
 
-// ── Sebagian HP (terutama Honor/Magic OS dengan kamera punch-hole) ngelaporin
-// tinggi status bar yang jauh lebih gede dari yang keliatan aslinya, bikin header
-// keliatan ngambang jauh dari atas layar. Batasin maksimal 32dp — cukup buat nutupin
-// status bar HP kebanyakan, tapi nggak bakal se-berlebihan itu di HP yang "ngaku" lebih. ──
 @Composable
 fun cappedStatusBarTopPadding(max: Dp = 32.dp): Dp {
     val reported = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     return reported.coerceAtMost(max)
 }
 
-// ── AppHeader — matches reference header ──────────────────
 @Composable
 fun AppHeader(
     title: String,
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    // ── [BARU] Slot opsional buat GANTI area judul jadi composable custom (misal field yang
-    // bisa diketik langsung), bukan cuma Text. Default null = PERSIS PERILAKU LAMA (Text
-    // biasa) — semua ~15 pemanggil AppHeader yang lain di app ini TETAP jalan tanpa ubahan.
-    // Dipake NotebookEditor.kt biar judul materi bisa diedit LANGSUNG di header, gak perlu
-    // field terpisah lagi di badan halaman. ──
     titleContent: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
@@ -436,7 +376,6 @@ fun AppHeader(
     }
 }
 
-// ── EntranceItem — fade + slide up ───────────────────────
 @Composable
 fun EntranceItem(index: Int, content: @Composable () -> Unit) {
     var visible by remember { mutableStateOf(false) }
@@ -444,7 +383,6 @@ fun EntranceItem(index: Int, content: @Composable () -> Unit) {
     AnimatedVisibility(visible = visible, enter = fadeIn(tween(240)) + slideInVertically(tween(240)) { it / 5 }) { content() }
 }
 
-// ── SpeedDialFab ──────────────────────────────────────────
 data class SpeedDialItem(val label: String, val icon: ImageVector, val onClick: () -> Unit)
 
 @Composable
@@ -475,11 +413,6 @@ fun SpeedDialFab(items: List<SpeedDialItem>, mainIcon: ImageVector? = null, modi
     }
 }
 
-/**
- * Tombol ikon polos 38dp (header & toolbar). [DIGABUNG, audit duplikasi 2 Okt] Dulu HeaderIconBtn
- * (WorkspaceListScreen) dan DraftToolbarBtn (DraftEditor) dua salinan identik yang beda cuma ukuran ikon
- * (20dp vs 19dp); keduanya sekarang pembungkus satu baris yang memanggil ini.
- */
 @Composable
 fun IconActionBtn(icon: ImageVector, contentDescription: String, iconSize: Dp, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {

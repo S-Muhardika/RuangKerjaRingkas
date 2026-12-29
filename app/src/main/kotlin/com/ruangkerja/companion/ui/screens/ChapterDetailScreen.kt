@@ -40,19 +40,6 @@ import com.ruangkerja.companion.viewmodel.AiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/**
- * Host/scaffold layar detail bab — cuma ngatur header + pil navigasi mengambang + pindah
- * antar tab. Isi tiap tab ada di file terpisah biar nggak numpuk jadi satu
- * file raksasa:
- *   - TabMateri.kt     → tab Materi (+ editor notebook, import OCR/URL/PDF)
- *   - TabRingkasan.kt  → tab Ringkasan
- *   - TabMindMap.kt    → tab Mind Map (+ dialog edit, outline, kategori)
- *   - TabFlashcard.kt  → tab Flashcard
- *   - TabDiskusi.kt    → tab Diskusi/chat
- * Semua tetap satu package (ui.screens) jadi saling kelihatan tanpa import
- * tambahan — fungsi tiap tab ditandai `internal` (bukan `private`) supaya
- * bisa dipanggil dari file ini.
- */
 private val TABS = listOf(
     "Catatan"    to RkrIcon.ContentMateri,
     "Ringkasan" to RkrIcon.ContentRingkasan,
@@ -61,29 +48,16 @@ private val TABS = listOf(
     "Diskusi"   to RkrIcon.ContentDiskusi
 )
 
-// Tab Mind Map pakai gesture pan/zoom sendiri (detectTransformGestures) buat geser kanvas —
-// kalau swipe pager tetep nyala pas lagi di tab ini, geser buat mindahin kanvas malah
-// ke-tangkep pager jadi ganti tab. Tab lain aman: scroll horizontal tabel di NotebookEditor
-// ngikutin nested-scroll standar Compose, jadi nggak konflik kayak gesture custom kanvas.
 private const val MINDMAP_PAGE = 2
 
-// Ruang di bawah halaman tab yang disisakan untuk pil navigasi mengambang: tinggi pil 56 dp (item 48 dp + padding 4 dp
-// di dua sisi), jarak ke tepi 12 dp, dan napas 12 dp. Berlaku untuk SEMUA tab agar tidak ada yang tertutup pil
-// (tombol mengambang di tab Materi, kontrol kanvas Mind Map, dan kolom ketik Diskusi ada di bagian bawah).
 private val FloatingTabBarSpace = 80.dp
 
-/**
- * [BARU, 3 Des — audit SOLID ISP batch 3, langkah 7] Yang dibutuhkan tab Ringkasan dari luar: satu aliran state dan dua aksi.
- */
 internal class RingkasanUi(
     val state: StateFlow<AiState>,
     val summarize: (Chapter) -> Unit,
     val clearError: () -> Unit
 )
 
-/**
- * [BARU, 3 Des — audit SOLID ISP batch 3, langkah 7] Yang dibutuhkan tab Flashcard dari luar: tiga aliran state dan empat aksi.
- */
 internal class FlashcardUi(
     val cards: StateFlow<List<Flashcard>>,
     val loading: StateFlow<Boolean>,
@@ -94,12 +68,6 @@ internal class FlashcardUi(
     val delete: (cardId: String) -> Unit
 )
 
-/**
- * [BARU, 3 Des — audit SOLID ISP batch 3, langkah 7] Seluruh yang dibutuhkan layar detail Bab dari luar: Bab aktif, daftar
- * Materi, dan satu paket per tab ([MateriActions], [RingkasanUi], [MindMapUi], [FlashcardUi], [DiskusiUi]).
- * Dibuat dari AppViewModel di MainActivity; layar ini dan kelima tabnya tidak mengenal AppViewModel.
- * [UBAH, 12 Des — v2.2.127] Tab Catatan dihapus (keputusan pemilik proyek, K-50); aksi simpan Catatan ikut dibuang.
- */
 internal class ChapterDetailUi(
     val chapter: StateFlow<Chapter?>,
     val materials: StateFlow<List<Material>>,
@@ -112,18 +80,12 @@ internal class ChapterDetailUi(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-// [UBAH, 3 Des — audit SOLID ISP batch 3, langkah 7] Dulu `fun` publik menerima AppViewModel utuh; kini `internal` (paket tab
-// bertipe `internal`) dan menerima [ChapterDetailUi]. Satu-satunya pemanggil, MainActivity, ada di modul yang sama.
 internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -> Unit, onOpenEditor: () -> Unit) {
     val ch by ui.chapter.collectAsStateWithLifecycle()
     val mats by ui.materials.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState(pageCount = { TABS.size })
     val scope = rememberCoroutineScope()
 
-    // Dulu Column polos tanpa Scaffold — beda dari TaskScreen/WorkspaceDetailScreen yang
-    // sama-sama pakai AppHeader lewat slot `topBar`. Konsekuensinya: layar ini nggak dapet
-    // padding bawah otomatis buat navigation bar (kerasa kepotong/mepet di HP yang pakai
-    // 3 tombol navigasi, bukan gesture). Disamain strukturnya di sini.
     Scaffold(
         containerColor = AppBg,
         topBar = { AppHeader(title = ch?.displayName ?: "Bagian", subtitle = ch?.description?.takeIf { it.isNotBlank() }, onBack = onBack) }
@@ -135,8 +97,6 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = AppAccent)
                 }
             } else {
-                // [UBAH, 12 Des — v2.2.128] Pil navigasi mengambang menggantikan baris tab di atas. Papan ketik terbuka
-                // → pil disembunyikan dan ruang cadangannya dilepas, supaya kolom ketik Diskusi menempel di papan ketik.
                 val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
                 val reserve by animateDpAsState(if (imeVisible) 0.dp else FloatingTabBarSpace, label = "tabBarReserve")
                 HorizontalPager(
@@ -172,11 +132,6 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
     }
 }
 
-/**
- * [BARU, 12 Des — v2.2.128] Pil navigasi mengambang di bawah layar detail Bab, menggantikan `ScrollableTabRow` di atas.
- * Tab terpilih menampilkan ikon + label, tab lain hanya ikon (label tetap dibaca pembaca layar lewat deskripsi ikon).
- * Tiap item setinggi 48 dp supaya sasaran sentuhnya memadai; lebar total sekitar 320 dp, muat di layar 360 dp.
- */
 @Composable
 private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Surface(

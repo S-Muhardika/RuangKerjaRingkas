@@ -27,11 +27,6 @@ import com.ruangkerja.companion.ui.theme.AppAccentSoft
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
-/**
- * [BARU, 6 Des — v2.2.111, halaman Akun] Bagian profil yang dibutuhkan tampilan ringkas (ikon header Beranda, baris
- * profil di drawer, sapaan): siapa yang masuk, profilnya, fotonya, dan nama depan untuk sapaan. Paket kecil agar layar
- * tidak perlu mengenal AppViewModel (pola ISP yang sama dengan paket Ui lain).
- */
 class ProfilRingkas(
     val currentUser: StateFlow<AuthUser?>,
     val profile: StateFlow<UserProfile?>,
@@ -39,10 +34,6 @@ class ProfilRingkas(
     val greetingName: StateFlow<String?>
 )
 
-/**
- * Foto profil bulat. Urutan tampilan: foto bila sudah ada, kalau tidak huruf pertama nama (atau email), kalau tidak juga
- * ikon akun. Tanpa login, nama dan email keduanya null, jadi yang tampil ikon akun (placeholder lama di header).
- */
 @Composable
 fun ProfileAvatar(bitmap: Bitmap?, name: String?, email: String?, size: Dp, modifier: Modifier = Modifier) {
     val image = remember(bitmap) { bitmap?.asImageBitmap() }

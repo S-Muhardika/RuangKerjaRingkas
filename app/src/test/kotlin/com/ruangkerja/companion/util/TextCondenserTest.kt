@@ -4,10 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 22 Des — v2.2.147] Uji TextCondenser (pemadat satu teks untuk Ringkasan, Flashcard, Bab dari teks).
- * Fungsi murni, tanpa Context. Jalankan dengan `./gradlew :app:testDebugUnitTest`.
- */
 class TextCondenserTest {
 
     private fun longText(sections: Int) = (1..sections).joinToString("\n\n") { n ->
@@ -28,9 +24,7 @@ class TextCondenserTest {
         assertTrue(out.length < text.length)
         assertTrue(out.contains("BAB 1\n") || out.contains("BAB 1 "))
         assertTrue(out.contains("BAB 200"))
-        // Kalimat pertama tersebar merata, jadi minimal satu dari sepersepuluh bagian terakhir harus ikut.
         assertTrue(Regex("bagian (1[8-9]\\d|200)").containsMatchIn(out))
-        // Dan satu dari sepersepuluh bagian pertama.
         assertTrue(Regex("bagian ([1-9]|1\\d|20)\\b").containsMatchIn(out))
     }
 

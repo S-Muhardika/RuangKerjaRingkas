@@ -7,15 +7,6 @@ import java.util.concurrent.atomic.AtomicInteger
 private val storeLock = Any()
 private val fileCounter = AtomicInteger(0)
 
-/**
- * [BARU, 13 Des — v2.2.129] Antrean laporan galat yang BELUM terkirim, disimpan sebagai berkas JSON di folder privat
- * aplikasi (`filesDir/diagnostics/`). Bukan lagi di folder Unduhan: berkas ini tidak terlihat aplikasi lain dan tidak
- * ikut Auto Backup (lihat backup_rules.xml dan data_extraction_rules.xml).
- *
- * - Paling banyak [MAX_PENDING] berkas; yang tertua dibuang bila lebih, jadi crash berulang tidak memenuhi penyimpanan.
- * - Penulisan atomik (tulis ke `.tmp`, lalu ganti nama), supaya crash di tengah menulis tidak meninggalkan berkas setengah jadi.
- * - Semua akses disinkronkan: handler crash dan thread pengunggah bisa berjalan bersamaan.
- */
 class CrashReportStore(private val dir: File) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -31,7 +22,6 @@ class CrashReportStore(private val dir: File) {
         }
     }
 
-    /** Berkas yang menunggu dikirim, dari yang tertua. */
     fun pending(): List<File> = synchronized(storeLock) { pendingLocked() }
 
     fun read(file: File): CrashReport? = synchronized(storeLock) {

@@ -18,19 +18,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 6 Des — v2.2.111, halaman Akun] ProfileController diuji tanpa Supabase, SharedPreferences, maupun jaringan:
- * cukup tiga pengganti (server, salinan lokal, pengunduh foto). Scope memakai Dispatchers.Unconfined seperti tes
- * controller lain, sehingga setiap `launch` selesai sebelum pemanggilnya kembali kecuali sengaja ditahan ([gate]).
- * Belum dijalankan di sandbox (tanpa compiler); jalankan `./gradlew :app:testDebugUnitTest`.
- */
 class ProfileControllerTest {
 
     private class FakeStore : ProfileStore {
         val rows = mutableMapOf<String, UserProfile>()
         var failFetch = false
         var failUpdate = false
-        /** true = server menerima perintah tetapi tidak mengubah baris (mis. RLS menolak diam-diam). */
         var ignoreUpdate = false
         var gate: CompletableDeferred<Unit>? = null
         var updates = 0

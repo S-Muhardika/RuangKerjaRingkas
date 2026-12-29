@@ -16,14 +16,6 @@ import com.ruangkerja.companion.data.db.Task
 import com.ruangkerja.companion.util.DateUtils
 import java.time.Instant
 
-/**
- * Pengingat notifikasi lokal untuk deadline tugas — murni AlarmManager + BroadcastReceiver,
- * TANPA Firebase/push service, konsisten sama filosofi "self-hosted, tanpa dependensi luar".
- * Ini independen dari DeviceCalendarService: jalan walau HP nggak punya app kalender yang aktif.
- *
- * Asumsi waktu deadline: jam 09:00 WIB di tanggal deadline (sama kayak asumsi DeviceCalendarService),
- * karena Task.deadline cuma nyimpen tanggal (yyyy-MM-dd) tanpa jam.
- */
 object NotificationHelper {
     const val CHANNEL_ID = "task_reminders"
     const val EXTRA_TASK_ID = "task_id"
@@ -33,17 +25,11 @@ object NotificationHelper {
     private const val DAILY_REQUEST_CODE = 999001
     const val DAILY_NOTIF_ID = 999002
 
-    // [BARU, Fase 3 ekosistem draft] Channel TERPISAH dari "task_reminders" — ini saran, bukan
-    // tenggat waktu, jadi importance-nya sengaja lebih rendah (DEFAULT, bukan HIGH) sesuai spek:
-    // "notification Draft bukan notification darurat". Request code & notif ID beda dari yang
-    // dipakai reminder harian, biar dua-duanya bisa aktif bareng tanpa saling timpa.
     const val SUGGESTION_CHANNEL_ID = "draft_suggestions"
     const val EXTRA_OPEN_NOTIFICATIONS = "open_notifications"
     private const val SUGGESTION_REQUEST_CODE = 999003
     const val SUGGESTION_NOTIF_ID = 999004
 
-    // [DIGABUNG, audit duplikasi 2 Okt] Dulu createChannel & createSuggestionChannel dua salinan identik
-    // yang beda cuma id/nama/deskripsi/importance.
     private fun ensureChannel(context: Context, id: String, name: String, importance: Int, desc: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val mgr = context.getSystemService(NotificationManager::class.java) ?: return
@@ -69,7 +55,6 @@ object NotificationHelper {
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         } else true
 
-    /** Bisa jadwalin alarm PERSIS di waktunya atau nggak (kebijakan Android 12+). */
     fun canScheduleExact(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -90,7 +75,6 @@ object NotificationHelper {
         )
     }
 
-    /** Jadwalin pengingat. Kalau waktunya udah lewat atau reminder nonaktif, nggak ngapa-ngapain. */
     fun scheduleReminder(context: Context, task: Task) {
         if (!task.reminderEnabled || task.status == 2) return
         val due = DateUtils.taskDue(task.deadline, task.deadlineTime)?.toInstant()?.toEpochMilli() ?: return
@@ -108,7 +92,6 @@ object NotificationHelper {
         }
     }
 
-    /** Kalau "Jam Tenang" aktif dan waktunya jatuh 22:00–06:00, tunda ke jam 06:00 berikutnya. */
     private fun applyQuietHours(context: Context, triggerAt: Long): Long {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!prefs.getBoolean("quiet_hours_enabled", false)) return triggerAt
@@ -131,8 +114,6 @@ object NotificationHelper {
         pi.cancel()
     }
 
-    // [DIGABUNG, audit duplikasi 2 Okt] Dulu dailyPendingIntent & suggestionPendingIntent dua salinan yang beda
-    // cuma kelas receiver dan request code.
     private fun receiverPendingIntent(context: Context, receiver: Class<*>, requestCode: Int): PendingIntent =
         PendingIntent.getBroadcast(
             context, requestCode, Intent(context, receiver),
@@ -142,8 +123,6 @@ object NotificationHelper {
     private fun dailyPendingIntent(context: Context): PendingIntent =
         receiverPendingIntent(context, DailyReminderReceiver::class.java, DAILY_REQUEST_CODE)
 
-    /** Cek tiap jam 20:00 — DailyReminderReceiver yang nentuin perlu notif atau nggak
-     *  (baca "last_active_date", cuma notif kalau hari ini belum buka bab apapun). */
     fun scheduleDailyCheck(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val triggerAt = DateUtils.nextOccurrenceMillis(20, 0)
@@ -158,9 +137,6 @@ object NotificationHelper {
     private fun suggestionPendingIntent(context: Context): PendingIntent =
         receiverPendingIntent(context, DraftSuggestionCheckReceiver::class.java, SUGGESTION_REQUEST_CODE)
 
-    /** Cek tiap ±jam 19:00 (beda sejam dari reminder harian jam 20:00, biar nggak nongol
-     *  bareng) — DraftSuggestionCheckReceiver yang nentuin perlu notif atau nggak (baca
-     *  suggestions.json, cuma notif kalau ada yang statusnya masih PENDING/SEEN/SNOOZED). */
     fun scheduleSuggestionCheck(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val triggerAt = DateUtils.nextOccurrenceMillis(19, 0)
@@ -172,11 +148,6 @@ object NotificationHelper {
         am.cancel(suggestionPendingIntent(context))
     }
 
-    /** Beda dari buildNotification() biasa — tap notifikasi ini buka LANGSUNG ke halaman
-     *  Notifikasi (lewat EXTRA_OPEN_NOTIFICATIONS), bukan cuma ke Beranda, karena isinya
-     *  memang daftar saran yang perlu ditinjau di sana. Satu notifikasi TERKELOMPOK untuk
-     *  semua saran yang belum ditindaklanjuti (bukan satu notifikasi per saran) — sesuai
-     *  larangan spam di spek ekosistem draft. */
     internal fun buildSuggestionNotification(context: Context, count: Int): Notification {
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

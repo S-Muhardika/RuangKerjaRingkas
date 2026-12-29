@@ -40,52 +40,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.ruangkerja.companion.ui.assets.*
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [DITULIS ULANG TOTAL, 24 Nov — permintaan langsung William: "Halaman jadwal di buat kayak
-// gini bisa kan?" + screenshot referensi (kalender grid bulan + sel per-tanggal, tab "Semua/
-// Agenda/Tugas", detail per-tanggal "Agenda"+"Todo List", "Agenda Mendatang"). Versi SEBELUMNYA
-// (18 Nov) cuma daftar flat ScheduleEntry dikelompokkan per NAMA HARI (Senin..Minggu), lepas
-// dari tanggal kalender beneran — versi ini gantinya satu kalender bulan sungguhan + detail per
-// tanggal yang dipilih.
-//
-// [KEPUTUSAN SKEMA — PENTING, baca sebelum ubah apa pun di sini] ScheduleEntry TIDAK dikasih
-// field tanggal spesifik baru (TETAP daysOfWeek: Set<Int> berulang-mingguan, lihat Entities.kt —
-// SENGAJA TIDAK diubah skemanya ronde ini). Jadi "Agenda" di kalender ini = ScheduleEntry yang
-// daysOfWeek-nya cocok sama day-of-week tanggal itu (diproyeksikan ke kalender beneran, bukan
-// data tanggal-spesifik baru), sedangkan "Tugas"/Todo List = Task.deadline (field yang MEMANG
-// sudah tanggal spesifik, "yyyy-MM-dd") yang sama persis dengan tanggal itu. Titik dua-warna di
-// grid: hijau (Success) = ada Agenda di tanggal itu, kuning/amber (Warn) = ada Tugas bertenggat
-// di tanggal itu — bukan biru seperti referensi gambar, SENGAJA pakai 2 warna semantik yang
-// SUDAH ADA di token tema (Success/Warn) dari pada nulis warna baru yang belum ada pasangan
-// light/dark-nya diverifikasi (lihat ui/theme/Color.kt — cuma Danger/Success/Warn yang punya
-// pola itu).
-//
-// [SENGAJA DIPANGKAS dari referensi, demi 1 file per ronde & minim risiko — lihat CHANGELOG
-// buat daftar lengkap]: (1) Header global "RKR + cari/notifikasi/profil" dari referensi TIDAK
-// diduplikasi di sini — tetap pakai AppHeader standar yang sudah dipakai semua layar lain,
-// biar nggak nambah parameter/callback baru ke MainActivity.kt (yang berarti ronde ini CUMA
-// nyentuh 1 file). (3) Baris "Agenda Mendatang" buat Tugas SENGAJA tidak bisa diketuk (belum ada
-// layar edit Tugas tersendiri yang bisa dibuka dari sini) — baris Agenda tetap bisa diketuk buat
-// ubah (reuse ScheduleEntryDialog, sama seperti baris di kartu "Agenda" biasa).
-//
-// [UBAH, 26 Nov — permintaan William: "Aku mau semua logic dari halaman [Tugas & Jadwal] itu di
-// pindah [ke Jadwal]" + "di halaman jadwal utama bikin Fab nya bisa bikin Todo list atau jadwal,
-// dikasih pilihan kayak di beranda"] Halaman TaskScreen.kt (rute "tasks") DIPENSIUNKAN — seluruh
-// logic-nya pindah ke sini:
-//   - FAB buka menu 2-pilihan (Jadwal / Todo List), lihat `JadwalCreateMenuSheet` di bawah.
-//     "Todo List" pakai `AddTaskSheet` (ui/components/AddTaskSheet.kt, ekstraksi form "Tugas Baru").
-//   - Chip "Tugas" sekarang membuka MANAJER TUGAS penuh (semua tugas, bukan per-tanggal): filter
-//     status Semua/Belum/Dikerjakan/Selesai, centang, pil prioritas/status, tenggat, menu titik-tiga
-//     (sinkron Google Calendar/kalender HP, pengingat, hapus) lewat `TaskManageRow`
-//     (ui/components/TaskManageRow.kt, dipindah apa adanya dari TaskRow TaskScreen.kt).
-//   - Plumbing izin kalender/notifikasi + OAuth Google Calendar (ensure*) DISALIN dari TaskScreen.kt
-//     ke sini (TaskScreen.kt dikosongkan, jadi ini satu-satunya salinan untuk baris tugas).
-//   - Kartu "Todo List" di Akses Cepat Beranda & item Favorit mengarah ke sini lewat
-//     `JadwalLaunchRequest` (langsung membuka chip "Tugas").
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-
-/** Permintaan satu-kali dari luar (Beranda/Favorit) agar Jadwal langsung membuka chip "Tugas".
- *  Plain var cukup — dibaca SEKALI saat JadwalScreen pertama kali dikomposisi lalu di-reset. */
 internal object JadwalLaunchRequest { var openTasksTab: Boolean = false }
 
 internal data class UpcomingItem(
@@ -102,10 +56,6 @@ private val FULL_DATE_FMT = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", ID_
 internal val SHORT_DATE_FMT = DateTimeFormatter.ofPattern("d MMM", ID_LOCALE)
 internal val WEEKDAY_HEADERS = listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab")
 
-/**
- * [BARU, 2 Des — audit SOLID ISP batch 3] Bagian Agenda yang dibutuhkan layar Jadwal dari luar: satu aliran state dan tiga aksi.
- * Dibuat dari AppViewModel di MainActivity; layar ini tidak mengenal AppViewModel.
- */
 class JadwalAgenda(
     val scheduleEntries: StateFlow<List<ScheduleEntry>>,
     val add: (title: String, startTime: String, endTime: String, location: String, daysOfWeek: Set<Int>) -> Unit,
@@ -113,10 +63,6 @@ class JadwalAgenda(
     val delete: (entryId: String) -> Unit
 )
 
-/**
- * [BARU, 2 Des — audit SOLID ISP batch 3] Bagian Tugas yang dibutuhkan layar Jadwal dari luar: empat aliran state dan tujuh aksi.
- * Dibuat dari AppViewModel di MainActivity; layar ini tidak mengenal AppViewModel.
- */
 class JadwalTugas(
     val tasks: StateFlow<List<Task>>,
     val workspaces: StateFlow<List<Workspace>>,
@@ -134,30 +80,21 @@ class JadwalTugas(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-// [UBAH, 2 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (15 anggota dipakai); kini [JadwalAgenda] dan [JadwalTugas].
 fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
     val scheduleEntries by agenda.scheduleEntries.collectAsStateWithLifecycle()
     val tasks by tugas.tasks.collectAsStateWithLifecycle()
-    // [BARU, 25 Nov — kelola Tugas di Jadwal] 3 StateFlow baru yang dibutuhkan AddTaskSheet
-    // (workspaces/currentUser) + penanganan error vm.addTask/vm.deleteTask (taskError), pola
-    // identik TaskScreen.kt.
     val workspaces by tugas.workspaces.collectAsStateWithLifecycle()
     val currentUser by tugas.currentUser.collectAsStateWithLifecycle()
     val taskError by tugas.taskError.collectAsStateWithLifecycle()
 
-    // Pola identik layar lain (WorkspaceListScreen.kt todayDow) — gagal AMAN ke LocalDate.now()
-    // device kalau DateUtils sempat melempar, bukan nge-crash seluruh layar.
     val today = remember { try { DateUtils.currentDate() } catch (e: Exception) { LocalDate.now() } }
     var visibleMonth by remember { mutableStateOf(YearMonth.from(today)) }
     var selectedDate by remember { mutableStateOf(today) }
-    var filterType by remember { mutableIntStateOf(if (JadwalLaunchRequest.openTasksTab) 1 else -1) } // -1 = Semua, 0 = Agenda, 1 = Tugas
-    var taskStatusFilter by remember { mutableIntStateOf(-1) } // khusus chip Tugas: -1 Semua, 0 Belum, 1 Dikerjakan, 2 Selesai
+    var filterType by remember { mutableIntStateOf(if (JadwalLaunchRequest.openTasksTab) 1 else -1) }
+    var taskStatusFilter by remember { mutableIntStateOf(-1) }
     LaunchedEffect(Unit) { JadwalLaunchRequest.openTasksTab = false }
     var showDialog by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ScheduleEntry?>(null) }
-    // [BARU, 25 Nov] showCreateMenu = menu 2-pilihan (Agenda/Tugas) yang dibuka FAB; showAddTask =
-    // sheet "Tugas Baru" (AddTaskSheet). showDialog (ScheduleEntryDialog, buat Agenda) di atas
-    // TETAP seperti sebelumnya, nol diubah.
     var showCreateMenu by remember { mutableStateOf(false) }
     var showAddTask by remember { mutableStateOf(false) }
 
@@ -169,9 +106,6 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
         taskError?.let { snackbarHost.showSnackbar(it); tugas.clearError() }
     }
 
-    // [BARU, 26 Nov — dipindah dari TaskScreen.kt] Plumbing izin kalender/notifikasi + OAuth Google
-    // Calendar buat menu titik-tiga baris tugas. Logic NOL diubah dari TaskScreen.kt (lihat catatan
-    // panjang di sana dulu soal login = preferensi, gagal Google → turun ke kalender HP).
     var pendingCalGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pendingNotifGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
     val calPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -253,12 +187,6 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
     val selectedAgenda = remember(scheduleEntries, selectedDate) { agendaOn(selectedDate) }
     val selectedTasks = remember(tasks, selectedDate) { tasksOn(selectedDate) }
 
-    // "Agenda Mendatang" — jendela 14 hari ke depan DARI HARI INI (bukan dari selectedDate),
-    // biar daftar ini tetap stabil walau user lagi geser-geser bulan di kalender. Agenda
-    // (ScheduleEntry berulang) ikut muncul di SETIAP tanggal yang day-of-week-nya cocok dalam
-    // jendela itu (bisa lebih dari sekali kalau entry-nya berulang >1x dalam 14 hari) — Tugas
-    // cuma muncul SEKALI persis di tanggal deadline-nya, dan yang statusnya sudah "Selesai"
-    // (status==2) disaring keluar (gak ada gunanya diingatkan lagi).
     val upcoming = remember(scheduleEntries, tasks, today) {
         val list = mutableListOf<UpcomingItem>()
         for (offset in 1..14) {
@@ -282,8 +210,6 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
         snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = { AppHeader(title = "Jadwal", subtitle = "Kelola jadwal dan todo list Anda di sini.") },
         floatingActionButton = {
-            // [UBAH, 25 Nov] Dulu langsung buka ScheduleEntryDialog (cuma Agenda). Sekarang buka
-            // menu 2-pilihan dulu (Agenda/Tugas) — lihat JadwalCreateMenuSheet di bawah file ini.
             FloatingActionButton(
                 onClick = { showCreateMenu = true },
                 containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -387,7 +313,6 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
             }
 
             if (filterType == 1) {
-                // [BARU, 26 Nov] Manajer Tugas penuh (isi bekas TaskScreen.kt): filter status + semua tugas.
                 item {
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(-1 to "Semua", 0 to "Belum", 1 to "Dikerjakan", 2 to "Selesai").forEach { (v, l) ->
@@ -460,8 +385,6 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
         }
     }
 
-    // Dialog tambah/ubah — REUSE ScheduleEntryDialog (CommonComponents.kt) apa adanya, NOL
-    // ubahan dari versi sebelumnya.
     if (showDialog) {
         val currentEditing = editing
         ScheduleEntryDialog(
@@ -476,8 +399,6 @@ fun JadwalScreen(agenda: JadwalAgenda, tugas: JadwalTugas) {
         )
     }
 
-    // [BARU, 25 Nov] Menu 2-pilihan dipicu FAB — "Agenda" buka ScheduleEntryDialog (perilaku
-    // lama), "Tugas" buka AddTaskSheet (BARU, lihat ui/components/AddTaskSheet.kt).
     if (showCreateMenu) {
         JadwalCreateMenuSheet(
             onDismiss = { showCreateMenu = false },

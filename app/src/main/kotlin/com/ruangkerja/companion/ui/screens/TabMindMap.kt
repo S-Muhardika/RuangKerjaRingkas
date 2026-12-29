@@ -25,15 +25,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
-// ── TAB: MIND MAP ─────────────────────────────────────────
-// Peta POHON BEBAS kedalaman (spek Mind Map): ketuk node → detail (path, kategori, hubungan, rincian, cross-link);
-// chevron di node = ciut/buka cabang; legenda kategori = filter; "Fokus" = tampilkan satu cabang saja; mode Edit =
-// ubah/tambah/hapus/geser node, atur kategori & urutan, dan buat cross-link. Kepadatan tinggi ditangani lewat zoom,
-// ciut/buka, fokus, dan filter — batas tampilan BUKAN batas struktur pengetahuan.
-/**
- * [BARU, 3 Des — audit SOLID ISP batch 3] Seluruh yang dibutuhkan tab Mind Map dari luar: tiga aliran state dan dua belas aksi.
- * Dibuat dari AppViewModel di MainActivity (lewat ChapterDetailUi); tab ini tidak mengenal AppViewModel.
- */
 internal class MindMapUi(
     val mindMap: StateFlow<MindMapData?>,
     val state: StateFlow<AiState>,
@@ -53,7 +44,6 @@ internal class MindMapUi(
 )
 
 @Composable
-// [UBAH, 3 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (15 anggota dipakai); kini [MindMapUi].
 internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
     val mm by mindMapUi.mindMap.collectAsStateWithLifecycle()
     val mmState by mindMapUi.state.collectAsStateWithLifecycle()
@@ -61,7 +51,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
     var editMode by remember { mutableStateOf(false) }
     var outlineDialog by remember { mutableStateOf(false) }
 
-    // State tampilan per peta: id root berubah tiap peta baru dibuat/dihapus → semuanya kembali ke awal.
     val mapKey = mm?.root?.id
     var scale by remember(mapKey) { mutableFloatStateOf(1f) }
     var offset by remember(mapKey) { mutableStateOf(Offset.Zero) }
@@ -96,7 +85,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             }
             Spacer(Modifier.height(Spacing.lg))
 
-            // Jalur 1: algoritma dari ringkasan (offline, tanpa AI)
             OutlinedButton(
                 onClick = { mindMapUi.generateFromSummary(ch) },
                 enabled = ch.summary != null,
@@ -109,7 +97,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             }
             Text("Algoritma, tanpa AI — hierarki heading/bullet ringkasan dipertahankan sedalam teksnya", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
 
-            // Jalur 2: algoritma dari outline yang diketik sendiri
             OutlinedButton(
                 onClick = { outlineDialog = true },
                 shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder),
@@ -121,7 +108,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             }
             Text("Algoritma, tanpa AI — cocok untuk struktur dari buku panduan", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
 
-            // Jalur 3: AI (butuh internet)
             OutlinedButton(
                 onClick = { mindMapUi.generate(ch) },
                 enabled = !loading && ch.summary != null,
@@ -132,8 +118,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 if (loading) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = AppAccent); Spacer(Modifier.width(8.dp)); Text("Membuat mind map…", fontSize = 13.sp) }
                 else { Icon(RkrIcon.Sparkles.vector(), null, Modifier.size(14.dp)); Spacer(Modifier.width(8.dp)); Text("Buat dengan AI", fontSize = 13.sp) }
             }
-            // [UBAH, 20 Des — v2.2.140] Selama AI bekerja (bisa sampai sekitar 60 dtk) keterangan di bawah tombol
-            // berganti jadi pesan tunggu, lalu pesan "masih bekerja" setelah 20 dtk. Pola teks keterangan yang sama.
             var waitSeconds by remember { mutableStateOf(0) }
             LaunchedEffect(loading) {
                 waitSeconds = 0
@@ -155,7 +139,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 Spacer(Modifier.height(Spacing.sm))
             }
 
-            // Jalur 4: manual sepenuhnya
             TextButton(onClick = { mindMapUi.startManual(ch); editMode = true }) {
                 Icon(RkrIcon.Edit.vector(), null, Modifier.size(13.dp), tint = AppTextDim); Spacer(Modifier.width(6.dp))
                 Text("Atau susun manual dari kosong", color = AppTextDim, fontSize = 13.sp)
@@ -175,7 +158,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
         var headerHeightPx by remember { mutableStateOf(0) }
         val density = LocalDensity.current
 
-        // ── Header toolbar ──
         Column(
             Modifier
                 .align(Alignment.TopCenter)
@@ -209,7 +191,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 if (editMode) Text("Ketuk node untuk mengubah", color = AppAccent, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
             }
             if (focusNode != null) {
-                // Navigasi antar-level: ketuk salah satu tingkat di jalur untuk naik ke sana; "Seluruh peta" = kembali ke root.
                 val trail = MindMapOps.pathTo(data.root, focusNode.id).drop(1)
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg).padding(bottom = 6.dp),
@@ -238,7 +219,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             }
         }
 
-        // ── Canvas ──
         val topPad = with(density) { headerHeightPx.toDp() }
         MindMapCanvasView(
             root = displayRoot,
@@ -252,7 +232,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             onTransform = { pan, zoom -> scale = (scale * zoom).coerceIn(0.3f, 2.5f); offset += pan }
         )
 
-        // ── Kontrol bawah ──
         if (!editMode) {
             MindMapLegend(
                 categories = MindMapOps.categoriesUsed(data.root),
@@ -304,7 +283,6 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
         }
     }
 
-    // ── Lembar detail / edit node ──
     if (selected != null) {
         if (editMode) {
             NodeEditSheet(
@@ -336,7 +314,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 parentLabel = parent.label,
                 onConfirm = { label, category ->
                     mindMapUi.addNode(parentId, label, category)
-                    collapsed = collapsed - parentId   // buka induknya supaya node baru langsung terlihat
+                    collapsed = collapsed - parentId
                     addParentId = null
                 },
                 onDismiss = { addParentId = null }

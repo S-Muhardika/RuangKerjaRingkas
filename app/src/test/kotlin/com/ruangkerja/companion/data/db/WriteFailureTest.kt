@@ -18,12 +18,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.io.File
 
-/**
- * [BARU, 5 Des — audit fondasi data] Kegagalan menulis berkas dan penghapusan bertingkat yang berhenti di
- * kegagalan pertama. Kegagalan tulis disimulasikan dengan membuat DIREKTORI bernama "<berkas>.tmp": penulisan
- * sementara (writeAtomic) lalu gagal dengan galat I/O, tanpa bergantung pada izin berkas (berlaku juga bila tes
- * dijalankan sebagai root). Context di-mock seperti LocalStorageTest.
- */
 class WriteFailureTest {
 
     @get:Rule
@@ -82,7 +76,6 @@ class WriteFailureTest {
 
         storage.deleteChapter("c1")
 
-        // Anak (materi) sudah terhapus, induk (Bab) sengaja terakhir dan masih utuh di memori dan di disk.
         assertTrue(storage.materialsOnce("c1").isEmpty())
         assertNotNull(storage.chapter("c1"))
         assertTrue(File(dir, "chapters.json").readText().contains("c1"))

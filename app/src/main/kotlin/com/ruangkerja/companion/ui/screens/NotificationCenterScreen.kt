@@ -25,16 +25,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.ruangkerja.companion.ui.assets.*
 
-// [BARU, Fase 2 ekosistem draft] "RKR Notification Center" — riwayat saran draft->workspace,
-// dikelompokkan per hari (spek bagian 7B). BEDA dari notifikasi Android (Fase 3, belum
-// digarap): ini persisten, nyimpen histori & status, hidup di dalam app doang.
-// [UBAH, 18 Okt — masukan William: "buat ada beberapa kategori... belum direspon... nanti...
-// udah dilihat belum dipindah... diabaikan"] Dulu CUMA dikelompokkan per TANGGAL, semua status
-// kecampur jadi satu list panjang. Sekarang ada TAB status dulu (pola "kotak masuk"), baru di
-// DALAM tab itu dikelompokkan per tanggal kayak sebelumnya (groupSuggestionsByDay gak berubah
-// sama sekali, cuma sekarang dipanggil di list yang UDAH difilter per status). Urutan tab dari
-// yang paling perlu aksi ke yang udah "kelar": Belum Direspon (PENDING) → Nanti (SNOOZED) →
-// Dilihat (SEEN) → Diabaikan (DISMISSED) → Dipindahkan (ACCEPTED). Default buka di tab PENDING.
 private val STATUS_TABS = listOf(
     "PENDING" to "Belum Direspon",
     "SNOOZED" to "Nanti",
@@ -45,18 +35,12 @@ private val STATUS_TABS = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-// [UBAH, 30 Nov — audit SOLID ISP] Dulu menerima AppViewModel utuh (2 anggota dipakai); kini hanya riwayat saran dan aksi membuka ulang.
 fun NotificationCenterScreen(
     suggestionHistory: StateFlow<List<DraftSuggestion>>,
     onReopenSuggestion: (DraftSuggestion) -> Unit,
     onBack: () -> Unit
 ) {
     val history by suggestionHistory.collectAsStateWithLifecycle()
-    // [UBAH, 19 Okt — masukan William: "buat agak bisa pindah dari tab satu ke tab lain
-    // dengan cara di slide mirip kayak di halaman bab"] selectedTab lokal diganti pagerState —
-    // pola SAMA persis dengan ChapterDetailScreen.kt (tab row + HorizontalPager, indikator &
-    // Tab.selected ngikutin pagerState.currentPage) biar kedua layar yang sama-sama punya tab
-    // konsisten caranya pindah tab: tap ATAU geser, bukan cuma tap kayak dulu.
     val pagerState = rememberPagerState(pageCount = { STATUS_TABS.size })
     val scope = rememberCoroutineScope()
 
@@ -79,7 +63,6 @@ fun NotificationCenterScreen(
             }
             if (history.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                    // [UBAH, 7 Des — v2.2.115] Ditambah ilustrasi Empty State; teks dan kondisinya tetap.
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         RkrIllustrationImage(RkrIllustration.EmptyNotification, Modifier.size(160.dp, 128.dp))
                         Spacer(Modifier.height(12.dp))
@@ -95,8 +78,6 @@ fun NotificationCenterScreen(
                     val filtered = remember(history, status) { history.filter { it.status == status } }
                     val grouped = remember(filtered) { groupSuggestionsByDay(filtered) }
                     if (filtered.isEmpty()) {
-                        // [BARU, 18 Okt] Beda dari pesan kosong total di atas — ini kosong KARENA
-                        // tab yang lagi dipilih memang tidak memiliki isi, bukan karena belum pernah ada saran.
                         Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 "Tidak ada saran berstatus \"${STATUS_TABS[page].second}\" saat ini.",
@@ -113,16 +94,6 @@ fun NotificationCenterScreen(
                                     )
                                 }
                                 items(items, key = { it.id }) { s ->
-                                    // [UBAH, 19 Okt — masukan William: "untuk munculin pop up nya
-                                    // nggak usah di tutup halaman notifikasi biar aja tetep di
-                                    // dalam sana, ribet kalau harus buka tutup lagi"] Dulu onBack()
-                                    // dipanggil abis reopenSuggestion() biar pop-up-nya (yang waktu
-                                    // itu CUMA dirender di WorkspaceListScreen/Beranda) kelihatan.
-                                    // Sekarang pop-up draftMatch (& overlay edit draft, chapterPicker,
-                                    // newChapterPrompt) dipindah ke level RuangKerjaApp (MainActivity.
-                                    // kt) — nempel DI ATAS NavHost, jadi otomatis muncul di layar MANA
-                                    // PUN termasuk di sini. onBack() gak perlu lagi — malah
-                                    // nutup halaman ini tiap kali, yang sekarang justru dihindari.
                                     SuggestionRow(s, onClick = { onReopenSuggestion(s) })
                                 }
                             }
@@ -137,12 +108,7 @@ fun NotificationCenterScreen(
 
 @Composable
 private fun SuggestionRow(s: DraftSuggestion, onClick: () -> Unit) {
-    // Cuma saran yang belum "kelar" (masih SEEN/SNOOZED/PENDING) yang bisa di-tap buat munculin
-    // lagi pop-up 4-aksinya — yang udah ACCEPTED/DISMISSED itu histori doang, dibaca aja.
     val actionable = s.status == "SEEN" || s.status == "SNOOZED" || s.status == "PENDING"
-    // [FIX, 18 Okt — masukan William: "jangan 'kemungkinan cocok', kayak plin-plan"] Sama
-    // persis dengan popup di WorkspaceListScreen.kt: ganti hedging "Kemungkinan sesuai dengan"
-    // jadi pernyataan langsung, tetap dibedain lewat kadar kata-katanya per confidence.
     val (icon, desc) = when (s.status) {
         "ACCEPTED" -> "✓" to "Telah dipindahkan ke ${s.workspaceNameSnapshot}${s.resolvedChapterNameSnapshot?.let { " / $it" } ?: ""}"
         "DISMISSED" -> "✕" to "Diabaikan — sebelumnya ${if (s.confidence == "HIGH") "cocok dengan" else "ada kaitan dengan"} ${s.workspaceNameSnapshot}"
@@ -169,9 +135,6 @@ private fun SuggestionRow(s: DraftSuggestion, onClick: () -> Unit) {
     HorizontalDivider(color = AppBorder)
 }
 
-/** Kelompokkan per tanggal (berdasar updatedAt, biar riwayat status TERBARU yang nentuin
- *  posisinya, bukan kapan pertama kali disaranin), label "Hari ini"/"Kemarin" buat 2 hari
- *  terakhir, tanggal biasa buat yang lebih lama — sesuai contoh di spek bagian 7B. */
 private fun groupSuggestionsByDay(list: List<DraftSuggestion>): List<Pair<String, List<DraftSuggestion>>> {
     val todayStr = DateUtils.formatDisplayDate(System.currentTimeMillis())
     val yesterdayStr = DateUtils.formatDisplayDate(System.currentTimeMillis() - 86_400_000L)

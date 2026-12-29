@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [BARU, 23 Des — rencana "Rapikan OCR PDF" bagian A] Uji OcrTextCleaner. Jalankan: `./gradlew :app:testDebugUnitTest`. */
 class OcrTextCleanerTest {
 
     @Test
@@ -27,12 +26,11 @@ class OcrTextCleanerTest {
 
     @Test
     fun `penomoran daftar isi hasil OCR yang berantakan ikut dirapikan`() {
-        // Pola sama seperti fixListNumbering() yang dipakai ulang di sini — buktikan benar-benar terpanggil.
         val raw = "1. Bab Satu\n2. Bab Dua\n2. Bab Tiga"
         val result = OcrTextCleaner.clean(raw)
         assertTrue(result.contains("1. Bab Satu"))
         assertTrue(result.contains("2. Bab Dua"))
-        assertTrue(result.contains("3. Bab Tiga")) // dirapikan dari "2." duplikat jadi "3." berurutan
+        assertTrue(result.contains("3. Bab Tiga"))
     }
 
     @Test

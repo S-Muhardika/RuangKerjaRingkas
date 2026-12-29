@@ -14,8 +14,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-// [BARU, 2 Des — DIP langkah 3] FlashcardController diuji dengan penyimpanan dan penghasil flashcard palsu:
-// tanpa LocalStorage, tanpa jaringan, tanpa Context.
 class FlashcardControllerTest {
 
     private class FakeFlashcardStore : FlashcardStore {

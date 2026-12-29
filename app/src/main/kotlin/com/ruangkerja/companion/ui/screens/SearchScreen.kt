@@ -26,14 +26,8 @@ import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.viewmodel.SearchResult
 import kotlinx.coroutines.delay
 
-/**
- * Search universal — cari lintas workspace/bab/materi sekaligus, ditampilkan sebagai
- * overlay full-screen (bukan route NavHost baru, biar gampang dipanggil dari mana aja).
- * Hasil "materi" ngarah ke ID bab-nya (materi nggak punya layar sendiri).
- */
 @Composable
 fun SearchOverlay(
-    // [UBAH, 30 Nov — audit SOLID ISP] Dulu menerima AppViewModel utuh padahal cuma memanggil search(); kini hanya fungsi pencariannya.
     search: (String) -> List<SearchResult>,
     onOpenWorkspace: (String) -> Unit,
     onOpenChapter: (String) -> Unit,
@@ -43,13 +37,12 @@ fun SearchOverlay(
     var results by remember { mutableStateOf(emptyList<SearchResult>()) }
     val focusRequester = remember { FocusRequester() }
 
-    // Debounce kecil biar nggak nge-filter ulang di SETIAP karakter kalau user ngetik cepat
     LaunchedEffect(query) {
         delay(150)
         results = search(query)
     }
     LaunchedEffect(Unit) {
-        delay(120) // kasih waktu Dialog selesai animasi muncul dulu sebelum minta fokus
+        delay(120)
         focusRequester.requestFocus()
     }
 

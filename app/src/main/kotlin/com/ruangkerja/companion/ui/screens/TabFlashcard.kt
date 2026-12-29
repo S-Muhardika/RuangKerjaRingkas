@@ -19,9 +19,7 @@ import com.ruangkerja.companion.viewmodel.AiState
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
-// ── TAB: FLASHCARD ────────────────────────────────────────
 @Composable
-// [UBAH, 30 Nov — audit SOLID ISP] Dulu menerima AppViewModel utuh (7 anggota dipakai); kini hanya 3 state dan 4 aksi flashcard.
 internal fun TabFlashcard(
     ch: Chapter,
     flashcards: StateFlow<List<Flashcard>>,
@@ -57,8 +55,6 @@ internal fun TabFlashcard(
                 }
             }
         }
-        // [FIX] Error pembuatan flashcard otomatis dulu tidak pernah ditampilkan (state-nya ada di
-        // ViewModel tapi tab ini tidak membacanya). Gaya & pola sama dengan TabRingkasan.
         cardsState.error?.let { err ->
             item {
                 Column(Modifier.fillMaxWidth().background(Danger.copy(alpha = 0.08f), RoundedCornerShape(Radius.card)).border(1.dp, Danger.copy(alpha = 0.25f), RoundedCornerShape(Radius.card)).padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -92,10 +88,6 @@ internal fun TabFlashcard(
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(if (isFlipped) AppBgMuted else AppBgCard).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).clickable { flipped[card.id] = !isFlipped }.padding(Spacing.xl)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     EyebrowLabel(if (isFlipped) "Jawaban" else "Pertanyaan")
-                    // [FIX, 12 Nov — Tahap 1 arsitektur, audit "markdown mentah kelihatan"]
-                    // front/back bisa hasil "Bantu AI" (generateFlashcards) yang bisa aja nulis
-                    // **istilah** dll — MarkdownInlineText (ui/components/MarkdownRenderer.kt)
-                    // render bold/italic/strikethrough/kode-nya, bukan tampil mentah.
                     MarkdownInlineText(if (isFlipped) card.back else card.front, color = AppText, fontWeight = if (isFlipped) FontWeight.Normal else FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
                     Text("Ketuk untuk ${if (isFlipped) "balik" else "lihat jawaban"}", color = AppTextDim, fontSize = 12.sp)
                 }

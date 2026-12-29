@@ -9,19 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP)] Logic Detail Bab — bab yang sedang dibuka (`_chId`,
-// `chapter`), muat ulang, simpan catatan/ringkasan, dan ringkasan AI (`sumState`, `summarize`,
-// `clearSumError`) — DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar & logic nol diubah).
-// Perubahan mekanis: `viewModelScope` → parameter `scope`.
-//
-// SENGAJA tetap di AppViewModel: `selectChapter()` dan `clearTransientState()` — keduanya mengoordinasi
-// lintas domain (Mind Map, Flashcard, Diskusi `_activeThreadId`, kartu "Lanjutkan", prefs, streak belajar).
-// Controller ini hanya menyediakan dua langkah miliknya: [open] (bagian SINKRON: kosongkan bab lama, set id,
-// reset status ringkasan) dan [load] (bagian async: baca bab dari repo dan isi `chapter`), plus
-// [clearSummaryState] buat clearTransientState(). Urutan pemanggilannya di AppViewModel PERSIS urutan lama.
-// Kelas ini `internal`, TANPA blok init.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class ChapterDetailController(
     private val chapterStore: ChapterStore,
     private val materialStore: MaterialStore,
@@ -33,14 +20,12 @@ internal class ChapterDetailController(
     private val _chapter = MutableStateFlow<Chapter?>(null)
     val chapter: StateFlow<Chapter?> = _chapter
 
-    /** Bagian SINKRON selectChapter(): lihat catatan panjang [FIX] di AppViewModel.selectChapter(). */
     fun open(id: String) {
         if (_chapter.value?.id != id) _chapter.value = null
         _chId.value = id
         _sumState.value = AiState()
     }
 
-    /** Bagian async selectChapter(): baca bab dari repo, isi `chapter`, kembalikan hasilnya (bisa null). */
     suspend fun load(id: String): Chapter? {
         val ch = chapterStore.chapter(id)
         _chapter.value = ch

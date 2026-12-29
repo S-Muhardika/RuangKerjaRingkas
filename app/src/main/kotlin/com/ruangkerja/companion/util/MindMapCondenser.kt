@@ -1,24 +1,5 @@
 package com.ruangkerja.companion.util
 
-/**
- * [BARU, 21 Des — v2.2.145] Pemadat materi untuk bahan baku Mind Map, TANPA AI (instan, tanpa kuota).
- *
- * Masalah sebelumnya: materi yang lebih panjang dari jatah dipotong di ekornya, jadi AI hanya membaca bagian awal
- * (dokumen 29 ribu karakter: sepertiga pertama saja) dan bagian akhir tidak pernah muncul di peta.
- *
- * Sekarang SEMUA materi bab diperlakukan sebagai satu kolam dan diisi per tingkat kepentingan, dari yang paling
- * penting ke yang paling rinci, sampai jatah karakter habis:
- *  0. judul dan sub-judul (baris "#", huruf kapital semua, atau bernomor pendek tanpa titik)
- *  1. kalimat pertama tiap paragraf
- *  2. butir daftar, baris judul tabel
- *  3. baris isi tabel dan kalimat kedua paragraf
- *  4. kalimat ketiga paragraf
- *  5. sisanya
- * Bila satu tingkat tidak muat seluruhnya, yang diambil tersebar merata di SEMUA materi dan seluruh panjang dokumen
- * (bukan hanya bagian awal). Hasil disusun kembali sesuai urutan asli. Materi yang sudah muat dalam jatah tidak diubah.
- *
- * Fungsi murni (tanpa Android, tanpa jaringan) supaya mudah diuji.
- */
 internal object MindMapCondenser {
     private const val MAX_LEVEL = 5
     private const val MAX_PIECE_CHARS = 500
@@ -31,11 +12,6 @@ internal object MindMapCondenser {
 
     private class Piece(val material: Int, val paragraph: Int, val text: String, val level: Int)
 
-    /**
-     * @param materials pasangan (judul, isi) materi bab, urutan dipertahankan.
-     * @param budget jatah total karakter untuk SELURUH isi materi (judul materi tidak dihitung di sini).
-     * @return isi tiap materi setelah dipadatkan, urutan dan jumlahnya sama dengan [materials].
-     */
     fun condense(materials: List<Pair<String, String>>, budget: Int): List<String> {
         val contents = materials.map { it.second.trim() }
         if (contents.sumOf { it.length } <= budget) return contents
@@ -57,7 +33,6 @@ internal object MindMapCondenser {
                 used += cost
                 continue
             }
-            // Tingkat ini tidak muat seluruhnya: ambil sebagian dengan jarak merata di sepanjang kolam.
             val ratio = remaining.toDouble() / cost
             var carry = cost.toDouble() / ofLevel.size * 0.5
             for (i in ofLevel) {
@@ -87,7 +62,6 @@ internal object MindMapCondenser {
         return builders.map { it.toString() }
     }
 
-    /** Pecah satu materi menjadi potongan bertingkat; mengembalikan nomor paragraf berikutnya yang masih bebas. */
     private fun parse(material: Int, content: String, out: MutableList<Piece>, startParagraph: Int): Int {
         var paragraph = startParagraph
         var currentParagraph = -1
@@ -95,7 +69,6 @@ internal object MindMapCondenser {
         var inTable = false
         for (rawLine in content.lineSequence()) {
             val line = rawLine.trim()
-            // Baris kosong dan baris pemisah tanpa isi (<br>, ---, ***) hanya memutus paragraf.
             if (line.isEmpty() || NOISE_LINE.matches(line)) {
                 currentParagraph = -1
                 inTable = false
@@ -103,7 +76,6 @@ internal object MindMapCondenser {
             }
             when {
                 line.startsWith("|") -> {
-                    // Baris judul tabel dan pemisahnya (tingkat 2) lebih penting dari baris isinya (tingkat 3).
                     val level = if (!inTable || TABLE_SEPARATOR.matches(line)) 2 else 3
                     out.add(Piece(material, paragraph++, cap(line), level))
                     inTable = true

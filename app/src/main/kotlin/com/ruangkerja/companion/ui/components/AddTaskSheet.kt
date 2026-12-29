@@ -26,46 +26,9 @@ import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.launch
 import com.ruangkerja.companion.ui.assets.*
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [UPDATE, 26 Nov] Catatan di bawah soal "TaskScreen.kt TETAP ADA" sudah BASI — TaskScreen.kt
-// dikosongkan & rute "tasks" dihapus (permintaan William: semua logic pindah ke Jadwal). Satu-satunya
-// pemanggil AddTaskSheet sekarang JadwalScreen.kt.
-//
-// [BARU, 25 Nov — permintaan William: "Tambah fitur kelola Tugas penuh di Jadwal", salah satu
-// dari 2 opsi yang ditawarkan buat "gabungin Todo List ke Jadwal jadi satu tempat", dipilih
-// LANGSUNG oleh William lewat pilihan eksplisit — BUKAN opsi "jadiin JadwalScreen satu-satunya
-// pintu", jadi `TaskScreen.kt` (tab "Tugas") TETAP ADA APA ADANYA, cuma sekarang `JadwalScreen.kt`
-// JUGA bisa dipakai buat nambah Tugas baru, bukan cuma Agenda (ScheduleEntry).
-//
-// File ini EKSTRAKSI MURNI (bukan tulis ulang) dari seluruh isi blok `if (showAdd)` di
-// `TaskScreen.kt` SEBELUM ronde ini — logic form/validasi/permission/OAuth-nya NOL diubah, cuma
-// dipindah dari "nested di dalam TaskScreen" jadi "composable publik berdiri sendiri" biar bisa
-// dipanggil dari 2 layar (persis pola yang sama dipakai 21-22 Nov buat `ScheduleEntryDialog`/
-// `JadwalEntryRow`, pindah dari WorkspaceListScreen.kt ke CommonComponents.kt biar JadwalScreen.kt
-// bisa pinjam — preseden itu sudah terbukti aman/dikonfirmasi build sukses).
-//
-// [KEPUTUSAN PENTING — kenapa TIDAK sekalian ekstrak permission-launcher buat baris Tugas YANG
-// SUDAH ADA (toggle kalender/pengingat di TaskRow, TaskScreen.kt)] Plumbing
-// ensureCalendarPermission/ensureNotificationPermission/ensureGoogleCalendarAccess dipakai DUA
-// tempat di TaskScreen.kt — (a) form tambah-Tugas ini, DAN (b) aksi overflow-menu di baris Tugas
-// yang SUDAH ADA (sinkron-kalender/pengingat utk Tugas lama). Menyatukan keduanya ke satu sumber
-// akan berarti menyentuh ulang jalur (b) yang SUDAH JALAN & SENSITIF (OAuth Google Calendar) demi
-// alasan DRY semata — resikonya TIDAK sepadan buat ronde ini. Jadi file ini py COPY plumbing-nya
-// sendiri (independen, dipakai HANYA buat form tambah-Tugas), sementara TaskScreen.kt
-// MEMPERTAHANKAN salinan plumbing-nya sendiri (nol diubah) buat jalur (b). Duplikasi ini SENGAJA,
-// bukan kelupaan — ditulis eksplisit di CHANGELOG.
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-
 private val AddTaskReminderPresets = listOf(30 to "30 mnt", 60 to "1 jam", 1440 to "1 hari", 4320 to "3 hari")
 private fun addTaskPriColor(p: Int) = when (p) { 2 -> Danger; 1 -> Warn; else -> Success }
 
-/** Sheet "Tugas Baru" — form lengkap (judul/deskripsi/deadline/prioritas/Ruang Kerja opsional/
- *  sinkron-kalender/pengingat), dipakai TaskScreen.kt (tab "Tugas", perilaku lama) DAN
- *  JadwalScreen.kt (BARU, lewat menu "+" 2-pilihan Agenda/Tugas). Pure callback-based — fungsi
- *  ini NOL tahu soal AppViewModel, pemanggil yang nentuin apa yang terjadi pas "Tambah" dipencet
- *  (`onAdd`) dan apa yang terjadi kalau Google Calendar gagal diakses (`onCalendarUnavailable`,
- *  nerima pesan buat ditampilkan pakai snackbar MILIK layar pemanggil sendiri — sheet ini sendiri
- *  TIDAK punya SnackbarHost, biar nggak ada masalah pesan ke-render di dalam modal sheet). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskSheet(
@@ -74,7 +37,6 @@ fun AddTaskSheet(
     onDismiss: () -> Unit,
     onAdd: (title: String, desc: String, deadline: String, priority: Int, syncCalendar: Boolean, reminderOn: Boolean, reminderMinutes: Int, workspaceId: String?, googleToken: String?, deadlineTime: String) -> Unit,
     onCalendarUnavailable: (String) -> Unit,
-    // [BARU, v2.2.149] Ruang Kerja yang sudah terpilih saat lembar dibuka dari layar Ruang Kerja.
     initialWorkspaceId: String? = null
 ) {
     var title by remember { mutableStateOf("") }
@@ -88,7 +50,6 @@ fun AddTaskSheet(
     var reminderOn by remember { mutableStateOf(false) }
     var reminderMinutes by remember { mutableIntStateOf(1440) }
     var showDatePicker by remember { mutableStateOf(false) }
-    // Opsi yang diketuk sebelum ada tanggal; dijalankan setelah tanggal dipilih.
     var pendingAfterDate by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showWorkspacePicker by remember { mutableStateOf(false) }
     var selectedWsId by remember { mutableStateOf(initialWorkspaceId) }
@@ -97,8 +58,6 @@ fun AddTaskSheet(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // Penjaga izin kalender/notifikasi + OAuth Google Calendar — SALINAN independen dari yang ada
-    // di TaskScreen.kt (lihat catatan panjang di atas file ini soal kenapa tidak disatukan).
     var pendingCalGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pendingNotifGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pendingGoogleCalGrant by remember { mutableStateOf<((String) -> Unit)?>(null) }
@@ -115,7 +74,7 @@ fun AddTaskSheet(
         when (val outcome = GoogleCalendarAuth.resultFromIntent(context, result.data)) {
             is GoogleCalendarAuth.AuthOutcome.Authorized -> pendingGoogleCalGrant?.invoke(outcome.accessToken)
             is GoogleCalendarAuth.AuthOutcome.Failed -> onCalendarUnavailable(outcome.message)
-            is GoogleCalendarAuth.AuthOutcome.NeedsConsent -> {} // gak mungkin balik NeedsConsent lagi dari sini
+            is GoogleCalendarAuth.AuthOutcome.NeedsConsent -> {}
         }
         pendingGoogleCalGrant = null
     }
@@ -151,9 +110,6 @@ fun AddTaskSheet(
 
     fun closeAddSheet() { scope.launch { addSheetState.hide() }.invokeOnCompletion { onDismiss() } }
 
-    // [FIX, referensi desain William] ModalBottomSheet niru referensi: ikon di kiri tiap field,
-    // garis tipis di bawah sebagai pemisah (bukan kotak numpuk), Prioritas jadi teks+garis-bawah
-    // (bukan chip), Ruang Kerja dipencet buka picker sendiri (bukan chip inline).
     ModalBottomSheet(
         onDismissRequest = onDismiss, sheetState = addSheetState,
         containerColor = AppBgCard, contentColor = AppText,
@@ -215,7 +171,6 @@ fun AddTaskSheet(
                 AddTaskFieldRow(RkrIcon.Clock.vector(), "Jam (Opsional)") {
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable {
-                            // Jam butuh tanggal: pilih tanggal dulu, lalu pemilih jam terbuka.
                             if (deadline.isBlank()) { pendingAfterDate = { showTimePicker = true }; showDatePicker = true }
                             else showTimePicker = true
                         },
@@ -398,8 +353,6 @@ fun AddTaskSheet(
     }
 }
 
-// ── Pola field "ikon di kiri, label di atas kontennya, garis tipis di bawah" — dipindah apa
-// adanya dari TaskScreen.kt (dulu `TaskFieldRow`, private di sana) biar dipakai bareng di sini. ──
 @Composable
 private fun AddTaskFieldRow(icon: ImageVector, label: String, caption: String? = null, showDivider: Boolean = true, content: @Composable () -> Unit) {
     Column {
@@ -416,7 +369,6 @@ private fun AddTaskFieldRow(icon: ImageVector, label: String, caption: String? =
     }
 }
 
-/** Picker Ruang Kerja sebagai bottom sheet terpisah — dipindah apa adanya dari TaskScreen.kt. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddTaskWorkspacePickerSheet(workspaces: List<Workspace>, selectedId: String?, onSelect: (String?) -> Unit, onDismiss: () -> Unit) {
@@ -447,7 +399,6 @@ private fun AddTaskWorkspacePickerRow(name: String, selected: Boolean, onClick: 
     }
 }
 
-/** Baris toggle reusable buat opsi kalender/pengingat — dipindah apa adanya dari TaskScreen.kt. */
 @Composable
 private fun AddTaskSyncToggleRow(
     title: String, desc: String, checked: Boolean,

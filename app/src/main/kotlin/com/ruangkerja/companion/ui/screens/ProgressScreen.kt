@@ -25,25 +25,6 @@ import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
-// ── Layout section ini diadaptasi dari referensi Kotlin/Compose yang dikasih user (dashboard
-// bergaya "bento": cincin lingkaran buat rasio penyelesaian, kartu per-ruang-kerja pakai bar,
-// sudut lebih membulat) — TAPI dikonversi ke token warna gelap kita sendiri, bukan warna terang
-// aslinya. Bagian yang murni fitur baru di referensi (AI Coach/feedback, Focus Timer Pomodoro,
-// shortcut ke Tugas) sengaja NGGAK diikutin, sesuai instruksi "fitur tetap sama".
-// [UBAH, 23 Nov — Kelompok B #8 audit SOLID, ISP pilot] Dulu `fun ProgressScreen(vm: AppViewModel)`
-// — nerima SELURUH AppViewModel (106 fungsi/56 StateFlow) padahal layar ini nyatanya cuma baca 2
-// StateFlow doang (workspaces, tasks), nol panggil fungsi apa pun. Sesuai arahan audit ("ganti jadi
-// 2-4 parameter lambda/state spesifik, MULAI dari layar ber-pemakaian-rendah sebagai pilot
-// sebelum nyapu semua 17 layar" — ProgressScreen salah satu dari 5 kandidat yang disebut eksplisit
-// di laporan), sekarang nerima LANGSUNG 2 StateFlow yang dipakai, bukan `vm` utuh. Nama parameter
-// SENGAJA beda dari nama lokal (`workspacesFlow`/`tasksFlow` vs `workspaces`/`tasks` di baris
-// bawah) — biar nggak ada shadowing parameter-oleh-val-lokal yang sama nama (fungsional aman di
-// Kotlin, tapi bikin bingung baca & belum pernah dipakai pola ini di file lain project ini).
-// Satu-satunya call site (MainActivity.kt, composable("progress")) ikut diubah jadi
-// `ProgressScreen(vm.workspaces, vm.tasks)` — isi/logic badan fungsi di bawah ini NOL berubah
-// selain baris val workspaces/tasks yang sekarang manggil parameter baru, bukan `vm.xxx` lagi.
-// `AppRepository`/`LocalStorage` (poin #9 di audit, "nunggu/bareng poin #8") BELUM disentuh sama
-// sekali ronde ini — itu giliran berikutnya, SENGAJA dipisah biar satu hal per ronde.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateFlow<List<Task>>) {
@@ -83,8 +64,6 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
                 }
             }
             item {
-                // Sengaja TANPA kartu — cuma kartu ringkasan paling atas yang dipertahankan
-                // sebagai "hero", sisanya jadi section polos biar Progres gak numpuk kartu.
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                     EyebrowLabel("Todo per Status")
                     listOf(Triple("Belum", tasks.count { it.status == 0 }, Danger), Triple("Dikerjakan", tasks.count { it.status == 1 }, Warn), Triple("Selesai", done, Success)).forEach { (l, c, col) ->
@@ -133,21 +112,6 @@ fun ProgressScreen(workspacesFlow: StateFlow<List<Workspace>>, tasksFlow: StateF
     }
 }
 
-/** Cincin rasio penyelesaian digambar manual pakai Canvas — diadaptasi dari referensi, tapi
- *  warnanya pakai token gelap kita (AppBgMuted buat track, Success buat progres).
- *  [FIX, 16 Nov — dipakai bareng Beranda] Dulu `private` (cuma kepake di file ini). Diubah jadi
- *  `internal` (satu kata doang, TANPA ubah isi/logic) biar WorkspaceListScreen.kt (satu package
- *  yang sama: com.ruangkerja.companion.ui.screens) bisa pakai cincin yang SAMA PERSIS buat kartu
- *  "Progres" di Beranda — biar nggak ada dua implementasi canvas-ring yang kebetulan mirip tapi
- *  diam-diam beda kalau salah satu diubah nanti. */
-// [UBAH, 23 Nov — laporan William: "kartu Progres" di Beranda kerasa kegedean] Parameter
-// size/stroke/fontSize BARU, semuanya DEFAULT ke nilai LAMA (84.dp/8.dp/17.sp) — tab Progres
-// sendiri (pemanggilnya di bawah, baris ~49) manggil CompletionRing(completionRatio) TANPA
-// parameter baru ini, jadi ukurannya di tab Progres NOL BERUBAH. Yang berubah cuma pemanggilan
-// dari ProgresRingRow (BerandaDashboard.kt) yang sekarang ngirim nilai lebih kecil secara
-// eksplisit — lihat catatan di situ. [CATATAN JUJUR] Angka pengecilan di sini TEBAKAN TERBAIK
-// (proporsional, bukan diukur dari device beneran) — kalau masih kurang/kelebihan kecil, tinggal
-// bilang, gampang disetel lagi.
 @Composable
 internal fun CompletionRing(ratio: Float, modifier: Modifier = Modifier, size: Dp = 84.dp, stroke: Dp = 8.dp, fontSize: TextUnit = 17.sp) {
     val trackColor = AppBgMuted
@@ -163,9 +127,6 @@ internal fun CompletionRing(ratio: Float, modifier: Modifier = Modifier, size: D
 
 @Composable
 private fun StatTile(icon: ImageVector, label: String, value: Int, modifier: Modifier = Modifier) {
-    // Sengaja TANPA background/border kartu — 4 kotak berjejer kayak kemarin kelihatan
-    // penuh kartu (arahan terbaru: Progres jangan terlalu ngandelin card). Badge ikon kecil
-    // di atas cukup buat identitas visual per stat, tanpa bingkai di sekeliling tile-nya.
     Column(modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(30.dp).background(AppAccentSoft, RoundedCornerShape(Radius.control)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = AppAccent, modifier = Modifier.size(15.dp))

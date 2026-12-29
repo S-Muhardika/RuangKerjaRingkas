@@ -10,11 +10,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ruangkerja.companion.R
 
-/**
- * [BARU, 6 Des — v2.2.112] 9 Content Preview RKR (ubin raster WebP Lossless 192x192 px =
- * 96dp pada xhdpi, `res/drawable-xhdpi/tile_*.webp`; tidak ada duplikat PNG/WebP bernama sama).
- * Latar ubin sudah menyatu di gambar (gelap), jadi dipakai sebagai gambar utuh, tidak diberi tint.
- */
 enum class RkrContentPreview(@DrawableRes val res: Int) {
     Materi(R.drawable.tile_materi),
     Catatan(R.drawable.tile_catatan),
@@ -27,7 +22,6 @@ enum class RkrContentPreview(@DrawableRes val res: Int) {
     Attachment(R.drawable.tile_attachment);
 }
 
-/** Ukuran asli aset 96dp; boleh diperkecil (mis. 40.dp untuk baris daftar) — perubahan ukuran skala-turun saja. */
 @Composable
 fun RkrContentPreviewImage(
     preview: RkrContentPreview,

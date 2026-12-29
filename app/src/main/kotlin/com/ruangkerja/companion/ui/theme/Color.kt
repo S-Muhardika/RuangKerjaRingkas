@@ -1,14 +1,6 @@
 package com.ruangkerja.companion.ui.theme
 import androidx.compose.ui.graphics.Color
 
-// ── Accent options — 5 pilihan sesuai referensi, + Terracotta (diadaptasi dari foto referensi
-// warna yang dikasih user: merah bata gelap → krem, tapi dicerahin/redupin dikit di sini biar
-// tetep kebaca sebagai aksen di layar gelap tanpa jadi seneon 5 pilihan lain) ──────────
-// [UBAH, 17 Des — audit UI U-2, disetujui William] Shade aksen yang gagal kontras WCAG AA (4,5:1)
-// digeser, hue tetap: terang Indigo 6366F1->4F46E5, Teal 0D9488->0F766E, Emerald 059669->047857
-// (putih di atasnya dulu 4,47 / 3,74 / 3,77, sekarang 6,29 / 5,47 / 5,48); gelap Terracotta
-// C2552D->DE7550 (teks gelap di atasnya dulu 3,88, sekarang 5,66). Blue dan Violet sudah lolos.
-// Dikunci tes ThemeContrastTest.
 enum class AccentChoice(val label: String, val dark: Color, val light: Color) {
     INDIGO     ("Indigo",     Color(0xFF818CF8), Color(0xFF4F46E5)),
     TEAL       ("Teal",       Color(0xFF2DD4BF), Color(0xFF0F766E)),
@@ -18,59 +10,37 @@ enum class AccentChoice(val label: String, val dark: Color, val light: Color) {
     TERRACOTTA ("Terracotta", Color(0xFFDE7550), Color(0xFF953C1C)),
 }
 
-// ── DARK — Netral (bukan Stone/warm lagi) ──────────────────
-// Dulu palet "Stone" (abu-abu condong hangat) dipakai di sini — stone-950 murni (0C0A09)
-// awalnya kerasa "hampir hitam pekat"/gak nyaman di mata lama-lama (apalagi di AMOLED),
-// makanya digeser ke titik tengah stone-950/stone-900 (0xFF141210, deket baseline dark
-// theme Material 121212) biar masih gelap & fokus tapi gak lagi berasa pure black.
-// [UBAH, 21 Okt — masukan William: "aksen background nya kenapa kayak agak warm ya?
-// Kenapa nggak hitam biasa aja"] Rona hangat/stone-nya dihilangin SEKARANG — tiap warna
-// di bawah diganti ke abu-abu murni (R=G=B, dihitung dari rata-rata R/G/B versi warm-nya)
-// PERSIS DI TINGKAT KETERANGAN YANG SAMA, jadi kepekatan & kontras TIDAK berubah (gak
-// balik ke masalah stone-950 yang bikin diganti di awal) — cuma rona hangatnya yang
-// hilang. DarkBg hasilnya pas ketemu 121212, baseline dark theme Material beneran.
-// DarkText/DarkTextMuted SENGAJA tetap apa adanya — itu warna TEKS, bukan "aksen
-// background" yang ditanya, dan warnanya udah nyaris netral dari awal.
-val DarkBg        = Color(0xFF121212)  // dulu 0xFF141210 (warm) — netral, kepekatan sama persis
-val DarkBgCard    = Color(0xFF191919)  // dulu 0xFF1C1917 (warm) — netral, kepekatan sama persis
-val DarkBgAccent  = Color(0xFF262626)  // dulu 0xFF292524 (warm) — netral, kepekatan sama persis
-val DarkText      = Color(0xFFFAFAF9)  // stone-50 — TETAP, lihat catatan di atas
-val DarkTextMuted = Color(0xFFA8A29E)  // stone-400 — TETAP, lihat catatan di atas
-val DarkBorder    = Color(0xFF404040)  // dulu 0xFF44403C (warm) — netral, tetap jelas kelihatan
+val DarkBg        = Color(0xFF121212)
+val DarkBgCard    = Color(0xFF191919)
+val DarkBgAccent  = Color(0xFF262626)
+val DarkText      = Color(0xFFFAFAF9)
+val DarkTextMuted = Color(0xFFA8A29E)
+val DarkBorder    = Color(0xFF404040)
 
-// ── LIGHT — Stone/Warm ────────────────────────────────────
-val LightBg        = Color(0xFFFAFAF9)  // stone-50
-val LightBgCard    = Color(0xFFFFFFFF)  // white
-val LightBgMuted   = Color(0xFFF5F5F4)  // stone-100
-val LightText      = Color(0xFF1C1917)  // stone-900
-val LightTextMuted = Color(0xFF57534E)  // stone-600
-val LightBorder    = Color(0xFFE7E5E4)  // stone-200
+val LightBg        = Color(0xFFFAFAF9)
+val LightBgCard    = Color(0xFFFFFFFF)
+val LightBgMuted   = Color(0xFFF5F5F4)
+val LightText      = Color(0xFF1C1917)
+val LightTextMuted = Color(0xFF57534E)
+val LightBorder    = Color(0xFFE7E5E4)
 
-// ── Semantic — sama di semua tema ─────────────────────────
-// Danger/Success/Warn = warna ISIAN (ikon, titik, garis, latar tint): cukup 3:1. JANGAN dipakai
-// sebagai warna TEKS — di mode terang kontrasnya 3,5 / 2,4 / 2,1:1. Untuk teks pakai AppDanger /
-// AppSuccess / AppWarn (Theme.kt), yang memilih varian terbaca per tema.
 val Danger       = Color(0xFFF43F5E)
 val DangerDark   = Color(0xFFFB7185)
 val Success      = Color(0xFF10B981)
 val Warn         = Color(0xFFF59E0B)
 
-// [BARU, 17 Des — audit UI U-2] Varian TEKS mode terang (>= 4,5:1 di latar, kartu, dan BgMuted).
-// Mode gelap memakai DangerDark / Success / Warn apa adanya (sudah >= 5,6:1).
-// DangerLight = warna `error` skema terang (putih di atasnya 4,70:1; dulu F43F5E 3,67:1).
 val DangerLight       = Color(0xFFE11D48)
-val DangerTextLight   = Color(0xFFBE123C)  // rose-700: 5,76 sampai 6,29:1
-val SuccessTextLight  = Color(0xFF047857)  // emerald-700: 5,03 sampai 5,48:1
-val WarnTextLight     = Color(0xFFB45309)  // amber-700: 4,60 sampai 5,02:1
+val DangerTextLight   = Color(0xFFBE123C)
+val SuccessTextLight  = Color(0xFF047857)
+val WarnTextLight     = Color(0xFFB45309)
 
-// Identity colors untuk workspace/chapter — 6 pilihan calm
 val IdentitySpectrum = listOf(
-    Color(0xFF6366F1), // indigo
-    Color(0xFF0D9488), // teal
-    Color(0xFF2563EB), // blue
-    Color(0xFF7C3AED), // violet
-    Color(0xFF059669), // emerald
-    Color(0xFFF59E0B)  // amber
+    Color(0xFF6366F1),
+    Color(0xFF0D9488),
+    Color(0xFF2563EB),
+    Color(0xFF7C3AED),
+    Color(0xFF059669),
+    Color(0xFFF59E0B)
 )
 fun identityColorFor(key: String): Color {
     val idx = key.fold(0) { acc, c -> acc + c.code }

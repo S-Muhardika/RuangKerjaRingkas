@@ -9,10 +9,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/**
- * [BARU, 10 Des — audit keamanan D-07] Berkas bookkeeping sinkron harus ditulis atomik, dan berkas yang rusak tidak
- * boleh ditimpa diam-diam: ia dipindahkan ke "<nama>.corrupt-<waktu>" (maksimal 3 disimpan).
- */
 class FileSyncMetaStoreTest {
 
     @get:Rule
@@ -67,7 +63,6 @@ class FileSyncMetaStoreTest {
     fun `karantina menyimpan paling banyak tiga berkas terbaru`() = runTest {
         val file = newFile()
         val dir = file.parentFile!!
-        // Lima berkas karantina lama dengan stempel waktu berbeda, lalu satu berkas rusak baru.
         (1..5).forEach { File(dir, "sync_meta.json.corrupt-${1000000000000L + it}").writeText("lama $it") }
         file.writeText("rusak baru")
 

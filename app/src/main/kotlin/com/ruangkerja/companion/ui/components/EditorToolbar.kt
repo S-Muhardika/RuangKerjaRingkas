@@ -29,12 +29,6 @@ import com.ruangkerja.companion.editor.core.isNumberedActiveAt
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.ui.assets.*
 
-// [PECAH, 4 Des — audit SOLID SRP, langkah 1] Toolbar format dipindah dari NotebookEditor.kt. Berkas ini
-// hanya tahu dua hal: (1) status format di posisi kursor (ToolbarFormatState, diturunkan dari blok yang
-// fokus) dan (2) cara menggambarnya (EditorToolbar). Tindakan yang dipicu tombol diteruskan lewat lambda,
-// jadi toolbar tidak mengenal CommandDispatcher, pemilih gambar, maupun AI.
-
-/** Status format di posisi kursor sekarang, sudah dinormalisasi supaya toolbar tidak perlu tahu jalur asalnya. */
 internal data class ToolbarFormatState(
     val bold: Boolean = false,
     val italic: Boolean = false,
@@ -48,13 +42,6 @@ internal data class ToolbarFormatState(
     val subjudul: Boolean = false
 )
 
-/**
- * Menurunkan status format dari blok yang sedang fokus. Dibaca LANGSUNG tiap recomposition (bukan
- * derivedStateOf/di-remember) supaya toolbar ikut berubah real-time saat kursor pindah.
- * [v92] Bercabang menurut tipe blok fokus: Block.Quote membaca API RichTextState (currentSpanStyle dkk),
- * Block.Text (native) membaca isInlineStyleActiveAt(inlineStyles, ...) langsung ke daftar rentang gaya.
- * Isi fungsi disalin apa adanya dari NotebookEditor.kt.
- */
 internal fun toolbarFormatStateOf(focusedBlockNow: Block?): ToolbarFormatState {
     val richActive = (focusedBlockNow as? Block.Quote)?.state
     val nativeActive = (focusedBlockNow as? Block.Text)?.nativeState
@@ -74,13 +61,6 @@ internal fun toolbarFormatStateOf(focusedBlockNow: Block?): ToolbarFormatState {
     )
 }
 
-/**
- * Toolbar format — satu baris chip gaya + satu baris ikon format (TETAP tampil terus). Memancarkan dua
- * Row langsung ke Column pemanggil.
- *
- * @param onAiAction null = tombol AI disembunyikan; selain itu menerima kode aksi
- *        ("continue", "rewrite", "expand", "shorten", "improve", "tone").
- */
 @Composable
 internal fun EditorToolbar(
     format: ToolbarFormatState,

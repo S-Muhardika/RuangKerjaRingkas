@@ -41,36 +41,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.StateFlow
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [DIBANGUN, 26 Nov — permintaan William: "Buat halaman aktivitas jadi layak gini, yang sekarang
-// masih kosong" + screenshot rancangan] Tab "Aktivitas": 4 kartu statistik (Materi, Catatan,
-// Ringkasan, Tugas Selesai), chip filter, dan linimasa per hari (Hari Ini / Kemarin / tanggal)
-// untuk 7 hari terakhir.
-//
-// ASAL DATA — PENTING DIBACA: app ini TIDAK punya tabel/log aktivitas. Linimasa di sini
-// DITURUNKAN dari stempel waktu yang sudah ada di data (createdAt/updatedAt), tanpa mengubah
-// skema atau menambah penyimpanan baru. Konsekuensinya, ada pendekatan yang SENGAJA dipilih dan
-// perlu diketahui:
-//   1. SATU BARIS PER ITEM. Materi/draft yang dibuat dalam 7 hari tampil sekali ("Menambahkan"),
-//      pada waktu dibuat — edit sesudahnya tidak jadi baris baru. Materi/draft yang dibuat
-//      SEBELUM jendela tapi diubah di dalamnya tampil sebagai "Memperbarui" pada waktu
-//      updatedAt terakhir.
-//   2. "Diubah" = updatedAt lebih dari 60 detik setelah createdAt. updatedAt juga ikut berubah
-//      kalau item cuma ditandai favorit / disinkron dari perangkat lain, jadi sesekali ada baris
-//      "Memperbarui" yang sebenarnya bukan edit isi.
-//   3. Bab (Chapter) menyimpan catatan DAN ringkasan dalam SATU baris data dengan SATU updatedAt,
-//      jadi tidak bisa dibedakan mana yang diubah. Aturannya: hanya catatan terisi → "Catatan";
-//      hanya ringkasan terisi → "Ringkasan"; dua-duanya terisi → jenis "Lainnya" (muncul hanya
-//      di filter Semua, TIDAK dihitung di kartu statistik); keduanya kosong → tidak ditampilkan.
-//      Membuat peta pikiran juga menyentuh updatedAt bab, jadi bisa tercatat sebagai
-//      "Memperbarui ringkasan".
-//   4. "Menyelesaikan tugas" memakai updatedAt tugas berstatus Selesai sebagai perkiraan waktu
-//      selesai (tidak ada stempel waktu selesai khusus). Mengubah tugas selesai itu belakangan
-//      (mis. sinkron kalender) menggeser waktunya.
-// Angka di kartu statistik = jumlah baris jenis itu pada 7 hari terakhir (bukan total seumur
-// hidup). Zona waktu = zona perangkat, sama seperti DateUtils.formatDisplayDate.
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-
 private enum class ActType { MATERI, CATATAN, RINGKASAN, TUGAS, LAINNYA }
 private enum class ActTarget { NONE, CHAPTER, DRAFT, TASKS }
 
@@ -111,7 +81,6 @@ private fun actIcon(t: ActType): ImageVector = when (t) {
 private fun joinSub(action: String, ctx: String?): String =
     if (ctx.isNullOrBlank()) action else "$action · $ctx"
 
-/** Menurunkan daftar kejadian 7 hari terakhir dari data yang ada (lihat catatan di atas). */
 private fun buildActivityEvents(
     workspaces: List<Workspace>,
     chapters: List<Chapter>,
@@ -147,7 +116,6 @@ private fun buildActivityEvents(
 
     for (c in chapters) {
         if (c.updatedAt < cutoff || c.updatedAt - c.createdAt <= ACT_EDIT_THRESHOLD_MS) continue
-        // [UBAH, 12 Des — v2.2.127] Catatan bab dihapus (K-50): hanya ringkasan yang tercatat sebagai aktivitas bab.
         if (c.summary.isNullOrBlank()) continue
         out.add(ActEvent("c-${c.id}", ActType.RINGKASAN, c.updatedAt, chapterName(c), joinSub("Memperbarui ringkasan", wsName[c.workspaceId]), ActTarget.CHAPTER, c.id))
     }
@@ -178,7 +146,6 @@ private fun buildActivityEvents(
 }
 
 @Composable
-// [UBAH, 30 Nov — audit SOLID ISP] Dulu menerima AppViewModel utuh (6 anggota dipakai); kini lima aliran data dan aksi membuka draft.
 fun AktivitasScreen(
     workspacesFlow: StateFlow<List<Workspace>>,
     chaptersFlow: StateFlow<List<Chapter>>,
@@ -312,7 +279,6 @@ fun AktivitasScreen(
     }
 }
 
-/** Ringkasan seluruh todo (dipindah dari Beranda): cincin persentase dan jumlah per status. */
 @Composable
 private fun ProgresTodoCard(tasks: List<Task>) {
     val done = tasks.count { it.status == 2 }
@@ -371,7 +337,6 @@ private fun ActivityRow(e: ActEvent, isLastInDay: Boolean, timeText: String, onC
     val shape = RoundedCornerShape(Radius.card)
     val canOpen = e.target != ActTarget.NONE
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        // Kolom kiri: lingkaran ikon + garis penghubung vertikal ke baris berikutnya di hari yang sama.
         Box(Modifier.width(32.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             if (!isLastInDay) {
                 Box(Modifier.padding(top = 34.dp).width(2.dp).fillMaxHeight().background(AppBorder))

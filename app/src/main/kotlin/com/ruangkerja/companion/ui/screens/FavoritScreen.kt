@@ -30,38 +30,6 @@ import com.ruangkerja.companion.data.db.Material
 import com.ruangkerja.companion.data.db.Task
 import kotlinx.coroutines.flow.StateFlow
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 18-19 Nov — Task #49 "Bangun sistem Favorit"] Layar Favorit — bagian KEDUA dari fitur
-// Favorit (bagian PERTAMA: field `favorited` di 5 entity + toggleFavoriteXxx() di AppViewModel,
-// sudah dikerjakan & diverifikasi duluan, lihat Entities.kt/AppViewModel.kt). Sesuai instruksi
-// eksplisit William: "Yang bisa di masukkan ke favorit itu semua, tapi nanti di dalam favorit
-// ada kategori nya sendiri, dan itu di tandai dengan icon heart, atau hati(love)" — LINTAS JENIS
-// (Workspace/Chapter/Material/Task/Draft), dikategorikan per jenis, ikon hati buat toggle.
-//
-// Layar ini SENDIRI yang filter `.favorited` dari flow GLOBAL (vm.workspaces/allChapters/
-// allMaterials/tasks/drafts — SEMUANYA sudah ada, allChapters/allMaterials BARU ditambah ronde
-// ini) — bukan AppViewModel yang expose list ter-filter, biar nggak nambah StateFlow baru lagi
-// tiap butuh kombinasi filter (lihat catatan di AppViewModel.kt dekat toggleFavoriteWorkspace).
-//
-// Navigasi per jenis (disesuaikan rute yang BENERAN ada di NavHost, MainActivity.kt — TIDAK ada
-// rute "material/{id}" atau "task/{id}" di codebase ini):
-//   - Workspace favorit → buka Workspace-nya langsung (onOpenWorkspace).
-//   - Chapter favorit   → buka Chapter-nya langsung (onOpenChapter).
-//   - Material favorit  → BELUM ada layar detail Materi tersendiri, materi dilihat di dalam tab
-//     Materi suatu Bab — jadi diarahkan ke Chapter INDUK materinya (onOpenChapter(chapterId)),
-//     BUKAN dibuka langsung ke materinya. [BELUM DIUJI/asumsi jujur, lihat CHANGELOG]
-//   - Task favorit      → TaskScreen.kt juga TIDAK punya rute per-tugas (daftar datar semua
-//     tugas) — diarahkan ke layar Tugas (onOpenTasks), BUKAN ke tugas spesifiknya. Keterbatasan
-//     ini APA ADANYA, bukan disembunyikan.
-//   - Draft favorit     → overlay draftEditTarget yang SAMA PERSIS dipakai di drawer Beranda
-//     (vm.setDraftEditTarget), dipanggil LANGSUNG dari sini (overlay-nya dirender global di
-//     MainActivity.kt, bereaksi ke state vm ini ada di layar mana pun).
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-
-/**
- * [BARU, 30 Nov — audit SOLID ISP] Aksi yang dipakai layar Favorit (tandai/lepas favorit per jenis + buka draft),
- * dikelompokkan supaya layar tidak perlu mengenal AppViewModel.
- */
 class FavoriteActions(
     val toggleWorkspace: (Workspace) -> Unit,
     val toggleChapter: (Chapter) -> Unit,
@@ -73,7 +41,6 @@ class FavoriteActions(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-// [UBAH, 30 Nov — audit SOLID ISP] Dulu menerima AppViewModel utuh (11 anggota dipakai); kini lima aliran data dan [actions].
 fun FavoritScreen(
     workspacesFlow: StateFlow<List<Workspace>>,
     chaptersFlow: StateFlow<List<Chapter>>,
@@ -172,7 +139,6 @@ fun FavoritScreen(
                                 subtitle = listOfNotNull(chapter?.displayName, wsName).joinToString(" · ").ifBlank { null },
                                 favorited = true,
                                 onToggleFavorite = { actions.toggleMaterial(m) },
-                                // Belum ada layar detail Materi tersendiri — arahkan ke Bab induknya.
                                 onClick = { onOpenChapter(m.chapterId) }
                             )
                         }
@@ -188,7 +154,6 @@ fun FavoritScreen(
                                 subtitle = if (t.deadline.isNotBlank()) "Tenggat: ${DateUtils.formatTaskDeadline(t.deadline, t.deadlineTime)}" else null,
                                 favorited = true,
                                 onToggleFavorite = { actions.toggleTask(t) },
-                                // Belum ada rute per-tugas — arahkan ke layar Tugas (daftar datar).
                                 onClick = onOpenTasks
                             )
                         }
@@ -214,8 +179,6 @@ fun FavoritScreen(
     }
 }
 
-/** Kartu pembungkus satu kategori Favorit — pola kartu+divider PERSIS sama kayak
- *  JadwalHariIniSection di WorkspaceListScreen.kt, cuma generic lewat tipe T. */
 @Composable
 private fun <T> FavoriteGroupCard(items: List<T>, row: @Composable (T) -> Unit) {
     Column(Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card))) {
@@ -244,9 +207,6 @@ private fun FavoriteRow(
             Text(title, color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) Text(subtitle, color = AppTextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
         }
-        // [CATATAN] Bukan IconActionBtn biasa (tint-nya SELALU AppTextMuted, lihat
-        // CommonComponents.kt) — hati di layar ini perlu kelihatan "aktif" (merah/Danger) biar
-        // jelas beda dari ikon biasa, konsisten sama makna universal ikon hati ke-isi.
         IconButton(onClick = onToggleFavorite, modifier = Modifier.size(40.dp)) {
             Icon(
                 RkrIcon.Favorite.vector(),

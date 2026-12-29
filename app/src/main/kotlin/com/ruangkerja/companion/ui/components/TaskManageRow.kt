@@ -17,21 +17,9 @@ import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.util.DateUtils
 import com.ruangkerja.companion.ui.assets.*
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 26 Nov — permintaan William: "Aku mau semua logic dari halaman [Tugas & Jadwal] itu di
-// pindah [ke halaman Jadwal]"] Baris tugas LENGKAP (centang status, pil prioritas+status, tenggat,
-// ikon kalender/pengingat, menu titik-tiga: sinkron kalender / pengingat / hapus) — dulu
-// `TaskRow` PRIVATE di TaskScreen.kt, sekarang dipindah apa adanya ke sini biar JadwalScreen.kt
-// bisa pakai. Isi tampilan & aksi NOL diubah dari versi TaskScreen.kt, cuma ditambah parameter
-// `showDivider` (garis tipis bawah baris dimatikan kalau baris ditaruh DI DALAM kartu yang sudah
-// punya pemisah sendiri). Komposabel ini murni callback (nol akses AppViewModel) — pola sama
-// kayak AddTaskSheet.kt & ScheduleEntryDialog.
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-
 private fun taskRowPriColor(p: Int) = when (p) { 2 -> Danger; 1 -> Warn; else -> Success }
 private fun taskRowPriLabel(p: Int) = when (p) { 2 -> "Tinggi"; 1 -> "Sedang"; else -> "Rendah" }
 
-/** Label status tugas: 0 = Belum, 1 = Dikerjakan, 2 = Selesai (dipakai juga filter status di Jadwal). */
 fun taskStatusLabel(s: Int) = when (s) { 2 -> "Selesai"; 1 -> "Dikerjakan"; else -> "Belum" }
 
 @Composable
@@ -59,12 +47,9 @@ fun TaskManageRow(
             CardMenuAction("Matikan Pengingat", RkrIcon.BellOff.vector(), onClick = onToggleReminder)
         else
             CardMenuAction("Aktifkan Pengingat", RkrIcon.Bell.vector(), enabled = task.deadline.isNotBlank(), onClick = onToggleReminder),
-        // [BARU, 27 Nov] Satu-satunya jalan menandai tugas sebagai Favorit.
         CardMenuAction(if (task.favorited) "Hapus dari Favorit" else "Tambah ke Favorit", RkrIcon.Favorite.vector(), onClick = onToggleFavorite),
         CardMenuAction("Hapus Todo", RkrIcon.Delete.vector(), danger = true, onClick = onDelete)
     )
-    // Sengaja TANPA background/border kartu per tugas (arahan lama: tab Tugas jangan terlalu
-    // ngandelin card) — aksen warna prioritas di kiri + garis tipis di bawah cukup misahin baris.
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(pColor))

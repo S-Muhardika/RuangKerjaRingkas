@@ -16,21 +16,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP)] Logic daftar Bab dalam satu Ruang Kerja — Ruang Kerja yang
-// sedang dipilih (`selectWorkspace`), daftar `chapters`, tambah, hapus, ubah info, pindah ke Ruang Kerja
-// lain, duplikat, tambah massal, serta dua fungsi `suspend` yang dipakai controller lain (`insertChaptersBulk`
-// → ChapterGenerationController; `copyChapterDeep` → WorkspaceController) — DIPOTONG-TEMPEL apa adanya dari
-// AppViewModel.kt (komentar & logic nol diubah). Perubahan mekanis: `viewModelScope` → parameter `scope`;
-// `insertChaptersBulk` dan `copyChapterDeep` dari `private` jadi publik di dalam kelas `internal` ini
-// (sebelumnya diberikan ke controller lain lewat lambda).
-//
-// `@OptIn(ExperimentalCoroutinesApi)` dibawa pindah karena `chapters` memakai flatMapLatest. Urutan
-// `_wsId` sebelum `chapters` dipertahankan (init-order, lihat v2.2.63). `_wsId` hanya dipakai di sini.
-// SENGAJA tetap di AppViewModel: `buildChapterExportFile` (sudah di ExportController). Chapter detail kini
-// di ChapterDetailController/MaterialController (29 Nov, v2.2.80); `selectChapter` jadi koordinator di AppViewModel.
-// Kelas ini `internal`, TANPA blok init.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ChapterController(
     private val chapterStore: ChapterStore,
@@ -50,19 +35,14 @@ internal class ChapterController(
     }
     fun deleteChapter(id: String) = scope.launch { chapterStore.deleteChapter(id) }
 
-    /** Penampung catatan yang ditaruh langsung di Workspace (lihat RootNotes.kt); dibuat saat pertama dipakai. */
     suspend fun ensureDefaultChapter(wsId: String): String {
-        val count = chapterStore.chapterCount(wsId) // juga menunggu data lokal selesai dimuat
+        val count = chapterStore.chapterCount(wsId)
         chapterStore.chapters(wsId).first().firstOrNull { it.isRootNotes }?.let { return it.id }
         val chapter = Chapter(id = rootChapterId(wsId), workspaceId = wsId, name = "Catatan", orderIndex = count)
         chapterStore.insertChapter(chapter)
         return chapter.id
     }
 
-    /** Inti insert banyak bab sekaligus, orderIndex dihitung SEKALI di awal lalu naik manual
-     *  per item — bukan query ulang tiap insert. `suspend` biasa (bukan scope.launch)
-     *  supaya bisa langsung di-`await` dari dalam coroutine lain (generateChaptersFromTopic/Text)
-     *  tanpa jadi child coroutine terpisah yang nggak ke-tunggu. */
     suspend fun insertChaptersBulk(wsId: String, items: List<Pair<String, String>>) {
         var idx = chapterStore.chapterCount(wsId)
         items.forEach { (name, desc) ->
@@ -72,31 +52,23 @@ internal class ChapterController(
             }
         }
     }
-    /** Entry point buat UI — dipakai jalur manual (tempel daftar / nomor otomatis) yang
-     *  nggak lewat AI, jadi nggak butuh loading state khusus kayak dua fungsi generate di bawah. */
     fun addChaptersBulk(wsId: String, items: List<Pair<String, String>>) = scope.launch {
         insertChaptersBulk(wsId, items)
     }
 
-    /** Update generik buat Edit (nama/deskripsi) — pemanggil kirim Chapter hasil `.copy()` biar
-     *  field lain (summary/notes/mindMapJson/orderIndex) nggak ikut ketiban default kosong. */
     fun updateChapterInfo(c: Chapter) = scope.launch { chapterStore.updateChapter(c) }
 
     fun moveChapter(ch: Chapter, targetWsId: String) = scope.launch {
         chapterStore.updateChapter(ch.copy(workspaceId = targetWsId, orderIndex = chapterStore.chapterCount(targetWsId)))
     }
 
-    /** Deep-copy satu bab (bab + semua materi + flashcard) ke workspace tujuan — dipakai baik
-     *  buat Duplikat bab tunggal (target = workspace yang sama) maupun buat duplicateWorkspace
-     *  (dipanggil berkali-kali, sekali per bab, ke workspace baru). */
     suspend fun copyChapterDeep(src: Chapter, targetWsId: String, targetOrderIndex: Int, renameSuffix: Boolean): Chapter {
-        // Penampung catatan yang disalin ke Workspace lain harus tetap tersembunyi di sana.
         val newId = if (src.id == rootChapterId(src.workspaceId) && targetWsId != src.workspaceId) rootChapterId(targetWsId)
             else java.util.UUID.randomUUID().toString()
         val copy = src.copy(
             id = newId, workspaceId = targetWsId, orderIndex = targetOrderIndex,
             name = if (renameSuffix) "${src.name} (Salinan)" else src.name,
-            favorited = false, // [27 Nov] salinan bukan favorit
+            favorited = false,
             createdAt = System.currentTimeMillis()
         )
         chapterStore.insertChapter(copy)

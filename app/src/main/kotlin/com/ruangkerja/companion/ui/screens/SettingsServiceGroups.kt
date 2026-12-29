@@ -1,9 +1,5 @@
 package com.ruangkerja.companion.ui.screens
 
-// [BARU, v2.2.159] Halaman Penggunaan AI dan Koneksi.
-// [UBAH, v2.2.161] Halaman Koneksi mendapat Google Drive (cadangkan dan pulihkan).
-// [UBAH, v2.2.160] Kuota akun dan perangkat digabung jadi satu angka.
-
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,14 +29,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Jam setempat saat kuota diatur ulang: server menghitung per hari UTC. */
 private fun resetTimeLabel(): String {
     val day = 86_400_000L
     val next = (System.currentTimeMillis() / day + 1) * day
     return SimpleDateFormat("HH.mm", Locale.getDefault()).format(Date(next))
 }
 
-// ── Halaman Penggunaan AI ─────────────────────────────────
 @Composable
 internal fun PenggunaanGroup(ai: AiSettings) {
     var usage by remember { mutableStateOf<AiUsage?>(null) }
@@ -65,8 +59,6 @@ internal fun PenggunaanGroup(ai: AiSettings) {
         val failure = error
         when {
             data != null -> {
-                // Server membatasi per akun dan per perangkat dengan cara hitung berbeda; yang ditampilkan hanya batas
-                // yang paling cepat habis, supaya pengguna melihat satu angka saja.
                 val quota = if (data.account.left <= data.device.left) data.account else data.device
                 Text("Sisa permintaan hari ini", color = AppTextMuted, fontSize = 12.sp)
                 Text("${quota.left}", color = AppText, fontWeight = FontWeight.Bold, fontSize = 32.sp)
@@ -100,7 +92,6 @@ private fun QuotaBar(quota: AiQuota) {
     )
 }
 
-// ── Halaman Koneksi ───────────────────────────────────────
 @Composable
 internal fun KoneksiGroup(dataOps: SettingsData) {
     val context = LocalContext.current
@@ -153,7 +144,6 @@ internal fun KoneksiGroup(dataOps: SettingsData) {
     DriveCard(dataOps)
 }
 
-// ── Google Drive ──────────────────────────────────────────
 @Composable
 private fun DriveCard(dataOps: SettingsData) {
     val context = LocalContext.current
@@ -174,14 +164,12 @@ private fun DriveCard(dataOps: SettingsData) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         handle(GoogleDriveAuth.resultFromIntent(context, result.data))
     }
-    // Saat halaman dibuka hanya memeriksa: layar izin baru muncul setelah tombol Sambungkan ditekan.
     LaunchedEffect(Unit) {
         val outcome = GoogleDriveAuth.authorize(context)
         if (outcome is GoogleDriveAuth.AuthOutcome.Authorized) token = outcome.accessToken
         checking = false
     }
 
-    /** Ambil token baru (token lama bisa kedaluwarsa), lalu jalankan [block]. */
     fun withDrive(progress: String, block: suspend (String) -> Unit) {
         busy = true
         status = progress

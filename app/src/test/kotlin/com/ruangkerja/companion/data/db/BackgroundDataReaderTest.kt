@@ -13,13 +13,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.io.File
 
-/**
- * [BARU, 4 Des — audit SOLID DIP, langkah 7] Menjaga dua hal pada [FileBackgroundDataReader]: nama berkasnya sama dengan
- * yang ditulis [LocalStorage] (jadi receiver alarm tidak diam-diam membaca berkas yang salah), dan aturan berkas
- * belum ada = daftar kosong, berkas rusak = pengecualian. Context di-mock seperti `LocalStorageTest`.
- *
- * CATATAN JUJUR: ditulis tanpa compiler; jalankan `./gradlew test` untuk memastikan.
- */
 class BackgroundDataReaderTest {
 
     @get:Rule

@@ -11,8 +11,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// [BARU, 1 Des — DIP langkah 2] Bukti bahwa controller kini dapat diuji tanpa LocalStorage/berkas:
-// ScheduleController hanya bergantung pada antarmuka ScheduleStore, jadi cukup diberi implementasi palsu.
 class ScheduleControllerTest {
 
     private class FakeScheduleStore : ScheduleStore {

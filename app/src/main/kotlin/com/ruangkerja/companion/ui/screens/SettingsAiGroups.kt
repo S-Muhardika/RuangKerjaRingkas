@@ -21,15 +21,6 @@ import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.ui.assets.*
 
-// [PECAH, 5 Des — audit SOLID SRP] Dipindah apa adanya dari SettingsScreen.kt (isi dan komentar tidak diubah; modifier
-// `private` pada deklarasi tingkat atas menjadi `internal` karena kini beda berkas).
-
-// ── [BARU] Grup: Fitur Lanjutan ───────────────────────────
-// Saklar induk untuk pengaturan tambahan. Untuk sekarang isinya baru satu: Konfigurasi API (API key
-// sendiri). Dimatikan = konfigurasi API tetap TERSIMPAN tapi tidak dipakai, aplikasi kembali ke AI
-// bawaan (lihat AiEngine.advancedEnabled). Grup "Konfigurasi AI" (kartu status, info model, Tes
-// koneksi AI) sudah dihapus — hanya berguna saat debugging, dan penyebab kegagalan AI sekarang
-// tampil langsung di pesan error tiap fitur.
 @Composable
 internal fun LanjutanGroup(ai: AiSettings) {
     var enabled by remember { mutableStateOf(ai.advancedEnabled) }
@@ -62,9 +53,6 @@ internal fun LanjutanGroup(ai: AiSettings) {
     }
 }
 
-// [BARU, 29 Nov — perbaikan Jina] API key Jina Reader (opsional) untuk "Impor dari URL". Tanpa key permintaan
-// bersifat anonim dengan batas laju paling ketat; dengan key batasnya lebih longgar dan impor lebih stabil.
-// Key hanya dipakai saat Fitur Lanjutan aktif (bagian ini hanya tampil saat saklar itu aktif).
 @Composable
 internal fun JinaKeySection(ai: AiSettings) {
     var expanded by remember { mutableStateOf(false) }
@@ -117,8 +105,6 @@ internal fun JinaKeySection(ai: AiSettings) {
     }
 }
 
-// Konfigurasi API (BYOK): form API key sendiri. Form diisi dari konfigurasi TERSIMPAN (bukan yang
-// sedang berlaku) dan dibaca ulang setiap bagian ini muncul lagi setelah saklar dinyalakan.
 @Composable
 internal fun ApiConfigSection(ai: AiSettings) {
     val existing = remember { ai.savedCustomConfig() }
@@ -204,8 +190,6 @@ internal fun ApiConfigSection(ai: AiSettings) {
                 if (saved) "Tersimpan" else "Simpan",
                 {
                     ai.saveCustomConfig(selectedProvider, key.trim(), baseUrl.trim(), model.trim())
-                    // Form ini hanya tampil saat Fitur Lanjutan aktif — simpan nilai itu secara eksplisit, supaya
-                    // tidak ikut berubah lewat nilai bawaan (yang bergantung ada/tidaknya key tersimpan).
                     ai.advancedEnabled = true
                     saved = true; hasSaved = true
                 },
@@ -214,7 +198,7 @@ internal fun ApiConfigSection(ai: AiSettings) {
             if (hasSaved) {
                 TextButton(onClick = {
                     ai.clearCustomConfig()
-                    ai.advancedEnabled = true   // tetap aktif setelah key dihapus (lihat komentar di tombol Simpan)
+                    ai.advancedEnabled = true
                     key = ""; baseUrl = ""; model = ""; selectedProvider = AiProvider.GEMINI; hasSaved = false
                 }) { Text("Hapus konfigurasi", color = AppTextMuted, fontSize = 12.sp) }
             }

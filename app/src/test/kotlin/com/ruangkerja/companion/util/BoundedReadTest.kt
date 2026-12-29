@@ -7,7 +7,6 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
-/** [BARU, 9 Des — v2.2.121] Batas ukuran baca impor cadangan (audit pra-rilis S-4). Belum dijalankan di sandbox (tanpa compiler). */
 class BoundedReadTest {
 
     @Test

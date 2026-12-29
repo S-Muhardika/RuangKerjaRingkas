@@ -1,7 +1,5 @@
 package com.ruangkerja.companion.ui.screens
 
-// [BARU, v2.2.163] Memilih Workspace tujuan untuk isi yang dibagikan dari aplikasi lain, lalu menyimpannya sebagai catatan.
-
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

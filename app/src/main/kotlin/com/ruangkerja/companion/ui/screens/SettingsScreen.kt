@@ -41,13 +41,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import com.ruangkerja.companion.ui.assets.*
 
-// ── Settings full-screen, mobile-first, list-grouped (pola shadcn Dialog/Settings) ──
-
-// [UBAH, 2 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (±37 anggota dipakai). Kini tiap grup
-// menerima paket kecil yang berisi HANYA state dan aksi miliknya; AppViewModel dirakit ke paket-paket ini di
-// MainActivity. Grup "Lanjutan" memakai antarmuka peran AI [AiSettings], bukan AiEngine konkret.
-
-/** Grup Tampilan: tema, warna aksen, bahasa. */
 class SettingsTampilan(
     val themeMode: StateFlow<ThemeMode>,
     val accent: StateFlow<AccentChoice>,
@@ -57,7 +50,6 @@ class SettingsTampilan(
     val onSetLanguage: (AppLanguage) -> Unit
 )
 
-/** Grup Notifikasi: jam tenang, pengingat harian, saran draft. */
 class SettingsNotifikasi(
     val quietHoursEnabled: StateFlow<Boolean>,
     val dailyReminderEnabled: StateFlow<Boolean>,
@@ -67,23 +59,16 @@ class SettingsNotifikasi(
     val setDraftSuggestionNotifEnabled: (Boolean) -> Unit
 )
 
-// [PINDAH, 6 Des — v2.2.111] Grup Akun (login Google dan sinkronisasi) tidak lagi di Pengaturan; kelasnya kini `AkunUi`
-// di AkunScreen.kt dan tampil di halaman Akun.
-
-/** Grup Data: ekspor dan pemulihan dari berkas. */
 class SettingsData(
     val buildExportFile: suspend () -> File,
     val restoreFromFile: suspend (Uri) -> Result<Int>,
     val buildReportPdfFiles: suspend () -> List<File>
 )
 
-/** Halaman di dalam Pengaturan. `null` berarti daftar kategori. */
 private enum class SettingsPage { TAMPILAN, NOTIFIKASI, LANJUTAN, PENGGUNAAN, KONEKSI, DATA, TENTANG }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-// [UBAH, v2.2.158] Satu halaman panjang diganti daftar kategori; tiap kategori punya halaman sendiri. Perpindahan halaman
-// disimpan di sini (bukan rute navigasi), supaya paket parameter dan perakitan di AppNavRoutes tidak berubah.
 fun SettingsScreen(
     tampilan: SettingsTampilan,
     ai: AiSettings,
@@ -91,7 +76,6 @@ fun SettingsScreen(
     dataOps: SettingsData,
     onBack: () -> Unit
 ) {
-    // rememberSaveable: pemilih berkas impor bisa membuat Activity dibuat ulang; halaman Data harus tetap terbuka.
     var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     BackHandler(enabled = page != null) { page = null }
 
@@ -110,7 +94,6 @@ fun SettingsScreen(
         containerColor = AppBg,
         topBar = { AppHeader(title = title, onBack = { if (page != null) page = null else onBack() }) }
     ) { pad ->
-        // key: tiap halaman punya posisi gulir sendiri.
         key(page) {
             Column(
                 Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
@@ -133,7 +116,6 @@ fun SettingsScreen(
     }
 }
 
-// ── Daftar kategori ───────────────────────────────────────
 @Composable
 private fun KategoriList(
     tampilan: SettingsTampilan,
@@ -185,7 +167,6 @@ private fun KategoriRow(icon: ImageVector, title: String, desc: String, onClick:
     }
 }
 
-// ── Grup: Tampilan ────────────────────────────────────────
 @Composable
 private fun TampilanGroup(tampilan: SettingsTampilan) {
     val themeMode by tampilan.themeMode.collectAsState()
@@ -268,7 +249,6 @@ private fun TampilanGroup(tampilan: SettingsTampilan) {
     }
 }
 
-// ── Grup: Notifikasi ──────────────────────────────────────
 @Composable
 private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
     val quietHours by notifikasi.quietHoursEnabled.collectAsState()
@@ -292,8 +272,6 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
         context.startActivity(intent)
     }
 
-    // Cek ulang tiap kali salah satu toggle notifikasi nyala, biar hint izin selalu akurat
-    // (misal user cabut izin dari Setelan HP di luar app, terus balik lagi ke sini).
     LaunchedEffect(dailyReminder, draftSuggestionNotif) {
         permWarning = (dailyReminder || draftSuggestionNotif) && !hasNotifPermission()
     }
@@ -307,8 +285,6 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
             Switch(
                 checked = dailyReminder,
                 onCheckedChange = { checked ->
-                    // Switch-nya SELALU langsung merespons — izin notifikasi dicek terpisah
-                    // di bawah, nggak nge-block toggle-nya sendiri kalau izin belum ada/ditolak.
                     notifikasi.setDailyReminderEnabled(checked)
                     if (checked && !hasNotifPermission() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -350,7 +326,6 @@ private fun NotifikasiGroup(notifikasi: SettingsNotifikasi) {
     }
 }
 
-// ── Reusable: Card group dengan title di luar (pola shadcn) ──
 @Composable
 internal fun SettingsGroup(title: String, subtitle: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

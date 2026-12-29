@@ -25,10 +25,6 @@ import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.launch
 import com.ruangkerja.companion.ui.assets.*
 
-// [PINDAH, 6 Des — v2.2.111, halaman Akun] Dipindah dari SettingsAccountGroups.kt, yang namanya sudah tidak sesuai
-// isinya setelah Akun dipisah dari Pengaturan. Isi dan komentar TIDAK diubah.
-
-// ── Grup: Data & Privasi ──────────────────────────────────
 @Composable
 internal fun DataGroup(dataOps: SettingsData) {
     val context = LocalContext.current
@@ -41,8 +37,6 @@ internal fun DataGroup(dataOps: SettingsData) {
     var diagnosticsOn by remember { mutableStateOf(DiagnosticsPrefs.isEnabled(context)) }
     var showReportSample by remember { mutableStateOf(false) }
 
-    // Impor lewat Storage Access Framework (GetContent) — user milih file JSON hasil "Ekspor
-    // Data" sebelumnya, hasilnya Uri (bukan path langsung), makanya restoreFromFile terima Uri.
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         importing = true
@@ -81,7 +75,6 @@ internal fun DataGroup(dataOps: SettingsData) {
     }
 
     SettingsGroup(title = "Privasi", subtitle = "Apa yang dikirim dari perangkat Anda") {
-        // [BARU, 13 Des — v2.2.129] Laporan galat otomatis: BAWAAN MENYALA (keputusan William), dimatikan di sini.
         SettingsRow(
             icon = RkrIcon.Warning.vector(), title = "Laporan Galat Otomatis",
             desc = "Kirim laporan teknis ke pengembang saat aplikasi crash atau macet ketika dibuka. Tanpa catatan, todo, percakapan, atau data akun."
@@ -97,7 +90,6 @@ internal fun DataGroup(dataOps: SettingsData) {
             GhostBtn("Lihat", { showReportSample = true })
         }
         SettingsDivider()
-        // [BARU, 7 Des — v2.2.117] Kebijakan privasi dan petunjuk hapus akun (halaman web; dibuka di peramban).
         SettingsRow(icon = RkrIcon.Link.vector(), title = "Kebijakan Privasi", desc = "Data apa yang diproses dan ke mana dikirim") {
             GhostBtn("Buka", { runCatching { uriHandler.openUri(LegalLinks.PRIVACY_POLICY) } })
         }
@@ -114,8 +106,6 @@ internal fun DataGroup(dataOps: SettingsData) {
 
     if (showReportSample) CrashReportSampleDialog(onDismiss = { showReportSample = false })
 
-    // Konfirmasi SEBELUM buka file picker — impor bisa nimpa data yang ID-nya sama, jadi user
-    // harus ngerti risikonya dulu (pola sama kayak dialog switch-akun & hapus workspace).
     if (showImportConfirm) {
         AlertDialog(
             onDismissRequest = { showImportConfirm = false },
@@ -134,14 +124,12 @@ internal fun DataGroup(dataOps: SettingsData) {
     }
 }
 
-// ── Halaman Tentang ───────────────────────────────────────
 @Composable
 internal fun TentangGroup() {
     var showLicenses by remember { mutableStateOf(false) }
     SettingsCard {
         SettingsRow(icon = RkrIcon.Info.vector(), title = "Versi Aplikasi", desc = "Ruang Kerja Ringkas v${BuildConfig.VERSION_NAME}") {}
         SettingsDivider()
-        // [BARU, 6 Des — kesiapan rilis] Atribusi lisensi aplikasi dan pustaka pihak ketiga.
         SettingsRow(icon = RkrIcon.File.vector(), title = "Lisensi Sumber Terbuka", desc = "Lisensi aplikasi dan pustaka pihak ketiga") {
             GhostBtn("Lihat", { showLicenses = true })
         }
@@ -149,8 +137,6 @@ internal fun TentangGroup() {
     if (showLicenses) LicensesDialog(onDismiss = { showLicenses = false })
 }
 
-// [BARU, 13 Des — v2.2.129] Menjelaskan secara terbuka apa yang dikirim laporan galat, ke mana, dan berapa lama disimpan,
-// lalu menampilkan contoh laporan (data perangkat milik pengguna sendiri, jejak karangan).
 @Composable
 private fun CrashReportSampleDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -184,7 +170,6 @@ private fun CrashReportSampleDialog(onDismiss: () -> Unit) {
             )
         }
         Spacer(Modifier.height(Spacing.md))
-        // Tombol uji hanya ada di build debug (yang Anda pasang dari AndroidIDE); tidak muncul di build rilis.
         if (BuildConfig.DEBUG) {
             GhostBtn("Kirim laporan uji (build debug)", {
                 StartupDiagnostics.sendTestReport(context)

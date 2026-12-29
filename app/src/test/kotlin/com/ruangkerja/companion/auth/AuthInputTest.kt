@@ -7,10 +7,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 8 Des — v2.2.118, login baru] Aturan murni masukan login. Belum dijalankan di sandbox (tanpa compiler);
- * jalankan `./gradlew :app:testDebugUnitTest`.
- */
 class AuthInputTest {
 
     @Test

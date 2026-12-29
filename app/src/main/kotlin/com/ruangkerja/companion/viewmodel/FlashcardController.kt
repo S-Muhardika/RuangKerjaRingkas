@@ -17,23 +17,6 @@ import com.ruangkerja.companion.util.AppJson
 
 @Serializable private data class FlashcardJson(val front: String, val back: String)
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP), domain ke-5 setelah DraftSuggestionController,
-// TaskController, ScheduleController, MindMapController] Seluruh logic domain Flashcard — daftar kartu
-// bab yang terbuka (`flashcards`), loading/error, tambah, hapus, buat lewat AI, dan penyimpanan —
-// DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar & logic nol diubah). Perubahan mekanis saja:
-// `viewModelScope` → parameter `scope`, `_chId.value` → lambda `chapterId()`. `FlashcardJson` ikut
-// pindah (hanya dipakai di sini); `AppJson` tetap di AppViewModel.kt (dipakai juga oleh ekspor) dan
-// kini `internal`.
-//
-// Titik sambung dengan AppViewModel: [load] mengisi kartu dari database saat bab dibuka (dipanggil
-// dari dalam coroutine selectChapter(), sehingga `suspend`), [reset] mengosongkan kartu
-// (clearTransientState()), dan [clearFlashcardsError] yang memang sudah publik sejak dulu (juga
-// dipanggil selectChapter()).
-//
-// AppViewModel TETAP jadi pintu depan: semua nama publik lama dipertahankan sebagai delegasi,
-// jadi NOL layar/UI yang perlu diubah. Kelas ini `internal` & TANPA blok init.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class FlashcardController(
     private val flashcardStore: FlashcardStore,
     private val scope: CoroutineScope,
@@ -70,18 +53,12 @@ internal class FlashcardController(
                 persistFlashcards()
             }
         } catch (e: Exception) {
-            // [FIX] Dulu error ini disimpan ke _cardsState tapi TabFlashcard tidak pernah membacanya,
-            // jadi kegagalan AI di tab ini tidak tampil sama sekali. Pesan mentah parser JSON juga
-            // tidak layak tampil ke pengguna — diganti kalimat baku; AiException sudah siap tampil.
             _cardsState.value = AiState(error = if (e is AiException) e.message else "Respons AI tidak dapat dibaca. Coba lagi.")
         }
         finally { _cardsLoading.value = false }
     }
     fun clearFlashcardsError() { _cardsState.value = AiState() }
 
-    // ── Titik sambung dengan AppViewModel (BARU, 29 Nov) ──
-    /** Isi kartu dari database untuk bab [id]. Dipanggil dari selectChapter() (di dalam coroutine). */
     suspend fun load(id: String) { _cards.value = flashcardStore.flashcards(id).map { Flashcard(it.id, it.front, it.back) } }
-    /** Kosongkan kartu saja (status error tidak disentuh). Dipanggil dari clearTransientState(). */
     fun reset() { _cards.value = emptyList() }
 }

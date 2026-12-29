@@ -22,15 +22,6 @@ import com.ruangkerja.companion.auth.SocialProvider
 import com.ruangkerja.companion.ui.assets.*
 import com.ruangkerja.companion.ui.theme.*
 
-// ═════════════════════════════════════════════════════════════════
-// [BARU, 12 Des — v2.2.125, tampilan baru halaman Akun] Tampilan halaman Akun saat BELUM masuk: ikon besar, judul, daftar
-// manfaat, tombol Google (putih), pembatas "atau gunakan metode lain", lalu Discord, Facebook, dan Email. Dulu tampilan ini
-// berupa satu kartu pengaturan berisi baris "Belum Masuk" dan empat tombol persegi di dalam AkunGroup.
-//
-// Hanya tampilan: seluruh aksi (masuk Google, masuk sosial, buka form email) dan seluruh status (memuat, galat, pemberitahuan)
-// tetap berasal dari [AkunUi]/[MasukUi] seperti sebelumnya, sehingga tidak ada aturan masuk yang tertulis dua kali.
-// ═════════════════════════════════════════════════════════════════
-
 @Composable
 internal fun AkunMasukHero(akun: AkunUi, onEmail: () -> Unit) {
     val context = LocalContext.current
@@ -43,7 +34,6 @@ internal fun AkunMasukHero(akun: AkunUi, onEmail: () -> Unit) {
     val busy = loading || masukLoading
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-        // Ikon awan putus dalam lencana bersudut membulat.
         Box(
             Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(AppAccentSoft)
                 .border(1.dp, AppAccent.copy(alpha = 0.25f), RoundedCornerShape(18.dp)),
@@ -56,8 +46,6 @@ internal fun AkunMasukHero(akun: AkunUi, onEmail: () -> Unit) {
         }
         Text("Semua fitur tetap berjalan penuh tanpa login.", color = AppTextMuted, fontSize = 14.sp, lineHeight = 20.sp)
 
-        // Manfaat masuk. Kalimatnya sengaja mengikuti perilaku nyata: sinkron berjalan sekali sesudah masuk dan lewat tombol
-        // "Sinkron" (tidak otomatis tiap aplikasi dibuka), jadi tidak ditulis "otomatis".
         Column(
             Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.dialog)).border(1.dp, AppBorder, RoundedCornerShape(Radius.dialog)).padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -79,7 +67,6 @@ internal fun AkunMasukHero(akun: AkunUi, onEmail: () -> Unit) {
                 Text("atau gunakan metode lain", color = AppTextMuted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = Spacing.md))
                 HorizontalDivider(Modifier.weight(1f), color = AppBorder)
             }
-            // Tombol sosial membuka peramban lalu kembali lewat AuthCallbackActivity.
             SocialProvider.values().forEach { provider ->
                 LoginBrandButton(
                     text = "Masuk dengan ${provider.label}",
@@ -100,8 +87,6 @@ internal fun AkunMasukHero(akun: AkunUi, onEmail: () -> Unit) {
         masukNotice?.let { Text(it, color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp) }
         (masukError ?: error)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 17.sp) }
 
-        // Catatan kaki. Hanya Kebijakan Privasi yang disebut karena hanya itu yang punya halaman (Ketentuan Layanan belum ada).
-        // "Tidak dihapus saat masuk" benar: data lokal baru dihapus lewat "Pindah ke Akun Ini", setelah konfirmasi dan cadangan.
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text("Data di perangkat ini tidak dihapus saat Anda masuk.", color = AppTextMuted, fontSize = 12.sp, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +100,6 @@ internal fun AkunMasukHero(akun: AkunUi, onEmail: () -> Unit) {
     }
 }
 
-/** Satu baris manfaat: lingkaran bercentang (atau ikon kilau untuk fitur AI) lalu teks. */
 @Composable
 private fun ManfaatBaris(check: Boolean, teks: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {

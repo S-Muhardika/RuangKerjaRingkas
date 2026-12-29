@@ -2,12 +2,7 @@ package com.ruangkerja.companion.data.profile
 
 import android.content.SharedPreferences
 
-/**
- * [BARU, 6 Des — v2.2.111] Salinan profil di perangkat supaya nama dan foto langsung tampil saat aplikasi dibuka, tanpa
- * menunggu jaringan. Salinan ditandai dengan id pemiliknya: profil akun lain tidak pernah dikembalikan.
- */
 interface ProfileCache {
-    /** Profil tersimpan milik [userId], atau null bila tidak ada atau milik akun lain. */
     fun load(userId: String): UserProfile?
     fun save(userId: String, profile: UserProfile)
     fun clear()

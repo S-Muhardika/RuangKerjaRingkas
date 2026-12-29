@@ -4,17 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 15 Des — v2.2.132] Tes regresi untuk force close saat membuka materi hasil impor halaman web
- * (IndexOutOfBoundsException di markdownToStyledText, laporan galat v2.2.131) dan untuk garis bawah pada
- * nama berkas/URL. Murni JVM. Belum dijalankan di sandbox (tanpa compiler); jalankan `:app:testDebugUnitTest`.
- */
 class MarkdownStyleCodecTest {
 
     @Test
     fun `pembuka tanpa penutup di barisnya tidak menelan baris heading di bawahnya`() {
-        // Sebelum perbaikan: "**" di baris 0 berpasangan dengan "**" di baris 3, menelan tiga newline,
-        // lalu lineStartOffsets[2] melempar IndexOutOfBoundsException untuk baris heading.
         val md = "**pembuka tanpa penutup\n\n## Judul\nisi **tebal**"
         val styled = markdownToStyledText(md)
 

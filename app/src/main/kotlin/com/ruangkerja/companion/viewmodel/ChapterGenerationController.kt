@@ -12,15 +12,6 @@ import com.ruangkerja.companion.util.AppJson
 
 @Serializable private data class ChapterJson(val title: String, val description: String = "")
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP)] Pembuatan Bab dengan AI (dari topik atau teks hasil
-// pindai): status loading/error, parse JSON hasil AI, dan penyisipan bab — DIPOTONG-TEMPEL apa adanya dari
-// AppViewModel.kt (komentar & logic nol diubah). Perubahan mekanis: `viewModelScope` → parameter `scope`,
-// `insertChaptersBulk(...)` dipanggil lewat `ChapterController` (v2.2.78 memakai lambda; diganti 29 Nov
-// saat domain Bab dipecah). `ChapterJson` ikut pindah
-// (hanya dipakai di sini).
-// Kelas ini `internal`, TANPA blok init.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class ChapterGenerationController(
     private val chapterGenerator: AiChapterGenerator,
     private val scope: CoroutineScope,
@@ -36,9 +27,6 @@ internal class ChapterGenerationController(
         return AppJson.decodeFromString<List<ChapterJson>>(clean)
     }
 
-    // [DIGABUNG, audit duplikasi 2 Okt] Dulu dua fungsi ini kerangkanya identik (loading, parse JSON, cek kosong,
-    // sisipkan bab, tangani error); beda cuma panggilan AI-nya dan pesan "kosong". Pesan "kosong" untuk hasil
-    // pindai juga diganti kalimat baku (aturan: teks aplikasi tidak boleh informal).
     private fun generateChapters(wsId: String, emptyMessage: String, onDone: () -> Unit, request: suspend () -> String) = scope.launch {
         _chapterGenLoading.value = true
         _chapterGenState.value = AiState()

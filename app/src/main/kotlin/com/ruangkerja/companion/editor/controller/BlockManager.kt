@@ -24,24 +24,6 @@ import com.ruangkerja.companion.util.isQuoteLine
 import com.ruangkerja.companion.util.isTableRow
 import com.ruangkerja.companion.util.isTableSeparator
 
-// ── Layer 2 (RKR Editor Engine) — Fase 1 migrasi arsitektur "jalan tengah" (LAMA, udah kelar).
-//
-// ── [PEROMBAKAN BESAR — mesin native] Block.Text pindah dari RichTextState ke NativeTextState
-// (lihat editor/core/NativeTextState.kt untuk alasan lengkap: drag-seleksi EditText native
-// jauh lebih mulus dibanding VisualTransformation RichTextState yang di-rebuild tiap
-// perubahan). Block.Quote TETAP RichTextState sesi ini (scope sengaja dibatasin). Konsekuensi
-// paling gede: `focusedTextBlock()` yang DULU balikin `Pair<Int, RichTextState>` (asumsi
-// SEMUA blok teks punya RichTextState) UDAH GAK BISA dipertahankan bentuknya — sekarang
-// dipecah jadi `focusedTextBlockIndex(): Int?` (posisi doang) + `focusedBlock(): Block?`
-// (blok-nya, biar pemanggil pattern-match sendiri Text/Quote-nya). Semua method yang dulu
-// nyentuh RichTextState buat Text (insertQuoteAtCursor, updateBlockContent, convertBlockType,
-// removeAndMergeAdjacentText) ditulis ulang buat cabang dua jalur.
-//
-// KEHILANGAN SEMENTARA yang SADAR & SENGAJA: slash-command ("/" popup) itu fitur BAWAAN
-// RichTextState (Trigger/TriggerQuery) — EditText native GAK PUNYA ekuivalennya, dan
-// nge-bangun ulang deteksi "/" dari nol itu scope TERPISAH yang belum digarap sesi ini.
-// Toolbar TETAP jalan penuh (itu jalur utama insert Tabel/Kotak Contoh/format) — cuma
-// shortcut "/" di tengah ngetik yang sementara nonaktif buat Block.Text. ──
 internal class BlockManager(
     val blocks: SnapshotStateList<Block>,
     private val focusedBlockIndexState: MutableIntState
@@ -52,10 +34,6 @@ internal class BlockManager(
 
     private fun isTextBearing(b: Block?): Boolean = b is Block.Text || b is Block.Quote
 
-    /** Index blok "teks" (Text ATAU Quote) terdekat dari posisi fokus sekarang — cari di index
-     * fokus dulu, kalau bukan mundur cari ke atas, fallback blok teks TERAKHIR di dokumen.
-     * Dipisah dari state-nya sendiri (beda dari sebelum ini) karena Text & Quote sekarang
-     * punya TIPE STATE BEDA (NativeTextState vs RichTextState) — pemanggil yang pattern-match. */
     fun focusedTextBlockIndex(): Int? {
         if (isTextBearing(blocks.getOrNull(focusedBlockIndex))) return focusedBlockIndex
         for (i in focusedBlockIndex downTo 0) {
@@ -67,32 +45,18 @@ internal class BlockManager(
 
     fun focusedBlock(): Block? = focusedTextBlockIndex()?.let { blocks.getOrNull(it) }
 
-    /** Blok teks TERAKHIR di dokumen — dipake buat "tap area kosong di bawah konten = fokus
-     * ke akhir dokumen", niru konsep klik di bawah baris terakhir ala Word. */
     fun lastTextBlockIndex(): Int? {
         val idx = blocks.indexOfLast { isTextBearing(it) }
         return if (idx == -1) null else idx
     }
-
-    // [FIX13] applyHeadingShortcut() (pemecah blok buat shortcut ngetik "# "+spasi) DIHAPUS —
-    // fitur shortcut-ketik-otomatis ditunda dulu (lihat diskusi sesi ini), heading SEKARANG
-    // cukup lewat toggleHeadingAtLine() di NativeTextState langsung (dipanggil dari
-    // CommandDispatcher, gak butuh BlockManager buat kasus ini — satu baris = satu marker,
-    // gak perlu mecah blok apa pun).
 
     fun defaultTableRows(): SnapshotStateList<SnapshotStateList<String>> = mutableStateListOf(
         mutableStateListOf("Kolom 1", "Kolom 2"),
         mutableStateListOf("isi", "isi")
     )
 
-    /** Blok yang baru disisipkan atau dipindah, supaya layar menggulir ke sana. */
     var revealId: BlockId? by mutableStateOf(null)
 
-    /**
-     * [UBAH, v2.2.164] Sisipkan [block] di posisi kursor: blok teks yang fokus dibelah pada batas baris, sehingga
-     * tabel/gambar/kotak contoh bisa berada DI ANTARA dua paragraf. Bila yang fokus bukan blok teks, disisipkan
-     * sesudahnya. Fokus pindah ke blok teks setelah [block].
-     */
     private fun insertBlockAtCursor(block: Block) {
         val idx = focusedBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
         val target = blocks.getOrNull(idx)
@@ -107,7 +71,6 @@ internal class BlockManager(
                 }
                 pieces.after.isEmpty() && pieces.before == markdown -> blocks.add(idx + 1, block)
                 else -> {
-                    // Blok baru (bukan mengubah yang lama) supaya EditText dibuat ulang dengan gaya yang benar.
                     val tail = textBlock(pieces.after)
                     tail.nativeState.moveCursor(0)
                     blocks[idx] = textBlock(pieces.before)
@@ -134,8 +97,6 @@ internal class BlockManager(
         revealId = image.id
     }
 
-    /** Sisip kotak "Contoh" (blockquote) di posisi kursor. Kalau ada teks TERPILIH di blok sumber (Text ATAU Quote),
-     * teks itu DIPINDAH ke Kotak Contoh — dua jalur terpisah karena tipe state sumbernya beda. */
     fun insertQuoteAtCursor() {
         val idx = focusedBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
         val source = blocks.getOrNull(idx)
@@ -160,8 +121,6 @@ internal class BlockManager(
         }
         val qState = RichTextState()
         qState.setMarkdown(selectedText ?: "Contoh: ")
-        // Fokus jatuh ke blok SETELAH Kotak Contoh (lihat insertBlockAtCursor) — perbaikan lama, fokus ke blok
-        // yang baru dibuat memicu LaunchedEffect sebelum tata letak stabil.
         insertBlockAtCursor(Block.Quote(newId(), qState))
     }
 
@@ -172,7 +131,6 @@ internal class BlockManager(
         if (idx != -1) removeAndMergeAdjacentText(idx)
     }
 
-    /** Naikkan/turunkan gambar satu paragraf; bila di sebelahnya kosong, lompati tabel/kotak/gambar di seberangnya. */
     fun moveImage(image: Block.Image, up: Boolean) {
         val idx = blocks.indexOf(image)
         if (idx == -1) return
@@ -198,9 +156,6 @@ internal class BlockManager(
         revealId = image.id
     }
 
-    // ── [Migrasi Cascade Fase 1] 5 method — niru vocabulary operasi struktural EditorAction
-    // Cascade. BELUM ada trigger UI buat kelimanya. ──
-
     fun insertBlock(type: BlockType, atIndex: Int? = null) {
         val insertAt = (atIndex ?: (focusedTextBlockIndex()?.let { it + 1 } ?: blocks.size))
             .coerceIn(0, blocks.size)
@@ -208,7 +163,6 @@ internal class BlockManager(
             BlockType.Text -> textBlock("")
             BlockType.Quote -> quoteBlock("")
             BlockType.Table -> Block.Table(newId(), defaultTableRows())
-            // Gambar butuh berkas; disisipkan lewat insertImageAtCursor().
             BlockType.Image -> return
         }
         blocks.add(insertAt, newBlock)
@@ -221,7 +175,6 @@ internal class BlockManager(
         if (focusedBlockIndex >= blocks.size) focusedBlockIndex = blocks.size - 1
     }
 
-    /** Ganti isi teks blok Text/Quote by id — dua jalur, tipe state beda. */
     fun updateBlockContent(id: BlockId, text: String) {
         when (val b = blocks.find { it.id == id }) {
             is Block.Text -> b.nativeState.setMarkdown(text)
@@ -230,11 +183,6 @@ internal class BlockManager(
         }
     }
 
-    /** Ganti tipe satu blok. CATATAN: beda dari sebelum perombakan native — dulu instance
-     * RichTextState yang SAMA dipindah ke Block baru (cursor/histori ikut persis). Sekarang
-     * Text↔Quote pindah MESIN (NativeTextState↔RichTextState), jadi cuma TEKS-nya yang
-     * dipindah, cursor/seleksi reset ke akhir teks. Belum ada trigger UI buat ini, jadi belum
-     * kerasa dampaknya ke pemakaian nyata. */
     fun convertBlockType(id: BlockId, newType: BlockType) {
         val index = blocks.indexOfFirst { it.id == id }
         if (index == -1) return
@@ -292,7 +240,6 @@ internal class BlockManager(
     }
 }
 
-/** Lihat [normalizeSlots]. Dipanggil saat catatan dibuka, sesudah urungkan/ulangi, dan sesudah tiap ubahan blok. */
 internal fun normalizeBlocks(blocks: MutableList<Block>) = normalizeSlots(
     blocks,
     isText = { it is Block.Text },
@@ -308,35 +255,8 @@ internal fun quoteBlock(markdown: String): Block.Quote {
     return Block.Quote(newId(), state)
 }
 
-/** [PEROMBAKAN BESAR — mesin native] Alasan awal angka ini kecil (500) itu ngirit ukuran
- * RichTextState per instance (VisualTransformation-nya mahal buat teks gede — akar masalah
- * "berat pas drag" & magnifier garbled). Block.Text SEKARANG NativeTextState (EditText asli),
- * gak punya biaya sejenis itu — jadi gak ada alasan kuat motong-motong paragraf pendek lagi.
- * Dinaikin jauh (4000) — TETAP ada, bukan dihapus mekanismenya, buat jaga-jaga kasus ekstrem
- * (satu paragraf sepanjang berhalaman-halaman ke-paste sekaligus), tapi buat pemakaian normal
- * efeknya: paragraf-paragraf nyambung jadi SATU blok kayak sebelum v86, seleksi lintas-paragraf
- * balik alami — plus BONUS nutup celah "cuma bisa select satu baris" yang sempet muncul waktu
- * blok kepotong kekecilan.
- *
- * [v95, FIX REGRESI] Heading (#/##/###) DULU (v87) SELALU jadi batas blok tersendiri —
- * alasannya SAMA kayak paragraf pendek di atas (ngirit ukuran RichTextState), tapi gak pernah
- * dicabut pas mesinnya pindah ke native. Efeknya: tiap heading jadi EditText SENDIRI, dan
- * seleksi gak bisa nyebrang dari satu heading ke heading lain / ke paragraf sekitarnya —
- * PERSIS masalah "cuma bisa select satu baris" yang sama, cuma manifest di heading. SEKARANG
- * heading numpuk kayak baris biasa, kena threshold yang SAMA kayak paragraf — rendering
- * visualnya (bold/besar/warna) TIDAK kepengaruh, itu dihitung ulang dari isi teks tiap kali
- * (lihat NativeLiveStyle.kt), gak peduli di blok mana dia berakhir. Tabel & Kotak Contoh TETAP
- * jadi batas blok tersendiri (alasan beda: itu emang UI/struktur yang beda total, bukan soal
- * ukuran/performa). */
 private const val PARAGRAPH_SPLIT_THRESHOLD = 60_000
-// [UBAH, 20 Des — v2.2.141, laporan William: seleksi teks berhenti di "batas tak terlihat".] Angka 4000 di atas
-// membuat teks 29 ribu karakter terpecah jadi 8 EditText terpisah saat dibuka; seleksi (long-press/drag) tidak bisa
-// menyeberang antar EditText, jadi tertahan tiap ±4000 karakter (batas blok persis di awal "TINGKAT 67" pada
-// tangkapan layarnya). Dinaikkan ke 60.000 supaya dokumen panjang normal tetap SATU blok. Mekanisme pemecahan tetap
-// ada sebagai pengaman: applyLiveSpans() memindai seluruh isi blok tiap ketukan, jadi biayanya naik sebanding panjang
-// blok. Belum diukur di perangkat; bila mengetik di dokumen panjang terasa berat, turunkan angka ini.
 
-/** Pecah teks markdown mentah jadi urutan blok Teks/Quote/Tabel/Gambar. Round-trip aman ke [blocksToText]. */
 internal fun parseBlocks(text: String): List<Block> {
     val lines = text.split("\n")
     val blocks = mutableListOf<Block>()
@@ -365,24 +285,6 @@ internal fun parseBlocks(text: String): List<Block> {
             val quoteLines = mutableListOf(stripQuotePrefix(line))
             var j = i + 1
             while (j < lines.size && isQuoteLine(lines[j])) { quoteLines.add(stripQuotePrefix(lines[j])); j++ }
-            // [FIX, 20 Nov — laporan William: satu Materi tertentu force-close PAS DIBUKA.]
-            // Nggak kebawa reproduce dari sisi toolbar manual (insertQuoteAtCursor() SELALU
-            // mulai dari placeholder pendek "Contoh: " — lihat catatan Block.kt "Kotak Contoh
-            // jauh lebih jarang & pendek"), tapi Materi yang crash itu hasil IMPOR URL, isinya
-            // ADA baris blockquote ("> ...") panjang & bebas (kutipan langsung dari artikel
-            // sumber). quoteBlock() di bawah manggil RichTextState.setMarkdown() —
-            // DEPENDENSI PIHAK LUAR (com.mohamedrejeb.richeditor) yang source-nya gak ada di
-            // project ini buat diaudit baris-per-baris. Semua parsing teks LAIN di alur buka-
-            // materi (MarkdownStyleCodec.kt/NativeTextState.kt, punya kita sendiri) udah
-            // disimulasikan terpisah terhadap isi Materi yang dilaporin crash — AMAN, nggak
-            // ada exception. Blockquote panjang hasil impor bebas lewat API luar ini SATU-
-            // SATUNYA titik di seluruh alur yang belum pernah "teruji" (selama ini cuma
-            // kebagian isi pendek/terkontrol dari toolbar). BELUM ada akses Logcat crash
-            // asli dari device buat konfirmasi baris persisnya — jadi INI MITIGASI DEFENSIF,
-            // BUKAN perbaikan root-cause-confirmed. Bungkus try-catch: kalau parsing-nya
-            // throw APAPUN, blockquote itu jatuh jadi Block.Text biasa (prefix "> " ikut
-            // kebawa apa adanya per baris — DATA TETAP UTUH, cuma kehilangan styling kotak-
-            // nya) daripada bikin seluruh app force-close pas Materi-nya dibuka.
             val quoteMarkdown = quoteLines.joinToString("\n")
             val quoteBlockOrNull = try { quoteBlock(quoteMarkdown) } catch (e: Exception) { null }
             if (quoteBlockOrNull != null) {
@@ -416,17 +318,9 @@ internal fun parseBlocks(text: String): List<Block> {
     return if (blocks.isEmpty()) listOf(textBlock("")) else blocks
 }
 
-/** Gabung ulang semua blok jadi satu string markdown — dipakai buat simpan/word-count.
- *  [FIX12] Block.Text sebelumnya pakai nativeState.text MENTAH — sejak migrasi ke
- *  NativeTextState, .text itu SENGAJA polos tanpa "**"/"*"/dst (ada di .inlineStyles
- *  terpisah, lihat MarkdownStyleCodec.kt/NativeTextState.kt), jadi Bold/Italic/Underline/
- *  Strikethrough/Code yang dipasang lewat toolbar KETINGGALAN diam-diam tiap kali materi
- *  disimpan — cuma teks polosnya doang yang nyangkut. Block.Quote di baris bawahnya udah
- *  BENER manggil .toMarkdown() dari awal; Block.Text sekarang disamain. */
 internal fun blocksToText(blocks: List<Block>): String =
     blocks.mapNotNull { block ->
         when (block) {
-            // Blok teks kosong hanya tempat mengetik; tidak ikut disimpan supaya tidak menumpuk baris kosong.
             is Block.Text -> block.nativeState.toMarkdown().takeIf { it.isNotBlank() }
             is Block.Quote -> block.state.toMarkdown().lines().joinToString("\n") { l -> addQuotePrefix(l) }
             is Block.Table -> buildTableMarkdown(block.rows.map { row -> row.toList() })

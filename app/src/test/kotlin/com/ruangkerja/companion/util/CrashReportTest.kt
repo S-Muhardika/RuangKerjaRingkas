@@ -6,11 +6,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 13 Des — v2.2.129] Menjaga janji privasi laporan galat: jejak hanya berisi nama kelas dan baris tumpukan,
- * TIDAK pernah pesan galat; ukuran selalu di bawah batas server; nama field cocok dengan parameter fungsi RPC.
- * Murni JVM. Belum dijalankan di sandbox (tanpa compiler); jalankan `:app:testDebugUnitTest`.
- */
 class CrashReportTest {
 
     private fun frames(n: Int): Array<StackTraceElement> =

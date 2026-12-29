@@ -13,65 +13,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 28 Nov — audit SOLID Kelompok C #10 (SRP), domain ke-2 setelah DraftSuggestionController]
-// Seluruh logic domain Tugas — daftar tugas (`tasks`), pesan error (`taskError`), tambah, ubah
-// status, hapus, sinkron kalender (Google / on-device), pengingat notifikasi, dan tanda Favorit
-// tugas — DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar & logic nol diubah) ke kelas
-// ini. Perubahan mekanis saja: `viewModelScope.launch` → `scope.launch` (parameter `scope` diisi
-// AppViewModel dengan viewModelScope — umur sama) dan `getApplication<Application>()` → `app`
-// (parameter konstruktor; dulu dipanggil ulang di tiap fungsi).
-//
-// AppViewModel TETAP jadi pintu depan: semua nama publik lama (tasks, taskError, addTask, dst)
-// dipertahankan sebagai delegasi satu-baris, jadi NOL layar/UI yang perlu diubah.
-// Kelas ini `internal` & TANPA blok init — tidak ada coroutine yang jalan di konstruktor
-// (`tasks` hanya `stateIn(WhileSubscribed)`, mulai mengalir saat ada yang mengumpulkan), jadi
-// kelas bug init-order v2.2.63 tidak bisa terulang.
-// ═══════════════════════════════════════════════════════════════════════════════════════════
 internal class TaskController(
     private val taskStore: TaskStore,
     private val scope: CoroutineScope,
     private val app: Application
 ) {
 
-    // ── Tasks ─────────────────────────────────────────────
     val tasks = taskStore.tasks().stateIn(scope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _taskError = MutableStateFlow<String?>(null)
     val taskError: StateFlow<String?> = _taskError
     fun clearTaskError() { _taskError.value = null }
 
-    // ═══ HUBUNGAN DeviceCalendarService / GoogleCalendarService / NotificationHelper (audit item 3,
-    // 28 Sep — ditulis biar keputusan ini eksplisit, bukan cuma kesimpulan diam-diam dari kode
-    // yang kebetulan begini) ═══
-    // Tiga hal ini SENGAJA independen satu sama lain, bukan kebetulan/belum sempat disatuin:
-    // - DeviceCalendarService (on-device) & GoogleCalendarService (akun Google) = buat VISIBILITAS —
-    //   biar tugas keliatan di app Kalender HP/Google Calendar user, di antara jadwal lain
-    //   mereka. Reminder BAWAAN dua-duanya (CalendarContract.Reminders / reminders.overrides)
-    //   ini best-effort: yang beneran nampilin notifnya itu app Kalender/OS (on-device) atau
-    //   infra Google (akun Google) — BUKAN kode RKR. RKR nulis permintaannya, tapi nggak bisa
-    //   jamin kapan/apakah itu beneran muncul (bisa ketunda kebijakan baterai OEM, dll — laporan
-    //   William soal "pengingat kalender nggak muncul" ini asalnya dari sini, bukan bug nulis
-    //   data). GoogleCalendarService relatif LEBIH bisa diandalkan (infra Google), DeviceCalendarService
-    //   PALING nggak pasti (tergantung app Kalender & pengaturan baterai HP masing-masing).
-    // - NotificationHelper = satu-satunya yang RKR BENERAN bisa jamin: AlarmManager dijadwalin
-    //   & dieksekusi oleh kode RKR sendiri, independen total dari ada/nggaknya sinkron kalender.
-    // Makanya toggle "Sinkron ke Kalender" & "Ingatkan Aku" di TaskScreen.kt SENGAJA terpisah
-    // (bukan satu jadi otomatis nyalain yang lain) — orang yang cuma mau tugasnya keliatan di
-    // kalender tanpa notif RKU tambahan tetap bisa milih itu doang. TaskScreen.kt kasih hint
-    // ke user pas Sinkron ke Kalender aktif tapi Ingatkan Aku belum (lihat SyncToggleRow kedua),
-    // ngarahin ke jalur yang beneran bisa dijamin RKR.
-    //
-    // Login = PREFERENSI pakai Google Calendar kalau bisa, BUKAN komitmen mutlak — kalau
-    // googleAccessToken gagal didapat (offline dll, lihat ensureGoogleCalendarAccess di
-    // TaskScreen.kt), jalur turun ke DeviceCalendarService on-device, SAMA kayak user yang logout.
-    // DeviceCalendarService TIDAK boleh dihapus selama masih ada kemungkinan ini (fitur offline
-    // bergantung penuh ke sana).
-    // [FIX] wsId dulu gak ada di parameter sama sekali — Task.workspaceId jadi SELALU null,
-    // padahal buildWorkspaceExportFile()/buildWorkspaceReportPdf() sudah nge-filter tugas
-    // pakai field ini (`it.workspaceId == wsId`). Efeknya ekspor & Laporan Belajar per-Ruang-
-    // Kerja gak akan PERNAH menyertakan tugas apa pun, tanpa error/tanda apa-apa. wsId dibuat
-    // opsional (default null) — tetap boleh bikin tugas tanpa kaitin ke Ruang Kerja manapun.
     fun addTask(
         title: String, desc: String, deadline: String, priority: Int,
         syncCalendar: Boolean = false, reminderEnabled: Boolean = false, reminderMinutes: Int = 1440,
@@ -86,9 +39,6 @@ internal class TaskController(
         )
         if (syncCalendar && deadline.isNotBlank()) {
             try {
-                // [BARU] googleAccessToken cuma keisi kalau user login DAN udah authorize scope
-                // Calendar (lihat TaskScreen.kt: ensureGoogleCalendarAccess) — kalau nggak login,
-                // tetap jalan kayak sebelumnya lewat DeviceCalendarService (kalender on-device).
                 if (googleAccessToken != null) {
                     val eventId = GoogleCalendarService.addTask(googleAccessToken, title, desc, deadline, deadlineTime)
                     task = task.copy(googleCalendarEventId = eventId)
@@ -104,10 +54,8 @@ internal class TaskController(
         if (task.reminderEnabled) NotificationHelper.scheduleReminder(app, task)
     }
 
-    /** Ketukan pada lingkaran: selesai, atau batal selesai. */
     fun toggleTask(t: Task) = setStatus(t, if (t.status == 2) 0 else 2)
 
-    /** Lewat menu: tandai sedang dikerjakan, atau batalkan tanda itu. */
     fun toggleTaskProgress(t: Task) = setStatus(t, if (t.status == 1) 0 else 1)
 
     private fun setStatus(t: Task, newStatus: Int) = scope.launch {
@@ -121,10 +69,6 @@ internal class TaskController(
         val t = tasks.value.find { it.id == id }
         if (t != null) {
             NotificationHelper.cancelReminder(app, t.id)
-            // [BARU] googleAccessToken di sini didapat best-effort/diam-diam (lihat
-            // GoogleCalendarAuth.getAccessTokenSilently) — kalau gagal/null, event Google
-            // Calendar-nya dibiarin nyangkut (gak nge-block hapus tugasnya sendiri), sama
-            // persis semangatnya kayak catch(_:Exception){} di bawah buat jalur on-device.
             if (t.googleCalendarEventId != null) {
                 if (googleAccessToken != null) {
                     try { GoogleCalendarService.deleteTask(googleAccessToken, t.googleCalendarEventId) } catch (_: Exception) {}
@@ -136,8 +80,6 @@ internal class TaskController(
         taskStore.deleteTask(id)
     }
 
-    /** Toggle sinkron kalender buat tugas yang udah ada. Kalau googleAccessToken ada, sinkron
-     * ke Google Calendar akun user; kalau nggak, fallback ke kalender on-device kayak sebelumnya. */
     fun toggleCalendarSync(t: Task, googleAccessToken: String? = null) = scope.launch {
         if (t.calendarEventId != null || t.googleCalendarEventId != null) {
             if (t.googleCalendarEventId != null) {
@@ -162,7 +104,6 @@ internal class TaskController(
         }
     }
 
-    /** Toggle pengingat notifikasi lokal buat tugas yang udah ada. Butuh deadline. */
     fun toggleReminder(t: Task) = scope.launch {
         if (t.reminderEnabled) {
             NotificationHelper.cancelReminder(app, t.id)
@@ -175,6 +116,5 @@ internal class TaskController(
         }
     }
 
-    // ── Favorit (tanda favorit tugas; layar Favorit yang memfilter `tasks` — lihat catatan di AppViewModel) ──
     fun toggleFavoriteTask(t: Task) = scope.launch { taskStore.updateTask(t.copy(favorited = !t.favorited)) }
 }

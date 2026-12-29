@@ -21,25 +21,10 @@ import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.assets.*
 import com.ruangkerja.companion.ui.theme.*
 
-// [DIPINDAH, audit item 2 — 27 Sep] HomeDrawerContent & HomeDrawerRow dipindah dari
-// WorkspaceListScreen.kt (waktu itu 1358 baris nyampur 3 concern: layar Beranda, drawer, &
-// draft editor) ke file sendiri — MURNI pindah kode, nggak ada logic yang berubah. Aman tanpa
-// perubahan import di MainActivity.kt: package-nya SAMA (com.ruangkerja.companion.ui.screens),
-// dan visibilitas Kotlin itu per-package bukan per-file, jadi HomeDrawerContent (public) tetap
-// langsung kepanggil dari sana persis kayak sebelumnya.
-
-// ── Side drawer Beranda, niru pola sidebar chat AI (list ringkas + "baru" di atas +
-// pengaturan di bawah). Isinya DRAFT (catatan cepat) — bukan Ruang Kerja, itu tetap di
-// konten utama Beranda kayak sebelumnya.
-// [FIX, 22 Sep] Gak private lagi — dipanggil dari RuangKerjaApp (MainActivity.kt) sekarang,
-// soalnya ModalNavigationDrawer yang make dia udah pindah ke sana. ──
 @Composable
 fun HomeDrawerContent(drafts: List<Draft>, pendingSuggestionCount: Int, onOpenDraft: (Draft) -> Unit, onNewDraft: () -> Unit, onDeleteDraft: (Draft) -> Unit, onMoveDraft: (Draft) -> Unit, onToggleFavoriteDraft: (Draft) -> Unit, onSettings: () -> Unit, onNotifications: () -> Unit,
-    // [BARU, 6 Des — v2.2.111, halaman Akun] Baris profil di bawah Pengaturan: foto + nama akun yang sedang masuk.
     profil: ProfilRingkas, onProfile: () -> Unit
 ) {
-    // Lebar dinaikin sedikit (280→312dp) & radius sudut dihapus total (RectangleShape) —
-    // drawer sekarang persegi tegas, bukan melengkung di sisi kanannya.
     ModalDrawerSheet(drawerContainerColor = AppBgCard, drawerContentColor = AppText, drawerShape = RectangleShape, modifier = Modifier.width(312.dp)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Text("Draft", color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 2.dp, end = 20.dp, bottom = 12.dp))
@@ -115,8 +100,6 @@ fun HomeDrawerContent(drafts: List<Draft>, pendingSuggestionCount: Int, onOpenDr
 @Composable
 private fun HomeDrawerRow(d: Draft, onClick: () -> Unit, onDelete: () -> Unit, onMove: () -> Unit, onToggleFavorite: () -> Unit) {
     var menuExpanded by remember { mutableStateOf(false) }
-    // [UBAH, 19 Okt] Logic cuplikan diekstrak ke util/DraftNaming.kt (draftDisplayTitle) biar
-    // dipakai bareng popup saran & NotificationCenterScreen juga — bukan cuma di drawer ini.
     val preview = draftDisplayTitle(d)
     val editedDate = remember(d.updatedAt) { DateUtils.formatDisplayDate(d.updatedAt) }
     val createdDate = remember(d.createdAt) { DateUtils.formatDisplayDate(d.createdAt) }
@@ -141,14 +124,7 @@ private fun HomeDrawerRow(d: Draft, onClick: () -> Unit, onDelete: () -> Unit, o
             onExpandedChange = { menuExpanded = it },
             actions = listOf(
                 CardMenuAction("Dibuat $createdDate", RkrIcon.Calendar.vector(), enabled = false, onClick = {}),
-                // [BARU, 18 Okt — masukan William: "siapkan juga pemindahan custom jadi user
-                // bisa pindahin itu sesuka hati"] Entry point pemindahan MANUAL — beda dari
-                // saran otomatis (ekosistem draft), ini user yang milih sendiri Ruang Kerja
-                // tujuannya, kapan aja, gak harus nunggu ada kecocokan kata kunci dulu.
-                // Icons.Default.Folder dipilih (bukan ikon panah/"move") biar aman dari resiko
-                // mismatch namespace AutoMirrored kayak yang sempat bikin build gagal sebelumnya.
                 CardMenuAction("Pindahkan", RkrIcon.Folder.vector(), onClick = onMove),
-                // [BARU, 27 Nov] Satu-satunya jalan menandai draft sebagai Favorit.
                 CardMenuAction(if (d.favorited) "Hapus dari Favorit" else "Tambah ke Favorit", RkrIcon.Favorite.vector(), onClick = onToggleFavorite),
                 CardMenuAction("Hapus", RkrIcon.Delete.vector(), danger = true, onClick = onDelete)
             )
@@ -156,10 +132,6 @@ private fun HomeDrawerRow(d: Draft, onClick: () -> Unit, onDelete: () -> Unit, o
     }
 }
 
-/**
- * [BARU, 6 Des — v2.2.111] Baris profil di drawer: foto dan nama akun yang sedang masuk, ketuk untuk membuka halaman Akun.
- * Belum masuk: ikon akun dengan "Akun" dan ajakan masuk.
- */
 @Composable
 private fun DrawerProfileRow(profil: ProfilRingkas, onClick: () -> Unit) {
     val user by profil.currentUser.collectAsStateWithLifecycle()

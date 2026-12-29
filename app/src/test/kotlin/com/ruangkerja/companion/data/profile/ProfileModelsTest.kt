@@ -6,11 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 6 Des — v2.2.111, halaman Akun] Aturan murni profil: merapikan nama, nama depan untuk sapaan, huruf avatar,
- * kelayakan URL foto, dan faktor pengecilan gambar. Tanpa Android dan tanpa jaringan.
- * Belum dijalankan di sandbox (tanpa compiler); jalankan `./gradlew :app:testDebugUnitTest`.
- */
 class ProfileModelsTest {
 
     @Test
@@ -87,7 +82,6 @@ class ProfileModelsTest {
         assertEquals(2, sampleSizeFor(512, 300))
         assertEquals(4, sampleSizeFor(1024, 800))
         assertEquals(8, sampleSizeFor(2048, 2048))
-        // Sisi terpanjang setelah dikecilkan selalu >= target selama gambar aslinya >= target.
         for (side in listOf(257, 511, 512, 700, 1500, 4000)) {
             val s = sampleSizeFor(side, 10)
             assertTrue(side / s >= AVATAR_TARGET_PX)

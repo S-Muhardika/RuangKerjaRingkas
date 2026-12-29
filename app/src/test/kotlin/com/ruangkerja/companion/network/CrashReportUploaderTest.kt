@@ -8,10 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 13 Des — v2.2.129] Bentuk permintaan ke Supabase dan pemetaan kode HTTP. Kunci di bawah ini PALSU (hanya untuk
- * menguji format). Murni JVM, tanpa jaringan. Belum dijalankan di sandbox (tanpa compiler).
- */
 class CrashReportUploaderTest {
 
     private val report = CrashReport.sample("id-acak-1234", "2.2.129", 116, 34, "samsung SM-A155F", 1_796_000_000_000L)

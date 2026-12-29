@@ -13,14 +13,8 @@ import com.ruangkerja.companion.viewmodel.AppViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 
-// [PECAH, 5 Des — audit SOLID SRP] Definisi rute NavHost dipindah dari MainActivity.kt (RuangKerjaApp dulu ±500 baris
-// karena semua rute ditulis di sana). Satu fungsi per rute; isi tiap rute DISALIN APA ADANYA (hanya ditulis ulang
-// menjadi ekstensi NavGraphBuilder). Rute "progress" dan "notifications" satu baris dan tetap di MainActivity.kt.
-// Yang dibutuhkan dari RuangKerjaApp dikirim sebagai parameter: vm, nav, aksi buka Jadwal tab Tugas, dan aksi buka drawer.
-
 internal fun NavGraphBuilder.homeRoute(vm: AppViewModel, nav: NavHostController, openTasksInJadwal: () -> Unit, openDrawer: () -> Unit) {
         composable("home") {
-            // [UBAH, 3 Des — audit SOLID ISP batch 3, langkah 6a dan 6b] Layar menerima tiga paket kecil, bukan AppViewModel.
             WorkspaceListScreen(
                 ruangKerja = DaftarRuangKerjaUi(
                     workspaces = vm.workspaces,
@@ -66,25 +60,7 @@ internal fun NavGraphBuilder.homeRoute(vm: AppViewModel, nav: NavHostController,
                 onProfile = { nav.navigate("akun") },
                 onNotifications = { nav.navigate("notifications") },
                 onOpenDrawer = { openDrawer() },
-                // [BARU, 18-19 Nov — Akses Cepat baru] "Todo List" → rute "tasks" yang sudah
-                // ada (lepas dari bottom-nav, tapi rute & TaskScreen.kt tetap hidup, lihat
-                // catatan TABS di atas). "Kalender" → rute "schedule" BARU (JadwalScreen.kt).
-                // "Favorit" → rute "favorit" BARU (FavoritScreen.kt).
                 onOpenTasks = openTasksInJadwal,
-                // [FIX, 25 Nov — laporan William: abis buka Jadwal dari kartu "Kalender" di
-                // Akses Cepat, nge-tap "Beranda"/tab lain di bottom nav nggak ngefek] AKAR
-                // MASALAH: "schedule" itu salah satu dari 3 rute TAB (lihat TABS di atas) —
-                // satu-satunya cara aman pindah ANTAR rute tab di Navigation Compose adalah
-                // SELALU pakai kombinasi launchSingleTop+popUpTo(start){saveState}+
-                // restoreState (ini dipakai NavigationBarItem di bawah, PERSIS rekomendasi
-                // resmi Android: developer.android.com/guide/navigation/navigation-ui —
-                // "Navigating to each destination" buat BottomNavigationView/NavigationBar).
-                // Kartu "Kalender" ini SATU-SATUNYA jalur lain yang juga nuju rute tab, tapi
-                // panggilannya cuma `nav.navigate("schedule")` POLOS — push instance "schedule"
-                // BARU ke back stack TANPA lewat skema popUpTo/singleTop yang sama, bikin back
-                // stack berisi 2 "jalur" ke tab yang nggak konsisten satu sama lain. Disamain
-                // di sini biar PERSIS kayak nge-tap tab "Jadwal" sendiri — back stack jadi
-                // konsisten lagi kayak cuma ada SATU cara masuk ke tiap rute tab.
                 onOpenSchedule = {
                     nav.navigate("schedule") {
                         launchSingleTop = true
@@ -101,7 +77,6 @@ internal fun NavGraphBuilder.workspaceRoute(vm: AppViewModel, nav: NavHostContro
         composable("workspace/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
             val id = it.arguments?.getString("id") ?: return@composable
             LaunchedEffect(id) { vm.selectWorkspace(id) }
-            // [UBAH, 3 Des — audit SOLID ISP batch 3] Layar menerima paket kecil, bukan AppViewModel.
             WorkspaceDetailScreen(
                 wsId = id,
                 daftar = DaftarBabUi(
@@ -129,7 +104,6 @@ internal fun NavGraphBuilder.workspaceRoute(vm: AppViewModel, nav: NavHostContro
                     importFromUrlInto = { url, target -> vm.importFromUrlInto(url, target) },
                     ensureDefaultChapter = { wsId -> vm.ensureDefaultChapter(wsId) },
                     openChapter = { chId -> vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId") },
-                    // Bab dibuka lebih dulu supaya tombol kembali dari editor mendarat di Bab tempat materi disimpan.
                     writeNew = { chId, inSection ->
                         vm.clearTransientState(); vm.selectChapter(chId)
                         if (inSection) nav.navigate("chapter/$chId")
@@ -170,8 +144,6 @@ internal fun NavGraphBuilder.chapterRoute(vm: AppViewModel, nav: NavHostControll
         composable("chapter/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
             val id = it.arguments?.getString("id") ?: return@composable
             LaunchedEffect(id) { vm.selectChapter(id) }
-            // [UBAH, 3 Des — audit SOLID ISP batch 3, langkah 7] Layar menerima satu paket, bukan AppViewModel; perakitan
-            // paket tiap tab diangkat dari ChapterDetailScreen ke sini (dibuat sekali per ViewModel, bukan per komposisi).
             val chapterUi = remember(vm) {
                 ChapterDetailUi(
                     chapter = vm.chapter,
@@ -229,7 +201,6 @@ internal fun NavGraphBuilder.chapterRoute(vm: AppViewModel, nav: NavHostControll
 
 internal fun NavGraphBuilder.editorRoute(vm: AppViewModel, nav: NavHostController) {
         composable("editor") {
-            // [UBAH, 2 Des — audit SOLID ISP batch 3] Layar menerima paket kecil, bukan AppViewModel.
             NotebookEditorScreen(
                 editor = EditorUi(
                     target = vm.editorTarget,
@@ -243,12 +214,7 @@ internal fun NavGraphBuilder.editorRoute(vm: AppViewModel, nav: NavHostControlle
 }
 
 internal fun NavGraphBuilder.activityRoute(vm: AppViewModel, nav: NavHostController, openTasksInJadwal: () -> Unit) {
-        // [BARU, 18 Nov — restrukturisasi nav bawah jadi 3 tab] Rute buat 2 tab BARU, lihat
-        // catatan panjang di definisi TABS di atas soal kenapa "tasks"/"progress" di atas
-        // tetap hidup apa adanya.
         composable("activity") {
-            // [UBAH, 26 Nov] Aktivitas bukan placeholder lagi — linimasa 7 hari terakhir (AktivitasScreen.kt).
-            // Buka bab → rute chapter/{id} yang sama dipakai Beranda/Favorit; buka tugas → tab Jadwal chip "Tugas".
             AktivitasScreen(
                 workspacesFlow = vm.workspaces,
                 chaptersFlow = vm.allChapters,
@@ -264,7 +230,6 @@ internal fun NavGraphBuilder.activityRoute(vm: AppViewModel, nav: NavHostControl
 
 internal fun NavGraphBuilder.scheduleRoute(vm: AppViewModel) {
         composable("schedule") {
-            // [UBAH, 2 Des — audit SOLID ISP batch 3] JadwalScreen menerima dua paket kecil, bukan AppViewModel.
             JadwalScreen(
                 agenda = JadwalAgenda(
                     scheduleEntries = vm.scheduleEntries,
@@ -293,10 +258,6 @@ internal fun NavGraphBuilder.scheduleRoute(vm: AppViewModel) {
 }
 
 internal fun NavGraphBuilder.favoritRoute(vm: AppViewModel, nav: NavHostController, openTasksInJadwal: () -> Unit) {
-        // [BARU, 18-19 Nov — Task #49 "Bangun sistem Favorit"] Rute "favorit" — dibuka dari
-        // item Akses Cepat "Favorit" di Beranda (lihat composable("home") di atas). Bukan tab
-        // bottom-nav (cuma 3: Beranda/Aktivitas/Jadwal) — ini layar "push" biasa kayak
-        // workspace/{id} atau chapter/{id}, makanya punya onBack, bukan masuk TABS/TAB_ROUTES.
         composable("favorit") {
             FavoritScreen(
                 workspacesFlow = vm.workspaces,
@@ -322,7 +283,6 @@ internal fun NavGraphBuilder.favoritRoute(vm: AppViewModel, nav: NavHostControll
 
 internal fun NavGraphBuilder.settingsRoute(vm: AppViewModel, nav: NavHostController) {
         composable("settings") {
-            // [UBAH, 2 Des — audit SOLID ISP batch 3] SettingsScreen menerima paket kecil per grup, bukan AppViewModel.
             SettingsScreen(
                 tampilan = SettingsTampilan(
                     themeMode = vm.themeMode, accent = vm.accent, language = vm.language,
@@ -349,7 +309,6 @@ internal fun NavGraphBuilder.settingsRoute(vm: AppViewModel, nav: NavHostControl
         }
 }
 
-// [BARU, 6 Des — v2.2.111] Halaman Akun, terpisah dari Pengaturan: kartu profil (nama, foto) dan grup Akun & Sinkronisasi.
 internal fun NavGraphBuilder.akunRoute(vm: AppViewModel, nav: NavHostController) {
         composable("akun") {
             AkunScreen(
@@ -377,12 +336,10 @@ internal fun NavGraphBuilder.akunRoute(vm: AppViewModel, nav: NavHostController)
         }
 }
 
-/** Paket profil ringkas untuk header Beranda, drawer, dan sapaan (satu bentuk di semua tempat). */
 internal fun profilRingkas(vm: AppViewModel) = ProfilRingkas(
     currentUser = vm.currentUser, profile = vm.profile, avatar = vm.avatar, greetingName = vm.greetingName
 )
 
-/** [BARU, 8 Des — v2.2.118] Paket cara masuk baru; dipakai halaman Akun dan dialog kata sandi baru di tingkat aplikasi. */
 internal fun akunMasukUi(vm: AppViewModel) = MasukUi(
     loading = vm.loginLoading, error = vm.loginError, notice = vm.loginNotice,
     signInWithEmail = { e, p -> vm.signInWithEmail(e, p) },

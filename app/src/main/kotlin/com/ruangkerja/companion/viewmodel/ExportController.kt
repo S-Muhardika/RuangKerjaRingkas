@@ -24,20 +24,6 @@ import com.ruangkerja.companion.util.BackupArchive
 import com.ruangkerja.companion.util.NoteImages
 import com.ruangkerja.companion.util.AppJson
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP), domain ke-7 setelah DraftSuggestionController,
-// TaskController, ScheduleController, MindMapController, FlashcardController, PreferencesController]
-// Seluruh logic ekspor, restore, dan laporan data — ekspor SEMUA data jadi .zip + restore dari .zip itu,
-// ekspor satu Ruang Kerja (.json), laporan belajar satu Ruang Kerja (PDF), ekspor satu Bab (.json), beserta
-// tiga data class bundel-nya — DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar & logic nol
-// diubah). Di AppViewModel lama kelima fungsi ini tersebar di empat bagian berbeda (Ekspor Data, Workspaces,
-// Laporan Belajar, Chapters); dikumpulkan di sini. Perubahan mekanis saja: `getApplication<Application>()`
-// → parameter `app`. `AppJson` tetap di AppViewModel.kt (internal).
-//
-// Controller TANPA state (hanya `repo` dan `app`), TANPA blok init, `internal`. Fungsinya `suspend` dan
-// berpindah ke Dispatchers.IO sendiri seperti sebelumnya, jadi pemanggil (SettingsScreen,
-// WorkspaceDetailScreen, WorkspaceListScreen) tidak berubah.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class ExportController(
     private val workspaceStore: WorkspaceStore,
     private val chapterStore: ChapterStore,
@@ -54,7 +40,6 @@ internal class ExportController(
         val chapters: List<Chapter>,
         val materials: List<Material>,
         val tasks: List<Task>,
-        // [BARU, v2.2.165] Punya nilai bawaan supaya cadangan lama (tanpa keduanya) tetap terbaca.
         val flashcards: Map<String, List<FlashcardData>> = emptyMap(),
         val drafts: List<Draft> = emptyList()
     )
@@ -66,7 +51,6 @@ internal class ExportController(
             bundle.flashcards.values.flatten().flatMap { listOf(it.front, it.back) }
     )
 
-    /** Kumpulin SEMUA data (lintas workspace) jadi satu .zip: data.json ditambah foto yang dipakai catatan. */
     suspend fun buildExportFile(): java.io.File = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val chapters = chapterStore.allChaptersOnce()
         val bundle = ExportBundle(
@@ -83,12 +67,6 @@ internal class ExportController(
         file
     }
 
-    /** Kebalikan dari buildExportFile — baca file .zip (lewat SAF, jadi terima Uri bukan path
-     *  langsung) hasil "Ekspor Data", lalu tulis ulang tiap item lewat insertXxx yang SAMA dipakai
-     *  alur normal (upsert by id — lihat catatan di AppRepository.insertWorkspace). Artinya kalau
-     *  ID-nya udah ada di HP ini, datanya KETIMPA sama isi file backup, bukan dobel — konfirmasi soal
-     *  ini ditampilkan di UI (SettingsScreen) sebelum fungsi ini dipanggil. Foto disalin ke folder
-     *  foto perangkat ini, dan alamatnya di isi catatan disesuaikan. */
     suspend fun restoreFromFile(uri: android.net.Uri): Result<Int> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val staging = java.io.File(app.filesDir, "restore_staging")
         try {
@@ -98,7 +76,6 @@ internal class ExportController(
             val text = input.use { BackupArchive.read(it, staging) }
                 ?: return@withContext Result.failure(java.io.IOException("File zip tidak berisi data.json — pastikan ini hasil dari 'Ekspor Data'"))
             val bundle = AppJson.decodeFromString<ExportBundle>(text)
-            // Foto dipindahkan lebih dulu, supaya sudah ada saat catatannya muncul.
             BackupArchive.adoptImages(staging, imagesDir, imageNames(bundle))
             val dir = imagesDir.absolutePath
             bundle.workspaces.forEach { workspaceStore.insertWorkspace(it) }
@@ -125,8 +102,6 @@ internal class ExportController(
         val tasks: List<Task>
     )
 
-    /** Sama kayak buildExportFile tapi diperkecil ke satu workspace aja, plus ikut nyertain
-     *  flashcard (yang nggak ada di ExportBundle global) biar backup satu ruang kerja lengkap. */
     suspend fun buildWorkspaceExportFile(wsId: String): java.io.File? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val ws = workspaceStore.allWorkspacesOnce().find { it.id == wsId } ?: return@withContext null
         val chs = chapterStore.allChaptersOnce().filter { it.workspaceId == wsId }
@@ -142,13 +117,6 @@ internal class ExportController(
         file
     }
 
-    // ── Laporan Belajar (PDF) ───────────────────────────────
-    /** Kumpulin data satu workspace (bab + MATERI LENGKAP per bab, bukan cuma hitungannya lagi
-     *  — permintaan user biar laporan isinya konten belajar beneran, bukan cuplikan ringkasan
-     *  AI) lalu render jadi PDF, simpen LANGSUNG ke Documents/Ruang Kerja/ publik lewat
-     *  MediaStore. Pola sama kayak buildWorkspaceExportFile di atas, bedanya hasil akhirnya
-     *  dokumen rapi bukan JSON mentah. Balikin null di Android <10 (lihat catatan di
-     *  ReportPdfBuilder.buildToDocuments). */
     suspend fun buildWorkspaceReportPdf(wsId: String): android.net.Uri? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val ws = workspaceStore.allWorkspacesOnce().find { it.id == wsId } ?: return@withContext null
         val chs = chapterStore.allChaptersOnce().filter { it.workspaceId == wsId }.sortedBy { it.orderIndex }
@@ -165,7 +133,6 @@ internal class ExportController(
         ReportPdfBuilder.buildToDocuments(app, data)
     }
 
-    /** Laporan PDF tiap Workspace (isi catatan lengkap) di cache, untuk dibaca langsung di Google Drive. */
     suspend fun buildReportPdfFiles(): List<java.io.File> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val chapters = chapterStore.allChaptersOnce()
         val materials = materialStore.allMaterialsOnce()
@@ -180,7 +147,6 @@ internal class ExportController(
                 )
             }
             val built = ReportPdfBuilder.build(app, WorkspaceReportData(workspace = ws, chapters = chapterData, tasks = tasks.filter { it.workspaceId == ws.id }))
-            // Dua Workspace bernama sama menghasilkan nama berkas sama: segera pindahkan tiap hasil ke nama yang unik.
             var name = built.name
             var n = 2
             while (!used.add(name)) name = "${built.nameWithoutExtension} (${n++}).pdf"

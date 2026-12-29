@@ -4,7 +4,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [BARU, 22 Des] Uji pengaman validasi hasil aksi tulis-ulang AI (lihat AiResultValidation.kt). Jalankan: `./gradlew :app:testDebugUnitTest`. */
 class AiResultValidationTest {
 
     private val original = "Pada tahun 1998, perusahaan ini mencatat 250 transaksi dengan nilai total Rp 1.500.000."
@@ -23,9 +22,6 @@ class AiResultValidationTest {
 
     @Test
     fun `hasil yang kehilangan angka ditolak walau panjangnya cukup`() {
-        // Panjang dijaga kira-kira sama (bahkan lebih panjang) dari aslinya, tapi semua angka
-        // diganti kata — mensimulasikan kasus nyata "0-Dimensional" jadi "-Dimensional" di
-        // catatan AiPrompts.kt: penyusutan BUKAN satu-satunya gejala "meringkas diam-diam".
         val result = "Pada suatu tahun, perusahaan ini mencatat beberapa transaksi dengan nilai total tertentu dalam rupiah."
         assertTrue(aiResultFailsValidation("rewrite", original, result))
     }

@@ -18,20 +18,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.io.File
 
-/**
- * [BARU, 29 Okt — audit Tahap 3] Unit test PERTAMA di proyek ini — nutup sebagian gap "nol test
- * coverage" dari laporan audit, fokus ke LocalStorage dulu karena itu lapisan paling berisiko
- * (satu-satunya jalur persistensi data user) DAN baru aja diubah buat fix B1 (tulis atomik +
- * quarantine file korup, lihat LocalStorage.kt). Belum nutup semua fungsi LocalStorage — ini
- * putaran pertama, fokus ke perilaku yang BARU diubah + roundtrip dasar, bukan audit lengkap.
- *
- * Context di-mock (BUKAN Robolectric) karena LocalStorage cuma nyentuh context.filesDir doang
- * (lihat constructor-nya) — gak butuh simulasi Android framework penuh.
- *
- * CATATAN JUJUR: file ini ditulis & ditelusuri manual tanpa compiler (sandbox nggak bisa
- * ./gradlew), sama kayak semua perbaikan lain di putaran audit ini — WAJIB dijalanin
- * (./gradlew test) di AndroidIDE buat mastiin beneran lulus, bukan diasumsikan lulus dari sini.
- */
 class LocalStorageTest {
 
     @get:Rule
@@ -63,8 +49,6 @@ class LocalStorageTest {
 
     @Test
     fun `insert paralel dari banyak coroutine tidak ada yang hilang (kunci tulis)`() = runTest {
-        // [BARU, 29 Nov — audit lapis data] 60 insert yang berjalan serentak di thread IO. Tanpa kunci tulis, dua insert
-        // yang tumpang tindih membaca daftar lama yang sama lalu saling menimpa (lost update), sehingga jumlah akhir < 60.
         val storage = LocalStorage(context)
         val total = 60
         withContext(Dispatchers.Default) {
@@ -83,8 +67,6 @@ class LocalStorageTest {
         val storage1 = LocalStorage(context)
         storage1.insertWorkspace(Workspace(id = "ws1", name = "Matematika", description = "Semester 1"))
 
-        // LocalStorage baru dari context yang SAMA (dir temp yang sama) — simulasikan app
-        // ditutup lalu dibuka lagi, baca ulang dari disk dari nol.
         val storage2 = LocalStorage(context)
         storage2.awaitFullyLoaded()
         val loaded = storage2.allWorkspacesOnce()
@@ -96,8 +78,6 @@ class LocalStorageTest {
 
     @Test
     fun `file JSON korup di-quarantine, bukan ditimpa diam-diam jadi kosong permanen`() = runTest {
-        // Simulasikan file korup: proses mati di tengah nulis sebelum fix writeAtomic() ada,
-        // atau korup karena sebab lain apa pun — isinya bukan JSON valid.
         File(dir, "workspaces.json").writeText("{ ini bukan json valid sama sekali !!!")
 
         val storage = LocalStorage(context)
@@ -119,8 +99,6 @@ class LocalStorageTest {
             quarantined!![0].readText().contains("ini bukan json valid")
         )
 
-        // Insert baru setelah quarantine — harus nulis ke workspaces.json yang "bersih" (slot
-        // yang sah, bukan nimpa file korup yang masih mungkin dipulihkan manual).
         storage.insertWorkspace(Workspace(name = "Fisika"))
         val fresh = File(dir, "workspaces.json").readText()
         assertTrue(fresh.contains("Fisika"))
@@ -137,16 +115,13 @@ class LocalStorageTest {
         val file = File(dir, "chat_messages.json")
         val afterInsert = file.readText()
 
-        // Potongan token di antara dua checkpoint: memori terbarui, file TIDAK ditulis ulang.
         storage.updateChatMessage(msg.copy(text = "Halo"), persist = false)
         assertEquals("Halo", storage.chatMessagesOnce(thread.id).single().text)
         assertEquals("file tidak boleh berubah saat persist = false", afterInsert, file.readText())
 
-        // Checkpoint berikutnya (persist default) menulis isi terbaru ke disk.
         storage.updateChatMessage(msg.copy(text = "Halo dunia", status = "COMPLETED"))
         assertTrue(file.readText().contains("Halo dunia"))
 
-        // Dimuat ulang dari disk: satu pesan saja (id tidak dobel), isinya yang terakhir.
         val reloaded = LocalStorage(context)
         reloaded.awaitFullyLoaded()
         val loaded = reloaded.chatMessagesOnce(thread.id)

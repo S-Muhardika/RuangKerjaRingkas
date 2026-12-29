@@ -6,18 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.ruangkerja.companion.R
 
-/**
- * [BARU, 6 Des — v2.2.112, integrasi RKR Asset Library v1] Katalog ikon UI RKR (31 ikon Asset Library v1 + 54 ikon tambahan v2.2.113 + 12 ikon v2.2.115) (VectorDrawable
- * `res/drawable/ic_*.xml`). Satu sistem ikon untuk semua tema: bentuk, siluet, dan maknanya tetap,
- * warna SELALU ditentukan pemanggil lewat `tint` (garis ikon berwarna putih di berkas XML, tanpa
- * `android:tint` statis), sehingga mengikuti tema/aksen aplikasi apa adanya.
- *
- * Pemakaian: `Icon(RkrIcon.Home.vector(), contentDescription, tint = AppAccent)`.
- * Ikon garis saja (tanpa varian terisi); status aktif dibedakan lewat warna oleh pemanggil.
- * Aturan penamaan: nama resource `ic_<nama>` snake_case = entri enum PascalCase di bawah.
- */
 enum class RkrIcon(@DrawableRes val res: Int) {
-    // Navigasi
     Home(R.drawable.ic_home),
     Activity(R.drawable.ic_activity),
     Calendar(R.drawable.ic_calendar),
@@ -25,13 +14,11 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     Favorite(R.drawable.ic_favorite),
     TodoList(R.drawable.ic_todo_list),
 
-    // Ruang Kerja / Bab
     Folder(R.drawable.ic_folder),
     FolderPlus(R.drawable.ic_folder_plus),
     BookOpen(R.drawable.ic_book_open),
     Layers(R.drawable.ic_layers),
 
-    // Jenis isi Bab
     ContentMateri(R.drawable.ic_content_materi),
     ContentCatatan(R.drawable.ic_content_catatan),
     ContentRingkasan(R.drawable.ic_content_ringkasan),
@@ -39,7 +26,6 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     ContentFlashcard(R.drawable.ic_content_flashcard),
     ContentDiskusi(R.drawable.ic_content_diskusi),
 
-    // Aksi
     Add(R.drawable.ic_add),
     Edit(R.drawable.ic_edit),
     Delete(R.drawable.ic_delete),
@@ -51,22 +37,18 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     Filter(R.drawable.ic_filter),
     Sort(R.drawable.ic_sort),
 
-    // Status
     Success(R.drawable.ic_success),
     Warning(R.drawable.ic_warning),
     Error(R.drawable.ic_error),
     Info(R.drawable.ic_info),
     Loading(R.drawable.ic_loading),
 
-    // [BARU, v2.2.113] 54 ikon tambahan, digambar dengan gaya yang sama (24 dp, garis 1,75, ujung bulat)
-    // Panah dan buka-tutup
     ChevronRight(R.drawable.ic_chevron_right),
     ChevronLeft(R.drawable.ic_chevron_left),
     ChevronDown(R.drawable.ic_chevron_down),
     ChevronUp(R.drawable.ic_chevron_up),
     ArrowRight(R.drawable.ic_arrow_right),
 
-    // Aksi, pilihan, berkas, tampilan, akun
     Sparkles(R.drawable.ic_sparkles),
     Check(R.drawable.ic_check),
     Checkbox(R.drawable.ic_checkbox),
@@ -92,7 +74,6 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     Sun(R.drawable.ic_sun),
     Moon(R.drawable.ic_moon),
 
-    // Status, notifikasi, sinkron
     Bell(R.drawable.ic_bell),
     BellOff(R.drawable.ic_bell_off),
     Clock(R.drawable.ic_clock),
@@ -101,14 +82,12 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     CloudDone(R.drawable.ic_cloud_done),
     CloudOff(R.drawable.ic_cloud_off),
 
-    // Berkas dan lampiran
     Link(R.drawable.ic_link),
     Attachment(R.drawable.ic_attachment),
     File(R.drawable.ic_file),
     Image(R.drawable.ic_image),
     Camera(R.drawable.ic_camera),
 
-    // Toolbar editor
     Bold(R.drawable.ic_bold),
     Italic(R.drawable.ic_italic),
     Underline(R.drawable.ic_underline),
@@ -122,7 +101,6 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     Divider(R.drawable.ic_divider),
     Undo(R.drawable.ic_undo),
     Redo(R.drawable.ic_redo),
-    // v2.2.115 — ikon untuk sisa pemakaian Material
     Flag(R.drawable.ic_flag),
     Expand(R.drawable.ic_expand),
     Collapse(R.drawable.ic_collapse),
@@ -136,10 +114,8 @@ enum class RkrIcon(@DrawableRes val res: Int) {
     Scan(R.drawable.ic_scan),
     FolderMove(R.drawable.ic_folder_move),
     Mail(R.drawable.ic_mail),
-    // v2.2.125 — gembok untuk kolom kata sandi di form masuk dengan email
     Lock(R.drawable.ic_lock);
 }
 
-/** ImageVector dari resource ikon — dipakai langsung oleh `Icon(...)` atau parameter bertipe ImageVector yang sudah ada. */
 @Composable
 fun RkrIcon.vector(): ImageVector = ImageVector.vectorResource(res)

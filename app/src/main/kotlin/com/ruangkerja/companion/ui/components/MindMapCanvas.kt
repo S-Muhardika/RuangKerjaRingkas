@@ -41,11 +41,6 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import com.ruangkerja.companion.ui.assets.*
 
-/**
- * Warna sebuah kategori. Kategori BUKAN taksonomi tetap (spek Mind Map): warna dipilih per KELOMPOK makna
- * (lihat MindMapCategories.Family), dan kategori teks bebas di luar kosakata mendapat warna stabil dari hash
- * namanya. Proses generate (algoritma ataupun AI) tidak perlu peduli warna — fungsi ini satu-satunya sumbernya.
- */
 @Composable
 fun categoryColor(category: String): Color = when (MindMapCategories.familyOf(category)) {
     MindMapCategories.Family.INTI -> Success
@@ -62,10 +57,9 @@ fun categoryColor(category: String): Color = when (MindMapCategories.familyOf(ca
     }
 }
 
-// Node yang sedang tampil (anak node yang diciutkan tidak ikut dibuat).
 private class VNode(val node: MindMapNode, val depth: Int, val stepNo: Int) {
     val kids = ArrayList<VNode>()
-    var hidden = 0   // jumlah turunan yang tersembunyi kalau node ini diciutkan
+    var hidden = 0
 }
 
 private fun buildVisible(n: MindMapNode, collapsed: Set<String>, depth: Int = 0, stepNo: Int = 0): VNode {
@@ -86,25 +80,11 @@ private fun flatten(v: VNode, out: MutableList<VNode> = ArrayList()): List<VNode
     return out
 }
 
-// Satu ruas garis siap gambar (kurva kubik); koordinat sudah dalam piksel konten.
 private class Seg(
     val x0: Float, val y0: Float, val c1x: Float, val c1y: Float, val c2x: Float, val c2y: Float,
     val x3: Float, val y3: Float, val color: Color, val dashed: Boolean
 )
 
-/**
- * Canvas mind map POHON BEBAS KEDALAMAN dengan zoom/pan: satu kolom per tingkat (kiri → kanan), node bisa
- * diciutkan/dibuka, urutan langkah bernomor, label hubungan di garis, dan cross-link putus-putus antar cabang.
- *
- * Arsitektur: SubcomposeLayout — SETIAP node (dan label hubungan) di-compose & diukur dulu (real Compose Text,
- * jadi wrapping/ellipsis akurat), baru posisi & garis dihitung dari hasil ukur itu (lihat MindMapLayout), semua
- * dalam SATU proses yang pasti sinkron. Ini menghindari pola lama (onGloballyPositioned + state map lintas-frame)
- * yang terbukti bikin teks node kadang nggak ke-render.
- *
- * @param root akar TAMPILAN (bisa sub-cabang saat "fokus"). Cross-link yang salah satu ujungnya di luar [root]
- * tidak digambar; ujung yang tersembunyi di cabang diciutkan diarahkan ke leluhur terdekat yang terlihat.
- * @param highlightIds null = tanpa filter; selain itu node di luar himpunan ini diredupkan (filter kategori).
- */
 @Composable
 fun MindMapCanvasView(
     root: MindMapNode,
@@ -118,8 +98,6 @@ fun MindMapCanvasView(
     offset: Offset = Offset.Zero,
     onTransform: (Offset, Float) -> Unit = { _, _ -> }
 ) {
-    // Warna dihitung di sini (context @Composable) karena categoryColor() baca tema dinamis —
-    // TIDAK BISA dipanggil dari dalam measure-lambda SubcomposeLayout (bukan context @Composable).
     val colorById = HashMap<String, Color>()
     for (n in MindMapOps.allNodes(root)) colorById[n.id] = categoryColor(n.category)
     val linkColor = Color(0xFF9C6ADE)
@@ -151,7 +129,6 @@ fun MindMapCanvasView(
             val siblingGap = 10.dp.toPx()
             val visible = flatten(vroot)
 
-            // ── 1) Ukur semua node + label hubungan ──
             val placeables = HashMap<String, Placeable>()
             val relPlaceables = HashMap<String, Placeable>()
             for (v in visible) {
@@ -170,7 +147,6 @@ fun MindMapCanvasView(
                 }
             }
 
-            // ── 2) Tata letak ──
             fun toBox(v: VNode): LayoutBox<VNode> {
                 val p = placeables.getValue(v.node.id)
                 val b = LayoutBox(v, v.depth, p.width.toFloat(), p.height.toFloat(), relPlaceables[v.node.id]?.width?.toFloat() ?: 0f)
@@ -183,7 +159,6 @@ fun MindMapCanvasView(
             fun index(b: LayoutBox<VNode>) { boxOf[b.tag.node.id] = b; b.kids.forEach { index(it) } }
             index(rootBox)
 
-            // ── 3) Garis hierarki + posisi label hubungan ──
             val segs = ArrayList<Seg>()
             val relPos = ArrayList<Triple<Placeable, Float, Float>>()
             fun edges(b: LayoutBox<VNode>) {
@@ -198,7 +173,6 @@ fun MindMapCanvasView(
             }
             edges(rootBox)
 
-            // ── 4) Cross-link (putus-putus) ──
             fun visibleBox(id: String): LayoutBox<VNode>? {
                 var cur: String? = id
                 while (cur != null) {
@@ -216,11 +190,11 @@ fun MindMapCanvasView(
                 if (a === b) return@forEachIndexed
                 val y0 = a.y + a.h / 2f; val y3 = b.y + b.h / 2f
                 val x0: Float; val x3: Float; val cx: Float
-                if (b.x > a.x + a.w - 1f) {                    // tujuan di kolom kanan
+                if (b.x > a.x + a.w - 1f) {
                     x0 = a.x + a.w; x3 = b.x; cx = (x0 + x3) / 2f
-                } else if (a.x > b.x + b.w - 1f) {             // tujuan di kolom kiri
+                } else if (a.x > b.x + b.w - 1f) {
                     x0 = a.x; x3 = b.x + b.w; cx = (x0 + x3) / 2f
-                } else {                                       // kolom sama: lengkung ke kanan
+                } else {
                     x0 = a.x + a.w; x3 = b.x + b.w; cx = max(x0, x3) + 56.dp.toPx()
                     extraRight = max(extraRight, cx)
                 }
@@ -269,7 +243,6 @@ fun MindMapCanvasView(
     }
 }
 
-// ── Tampilan satu node: gaya mengikuti tingkat (root / cabang utama / sub-node) ──
 @Composable
 private fun MindMapNodeView(
     node: MindMapNode, depth: Int, stepNo: Int, hidden: Int, color: Color, onPrimary: Color, dim: Boolean,
@@ -332,7 +305,6 @@ private fun StepBadge(no: Int, color: Color) {
     }
 }
 
-/** Tombol buka/ciut cabang; saat diciutkan menampilkan jumlah node yang tersembunyi. */
 @Composable
 private fun CollapseToggle(hidden: Int, color: Color, onToggle: () -> Unit) {
     Row(
@@ -345,7 +317,6 @@ private fun CollapseToggle(hidden: Int, color: Color, onToggle: () -> Unit) {
     }
 }
 
-/** Label kecil di garis (hubungan ke induk atau cross-link); latar menutupi garis di belakangnya. */
 @Composable
 private fun MindMapEdgeLabel(text: String, color: Color = AppTextMuted) {
     Text(
@@ -354,7 +325,6 @@ private fun MindMapEdgeLabel(text: String, color: Color = AppTextMuted) {
     )
 }
 
-// ── Zoom controls bar ────────────────────────────────────────
 @Composable
 fun MindMapZoomBar(zoomPercent: Int, onZoomOut: () -> Unit, onZoomIn: () -> Unit, onFit: () -> Unit, modifier: Modifier = Modifier) {
     Row(
@@ -369,12 +339,6 @@ fun MindMapZoomBar(zoomPercent: Int, onZoomOut: () -> Unit, onZoomIn: () -> Unit
     }
 }
 
-/**
- * Legenda kategori yang BENAR-BENAR dipakai di peta (bukan daftar tetap), sekaligus filter — berbentuk DROPDOWN yang bisa
- * dikecilkan: tertutup = satu pil kecil (pratinjau warna + jumlah kategori, atau kategori yang sedang difilter dengan tombol ✕),
- * terbuka = daftar kategori. Ketuk satu kategori untuk menerangkan node berkategori itu (dan jalurnya) dan meredupkan sisanya;
- * ketuk lagi (atau ✕) untuk reset. Kartu menempel di sudut kiri-bawah, jadi saat dibuka ia tumbuh ke ATAS.
- */
 @Composable
 fun MindMapLegend(categories: List<String>, selected: String?, onSelect: (String?) -> Unit, modifier: Modifier = Modifier) {
     if (categories.isEmpty()) return

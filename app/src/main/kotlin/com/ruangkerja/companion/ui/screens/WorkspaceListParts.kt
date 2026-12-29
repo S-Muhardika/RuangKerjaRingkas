@@ -24,14 +24,6 @@ import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.launch
 import com.ruangkerja.companion.ui.assets.*
 
-// [PECAH, 5 Des — audit SOLID SRP] Dipindah apa adanya dari WorkspaceListScreen.kt (isi dan komentar tidak diubah; modifier
-// `private` pada deklarasi tingkat atas menjadi `internal` karena kini beda berkas).
-
-// ── Menu FAB Beranda — ModalBottomSheet "Mulai sesuatu" niru gambar referensi William
-// (pola ala Drive: judul+subjudul di atas, opsi dikelompokkan dalam satu kartu dengan
-// ikon+judul+deskripsi+chevron per baris, Batal berdiri sendiri di bawah kartu). Pola
-// hide()-dulu-baru-dismiss sama persis kayak CardOverflowMenu di CommonComponents.kt —
-// biar animasi nutupnya mulus, bukan ujug-ujug ilang. ──
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CreateMenuSheet(onDismiss: () -> Unit, onCreateWorkspace: () -> Unit, onCreateDraft: () -> Unit) {
@@ -103,10 +95,6 @@ internal fun CreateMenuRow(icon: ImageVector, title: String, desc: String, onCli
     }
 }
 
-// ── Aksi menu kartu Ruang Kerja. [DIGABUNG, audit duplikasi 2 Okt] Dulu daftar aksi (Ubah nama, Duplikat,
-// Ekspor, Laporan PDF, Pin, Hapus) PLUS fungsi ekspornya ditulis dua kali persis sama di WorkspaceCardGrid
-// dan WorkspaceCard (tampilan grid vs daftar) — menambah satu menu di salah satunya membuat dua tampilan
-// itu beda diam-diam. Sekarang satu sumber; kedua tampilan cuma beda tata letak. ──
 @Composable
 internal fun workspaceMenuActions(ws: Workspace, menu: WorkspaceMenuActions, onRename: () -> Unit, onDelete: () -> Unit): List<CardMenuAction> {
     val date = remember(ws.createdAt) { DateUtils.formatDisplayDate(ws.createdAt) }
@@ -129,7 +117,6 @@ internal fun workspaceMenuActions(ws: Workspace, menu: WorkspaceMenuActions, onR
             }
         }),
         CardMenuAction(if (ws.pinned) "Lepas Pin" else "Pin ke atas", RkrIcon.Pin.vector(), onClick = { menu.togglePin(ws) }),
-        // [BARU, 27 Nov — Favorit gak bisa di-set dari mana pun, layar Favorit selalu kosong]
         CardMenuAction(if (ws.favorited) "Hapus dari Favorit" else "Tambah ke Favorit", RkrIcon.Favorite.vector(), onClick = { menu.toggleFavorite(ws) }),
         CardMenuAction("Hapus", RkrIcon.Delete.vector(), danger = true, onClick = onDelete)
     )
@@ -141,11 +128,6 @@ internal fun WorkspaceCardGrid(ws: Workspace, menu: WorkspaceMenuActions, onOpen
     var menuExpanded by remember { mutableStateOf(false) }
 
 
-    // TANPA fill/background (bukan AppCard), tapi dikasih outline 1dp tipis biar tetep
-    // ada batas antar tile — kalau polos tanpa apa-apa, di grid malah lebih parah nggak
-    // kelihatan batasnya dibanding mode list (nggak ada garis pemisah natural kayak divider).
-    // [UBAH, 23 Nov — laporan William: kartu Ruang Kerja mode Grid kegedean] Padding/ikon/teks
-    // dikecilin proporsional. [CATATAN JUJUR] tebakan terbaik, belum diukur di device beneran.
     Column(
         Modifier
             .fillMaxWidth()
@@ -179,11 +161,6 @@ internal fun WorkspaceCard(ws: Workspace, menu: WorkspaceMenuActions, onOpen: (S
     var menuExpanded by remember { mutableStateOf(false) }
 
 
-    // TANPA AppCard, tapi dikasih garis pembatas tipis di bawah tiap baris — pas dicoba
-    // ternyata tanpa itu beneran nggak kerasa ada batas antar item (apalagi di mode terang,
-    // AppBgCard cuma beda dikit banget dari AppBg).
-    // [UBAH, 23 Nov — laporan William: baris Ruang Kerja mode List kegedean] Padding/ikon/teks
-    // dikecilin proporsional. [CATATAN JUJUR] tebakan terbaik, belum diukur di device beneran.
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier
@@ -210,25 +187,6 @@ internal fun WorkspaceCard(ws: Workspace, menu: WorkspaceMenuActions, onOpen: (S
     }
 }
 
-// [PECAH, 21 Nov — Kelompok A audit SOLID] Composable dasbor Beranda (BerandaDashboard,
-// GreetingHeader, TodoHariIniSection/Row, ProgresRingRow, AksesCepatRow/Item, LanjutkanCard,
-// MateriTerbaruSection/RowItem, JadwalHariIniSection/TimelineRow, data class MateriTerbaruRow)
-// SUDAH PINDAH ke file baru BerandaDashboard.kt (package yang sama, ui.screens) — murni biar
-// file ini nggak sebesar sebelumnya (dulu 1086 baris), ISI/LOGIC-nya DISALIN APA ADANYA, nol
-// ubahan perilaku. JadwalEntryRow, scheduleEntryMinutes, dan ScheduleEntryDialog (dulu di bawah
-// file ini, dipakai bareng JadwalScreen.kt) SUDAH PINDAH juga ke ui/components/CommonComponents.kt
-// — lebih pas di situ karena genuinely dipakai BERSAMA oleh WorkspaceListScreen.kt (lewat
-// BerandaDashboard.kt) dan JadwalScreen.kt, bukan cuma "numpang" di salah satu layar pemanggilnya.
-// WorkspaceKamuHeader di bawah ini TETAP TINGGAL di sini (BUKAN ikut pindah ke BerandaDashboard.kt)
-// karena dia dipanggil LANGSUNG dari badan WorkspaceListScreen (bukan dari dalam BerandaDashboard)
-// dan lebih berkaitan erat sama daftar Ruang Kerja (toggle Grid/List yang dia tampilkan ada tepat
-// di atas WorkspaceCardGrid/WorkspaceCard). [TIDAK DIUJI DI COMPILER] sama kayak seluruh ronde
-// Kelompok A — lihat CHANGELOG.
-
-/** Label section "Workspace Kamu" (BARU, 18-19 Nov) — satu-satunya pengganti akses tab/kartu
- *  Workspace lama. Toggle Grid/List PINDAH ke sini (dulu di header paling atas) — fiturnya TETAP
- *  ADA, nol ubahan logic (masih vm.toggleLayoutGrid() yang sama), cuma lebih dekat ke daftar
- *  Ruang Kerja yang dia pengaruhi. */
 @Composable
 internal fun WorkspaceKamuHeader(layoutGrid: Boolean, onToggleLayout: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

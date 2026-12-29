@@ -6,11 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/**
- * [BARU, 5 Des — audit SOLID OCP] Perilaku CrudStore: tiap operasi harus sama dengan kode salin-tempel lama di
- * LocalStorage (hapus duplikat id hanya pada insertReplacing, upsert menambah bila belum ada, berkas ditulis lebih dulu
- * lalu memori, kegagalan tulis tidak membatalkan pembaruan memori). Penulis berkas diganti catatan sederhana.
- */
 class CrudStoreTest {
 
     private lateinit var state: MutableStateFlow<List<Workspace>>

@@ -18,19 +18,14 @@ import com.ruangkerja.companion.ui.assets.*
 import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
 
-// [BARU, 8 Des — v2.2.118, login baru] Lembar dan dialog untuk cara masuk selain Google (sejak v2.2.125 form email berupa lembar dari bawah). Seluruh logika (validasi, panggilan
-// server, pesan galat) ada di LoginController; berkas ini hanya tampilan, sehingga tidak ada aturan yang tertulis dua kali.
-
 private enum class EmailMode(val title: String, val action: String, val subtitle: String) {
     SignIn("Masuk dengan Email", "Masuk", "Masukkan email dan kata sandi akun Anda untuk menyinkronkan data Anda."),
     SignUp("Daftar dengan Email", "Daftar", "Buat akun dengan email dan kata sandi (minimal 8 karakter) untuk menyinkronkan data Anda."),
     Reset("Atur Ulang Kata Sandi", "Kirim Tautan", "Masukkan email akun Anda. Bila terdaftar, tautan untuk membuat kata sandi baru akan dikirim ke sana.")
 }
 
-/** Sudut kolom isian di lembar dan dialog ini (lebih membulat daripada kolom isian bawaan aplikasi). */
 private val FieldShape = RoundedCornerShape(14.dp)
 
-/** Kolom kata sandi dengan gembok di kiri dan tombol tampil/sembunyi di kanan. Tidak menyimpan apa pun selain status tampil di dalam komposisi. */
 @Composable
 private fun PasswordField(value: String, onChange: (String) -> Unit, placeholder: String) {
     var visible by remember { mutableStateOf(false) }
@@ -52,11 +47,6 @@ private fun PasswordField(value: String, onChange: (String) -> Unit, placeholder
     )
 }
 
-/**
- * [UBAH, 12 Des — v2.2.125] Dulu `EmailAuthDialog` (dialog tengah dengan tombol teks). Kini lembar dari bawah: judul besar dan
- * tombol tutup, kolom berikon, "Lupa kata sandi?" di kanan, satu tombol aksi selebar lembar, dan tautan ganti mode di bawahnya.
- * Tiga mode (masuk, daftar, atur ulang) dan seluruh logikanya TIDAK berubah; hanya bentuk tampilannya.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EmailAuthSheet(masuk: MasukUi, onClose: () -> Unit) {
@@ -67,7 +57,6 @@ internal fun EmailAuthSheet(masuk: MasukUi, onClose: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
-    // Selama permintaan berjalan, lembar tidak boleh ditutup (geser ke bawah ditolak), sama seperti dialog lamanya.
     val loadingNow by rememberUpdatedState(loading)
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
@@ -160,7 +149,6 @@ internal fun EmailAuthSheet(masuk: MasukUi, onClose: () -> Unit) {
     }
 }
 
-/** Baris kecil di dasar lembar: teks biasa lalu tautan aksen untuk berpindah mode. */
 @Composable
 private fun SwitchModeLine(prefix: String, action: String, enabled: Boolean, onClick: () -> Unit) {
     if (prefix.isNotEmpty()) Text(prefix, color = AppTextMuted, fontSize = 14.sp)
@@ -170,10 +158,6 @@ private fun SwitchModeLine(prefix: String, action: String, enabled: Boolean, onC
     )
 }
 
-/**
- * Muncul setelah pengguna membuka tautan "atur ulang kata sandi" dari email dan sesi pemulihan berhasil dibuat.
- * Dipasang di tingkat aplikasi (MainActivity) karena tautan bisa dibuka dari layar mana pun.
- */
 @Composable
 internal fun NewPasswordDialog(masuk: MasukUi) {
     val saving by masuk.passwordSaving.collectAsState()

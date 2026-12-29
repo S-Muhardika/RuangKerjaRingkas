@@ -11,14 +11,8 @@ import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.ui.assets.*
 
-// [PINDAH, 6 Des — v2.2.111, halaman Akun] Dipindah dari SettingsAccountGroups.kt (kini hanya berisi catatan) ke berkas
-// ini, karena grup ini sekarang bagian halaman Akun (AkunScreen), bukan lagi Pengaturan. Isi dan komentar TIDAK diubah,
-// selain tipe parameter `SettingsAkun` yang berganti nama menjadi [AkunUi].
-
-/** Kata yang harus diketik pengguna untuk membuka tombol hapus akun (dibandingkan tanpa peduli huruf besar-kecil). */
 internal const val DELETE_KEYWORD = "HAPUS"
 
-// ── Grup: Akun & Sinkronisasi (opsional, V2.0.1) ───────────
 @Composable
 internal fun AkunGroup(akun: AkunUi) {
     val user by akun.currentUser.collectAsState()
@@ -27,28 +21,19 @@ internal fun AkunGroup(akun: AkunUi) {
     val lastSyncedAt by akun.lastSyncedAt.collectAsState()
     val accountMismatchEmail by akun.accountMismatchEmail.collectAsState()
     var showSwitchConfirm by remember { mutableStateOf(false) }
-    // [UBAH, 12 Des — v2.2.125] Tampilan "belum masuk" pindah ke AkunMasukHero.kt (status memuat/galat/pemberitahuan ikut ke sana);
-    // di sini tinggal status lembar form email.
     var showEmailDialog by remember { mutableStateOf(false) }
-    // [BARU, 7 Des — v2.2.116, hapus akun]
     val deleteLoading by akun.deleteLoading.collectAsState()
     val deleteError by akun.deleteError.collectAsState()
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var deleteKeyword by remember { mutableStateOf("") }
-    // Berhasil dihapus -> pengguna otomatis keluar (user jadi null): tutup dialog dan kosongkan isian.
     LaunchedEffect(user) { if (user == null) { showDeleteConfirm = false; deleteKeyword = "" } else { showEmailDialog = false } }
 
-    // [UBAH, 12 Des — v2.2.125] Belum masuk = tampilan penuh AkunMasukHero (bukan lagi kartu pengaturan); sudah masuk = kartu
-    // Akun & Sinkronisasi seperti sebelumnya.
     if (user == null) {
         AkunMasukHero(akun = akun, onEmail = { akun.masuk.clearMessages(); showEmailDialog = true })
     } else {
         SettingsGroup(title = Str.groupAkunTitle, subtitle = Str.groupAkunSubtitle) {
             SettingsRow(icon = RkrIcon.CloudDone.vector(), title = user?.email ?: "Tersambung", desc = "Akun cloud RKR") {}
             SettingsDivider()
-            // [BARU] Akun beda dari yang terakhir disinkron di HP ini -> JANGAN nampilin tombol
-            // sinkron biasa (bakal ditolak SyncManager kalau dipencet, lihat checkAccount).
-            // Ganti sama peringatan + jalur resolusi eksplisit.
             if (accountMismatchEmail != null) {
                 SettingsRow(
                     icon = RkrIcon.Warning.vector(),
@@ -82,7 +67,6 @@ internal fun AkunGroup(akun: AkunUi) {
             }
             SettingsDivider()
             GhostBtn("Keluar", { akun.signOut() }, modifier = Modifier.fillMaxWidth(), icon = RkrIcon.Logout.vector())
-            // [BARU, 7 Des — v2.2.116] Hapus akun: sengaja dipisah jauh dari "Keluar" dan diberi warna bahaya.
             SettingsDivider()
             SettingsRow(
                 icon = RkrIcon.Delete.vector(),
@@ -103,8 +87,6 @@ internal fun AkunGroup(akun: AkunUi) {
         EmailAuthSheet(masuk = akun.masuk, onClose = { showEmailDialog = false })
     }
 
-    // Konfirmasi eksplisit SEBELUM data lokal kehapus — pola sama kayak dialog hapus workspace
-    // di WorkspaceListScreen.kt, biar konsisten gayanya di seluruh app.
     if (showSwitchConfirm) {
         AlertDialog(
             onDismissRequest = { showSwitchConfirm = false },
@@ -128,8 +110,6 @@ internal fun AkunGroup(akun: AkunUi) {
         )
     }
 
-    // [BARU, 7 Des — v2.2.116, hapus akun] Konfirmasi dua langkah: baca peringatan, lalu ketik kata kunci. Tombol
-    // konfirmasi mati sampai kata kunci cocok, dan seluruh dialog terkunci selama permintaan ke server berjalan.
     if (showDeleteConfirm) {
         val keywordOk = deleteKeyword.trim().equals(DELETE_KEYWORD, ignoreCase = true)
         AlertDialog(
@@ -169,9 +149,6 @@ internal fun AkunGroup(akun: AkunUi) {
     }
 }
 
-// Format ringkas "kapan terakhir sinkron" — belum ada helper waktu-relatif lain di project ini,
-// jadi ditulis sendiri di sini, sengaja SEDERHANA (cuma buat satu baris status kecil), bukan
-// utility umum buat dipakai di tempat lain.
 internal fun formatLastSynced(ts: Long?): String {
     if (ts == null) return "Belum pernah disinkronkan — ketuk Sinkron untuk menarik data dari akun cloud Anda"
     val diffMin = (System.currentTimeMillis() - ts) / 60000

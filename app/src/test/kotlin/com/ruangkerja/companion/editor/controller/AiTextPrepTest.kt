@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
-/** [BARU, 21 Des — v2.2.146] Uji pembuang alamat tautan sebelum teks dikirim ke AI. Jalankan: `./gradlew :app:testDebugUnitTest`. */
 class AiTextPrepTest {
 
     @Test

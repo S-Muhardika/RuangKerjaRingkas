@@ -2,15 +2,6 @@ package com.ruangkerja.companion.network
 
 import kotlinx.coroutines.flow.Flow
 
-// ─────────────────────────────────────────────────────────────────────────
-// [BARU, 2 Des — audit SOLID, DIP langkah 3] Antarmuka peran untuk `AiEngine`.
-//
-// Controller di `viewmodel/` tadinya bergantung pada kelas konkret `AiEngine` (membutuhkan `Context`,
-// SharedPreferences, dan jaringan), sehingga tidak dapat diuji tanpa perangkat. Sekarang tiap controller
-// menerima hanya peran AI yang dipakainya. `AiEngine` mengimplementasikan semuanya; perilakunya TIDAK
-// berubah. Antarmuka `AiBackend` (satu penyedia) tidak berubah dan tetap berada di `AiEngine.kt`.
-// ─────────────────────────────────────────────────────────────────────────
-
 interface AiSummarizer {
     suspend fun summarize(text: String): String
 }
@@ -20,16 +11,13 @@ interface AiChapterGenerator {
     suspend fun chaptersFromText(text: String): String
 }
 
-/** Diskusi: satu balasan utuh (`chat`) atau mengalir (`chatStream`), dan tingkat berpikir pilihan pengguna. */
 interface AiChatService {
     var chatThinkingLevel: String?
-    /** [UBAH, 6 Des — v2.2.111] `userName`: nama depan pengguna yang sudah masuk (opsional), dipakai AI hanya bila wajar. */
     suspend fun chat(history: List<Pair<String, String>>, ctx: String?, userName: String? = null): String
     fun chatStream(history: List<Pair<String, String>>, ctx: String?, userName: String? = null): Flow<ChatStreamEvent>
 }
 
 interface AiEmbedder {
-    /** Daftar KOSONG berarti embedding tidak tersedia pada konfigurasi sekarang (kunci sendiri non-Gemini); pemanggil melewatinya. */
     suspend fun embed(texts: List<String>, taskType: String): List<List<Float>>
 }
 
@@ -46,13 +34,11 @@ interface AiTextActions {
     suspend fun textAction(action: String, text: String): String
 }
 
-/** Pengaturan AI milik pengguna: saklar Fitur Lanjutan, konfigurasi BYOK, dan kunci Jina. */
 interface AiSettings {
     var advancedEnabled: Boolean
     var jinaApiKey: String
     fun savedCustomConfig(): AiCustomConfig?
     fun saveCustomConfig(provider: AiProvider, key: String, baseUrl: String, model: String)
     fun clearCustomConfig()
-    /** Pemakaian kuota AI bawaan hari ini (akun dan perangkat). */
     suspend fun usage(): AiUsage
 }

@@ -12,7 +12,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [BARU, 6 Des — v2.2.112] Pemetaan warna ilustrasi Empty State ke token tema + penyalinan ImageVector. */
 class RkrIllustrationPaletteTest {
 
     private val surface = Color(0xFFFFFFFF)

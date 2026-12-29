@@ -4,21 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-/**
- * [BARU, 6 Des — v2.2.112] Pemetaan 6 warna tertanam di ilustrasi Empty State RKR (`es_*.xml`,
- * dirancang untuk tema gelap-hijau) ke token tema aplikasi, supaya ilustrasi mengikuti mode
- * Terang/Gelap DAN aksen yang dipilih (dan kelak tema Nusantara/International) dari SATU berkas
- * sumber. Logika ini murni (tanpa Android/Compose runtime) sehingga bisa diuji unit.
- *
- * Peran tiap warna sumber:
- *  - 232825 → permukaan (isi kartu/bidang)
- *  - 173A2E → isi bernuansa aksen (permukaan dicampur aksen; opak supaya bentuk bertumpuk tidak tembus)
- *  - 3FD6A0 → aksen utama
- *  - 9BC4AE → garis lembut bernuansa aksen (aksen dicampur teks)
- *  - 46504A → garis netral (permukaan dicampur teks redup)
- *  - 5E8A74 → titik hias redup (aksen dicampur permukaan)
- * Warna di luar enam ini diteruskan apa adanya.
- */
 @Immutable
 data class RkrIllustrationPalette(
     val surface: Color,
@@ -46,7 +31,6 @@ data class RkrIllustrationPalette(
         val SRC_NEUTRAL_LINE = Color(0xFF46504A)
         val SRC_MUTED_DOT = Color(0xFF5E8A74)
 
-        /** Turunan dari 4 token tema: permukaan, teks, teks redup (opak), dan aksen. */
         fun from(surface: Color, text: Color, textMuted: Color, accent: Color): RkrIllustrationPalette =
             RkrIllustrationPalette(
                 surface = surface,

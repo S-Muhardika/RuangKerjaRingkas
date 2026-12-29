@@ -4,10 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 21 Des — v2.2.144] Uji pemecah teks aksi AI (AiTextChunker.kt). Fungsi murni, tanpa Context.
- * Belum dijalankan di Gradle (tidak ada Gradle di tempat penulisan); jalankan `./gradlew :app:testDebugUnitTest`.
- */
 class AiTextChunkerTest {
 
     private fun join(pieces: List<AiPiece>) = pieces.joinToString("") { it.text + it.trailing }

@@ -24,7 +24,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Aksi yang dibutuhkan dialog "Tambah Materi" di layar Ruang Kerja. Dibuat dari AppViewModel di AppNavRoutes. */
 class TambahMateriUi(
     val addMaterial: (chapterId: String, content: String) -> Unit,
     val importFromUrlInto: suspend (url: String, target: suspend () -> String) -> String,
@@ -33,13 +32,6 @@ class TambahMateriUi(
     val writeNew: (chapterId: String, inSection: Boolean) -> Unit
 )
 
-/**
- * [BARU, v2.2.149] Menambah catatan langsung dari Workspace. [UBAH, v2.2.157] Bawaannya langsung di Workspace
- * (penampung tersembunyi, dibuat setelah isinya benar-benar ada); Bagian bisa dipilih kalau sudah ada.
- *
- * Host ini selalu ada di komposisi layar, juga saat [visible] bernilai false, supaya pemilih foto, kamera, dan PDF tetap
- * terdaftar untuk menerima hasil.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahMateriHost(
@@ -52,7 +44,6 @@ fun TambahMateriHost(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Bagian tujuan yang dikunci saat sumber dipilih. String kosong = langsung di Workspace.
     var pendingTarget by rememberSaveable { mutableStateOf("") }
     var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
     var showUrl by remember { mutableStateOf(false) }
@@ -61,7 +52,7 @@ fun TambahMateriHost(
     var error by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
 
-    val targetId = chapters.firstOrNull { it.id == selectedId }?.id // null = langsung di Workspace
+    val targetId = chapters.firstOrNull { it.id == selectedId }?.id
 
     val resolveTarget: suspend () -> String = { pendingTarget.ifBlank { actions.ensureDefaultChapter(wsId) } }
 
@@ -89,7 +80,6 @@ fun TambahMateriHost(
     fun runOcr(uri: android.net.Uri, isPdf: Boolean) = runImport("Membaca teks...") {
         val text = if (isPdf) {
             com.ruangkerja.companion.ocr.PdfTextExtractor.extractText(context, uri) { p, t ->
-                // Pembacaan PDF bisa masih berjalan sesaat setelah dibatalkan; jangan hidupkan lagi status sibuk.
                 if (job?.isActive == true) progress = "Membaca halaman $p dari $t..."
             }
         } else {

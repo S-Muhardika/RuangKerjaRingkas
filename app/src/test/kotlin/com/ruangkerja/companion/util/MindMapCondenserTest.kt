@@ -4,10 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 21 Des — v2.2.145] Uji pemadat materi Mind Map (MindMapCondenser.kt) dan perakitnya (MindMapSource.build).
- * Fungsi murni, tanpa Context. Jalankan dengan `./gradlew :app:testDebugUnitTest`.
- */
 class MindMapCondenserTest {
 
     private fun material(prefix: String, sections: Int) = (1..sections).joinToString("\n\n") { n ->
@@ -42,7 +38,6 @@ class MindMapCondenserTest {
     @Test
     fun `judul didahulukan sebelum rincian`() {
         val out = MindMapCondenser.condense(listOf("A" to material("A", 40)), 500)[0]
-        // 40 judul pendek harus lebih dulu muat daripada kalimat rincian mana pun.
         assertTrue((1..40).all { out.contains("BAB A$it") })
         assertTrue(!out.contains("Kalimat ketiga"))
     }

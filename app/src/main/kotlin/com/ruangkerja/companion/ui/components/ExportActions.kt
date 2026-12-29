@@ -8,10 +8,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
 
-// ── Berbagi file ekspor lewat share sheet. [DIGABUNG, audit duplikasi 2 Okt] Dulu blok
-// "URI FileProvider + ACTION_SEND + chooser" ditulis ulang di 6 tempat (ekspor ruang kerja ×2 dan
-// ekspor bab ×2 — masing-masing satu salinan di tampilan grid dan satu di daftar —, ekspor materi, dan
-// ekspor data), bedanya cuma MIME dan judul chooser. Sekarang satu fungsi. ──
 internal fun shareExportFile(ctx: Context, file: File, mime: String, chooserTitle: String) {
     val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
     val intent = Intent(Intent.ACTION_SEND).apply {
@@ -22,10 +18,6 @@ internal fun shareExportFile(ctx: Context, file: File, mime: String, chooserTitl
     ctx.startActivity(Intent.createChooser(intent, chooserTitle))
 }
 
-/**
- * Bangun file ekspor di background lalu bagikan; hasil kosong atau gagal ditampilkan lewat Toast.
- * Dipakai menu kartu Ruang Kerja dan kartu Bab (tampilan grid & daftar memakai fungsi yang sama).
- */
 internal fun launchExportShare(
     scope: CoroutineScope, ctx: Context, mime: String, chooserTitle: String, emptyMessage: String,
     build: suspend () -> File?

@@ -26,12 +26,6 @@ import java.time.YearMonth
 import java.time.format.TextStyle
 import com.ruangkerja.companion.ui.assets.*
 
-// [PECAH, 5 Des — audit SOLID SRP] Dipindah apa adanya dari JadwalScreen.kt (isi dan komentar tidak diubah; modifier
-// `private` pada deklarasi tingkat atas menjadi `internal` karena kini beda berkas).
-
-/** Menu 2-pilihan (Agenda/Tugas) dipicu FAB Jadwal — gaya & struktur niru `CreateMenuSheet`
- *  (WorkspaceListScreen.kt, private di sana jadi TIDAK bisa dipinjam langsung — tulis ulang
- *  versi kecil khusus di sini, label/ikon beda konteks). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun JadwalCreateMenuSheet(onDismiss: () -> Unit, onCreateAgenda: () -> Unit, onCreateTask: () -> Unit) {
@@ -103,11 +97,6 @@ internal fun JadwalCreateMenuRow(icon: androidx.compose.ui.graphics.vector.Image
     }
 }
 
-/** Kartu kalender bulan — grid 7 kolom (Minggu di kolom pertama, SESUAI referensi gambar
- *  William), dibangun pakai Column+Row biasa (BUKAN LazyVerticalGrid) karena cuma dipanggil
- *  dari dalam SATU `item{}` LazyColumn induk — nge-nest lazy-di-dalam-lazy butuh constraint
- *  tinggi manual & lebih riskan dipastikan benar tanpa compiler/preview, sedangkan grid 6×7
- *  sel biasa ringan banget buat di-render penuh tanpa virtualisasi. */
 @Composable
 internal fun CalendarMonthCard(
     visibleMonth: YearMonth,
@@ -143,9 +132,6 @@ internal fun CalendarMonthCard(
 
         val firstOfMonth = visibleMonth.atDay(1)
         val daysInMonth = visibleMonth.lengthOfMonth()
-        // java.time.DayOfWeek.value: 1=Senin..7=Minggu. Grid ini Minggu-kolom-pertama, jadi
-        // jumlah sel kosong di depan = dayOfWeek.value % 7 (Minggu(7)%7=0 — pas, Senin(1)%7=1
-        // sel kosong, ..., Sabtu(6)%7=6 sel kosong).
         val leadingBlanks = firstOfMonth.dayOfWeek.value % 7
         val cells = remember(visibleMonth) {
             buildList<LocalDate?> {
@@ -219,9 +205,6 @@ internal fun CalendarDayCell(
     }
 }
 
-/** Baris "Agenda Mendatang" — Agenda (ScheduleEntry) bisa diketuk buat ubah (reuse
- *  ScheduleEntryDialog, lewat callback `onClick`); Tugas SENGAJA TIDAK bisa diketuk (lihat
- *  catatan cakupan panjang di atas file ini — belum ada layar edit Tugas yang dibuka dari sini). */
 @Composable
 internal fun UpcomingRow(item: UpcomingItem, onClick: () -> Unit) {
     Row(

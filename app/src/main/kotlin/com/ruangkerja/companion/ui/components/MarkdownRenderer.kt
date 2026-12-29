@@ -34,20 +34,9 @@ private val ALIGN_TAG = Regex("^<(center|right)>(.*)</\\1>$")
 private val CHECKLIST_MARKER = Regex("^-\\s\\[[ xX]]\\s")
 private val NUMBERED_MARKER = Regex("^(\\d+)\\.\\s")
 private val IMAGE_TAG = Regex("!\\[[^\\]]*]\\(([^)]+)\\)")
-// [BARU, 12 Nov — Tahap 1 arsitektur, 2 gap yang ketemu pas audit] HR_LINE: baris isinya CUMA
-// ---/***/___ (≥3 karakter sama) dirender sbg horizontal divider — SEBELUMNYA jatuh ke paragraf
-// biasa & tampil mentah apa adanya. LINK_TAG: dipakai di dalam mdInline() (beda dari IMAGE_TAG
-// yang dicek per-BARIS) — link SEBELUMNYA gak ditangani sama sekali, "[teks](url)" tampil
-// mentah persis. Teks link ditampilin bergaris-bawah + warna aksen (nunjukkin "ini link"),
-// SENGAJA belum bisa diketuk (buka URL) — di luar scope perbaikan "markdown mentah kelihatan"
-// ini, fitur terpisah kalau suatu saat dibutuhkan.
 private val HR_LINE = Regex("^(-{3,}|\\*{3,}|_{3,})$")
-// [UBAH, 22 Des — temuan audit SEDANG T5 "audit-menyeluruh-21des2026.md"] Ditambah grup tangkap kedua
-// buat alamatnya (dulu dibuang, cuma label yang disimpan) — dipakai bikin link bisa DIKETUK di mdInline()
-// di bawah, menuntaskan "fitur terpisah" yang sengaja ditunda 12 Nov (lihat catatan di mdInline()).
 private val LINK_TAG = Regex("\\[([^\\]]*)]\\(([^)]*)\\)")
 
-// ── Markdown renderer — heading, bold/italic, checklist, list, quote, code, tabel, gambar ──
 @Composable
 fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((String) -> Unit)? = null) {
     val lines = remember(text) { text.split("\n") }
@@ -56,23 +45,20 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
         while (i < lines.size) {
             val line = lines[i]
             when {
-                // code block ```...```
                 line.trimStart().startsWith("```") -> {
                     val codeLines = mutableListOf<String>()
                     i++
                     while (i < lines.size && !lines[i].trimStart().startsWith("```")) { codeLines.add(lines[i]); i++ }
-                    if (i < lines.size) i++ // lewati fence penutup
+                    if (i < lines.size) i++
                     Box(Modifier.fillMaxWidth().background(AppBgMuted, RoundedCornerShape(Radius.card)).padding(10.dp)) {
                         Text(codeLines.joinToString("\n"), color = AppText, fontSize = 13.sp, fontFamily = FontFamily.Monospace, lineHeight = 18.sp)
                     }
                 }
-                // tabel | a | b |
                 line.trimStart().startsWith("|") -> {
                     val tableLines = mutableListOf<String>()
                     while (i < lines.size && lines[i].trimStart().startsWith("|")) { tableLines.add(lines[i]); i++ }
                     MarkdownTable(tableLines)
                 }
-                // perataan paragraf <center>...</center> / <right>...</right>
                 ALIGN_TAG.find(line) != null -> {
                     val m = ALIGN_TAG.find(line)!!
                     val align = if (m.groupValues[1] == "center") TextAlign.Center else TextAlign.End
@@ -100,10 +86,6 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
                 }
                 line.startsWith("### ") -> { Text(mdInline(line.drop(4)), color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)); i++ }
                 line.startsWith("> ") -> {
-                    // Kumpulin SEMUA baris "> " yang berurutan jadi satu grup — sebelumnya
-                    // tiap baris dapet bar aksennya sendiri-sendiri (kelihatan kepotong-potong),
-                    // padahal itu satu kategori yang sama ("Contoh"). Sekarang satu bar aksen
-                    // nyambung buat seluruh grup, isinya baru dipecah per baris di dalam.
                     val quoteLines = mutableListOf(line.drop(2))
                     i++
                     while (i < lines.size && lines[i].startsWith("> ")) {
@@ -121,17 +103,8 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
                         }
                     }
                 }
-                // Horizontal divider ---/***/___ — SEBELUMNYA gak ada case buat ini sama sekali,
-                // jatuh ke paragraf biasa (else) & tampil mentah. Dicek SETELAH blockquote/tabel/
-                // code-block (biar gak kesenggol separator tabel yang juga pakai "-") tapi SEBELUM
-                // checklist/bullet (biar "---" gak kecoba dicocokin ke pola list dulu).
                 HR_LINE.matches(line.trim()) -> { HorizontalDivider(color = AppBorder, modifier = Modifier.padding(vertical = 6.dp)); i++ }
                 CHECKLIST_MARKER.containsMatchIn(line.trimStart()) -> {
-                    // .trimStart() dulu buat deteksi & indent-nya dihitung dari sisa spasi di
-                    // depan — sebelumnya list yang DI-INDENT (sub-poin, sering muncul di
-                    // Ringkasan hasil AI) nggak kedetect sama sekali karena regex-nya dulu
-                    // nempel langsung ke line mentah, jatuh ke paragraf biasa & tanda mentahnya
-                    // (misal "*") ikut kelihatan apa adanya.
                     val trimmed = line.trimStart()
                     val indentDp = ((line.length - trimmed.length) / 2 * 14).dp
                     val checked = trimmed.startsWith("- [x", ignoreCase = true)
@@ -162,13 +135,6 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
                     i++
                 }
                 line.trimStart().startsWith("- ") || line.trimStart().startsWith("* ") -> {
-                    // Sebelumnya titik bullet-nya digeser pakai .padding(top = 8.dp) SETELAH
-                    // .size(5.dp) — urutan modifier itu bikin batas Box efektifnya jadi nggak
-                    // presisi lagi buat nyamain baris pertama teks (kelihatan nggak pas kalau
-                    // ukuran fontnya beda). Sekarang titiknya ditaro di kotak pembanding yang
-                    // tingginya PERSIS samain lineHeight teks, terus dipusatkan di situ —
-                    // presisi ngikutin baris pertama berapa pun ukuran fontnya. Deteksinya juga
-                    // sekarang trim-aware (lihat catatan di CHECKLIST_MARKER di atas).
                     val trimmed = line.trimStart()
                     val indentDp = ((line.length - trimmed.length) / 2 * 14).dp
                     Row(Modifier.padding(vertical = 2.dp, horizontal = indentDp)) {
@@ -192,7 +158,6 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
     }
 }
 
-/** Parse format inline: **bold**, _italic_, dan kode `seperti ini` jadi AnnotatedString. */
 private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
     var idx = 0
     while (idx < raw.length) {
@@ -217,27 +182,6 @@ private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
                 if (end == -1) { append(raw.substring(idx)); idx = raw.length }
                 else { withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = Color(0x22FFFFFF))) { append(raw.substring(idx + 1, end)) }; idx = end + 1 }
             }
-            // [BARU, 12 Nov; UBAH 22 Des — temuan audit SEDANG T5] "[teks](url)" — SEBELUMNYA tampil
-            // mentah persis "[teks](url)". Teks-nya ditampilin bergaris-bawah (nunjukkin "ini link").
-            // [UBAH, 22 Des] url-nya SEKARANG dipakai (bukan dibuang): kalau skemanya http/https, label
-            // dibungkus LinkAnnotation.Url supaya BISA DIKETUK — Compose Text menangani buka-tautannya
-            // sendiri lewat LocalUriHandler (pola sama yang sudah dipakai SettingsDataGroup.kt/
-            // AkunMasukHero.kt buat tautan lain di app ini, bukan mekanisme baru). Skema SELAIN
-            // http/https (mis. "tel:"/"intent:" dari materi hasil impor/AI yang aneh) SENGAJA tidak
-            // dibuat bisa diketuk — tetap digarisbawahi doang kayak sebelumnya, biar tidak membuka
-            // aplikasi/aksi lain yang tidak terduga dari isi materi. Edit-mode (NativeTextState) BELUM
-            // disentuh sama sekali oleh perubahan ini — itu mesin teks terpisah yang tidak melewati
-            // mdInline(), lihat NotebookEditor.kt; teks masih tampil mentah "[label](url)" pas diedit.
-            // [FIX, 12 Nov — build AndroidIDE William: "Functions which invoke @Composable
-            // functions must be marked with the @Composable annotation" / "@Composable
-            // invocations can only happen from the context of a @Composable function"]
-            // SEBELUMNYA pakai `color = AppAccent` di sini — AppAccent itu `@Composable get()`
-            // (baca MaterialTheme.colorScheme.primary, lihat Theme.kt) jadi gak bisa dibaca dari
-            // mdInline() yang SENGAJA bukan @Composable. Dibuang warnanya (garis-bawah doang
-            // udah cukup nunjukkin "ini link", sama kayak pola underline/strikethrough yang
-            // dari awal juga cuma pakai textDecoration tanpa warna sama sekali) — LinkAnnotation.Url
-            // di bawah juga TIDAK dikasih styles/warna, demi alasan yang sama (konstruktornya
-            // sendiri plain, bukan @Composable, jadi aman dipanggil di sini).
             raw.startsWith("[", idx) -> {
                 val m = LINK_TAG.matchAt(raw, idx)
                 if (m == null) { append(raw[idx]); idx++ }
@@ -257,10 +201,6 @@ private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
             }
             (raw.startsWith("*", idx) && !raw.startsWith("**", idx)) || raw.startsWith("_", idx) -> {
                 val marker = raw[idx]
-                // Syarat markdown standar: nggak ada spasi nempel di dalam pembuka/penutup —
-                // bedain "*emphasis*" dari "2 * 3" (perkalian). Penting di sini soalnya fungsi
-                // ini BENERAN ngilangin karakter penandanya dari hasil tampilan (bukan cuma
-                // nyembunyiin kayak di editor) — kalau ke-anggep italic, tanda kalinya lenyap.
                 val validOpen = idx + 1 < raw.length && !raw[idx + 1].isWhitespace() &&
                     (marker != '_' || underscoreCanOpen(raw, idx))
                 if (!validOpen) { append(raw[idx]); idx++; }
@@ -277,18 +217,6 @@ private fun mdInline(raw: String): AnnotatedString = buildAnnotatedString {
     }
 }
 
-// [BARU, 12 Nov — Tahap 1 arsitektur, 2 dari 4 titik "markdown mentah kelihatan" yang ketemu
-// pas audit: front/back TabFlashcard.kt + catatan TabMindMap.kt] Pengganti drop-in buat Text()
-// biasa di tempat yang nampilin SATU field teks pendek (bukan dokumen multi-blok) yang isinya
-// bisa aja ada bold/italic/strikethrough/underline/kode dari AI (flashcard/mind map didukung
-// "Bantu AI"/"Buat dengan AI") — MarkdownText() PENUH (Column multi-baris, heading/tabel/code-
-// block/gambar) gak cocok dipasang di sini (layoutnya beda, flashcard misalnya butuh
-// textAlign=Center yang gak didukung MarkdownText). mdInline() doang yang dipakai ulang, jadi
-// heading/list/blockquote/tabel/gambar/hr SENGAJA tidak diproses di sini (bukan lupa — field
-// ini emang gak diharapkan punya struktur blok). 2 titik LAIN dari audit yang sama (preview
-// kartu Materi + judul fallback materi) pakai markdownToPlainPreview() di util/MarkdownPreview.kt
-// sebagai gantinya (String polos buat preview satu-baris, beda kebutuhan dari sini yang masih
-// butuh AnnotatedString berstyle).
 @Composable
 fun MarkdownInlineText(
     text: String,

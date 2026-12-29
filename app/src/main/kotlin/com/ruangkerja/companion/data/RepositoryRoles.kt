@@ -3,21 +3,6 @@ package com.ruangkerja.companion.data
 import com.ruangkerja.companion.data.db.*
 import kotlinx.coroutines.flow.Flow
 
-// ─────────────────────────────────────────────────────────────────────────
-// [BARU, 1 Des — audit SOLID, DIP langkah 2] Antarmuka peran (role interface) untuk lapisan data.
-//
-// Controller di `viewmodel/` tadinya bergantung pada kelas konkret `AppRepository` (±75 anggota),
-// padahal tiap controller hanya memakai sebagian kecil. Sekarang tiap controller menerima hanya
-// antarmuka peran yang dipakainya, sehingga (1) bergantung pada abstraksi, bukan implementasi, dan
-// (2) dapat diuji dengan implementasi palsu (fake) tanpa `LocalStorage`/berkas JSON.
-//
-// `AppRepository` mengimplementasikan semuanya; perilakunya TIDAK berubah. Anggota khusus sinkron
-// (`applyRemote*`, `all*Once` untuk push, `writeLocalBackup`, `wipeAllLocalDataForAccountSwitch`,
-// `unlinkDanglingTaskWorkspaceRefs`) sengaja belum diberi antarmuka: `SyncManager` masih memakai
-// `AppRepository` langsung (langkah berikutnya).
-// ─────────────────────────────────────────────────────────────────────────
-
-/** Kesiapan data lokal (pemuatan awal dan pemuatan penuh). */
 interface DataReadiness {
     fun isReady(): Flow<Boolean>
     suspend fun awaitFullyReady()
@@ -51,13 +36,11 @@ interface MaterialStore {
     suspend fun deleteMaterial(id: String)
 }
 
-/** Potongan teks materi untuk RAG (lokal saja). */
 interface ChunkStore {
     fun chunksForChapter(chId: String): List<MaterialChunk>
     suspend fun replaceChunksForMaterial(materialId: String, chunks: List<MaterialChunk>)
 }
 
-/** Thread dan pesan Diskusi (lokal saja). */
 interface ChatStore {
     fun chatThreads(chId: String): Flow<List<ChatThread>>
     suspend fun chatThreadsOnce(chId: String): List<ChatThread>
@@ -85,7 +68,6 @@ interface TaskStore {
     suspend fun deleteTask(id: String)
 }
 
-/** Draft beserta saran pemindahannya. */
 interface DraftStore {
     fun drafts(): Flow<List<Draft>>
     suspend fun insertDraft(d: Draft)

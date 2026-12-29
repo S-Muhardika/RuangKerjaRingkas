@@ -17,19 +17,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 8 Des — v2.2.118, login baru] Cara masuk SELAIN Google: email + kata sandi (masuk, daftar, lupa kata sandi, kata
-// sandi baru) dan login sosial lewat peramban (Discord, Facebook). Login Google tetap di AccountSyncController.
-//
-// Tanggung jawab controller ini hanya masukan, status layar, dan pesan. Pembuatan sesi ada di [AuthSession]; yang dilakukan
-// SESUDAH masuk (menunggu `currentUser` terisi lalu sinkron) diberikan lewat [afterSignIn] supaya controller ini tidak
-// mengenal sinkronisasi. Pesan galat server dirapikan oleh `describeAuthError`.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class LoginController(
     private val scope: CoroutineScope,
     private val auth: AuthSession,
     private val currentUser: StateFlow<AuthUser?>,
-    /** Penanda "tautan atur ulang kata sandi dibuka"; sumbernya `AuthLinkEvents.passwordRecovery`. */
     private val recoveryEvents: MutableStateFlow<Boolean>,
     private val afterSignIn: suspend () -> Unit,
     private val socialWaitMillis: Long = SOCIAL_WAIT_MILLIS
@@ -40,7 +31,6 @@ internal class LoginController(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
-    /** Pesan informasi (bukan galat): email konfirmasi terkirim, tautan atur ulang terkirim, kata sandi diperbarui. */
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice
 
@@ -89,17 +79,12 @@ internal class LoginController(
         val email = validEmailOrReport(emailRaw) ?: return
         runAuth {
             auth.sendPasswordReset(email).fold(
-                // Kalimat sengaja tidak memastikan email itu terdaftar (mencegah orang menebak email yang punya akun).
                 onSuccess = { _notice.value = "Jika $email terdaftar, email untuk mengatur ulang kata sandi sudah dikirim. Buka tautannya di perangkat ini." },
                 onFailure = { _error.value = describeAuthError(it.message) }
             )
         }
     }
 
-    /**
-     * Membuka peramban ke halaman login penyedia. Selesai di peramban dan kembali lewat deep link bisa makan waktu, jadi
-     * tombol tidak dikunci; controller menunggu `currentUser` terisi sampai [socialWaitMillis], lalu menjalankan [afterSignIn].
-     */
     fun signInWithSocial(provider: SocialProvider) {
         if (_loading.value) return
         clearMessages()
@@ -119,7 +104,6 @@ internal class LoginController(
         }
     }
 
-    /** Dipanggil dari dialog "Atur Kata Sandi Baru" (muncul setelah tautan atur ulang dibuka; sesi pemulihan sudah aktif). */
     fun setNewPassword(password: String) {
         if (_passwordSaving.value) return
         passwordProblem(password)?.let { _passwordError.value = it; return }
@@ -140,7 +124,6 @@ internal class LoginController(
         }
     }
 
-    /** Pengguna menunda mengisi kata sandi baru. Tetap masuk lewat sesi pemulihan; kata sandi lama tidak berubah. */
     fun dismissRecovery() { recoveryEvents.value = false; _passwordError.value = null }
 
     private fun validEmailOrReport(raw: String): String? {
@@ -165,7 +148,6 @@ internal class LoginController(
     }
 
     companion object {
-        /** Lama menunggu pengguna menyelesaikan login di peramban sebelum sinkron otomatis dibatalkan (sinkron manual tetap ada). */
         const val SOCIAL_WAIT_MILLIS = 5 * 60 * 1000L
     }
 }

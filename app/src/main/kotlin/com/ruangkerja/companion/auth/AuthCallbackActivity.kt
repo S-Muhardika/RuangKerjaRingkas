@@ -9,14 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * [BARU, 8 Des — v2.2.118, login baru] Pintu masuk deep link `com.ruangkerja.companion://login-callback` (lihat [AuthLinks]).
- * Peramban (login Discord/Facebook) dan aplikasi email (konfirmasi email, atur ulang kata sandi) membuka activity ini.
- * Tanpa tampilan: menyerahkan tautan ke SDK Supabase di thread latar, lalu membawa [MainActivity] ke depan dan selesai.
- *
- * Sengaja activity terpisah, bukan `MainActivity` diberi filter intent: mengubah `launchMode` MainActivity akan memengaruhi
- * pembukaan dari notifikasi (extra dibaca hanya di onCreate), dan tanpa itu deep link membuat salinan kedua MainActivity.
- */
 class AuthCallbackActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

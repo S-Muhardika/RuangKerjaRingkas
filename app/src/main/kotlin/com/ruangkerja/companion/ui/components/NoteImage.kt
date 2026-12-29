@@ -29,7 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/** Baca gambar lokal dengan batas ukuran, di luar thread utama. null bila berkasnya tidak ada atau rusak. */
 private suspend fun decodeNoteImage(path: String): android.graphics.Bitmap? = withContext(Dispatchers.IO) {
     try {
         if (!java.io.File(path).exists()) return@withContext null
@@ -42,12 +41,10 @@ private suspend fun decodeNoteImage(path: String): android.graphics.Bitmap? = wi
     } catch (_: Exception) { null }
 }
 
-/** Gambar catatan, ditampilkan utuh (tidak dipotong). Dipakai editor dan mode baca. */
 @Composable
 internal fun NoteImage(path: String, modifier: Modifier = Modifier, onClick: ((String) -> Unit)? = null, onLoaded: () -> Unit = {}) {
     var bitmap by remember(path) { mutableStateOf<android.graphics.Bitmap?>(null) }
     var failed by remember(path) { mutableStateOf(false) }
-    // [v2.2.165] Catatan dari perangkat lain menyimpan alamat folder perangkat itu; berkasnya ada di folder foto sini.
     val filesDir = LocalContext.current.filesDir
     val local = remember(path) {
         if (java.io.File(path).exists()) path
@@ -76,7 +73,6 @@ internal fun NoteImage(path: String, modifier: Modifier = Modifier, onClick: ((S
     }
 }
 
-/** Blok gambar di mode edit: pratinjau dengan tombol naik, turun, dan hapus. */
 @Composable
 internal fun EditorImageBlock(path: String, onMoveUp: () -> Unit, onMoveDown: () -> Unit, onDelete: () -> Unit, onLoaded: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
@@ -98,13 +94,12 @@ private fun ImageButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
-/** Gulir ke blok yang baru disisipkan/dipindah. [ready] = isinya sudah punya tinggi akhir. */
 @Composable
 internal fun RevealWhen(active: Boolean, ready: Boolean, onDone: () -> Unit, content: @Composable () -> Unit) {
     val requester = remember { BringIntoViewRequester() }
     LaunchedEffect(active, ready) {
         if (active && ready) {
-            delay(400) // tunggu papan ketik dan fokus selesai bergeser
+            delay(400)
             requester.bringIntoView()
             onDone()
         }

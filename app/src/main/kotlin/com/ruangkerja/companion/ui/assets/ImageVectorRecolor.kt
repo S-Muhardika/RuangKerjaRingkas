@@ -8,11 +8,6 @@ import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorNode
 import androidx.compose.ui.graphics.vector.VectorPath
 
-/**
- * [BARU, 6 Des — v2.2.112] Menyalin ImageVector dengan setiap warna isi/garis polos (SolidColor)
- * dilewatkan ke [map]; bentuk, ukuran, dan properti garis tidak berubah. Dipakai untuk mewarnai
- * ulang ilustrasi Empty State dari satu berkas XML sumber (lihat RkrIllustrationPalette).
- */
 internal fun ImageVector.recolored(map: (Color) -> Color): ImageVector {
     val builder = ImageVector.Builder(
         name = name,

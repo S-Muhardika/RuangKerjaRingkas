@@ -11,11 +11,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.ruangkerja.companion.ui.theme.*
 
-// [BARU, 6 Des — kesiapan rilis] Layar "Lisensi Sumber Terbuka" (dialog di Pengaturan > Data & Privasi). Memuat lisensi aplikasi
-// sendiri (MIT, berkas LICENSE di akar repo) dan daftar pustaka pihak ketiga beserta lisensinya, sebagai atribusi yang umumnya
-// dipersyaratkan lisensi Apache-2.0 dan MIT saat biner didistribusikan. Daftar mengikuti `dependencies` di app/build.gradle;
-// bila dependensi runtime ditambah atau dihapus, ubah juga [OSS_LIBRARIES] di bawah. Dependensi debug dan tes tidak ikut rilis.
-
 private class OssEntry(val name: String, val owner: String, val license: String)
 
 private const val APACHE = "Apache License 2.0"

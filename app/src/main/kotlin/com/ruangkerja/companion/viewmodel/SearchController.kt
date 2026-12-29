@@ -5,13 +5,6 @@ import com.ruangkerja.companion.data.ChapterStore
 import com.ruangkerja.companion.data.MaterialStore
 import com.ruangkerja.companion.data.WorkspaceStore
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP)] Logic pencarian universal (Ruang Kerja, Bab, Materi
-// sekaligus) DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar & logic nol diubah).
-// `SearchResult` tadinya nested di AppViewModel (`AppViewModel.SearchResult`); kini top-level di paket
-// ini supaya controller tidak bergantung ke AppViewModel. Pemakainya (SearchScreen.kt) ikut disesuaikan.
-// Kelas ini `internal`, tanpa state, tanpa blok init.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 data class SearchResult(val id: String, val type: String, val title: String, val subtitle: String)
 
 internal class SearchController(
@@ -27,8 +20,6 @@ internal class SearchController(
             .map { SearchResult(it.id, "workspace", it.name, it.description.ifBlank { "Ruang Kerja" }) }
         val chs = chapterStore.allChaptersOnce().filter { !it.isRootNotes }.filter { it.name.contains(q, true) || it.description.contains(q, true) }
             .map { SearchResult(it.id, "chapter", it.name, it.description.ifBlank { "Bagian" }) }
-        // Hasil materi diarahkan ke ID BAB-nya (bukan ID materi), soalnya materi nggak punya
-        // layar sendiri — bukanya lewat tab Materi di ChapterDetailScreen.
         val mats = materialStore.allMaterialsOnce().filter { it.title.contains(q, true) || it.content.contains(q, true) }
             .map { SearchResult(it.chapterId, "material", it.title.ifBlank { "Catatan tanpa judul" }, "Catatan") }
         return ws + chs + mats

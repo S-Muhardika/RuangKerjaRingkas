@@ -27,25 +27,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// ── TAB: MATERI ───────────────────────────────────────────
-// [FIX, 12 Nov — Tahap 1 arsitektur, audit "markdown mentah kelihatan"] SEBELUMNYA cuma strip
-// "###"/"##"/"#" di depan + "**" kalau kebetulan nutup satu baris penuh — bold di TENGAH baris,
-// italic, list marker ("- "), dkk tetap lolos mentah (mis. baris pertama "**Catatan** penting"
-// bakal nyisain "** penting" nongol di judul). Ganti ke markdownToPlainPreview() yang nutup
-// semua kasus itu (lihat util/MarkdownPreview.kt) — perilaku lain (ambil baris pertama non-
-// blank, batas 60 karakter, fallback "Tanpa judul") TETAP SAMA.
 internal fun materialDisplayTitle(mat: Material): String {
     if (mat.title.isNotBlank()) return mat.title
-    // Baris yang pratinjaunya kosong (mis. hanya gambar atau tabel) dilewati.
     val firstLine = mat.content.lineSequence().map { markdownToPlainPreview(it) }.firstOrNull { it.isNotBlank() }
     return firstLine?.take(60) ?: "Tanpa judul"
 }
 
-// Foto kamera modern gampang 4000x3000px+ (puluhan MB kalau di-decode mentah-mentah).
-// Sebelum ini, gambar di-copy APA ADANYA tanpa dikecilin sama sekali — resiko OutOfMemory
-// pas ditampilkan dan boros storage. Sekarang: turunin resolusi ke maks ~1280px sisi
-// terpanjang + kompres WebP, plus betulin rotasi EXIF (soalnya decode-ulang-lalu-compress
-// nggak otomatis bawa metadata rotasi asli, jadi kalau di-skip foto bisa keliatan miring).
 private suspend fun copyImageToLocal(context: android.content.Context, uri: android.net.Uri): String? = withContext(Dispatchers.IO) {
     try {
         val dir = java.io.File(context.filesDir, "materi_images").apply { mkdirs() }
@@ -84,7 +71,6 @@ private suspend fun copyImageToLocal(context: android.content.Context, uri: andr
             bitmap = rotated
         }
 
-        // [v2.2.165] WebP lebih ringkas daripada JPEG pada mutu setara. Disandi langsung dari bitmap asli (tanpa JPEG antara).
         @Suppress("DEPRECATION")
         val format = if (android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Bitmap.CompressFormat.WEBP_LOSSY
             else android.graphics.Bitmap.CompressFormat.WEBP
@@ -94,10 +80,6 @@ private suspend fun copyImageToLocal(context: android.content.Context, uri: andr
     } catch (e: Exception) { null }
 }
 
-/**
- * [BARU, 2 Des — audit SOLID ISP batch 3] Seluruh aksi yang dibutuhkan tab Materi dari luar (enam aksi).
- * Dibuat dari AppViewModel di MainActivity (lewat ChapterDetailUi); tab ini tidak mengenal AppViewModel.
- */
 internal class MateriActions(
     val importFromUrl: suspend (chapterId: String, url: String) -> Unit,
     val addMaterial: (chapterId: String, content: String) -> Unit,
@@ -109,7 +91,6 @@ internal class MateriActions(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-// [UBAH, 2 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (6 anggota dipakai); kini [MateriActions].
 internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions, onOpenEditor: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -124,13 +105,6 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
     var showBulkDeleteConfirm by remember { mutableStateOf(false) }
 
-    // [BARU] Laporan William: back HP pas mode pilih (selectionMode) malah pindah ke layar
-    // sebelumnya (keluar Bab), bukan batalin pilihan dulu — padahal tombol "Batal" di toolbar
-    // atas udah ngelakuin itu, cuma back HP yang belum ditangani sama sekali (NavHost yang
-    // nangkep duluan, langsung pop). BackHandler cuma aktif (`enabled`) pas selectionMode
-    // nyala, jadi dia yang mengonsumsi back SEKALI itu; begitu selectionMode mati lagi,
-    // `enabled = false` bikin event back jatuh tembus ke NavHost seperti biasa (nggak perlu
-    // kode tambahan buat "kembalikan" perilaku default).
     androidx.activity.compose.BackHandler(enabled = selectionMode) {
         selectionMode = false
         selectedIds = emptySet()
@@ -227,9 +201,6 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            // Indikator loading/error OCR ini tetap ada meski card "Teks Materi" (paste-text)
-            // udah dihapus — soalnya dipakai bareng buat impor PDF/foto lewat SpeedDialFab juga,
-            // bukan cuma buat paste-text manual yang sekarang dihilangkan.
             if (ocrLoading || ocrError != null) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(
@@ -310,10 +281,6 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                 }
                             }
                             Spacer(Modifier.height(4.dp))
-                            // [FIX, 12 Nov — audit sama kayak materialDisplayTitle() di atas]
-                            // SEBELUMNYA mat.content ditampilin mentah (cuma newline->spasi),
-                            // jadi kalau materinya mulai dengan "# Judul"/"**bold**"/list/dst,
-                            // syntax-nya nongol apa adanya di preview kartu ini.
                             Text(
                                 markdownToPlainPreview(mat.content).take(90), color = AppTextDim, fontSize = 12.sp,
                                 maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp
@@ -345,8 +312,6 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                             selected.forEach { if (it.pinned != targetPinned) actions.togglePin(it) }
                             selectionMode = false; selectedIds = emptySet()
                         }) { Icon(RkrIcon.Pin.vector(), "Sematkan/Lepas Sematan", tint = AppTextDim, modifier = Modifier.size(20.dp)) }
-                        // [BARU, 27 Nov] Satu-satunya jalan menandai materi sebagai Favorit — pola sama kayak Pin di atas
-                        // (kalau ada yang belum favorit, semua jadi favorit; kalau semua sudah, semua dilepas).
                         IconButton(onClick = {
                             val selected = mats.filter { it.id in selectedIds }
                             val targetFav = selected.any { !it.favorited }
@@ -416,10 +381,6 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
     }
 }
 
-/**
- * [BARU, 2 Des — audit SOLID ISP batch 3] Yang dibutuhkan layar Editor Materi dari luar: aliran target editor dan tiga aksi.
- * Dibuat dari AppViewModel di MainActivity; layar ini tidak mengenal AppViewModel.
- */
 class EditorUi(
     val target: StateFlow<EditorTarget?>,
     val onSave: (materialId: String, chapterId: String, content: String, createdAt: Long, title: String) -> Unit,
@@ -427,11 +388,7 @@ class EditorUi(
     val onTextAction: suspend (action: String, text: String) -> String?
 )
 
-/** Destinasi navigasi buat Editor Materi — dulu Dialog, sekarang layar biasa (lihat catatan
- *  panjang di EditorController.kt (EditorTarget) soal kenapa). Baca target dari state VM yang di-set
- *  lewat vm.openEditor(...); kalau null (kebuka lewat cara lain / state ke-reset), mundur aja. */
 @Composable
-// [UBAH, 2 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (4 anggota dipakai); kini [EditorUi].
 fun NotebookEditorScreen(editor: EditorUi, onBack: () -> Unit) {
     val target by editor.target.collectAsStateWithLifecycle()
     val context = LocalContext.current

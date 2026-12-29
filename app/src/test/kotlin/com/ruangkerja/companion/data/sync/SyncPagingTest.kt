@@ -6,14 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
-/**
- * [BARU, 11 Des — audit kesiapan skala S-1] Paginasi penarikan sinkron. Dulu satu permintaan tanpa batas: pengguna dengan
- * baris lebih banyak daripada "Max rows" server menerima sebagian data, dan penanda sinkron tetap maju. Yang diuji di sini
- * hanya logika halaman ([forEachPage]); pemanggilan Supabase-nya tidak bisa diuji unit.
- */
 class SyncPagingTest {
 
-    /** Server palsu: menyimpan [total] baris bernomor 0 sampai total-1 dan melayani rentang yang diminta. */
     private class FakeServer(val total: Int) {
         val requests = mutableListOf<Pair<Long, Long>>()
         fun fetch(awal: Long, akhir: Long): List<Int> {

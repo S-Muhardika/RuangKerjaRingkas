@@ -1,9 +1,5 @@
 package com.ruangkerja.companion.network
 
-// [BARU, v2.2.165] Foto catatan di Supabase Storage, bucket privat `note-images`, satu folder per akun
-// (`<id akun>/<nama berkas>`). Aturan di server hanya mengizinkan pemilik folder membaca, menulis, dan menghapusnya.
-// Memakai REST Storage langsung dengan OkHttp, jadi tidak menambah pustaka.
-
 import com.ruangkerja.companion.data.sync.NoteImageRemote
 import com.ruangkerja.companion.util.AppJson
 import kotlinx.coroutines.Dispatchers

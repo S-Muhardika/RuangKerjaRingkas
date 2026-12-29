@@ -25,13 +25,6 @@ import com.ruangkerja.companion.ui.theme.*
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
-// ─────────────────────────────────────────────────────────────────────────
-// [BARU, 6 Des — v2.2.111] Halaman Akun, terpisah dari Pengaturan. Isinya: kartu profil (foto, nama yang bisa diubah,
-// email) dan grup Akun & Sinkronisasi (masuk, sinkron, keluar, pindah akun; [AkunGroup]). Pengaturan tinggal Tampilan,
-// Lanjutan, Notifikasi, dan Data & Privasi. Dibuka dari ikon profil di header Beranda dan baris profil di drawer.
-// ─────────────────────────────────────────────────────────────────────────
-
-/** Grup Akun: login Google dan sinkronisasi. (Dulu `SettingsAkun` di SettingsScreen.kt; isinya sama.) */
 class AkunUi(
     val currentUser: StateFlow<AuthUser?>,
     val authLoading: StateFlow<Boolean>,
@@ -44,16 +37,13 @@ class AkunUi(
     val syncNow: () -> Unit,
     val signOut: () -> Unit,
     val switchAccount: () -> Unit,
-    // [BARU, 7 Des — v2.2.116, hapus akun]
     val deleteLoading: StateFlow<Boolean>,
     val deleteError: StateFlow<String?>,
     val deleteAccount: () -> Unit,
     val clearDeleteError: () -> Unit,
-    // [BARU, 8 Des — v2.2.118, login baru]
     val masuk: MasukUi
 )
 
-/** Cara masuk selain Google (v2.2.118): email + kata sandi, Discord, Facebook, serta pengisian kata sandi baru setelah tautan atur ulang. */
 class MasukUi(
     val loading: StateFlow<Boolean>,
     val error: StateFlow<String?>,
@@ -70,7 +60,6 @@ class MasukUi(
     val dismissPasswordRecovery: () -> Unit
 )
 
-/** Profil di halaman Akun: aliran state dan tiga aksi (simpan nama, hapus pesan galat, segarkan dari server). */
 class ProfilUi(
     val profile: StateFlow<UserProfile?>,
     val avatar: StateFlow<Bitmap?>,
@@ -84,7 +73,6 @@ class ProfilUi(
 @Composable
 fun AkunScreen(profil: ProfilUi, akun: AkunUi, onBack: () -> Unit) {
     val user by akun.currentUser.collectAsStateWithLifecycle()
-    // Buka halaman = ambil profil terbaru (nama yang diubah di perangkat lain). Gagal = diam, salinan lokal tetap dipakai.
     LaunchedEffect(user?.id) { if (user != null) profil.refresh() }
 
     Scaffold(
@@ -103,7 +91,6 @@ fun AkunScreen(profil: ProfilUi, akun: AkunUi, onBack: () -> Unit) {
     }
 }
 
-/** Kartu profil: foto, nama, email, dan tombol ubah nama. Hanya tampil setelah masuk. */
 @Composable
 private fun ProfilCard(profil: ProfilUi, email: String?) {
     val profile by profil.profile.collectAsStateWithLifecycle()
@@ -112,7 +99,6 @@ private fun ProfilCard(profil: ProfilUi, email: String?) {
     val error by profil.error.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf(false) }
 
-    // Dialog ditutup sendiri begitu penyimpanan selesai tanpa galat; bila galat, dialog tetap terbuka dan menampilkannya.
     var wasSaving by remember { mutableStateOf(false) }
     LaunchedEffect(saving) {
         if (wasSaving && !saving && error == null) editing = false

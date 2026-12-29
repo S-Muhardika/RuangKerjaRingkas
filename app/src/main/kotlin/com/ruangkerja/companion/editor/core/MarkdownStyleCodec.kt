@@ -1,65 +1,22 @@
 package com.ruangkerja.companion.editor.core
 
-// ── [PEROMBAKAN — markdown jadi format serialisasi, bukan buffer edit, UNTUK INLINE STYLE]
-// Sebelumnya (v90/v91) buffer yang diedit itu MARKDOWN MENTAH, syntax-nya cuma disamarkan
-// (font 1px+transparan) — makanya sesaat sebelum pasangan `**...**` lengkap, syntax-nya
-// kelihatan apa adanya ("berasa nulis kode"). SEKARANG (v92) buffer yang diedit itu TEKS
-// POLOS + daftar rentang gaya terpisah (InlineStyleRange) — TIDAK ADA karakter `**`/`*`/`~~`/
-// `` ` ``/`<u>` SAMA SEKALI di buffer, kapan pun. Markdown cuma di-generate PAS DIBUTUHIN
-// (simpen/AI action/laporan) lewat [styledTextToMarkdown], bukan lagi query tiap keystroke.
-//
-// SCOPE AWALNYA DIBATASIN ke gaya INLINE doang (Bold/Italic/Underline/Strikethrough/Code) —
-// BUKAN heading/bullet/nomor. Alasan waktu itu: heading DIASUMSIKAN otomatis jadi blok
-// tersendiri (fix v87), jadi gak pernah campur sama paragraf lain — dan prefix "- "/"1. " buat
-// bullet/nomor itu jarang diketik manual karakter-per-karakter (biasanya lewat toolbar,
-// langsung lengkap), beda kasus sama "**" yang keliatan RUSAK di tengah proses ngetik.
-//
-// [FIX13] (DIBATALKAN) Nyoba heading jadi struktur per-BLOK (satu Int headingLevel per
-// NativeTextState). SALAH — parseBlocks() (BlockManager.kt) SENGAJA TIDAK mengisolasi heading
-// jadi blok sendiri sejak v95 (demi benerin regresi seleksi lintas-heading/paragraf), jadi
-// SATU blok rutin berisi BEBERAPA paragraf+heading sekaligus. Akibatnya: toggle Subjudul di
-// SATU baris bikin SELURUH blok (semua paragraf di dalamnya) ikut kegedein, dan heading yang
-// gak di awal blok gak kedeteksi sama sekali.
-//
-// [FIX15] Heading SEKARANG per-BARIS — [HeadingLineMarker] daftar (start,end,level), niru
-// PERSIS pola InlineStyleRange tapi cakupannya satu baris penuh (bukan rentang karakter
-// bebas). Ini yang bener: satu blok bisa punya banyak baris heading + paragraf biasa
-// campur-campur, masing-masing independen. Parsing & serialisasi jalan DALAM SATU PASS yang
-// SAMA (lihat markdownToStyledText) — heading prefix di-strip DULU per-baris, offset baris
-// hasil-strip itu DILACAK BARENGAN scan inline-style yang sudah ada (bukan dua pass terpisah),
-// karena "**" dkk yang dibuang JUGA menggeser posisi kalau dilakukan belakangan. ──
-
 internal enum class InlineStyle { Bold, Italic, Underline, Strikethrough, Code }
 
-// [FIX, 15 Des — crash IndexOutOfBounds saat membuka materi hasil impor halaman web; laporan galat v2.2.131]
-// Aturan CommonMark untuk garis bawah: `_` hanya boleh MEMBUKA cetak miring bila karakter sebelumnya BUKAN huruf/angka,
-// dan hanya boleh MENUTUP bila karakter sesudahnya BUKAN huruf/angka. Tanpa aturan ini `snake_case_name`, nama berkas,
-// dan URL dengan garis bawah dianggap cetak miring: garis bawahnya DIBUANG dari teks dan, saat disimpan, ditulis ulang
-// sebagai `*...*` (URL rusak diam-diam). Tanda `*` tidak dibatasi (CommonMark mengizinkan `*` di dalam kata).
 internal fun underscoreCanOpen(text: String, i: Int): Boolean = i == 0 || !text[i - 1].isLetterOrDigit()
 internal fun underscoreCanClose(text: String, close: Int): Boolean = close + 1 >= text.length || !text[close + 1].isLetterOrDigit()
 
 internal data class InlineStyleRange(val start: Int, val end: Int, val style: InlineStyle)
 
-/** [FIX15] Satu baris penuh (dari [start] sampai [end], EKSKLUSIF newline pembatasnya) yang
- *  berstatus heading level [level] (1=H1/Judul, 2=H2/Subjudul, 3=H3). Gak ada hierarki yang
- *  dipaksain antar level — H2 boleh dipakai tanpa H1 duluan, sama kayak Word/Google Docs;
- *  bedanya cuma bobot visual. */
 internal data class HeadingLineMarker(val start: Int, val end: Int, val level: Int)
 
 internal fun headingPrefixText(level: Int): String = if (level in 1..3) "#".repeat(level) + " " else ""
 
-/** [text] = teks POLOS tanpa karakter markdown INLINE ATAU prefix heading "#"/"##"/"### "
- * SAMA SEKALI (boleh masih ada prefix baris lain kayak "- " apa adanya buat bullet, itu di
- * luar tanggung jawab codec ini). [inlineStyles] = rentang gaya relatif ke [text]. [headingLines]
- * = daftar baris (relatif ke [text] juga) yang berstatus heading — lihat [HeadingLineMarker]. */
 internal data class StyledText(
     val text: String,
     val inlineStyles: List<InlineStyleRange> = emptyList(),
     val headingLines: List<HeadingLineMarker> = emptyList()
 )
 
-/** Indeks baris yang termasuk blok kode ```: pagar pembuka, isi, dan penutupnya. Pagar tanpa penutup: baris itu saja. */
 private fun codeFenceLines(lines: List<String>): Set<Int> {
     val result = HashSet<Int>()
     var open = -1
@@ -76,16 +33,10 @@ private fun codeFenceLines(lines: List<String>): Set<Int> {
     return result
 }
 
-/** Parser markdown → StyledText. [FIX15]: heading prefix di-strip PER BARIS dulu (bukan cuma
- * cek awal string), BARU inline-style di-scan di teks hasil-strip itu — dan scan inline-style
- * ini SEKALIAN nge-track offset awal tiap baris di OUTPUT (posisi HASIL AKHIR, setelah "**" dkk
- * ikut dibuang), biar HeadingLineMarker presisi walau baris itu JUGA punya bold/italic/dst. */
 internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
     val rawLines = markdownWithHeading.split("\n")
     val headingLevelByLineIndex = HashMap<Int, Int>()
     val headingRegex = Regex("^(#{1,3}) ")
-    // [FIX, v2.2.164] Baris pagar blok kode (```) dan isinya disalin apa adanya. Sebelumnya "```" terbaca sebagai gaya
-    // kode kosong, sehingga sesudah disimpan pagarnya tinggal satu "`" dan blok kodenya rusak.
     val literalLines = codeFenceLines(rawLines)
     val strippedLines = rawLines.mapIndexed { idx, line ->
         val m = if (idx in literalLines) null else headingRegex.find(line)
@@ -98,12 +49,7 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
 
     val out = StringBuilder()
     val styles = mutableListOf<InlineStyleRange>()
-    val lineStartOffsets = mutableListOf(0) // lineStartOffsets[k] = offset awal baris ke-k di [out]
-    // [FIX, 15 Des] Penutup gaya inline HARUS berada di baris yang sama dengan pembukanya. Sebelumnya pasangan yang
-    // tertutup di baris LEBIH BAWAH menelan karakter '\n' tanpa mencatat awal baris di [lineStartOffsets], sehingga
-    // daftar itu lebih pendek dari jumlah baris mentah dan `lineStartOffsets[lineIdx]` untuk baris heading di bawahnya
-    // melempar IndexOutOfBoundsException (force close saat materi dibuka). Tanpa penutup di baris yang sama, penanda
-    // dianggap teks biasa dan tetap tersimpan utuh.
+    val lineStartOffsets = mutableListOf(0)
     fun closeOnLine(token: String, from: Int): Int {
         val close = markdown.indexOf(token, from)
         if (close == -1) return -1
@@ -157,8 +103,6 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
             }
             (markdown[i] == '*' && !markdown.startsWith("**", i)) || markdown[i] == '_' -> {
                 val marker = markdown[i]
-                // Syarat markdown standar: gak ada spasi nempel di dalam pembuka/penutup —
-                // ini yang bedain "*emphasis*" dari "2 * 3" (tanda kali rumus fisika/matematika).
                 val validOpen = i + 1 < markdown.length && !markdown[i + 1].isWhitespace() &&
                     (marker != '_' || underscoreCanOpen(markdown, i))
                 if (!validOpen) { out.append(markdown[i]); i++; continue }
@@ -176,7 +120,6 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
     }
     val text = out.toString()
     val headingLines = headingLevelByLineIndex.mapNotNull { (lineIdx, level) ->
-        // Lapis pengaman kedua: indeks di luar daftar (seharusnya mustahil sesudah closeOnLine) dilewati, bukan crash.
         val start = lineStartOffsets.getOrNull(lineIdx) ?: return@mapNotNull null
         val end = if (lineIdx + 1 < lineStartOffsets.size) lineStartOffsets[lineIdx + 1] - 1 else text.length
         HeadingLineMarker(start, end, level)
@@ -184,10 +127,6 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
     return StyledText(text, styles, headingLines)
 }
 
-/** Serializer StyledText → markdown. Gabung dua lapis per baris: prefix heading dulu (kalau
- * baris itu match [HeadingLineMarker]), BARU wrapping inline-style di isinya — rentang gaya
- * yang TUMPANG TINDIH SEBAGIAN (bukan bersarang rapi) itu kasus yang gak dijamin sempurna
- * hasilnya, batasan markdown sendiri, bukan cuma implementasi ini. */
 internal fun styledTextToMarkdown(styled: StyledText): String {
     val headingByStart = styled.headingLines.associateBy { it.start }
     val sortedStyles = styled.inlineStyles.filter { it.start < it.end }.sortedBy { it.start }
@@ -203,7 +142,7 @@ internal fun styledTextToMarkdown(styled: StyledText): String {
         var cursor = lineStart
         while (styleIdx < sortedStyles.size && sortedStyles[styleIdx].start < lineEnd) {
             val span = sortedStyles[styleIdx]
-            if (span.start < cursor) { styleIdx++; continue } // tumpang tindih ganjil, skip
+            if (span.start < cursor) { styleIdx++; continue }
             result.append(text, cursor, span.start)
             val (open, close) = markerFor(span.style)
             result.append(open).append(text, span.start, span.end.coerceAtMost(lineEnd)).append(close)

@@ -8,30 +8,10 @@ import com.ruangkerja.companion.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP), domain ke-6 setelah DraftSuggestionController,
-// TaskController, ScheduleController, MindMapController, FlashcardController] Seluruh preferensi
-// tampilan dan notifikasi yang disimpan di SharedPreferences "app_prefs" — tema (terang/gelap),
-// aksen warna, bahasa, layout grid/daftar, serta tiga saklar notifikasi (jam tenang, pengingat
-// harian, notifikasi saran draft) — DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt (komentar &
-// logic nol diubah). Perubahan mekanis saja: `getApplication<Application>()` → parameter `app`
-// (dua tempat, di saklar yang menjadwalkan/membatalkan alarm).
-//
-// Nama key SharedPreferences, nilai default, dan urutan baca-saat-konstruksi DIPERTAHANKAN
-// (nilai awal dibaca sekali saat AppViewModel dibuat, persis seperti dulu).
-//
-// SENGAJA TIDAK ikut pindah: `markStudiedToday()` (menulis "last_active_date", dipanggil dari
-// selectChapter()) — itu pencatatan aktivitas belajar, bukan preferensi pengguna; `search()` yang
-// kebetulan berada di antara blok tema dan blok notifikasi; dan tabel `SearchResult`.
-//
-// AppViewModel TETAP jadi pintu depan: semua nama publik lama dipertahankan sebagai delegasi,
-// jadi NOL layar/UI yang perlu diubah. Kelas ini `internal` & TANPA blok init.
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class PreferencesController(
     private val prefs: SharedPreferences,
     private val app: Application
 ) {
-    // ── Theme & Accent ────────────────────────────────────
     private val _themeMode = MutableStateFlow(
         ThemeMode.entries.find { it.name == prefs.getString("theme_mode", "DARK") } ?: ThemeMode.DARK
     )
@@ -66,7 +46,6 @@ internal class PreferencesController(
         prefs.edit().putString("accent_choice", choice.name).apply()
     }
 
-    // ── Layout: Grid atau Daftar (persisten per-preferensi, dipakai Beranda & halaman bab) ──
     private val _layoutGrid = MutableStateFlow(prefs.getBoolean("layout_grid", false))
     val layoutGrid: StateFlow<Boolean> = _layoutGrid
     fun toggleLayoutGrid() {
@@ -74,7 +53,6 @@ internal class PreferencesController(
         prefs.edit().putBoolean("layout_grid", _layoutGrid.value).apply()
     }
 
-    // ── Notifikasi: Jam Tenang & Pengingat Harian ──────────
     private val _quietHoursEnabled = MutableStateFlow(prefs.getBoolean("quiet_hours_enabled", false))
     val quietHoursEnabled: StateFlow<Boolean> = _quietHoursEnabled
     fun setQuietHoursEnabled(on: Boolean) {
@@ -90,9 +68,6 @@ internal class PreferencesController(
         if (on) NotificationHelper.scheduleDailyCheck(app) else NotificationHelper.cancelDailyCheck(app)
     }
 
-    // [BARU, Fase 3 ekosistem draft] Toggle notifikasi Android buat saran draft-workspace —
-    // pola sama persis kayak dailyReminderEnabled di atas, cuma jadwal & receiver-nya beda
-    // (lihat NotificationHelper.scheduleSuggestionCheck / DraftSuggestionCheckReceiver).
     private val _draftSuggestionNotifEnabled = MutableStateFlow(prefs.getBoolean("draft_suggestion_notif_enabled", false))
     val draftSuggestionNotifEnabled: StateFlow<Boolean> = _draftSuggestionNotifEnabled
     fun setDraftSuggestionNotifEnabled(on: Boolean) {

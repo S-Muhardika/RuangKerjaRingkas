@@ -1,8 +1,5 @@
 package com.ruangkerja.companion.network
 
-// [BARU, v2.2.161] Cadangan ke Google Drive milik pengguna (Drive API v3). Setiap cadangan adalah berkas baru,
-// sehingga cadangan lama tidak pernah tertimpa (misalnya oleh data kosong setelah pasang ulang).
-
 import com.ruangkerja.companion.util.AppJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,7 +44,6 @@ object GoogleDriveService {
 
     private fun quote(value: String) = JsonPrimitive(value).toString()
 
-    /** Id berkas buatan aplikasi ini yang cocok dengan [query] Drive, atau null. */
     private fun findId(token: String, query: String): String? {
         val url = FILES.toHttpUrl().newBuilder()
             .addQueryParameter("q", "$query and trashed=false")
@@ -59,7 +55,6 @@ object GoogleDriveService {
         }
     }
 
-    /** Folder "Ruang Kerja Ringkas" di Drive Saya; dibuat bila belum ada. */
     suspend fun folder(token: String): String = withContext(Dispatchers.IO) {
         findId(token, "name='$FOLDER' and mimeType='$FOLDER_TYPE'") ?: run {
             val body = "{\"name\":${quote(FOLDER)},\"mimeType\":${quote(FOLDER_TYPE)}}"
@@ -73,8 +68,6 @@ object GoogleDriveService {
 
     private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
 
-    // [v2.2.165] Unggah "resumable": cara multipart/media hanya untuk berkas sampai 5 MB, sedangkan cadangan berisi foto
-    // bisa lebih besar. Langkah 1 mengirim keterangan berkas, Drive membalas alamat sesi; langkah 2 mengirim isinya.
     private fun send(start: Request.Builder, token: String, file: File, type: String) {
         val opening = start.header("X-Upload-Content-Type", type).header("X-Upload-Content-Length", file.length().toString()).build()
         val session = HttpClients.drive.newCall(opening).execute().use { r ->
@@ -90,13 +83,11 @@ object GoogleDriveService {
         send(request(token, "$UPLOAD?uploadType=resumable").post(metadata), token, file, type)
     }
 
-    /** Cadangan untuk dipulihkan: selalu berkas baru. */
     suspend fun upload(token: String, folderId: String, file: File): Unit = withContext(Dispatchers.IO) {
         val name = PREFIX + SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.US).format(Date()) + ".zip"
         create(token, folderId, name, file, "application/zip")
     }
 
-    /** PDF untuk dibaca: diperbarui di tempat bila namanya sudah ada, supaya tidak menumpuk. */
     suspend fun putPdf(token: String, folderId: String, file: File): Unit = withContext(Dispatchers.IO) {
         val escaped = file.name.replace("\\", "\\\\").replace("'", "\\'")
         val existing = findId(token, "name='$escaped' and '$folderId' in parents")
@@ -107,7 +98,6 @@ object GoogleDriveService {
         }
     }
 
-    /** Cadangan terbaru yang dibuat aplikasi ini, atau null bila belum ada. */
     suspend fun latest(token: String): DriveBackup? = withContext(Dispatchers.IO) {
         val url = "$FILES?q=trashed%3Dfalse&orderBy=createdTime%20desc&pageSize=50&fields=files(id,name)"
         HttpClients.calendar.newCall(request(token, url).build()).execute().use { r ->

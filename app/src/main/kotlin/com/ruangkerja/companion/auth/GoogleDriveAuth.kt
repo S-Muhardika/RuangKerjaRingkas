@@ -1,8 +1,5 @@
 package com.ruangkerja.companion.auth
 
-// [BARU, v2.2.161] Izin Google Drive, pola sama dengan GoogleCalendarAuth.kt. Cakupan drive.file: aplikasi hanya
-// bisa melihat dan mengubah berkas yang dibuatnya sendiri, bukan isi Drive lain milik pengguna.
-
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.IntentSenderRequest

@@ -13,34 +13,12 @@ import java.io.IOException
 import okhttp3.OkHttpClient
 import com.ruangkerja.companion.util.AppJson
 
-// [PECAH, 27 Nov — langkah 2 audit penamaan] File ini HASIL pemecahan network/GeminiService.kt:
-// hanya jalur LANGSUNG ke API Gemini memakai key milik user (BYOK) — DTO format asli Google,
-// rotasi key/model, thinkingConfig, mapping error Gemini. Jalur ai-proxy pindah ke
-// AiProxyClient.kt. Perilaku tidak diubah, KECUALI satu hal yang disengaja: kalau tidak ada key,
-// call()/embed() sekarang melempar AiException(CONFIG) alih-alih diam-diam lari ke ai-proxy
-// (keputusan proxy-vs-langsung sekarang di AiEngine.defaultBackend(); jalur ini tidak pernah
-// bisa terpanggil tanpa key lewat AiEngine).
-
 @Serializable data class GeminiReq(val contents: List<GContent>, val systemInstruction: GSysInstr? = null, val generationConfig: GConfig? = null)
 @Serializable data class GContent(val role: String, val parts: List<GPart>)
 @Serializable data class GPart(val text: String)
 @Serializable data class GSysInstr(val parts: List<GPart>)
-// [UBAH, 13 Nov — permintaan William: pilih level thinking Gemini di Diskusi] thinkingConfig
-// BARU, opsional. Dibangun lewat thinkingConfigFor() di bawah — TIDAK langsung diisi di sini,
-// karena validitasnya tergantung MODEL yang lagi dicoba (lihat catatan lengkap di
-// thinkingConfigFor soal kenapa generasi model penting di sini).
 @Serializable data class GConfig(val temperature: Float = 0.7f, val maxOutputTokens: Int = 1500, val thinkingConfig: GThinkingConfig? = null)
-// [BARU, 13 Nov] Field dicek LANGSUNG ke dokumentasi resmi generateContent (ai.google.dev/api/
-// generate-content, GenerationConfig.ThinkingConfig) — BUKAN tebakan: "thinkingLevel" (enum
-// LOW/MEDIUM/HIGH, juga ada MINIMAL) eksplisit "Recommended for Gemini 3 or later models. Use
-// with earlier models results in an error." Makanya thinkingConfigFor() di bawah SENGAJA cuma
-// mengisi field ini kalau model yang dicoba "gemini-3*" — model 2.5 (masih ada di MODELS/
-// GEMINI_MODELS sebagai salah satu kandidat fallback) TIDAK PERNAH dikasih field ini.
 @Serializable data class GThinkingConfig(val thinkingLevel: String)
-// [FIX] DTO RESPONS dibedakan dari DTO request (GContent/GPart). Dulu respons ikut memakai GContent
-// (role & parts wajib) dan GPart (text wajib) — padahal Gemini bisa membalas kandidat TANPA `parts`
-// (finishReason MAX_TOKENS saat token habis dipakai "thinking" di model 2.5, atau SAFETY), dan
-// itu meledak jadi SerializationException mentah di layar. Sekarang semua field respons opsional.
 @Serializable data class GeminiResp(val candidates: List<GCandidate>? = null, val error: GError? = null, val promptFeedback: GPromptFeedback? = null)
 @Serializable data class GCandidate(val content: GRespContent? = null, val finishReason: String? = null)
 @Serializable data class GRespContent(val parts: List<GRespPart>? = null)
@@ -48,10 +26,6 @@ import com.ruangkerja.companion.util.AppJson
 @Serializable data class GPromptFeedback(val blockReason: String? = null)
 @Serializable data class GError(val message: String = "", val code: Int = 0, val status: String = "")
 
-// ── [BARU] DTO khusus buat batchEmbedContents — BEDA bentuk dari generateContent di atas,
-// dicek langsung dari dokumentasi resmi (ai.google.dev/api/embeddings), bukan tebakan.
-// "content" versi embedding gak punya field "role" (beda dari GContent buat chat), makanya
-// dibikin tipe terpisah (GEmbedContent) daripada maksa reuse GContent. ──
 @Serializable data class GEmbedRequest(val requests: List<GEmbedContentRequest>)
 @Serializable data class GEmbedContentRequest(val model: String, val content: GEmbedContent, val embedContentConfig: GEmbedConfig? = null)
 @Serializable data class GEmbedContent(val parts: List<GPart>)
@@ -59,19 +33,8 @@ import com.ruangkerja.companion.util.AppJson
 @Serializable data class GEmbedResponse(val embeddings: List<GContentEmbedding>? = null, val error: GError? = null)
 @Serializable data class GContentEmbedding(val values: List<Float> = emptyList())
 
-/**
- * Backend yang memanggil API Gemini LANGSUNG dengan API key milik user (BYOK) — dipakai kalau
- * Fitur Lanjutan aktif dengan provider Gemini ([apiKey], boleh beberapa key dipisah koma).
- * Tidak ada lagi jalur "key dari pref lama" (v2.2.71): saklar mati = app tidak pernah sampai ke sini.
- *
- * Rotasi key dan model ada di [GeminiKeyModelRotation] (dipecah 22 Nov). Kelas ini sekarang
- * hanya transport Gemini + aturan kecilnya (gating thinkingLevel, mapping error); error mapping
- * ai-proxy (`edgeFailure`) di AiProxyClient — dua mapper itu ternyata TIDAK dipakai silang
- * (dicek 27 Nov), makanya pemecahan yang ditunda 22 Nov bisa dikerjakan bersih.
- */
 class GeminiDirectBackend(
     apiKey: String,
-    // [UBAH, 30 Nov — audit SOLID DIP] Klien HTTP disuntik lewat konstruktor (default: HttpClients.ai).
     private val client: OkHttpClient = HttpClients.ai
 ) : PromptedAiBackend() {
 
@@ -88,11 +51,6 @@ class GeminiDirectBackend(
     private val json = AppJson
     private val BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-    /**
-     * Versi "streaming" untuk key BYOK: tidak ada streaming asli ke Gemini langsung, jadi satu
-     * balasan utuh dibungkus jadi Delta + Done. Dulu ini cabang defensif di dalam
-     * GeminiService.chatStream(); dipindah ke sini supaya AiProxyClient tidak perlu tahu soal key.
-     */
     fun chatStream(
         messages: List<Pair<String, String>>, sys: String, maxTokens: Int, thinkingLevel: String?
     ): Flow<ChatStreamEvent> = flow {
@@ -125,18 +83,11 @@ class GeminiDirectBackend(
                 Request.Builder().url("$BASE/$model:generateContent?key=$key").post(body).build()
             ).execute()
         } catch (e: IOException) {
-            // [FIX] execute() wajib dibungkus — tanpa itu exception mentah OkHttp (mis. "Unable to
-            // resolve host ...") yang nyampe ke UI. Sekarang dibedakan: DNS / timeout / TLS / lainnya.
             throw AiErrors.network(e, "Gemini")
         }
         val code = resp.code
         val respStr = resp.body?.string() ?: throw AiException(AiFailure.RESPONSE, "Respons kosong dari server Gemini.")
         if (code == 429) {
-            // [FIX] `retry` dulu dibandingkan ke `allKeys.size` doang, padahal dia juga naik
-            // pas rotasi MODEL (bukan cuma rotasi key) — akibatnya kalau ada >1 model per key,
-            // budget retry abis duluan SEBELUM semua key kebagian dicoba (nyerah prematur padahal
-            // masih ada key valid yang belum sempet dites). Budget yang benar itu MODELS×keys
-            // (jumlah kombinasi key×model unik), bukan cuma jumlah key.
             val maxAttempts = MODELS.size * allKeys.size
             if (retry + 1 >= maxAttempts) throw AiException(AiFailure.QUOTA, "Semua model dan key sedang rate limit. Coba lagi dalam beberapa menit.")
             if (modelIdx < MODELS.size - 1) rotateModel() else { rotateKey(); resetModel() }
@@ -147,8 +98,6 @@ class GeminiDirectBackend(
         }
         val err = parsed.error
         if (err != null) {
-            // [FIX] 404 (model tidak ada / tidak dilayani untuk key ini) dan 503 (model kelebihan beban)
-            // dulu langsung nyerah — beda dari 429 yang sudah rotasi. Sekarang coba model berikutnya dulu.
             if ((code == 404 || code == 503) && modelIdx < MODELS.size - 1) {
                 rotateModel()
                 return@withContext call(messages, sys, retry + 1, maxTokens, feature, thinkingLevel)
@@ -171,22 +120,6 @@ class GeminiDirectBackend(
         )
     }
 
-    /** [BARU] Embedding buat RAG (Diskusi grounded) — model gemini-embedding-001 (confirmed
-     * dari dokumentasi resmi, bukan tebakan), endpoint batchEmbedContents biar 1 panggilan
-     * buat banyak chunk sekaligus (bukan 1 chunk = 1 call, ngirit kuota). Numpang PERSIS
-     * infrastruktur rotasi key yang udah ada (currentKey/rotateKey) — otomatis kepakein
-     * semua akun yang udah dikonfigurasi user, gak ada mekanisme rotasi baru yang perlu dibikin.
-     *
-     * [taskType] WAJIB beda antara nyimpen materi ("RETRIEVAL_DOCUMENT") vs nyari lewat
-     * pertanyaan user ("RETRIEVAL_QUERY") — dua konstanta itu confirmed dari dokumentasi resmi
-     * (TaskType enum), model-nya emang didesain beda cara embed teks "dokumen yang disimpen"
-     * vs "query buat nyari", ngasih taskType yang salah bikin hasil pencarian kurang akurat.
-     *
-     * outputDimensionality dipangkas ke 768 (dari default 3072-dimensi model ini) — app nyimpen
-     * embedding-nya LOKAL sebagai JSON biasa, vektor 3072 kegedean buat itu (~30-45KB PER
-     * CHUNK kalau gak dipangkas). Model ini pakai Matryoshka Representation Learning (MRL,
-     * confirmed dari dokumentasi resmi) — didesain justru buat dipotong gini tanpa ngerusak
-     * kualitas semantik secara signifikan, beda dari sekadar motong vektor sembarang model. */
     suspend fun embed(texts: List<String>, taskType: String, retry: Int = 0): List<List<Float>> = withContext(Dispatchers.IO) {
         if (texts.isEmpty()) return@withContext emptyList()
         val key = currentKey()
@@ -223,37 +156,14 @@ class GeminiDirectBackend(
         parsed.embeddings?.map { it.values } ?: throw AiException(AiFailure.RESPONSE, "Model tidak mengembalikan embedding. Coba lagi.")
     }
 
-    /** Titik masuk 8 fitur AI dari [PromptedAiBackend] ke Gemini langsung (rotasi key/model ada di call()). */
     override suspend fun complete(messages: List<Pair<String, String>>, sys: String, maxTokens: Int, feature: String, thinkingLevel: String?): String =
         call(messages, sys, maxTokens = maxTokens, feature = feature, thinkingLevel = thinkingLevel)
 
-    /**
-     * [BARU, 13 Nov] `thinkingLevel` ("low"/"medium"/"high", dari AiEngine.chatThinkingLevel)
-     * HANYA valid dikirim ke model Gemini 3+ — dikonfirmasi LANGSUNG dari dokumentasi resmi
-     * generateContent (ai.google.dev/api/generate-content, GenerationConfig.ThinkingConfig):
-     * field "thinkingLevel" "Recommended for Gemini 3 or later models. Use with earlier models
-     * results in an error." MODELS di atas MENCAMPUR generasi (gemini-2.5-flash,
-     * gemini-2.5-flash-lite DULUAN, gemini-3.5-flash-lite di urutan TERAKHIR sebagai cadangan —
-     * lihat rotateModel()), dan model yang dicoba bisa beda-beda antar percobaan (429/404/503).
-     * Kalau field ini dipaksa ikut utk SEMUA model, percobaan ke model 2.5 pasti error duluan
-     * (bukan cuma diabaikan) — jadi SENGAJA dikosongkan sama sekali kalau model yang lagi
-     * dicoba bukan generasi 3. Efeknya: pilihan level thinking user "kelewat" pas kebetulan
-     * giliran jatuh ke model 2.5 (yang justru paling sering dicoba DULUAN di app ini — lihat
-     * urutan MODELS), BUKAN bikin Diskusi gagal total — trade-off yang jauh lebih aman daripada
-     * memaksakan & menjamin error.
-     */
     private fun thinkingConfigFor(model: String, level: String?): GThinkingConfig? {
         if (level.isNullOrBlank() || !model.startsWith("gemini-3")) return null
         return GThinkingConfig(thinkingLevel = level.uppercase())
     }
 
-    /**
-     * [FIX] Menggantikan cleanError() lama yang mencocokkan potongan kata pada pesan mentah. Bug-nya:
-     * `raw.contains("rate")` juga cocok dengan "gene-RATE-Content", jadi error 404 model Gemini
-     * ("...is not supported for generateContent") tampil sebagai "Kuota API habis sementara. Sedang
-     * mencoba model cadangan..." — salah diagnosis, dan sebenarnya tidak ada model cadangan yang dicoba.
-     * Sekarang diputuskan dari status HTTP + `status` bawaan Google (RESOURCE_EXHAUSTED, NOT_FOUND, dst.).
-     */
     private fun geminiError(code: Int, err: GError): AiException {
         val status = err.status
         val msg = err.message

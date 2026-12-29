@@ -4,12 +4,6 @@ import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 17 Des — v2.2.133, audit UI U-2] Mengunci kontras WCAG 2.1 AA (4,5:1 untuk teks, tombol,
- * dan ikon bermakna) pada pasangan warna tema, supaya perubahan palet di kemudian hari tidak
- * diam-diam menurunkannya lagi. Murni JVM. Belum dijalankan di sandbox (tanpa compiler);
- * jalankan `:app:testDebugUnitTest`.
- */
 class ThemeContrastTest {
 
     private fun channel(x: Float): Double {
@@ -26,7 +20,6 @@ class ThemeContrastTest {
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
     }
 
-    /** fg dengan alpha di atas bg (campuran per kanal, seperti Compose). */
     private fun over(fg: Color, bg: Color, alpha: Float): Color = Color(
         red = fg.red * alpha + bg.red * (1f - alpha),
         green = fg.green * alpha + bg.green * (1f - alpha),
@@ -35,7 +28,7 @@ class ThemeContrastTest {
 
     private val lightBackgrounds = listOf(LightBg, LightBgCard, LightBgMuted)
     private val darkBackgrounds = listOf(DarkBg, DarkBgCard, DarkBgAccent)
-    private val onPrimaryDark = Color(0xFF191919)  // sama dengan onPrimary skema gelap di Theme.kt
+    private val onPrimaryDark = Color(0xFF191919)
     private val minimum = 4.5
 
     private fun assertAa(name: String, fg: Color, bg: Color) {

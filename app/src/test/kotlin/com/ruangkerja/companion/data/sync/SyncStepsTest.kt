@@ -5,11 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.mock
 
-/**
- * [BARU, 5 Des — audit SOLID OCP] Daftar langkah sinkron tidak boleh berubah diam-diam: urutannya mengikuti foreign
- * key di supabase/schema.sql, dan tiap entitas tombstone harus punya tepat satu langkah (bila tidak, tombstone entitas
- * itu dilewati tanpa kabar). Hanya deskriptor yang diuji; push dan pull butuh klien Supabase dan tidak bisa diuji unit.
- */
 class SyncStepsTest {
 
     private val steps = syncSteps(mock<SyncLocalStore>(), mock<SyncMetaStore>())

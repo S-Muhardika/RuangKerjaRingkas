@@ -6,18 +6,6 @@ import com.ruangkerja.companion.data.db.MindMapNode
 import kotlinx.serialization.json.*
 import java.util.UUID
 
-/**
- * Baca/tulis mind map sebagai JSON (disimpan di Chapter.mindMapJson dan ikut tersinkron sebagai teks, jadi
- * tidak ada perubahan skema).
- *
- * - Format v2 (sekarang): {"v":2,"root":{id,label,category?,relation?,ordered?,note?,children?[...]},"links":[{from,to,relation?}]}
- * - Format LAMA (sebelum pohon bebas kedalaman): {"root":"Judul","branches":[{label,type,children:[{label,type}]}]} —
- *   tetap bisa dibaca (diubah ke pohon; tipe lama dipetakan ke kategori baru), jadi peta yang sudah tersimpan tidak hilang.
- * - Keluaran AI yang terpotong (batas token) diselamatkan sebanyak mungkin lewat [repairTruncated].
- *
- * Dibuat manual lewat JsonElement (bukan kelas @Serializable) supaya toleran terhadap field hilang/salah tipe
- * dan tidak terkena jebakan encodeDefaults.
- */
 internal object MindMapCodec {
     private val json = AppJson
 
@@ -46,10 +34,6 @@ internal object MindMapCodec {
         }.toString()
     }
 
-    /**
-     * @param fresh true untuk keluaran AI: id dari sumber hanya penanda sementara (mis. "n3") sehingga diganti
-     * UUID baru dan link dipetakan ulang. false untuk data tersimpan: id asli dipertahankan (link tetap valid).
-     */
     fun decode(raw: String, fresh: Boolean = false): MindMapData? {
         val obj = parseObj(raw) ?: return null
         val rootEl = obj["root"]
@@ -59,11 +43,9 @@ internal object MindMapCodec {
             else -> null
         } ?: return null
         val sane = MindMapOps.sanitize(data, mergeRepeats = fresh)
-        // Keluaran AI dibatasi jumlah cross-link-nya; data tersimpan (hasil edit manual) tidak pernah dipangkas.
         return if (fresh) sane.copy(links = sane.links.take(MindMapOps.aiLinkCap(MindMapOps.count(sane.root)))) else sane
     }
 
-    /** Baca balasan AI (boleh dibungkus teks/pagar ```json, boleh terpotong). */
     fun decodeAi(raw: String): MindMapData? {
         decode(extractJsonSpan(raw, '{', '}'), fresh = true)?.let { return it }
         val repaired = repairTruncated(fromFirstBrace(raw)) ?: return null
@@ -86,11 +68,6 @@ internal object MindMapCodec {
         return MindMapEnrichment(nodes, links)
     }
 
-    /**
-     * Balasan AI sering terpotong di tengah elemen karena batas token. Cari titik potong terakhir yang
-     * jatuh tepat setelah '}' / ']' (elemen yang sudah lengkap), tutup kurung yang masih terbuka, dan ambil
-     * kandidat pertama yang valid. null kalau tak ada yang bisa diselamatkan.
-     */
     fun repairTruncated(raw: String): String? {
         val s = raw.trim()
         if (s.isEmpty() || s[0] != '{') return null
@@ -120,7 +97,6 @@ internal object MindMapCodec {
         return null
     }
 
-    // ── internal ──────────────────────────────────────────
     private fun fromFirstBrace(raw: String): String {
         val i = raw.indexOf('{')
         return if (i >= 0) raw.substring(i) else raw
@@ -129,7 +105,6 @@ internal object MindMapCodec {
     private fun parseObj(s: String): JsonObject? =
         try { json.parseToJsonElement(s) as? JsonObject } catch (e: Exception) { null }
 
-    /** Penutup untuk kurung yang masih terbuka di [prefix], terdalam dulu. null kalau ada string yang menggantung. */
     private fun closersFor(prefix: String): String? {
         val stack = ArrayList<Char>()
         var inStr = false
@@ -169,7 +144,7 @@ internal object MindMapCodec {
     }
 
     private fun decodeV2(obj: JsonObject, rootEl: JsonObject, fresh: Boolean): MindMapData {
-        val idMap = HashMap<String, String>()   // id sumber → id akhir
+        val idMap = HashMap<String, String>()
         fun node(e: JsonObject): MindMapNode {
             val srcId = e.str("id")
             val finalId = if (fresh || srcId.isBlank()) UUID.randomUUID().toString() else srcId
@@ -196,7 +171,7 @@ internal object MindMapCodec {
         "CONTOH" -> "Contoh"
         "CATATAN_PENTING" -> "Catatan Penting"
         "PERINGATAN" -> "Kesalahan Umum"
-        else -> ""   // PENJELASAN (bawaan lama) dan yang tak dikenal = tanpa kategori
+        else -> ""
     }
 
     private fun decodeLegacy(obj: JsonObject): MindMapData? {

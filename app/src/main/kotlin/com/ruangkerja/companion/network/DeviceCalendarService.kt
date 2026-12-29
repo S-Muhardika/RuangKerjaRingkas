@@ -1,14 +1,5 @@
 package com.ruangkerja.companion.network
 
-// Reminder bawaan Calendar Provider (lihat addReminder di bawah) itu BEST-EFFORT — app
-// Kalender/OS yang beneran nampilin notifnya, bukan kode di sini. File ini buat VISIBILITAS di
-// app Kalender HP, bukan jaminan pengingat. Reminder yang RKR beneran bisa jamin ada di
-// NotificationHelper (independen total dari file ini). Hubungan lengkap DeviceCalendarService vs
-// GoogleCalendarService vs NotificationHelper: lihat komentar di atas AppViewModel.addTask().
-// [RENAME, 27 Nov — audit penamaan] Dulu bernama DeviceCalendarService; diganti DeviceCalendarService karena
-// file ini HANYA mengurus kalender DI PERANGKAT (CalendarContract), beda dari GoogleCalendarService (REST).
-// JANGAN dihapus — ini fallback offline (login gagal/gak ada/gak reachable turun ke sini).
-
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -51,11 +42,6 @@ object DeviceCalendarService {
             arrayOf(CalendarContract.Calendars._ID, CalendarContract.Calendars.VISIBLE),
             "${CalendarContract.Calendars.VISIBLE} = 1 AND ${CalendarContract.Calendars.SYNC_EVENTS} = 1",
             null,
-            // [FIX] Dulu cuma "_ID ASC" — asal ambil kalender ber-ID terkecil yang visible &
-            // syncable, BUKAN kalender utama user. Di HP multi-akun/ada kalender langganan
-            // (hari libur, dll), tugas bisa nyasar ke kalender yang salah atau bahkan read-only.
-            // IS_PRIMARY DESC diprioritaskan dulu; kalau gak ada satupun yang primary (jarang),
-            // otomatis jatuh ke _ID ASC seperti sebelumnya — jadi tetap ada fallback yang sama.
             "${CalendarContract.Calendars.IS_PRIMARY} DESC, ${CalendarContract.Calendars._ID} ASC"
         )?.use { if (it.moveToFirst()) it.getLong(0) else null }
 

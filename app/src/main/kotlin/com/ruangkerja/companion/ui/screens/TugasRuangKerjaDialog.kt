@@ -24,7 +24,6 @@ import com.ruangkerja.companion.util.DateUtils
 import com.ruangkerja.companion.util.tasksForWorkspace
 import kotlinx.coroutines.flow.StateFlow
 
-/** Yang dibutuhkan dialog tugas di layar Ruang Kerja. Dibuat dari AppViewModel di AppNavRoutes. */
 class TugasRuangKerjaUi(
     val tasks: StateFlow<List<Task>>,
     val workspaces: StateFlow<List<Workspace>>,
@@ -35,10 +34,6 @@ class TugasRuangKerjaUi(
     val toggleDone: (Task) -> Unit
 )
 
-/**
- * [BARU, v2.2.149] Tugas milik satu Ruang Kerja: lihat, ketuk untuk ganti status, dan tambah lewat [AddTaskSheet] yang sama
- * dengan tab Jadwal (Ruang Kerja sudah terpilih). Ubah dan hapus tetap di tab Jadwal.
- */
 @Composable
 fun TugasRuangKerjaHost(wsId: String, visible: Boolean, ui: TugasRuangKerjaUi, onClose: () -> Unit) {
     val context = LocalContext.current

@@ -6,10 +6,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 10 Des — audit keamanan A-1 dan A-4] Nonce masuk dengan Google (ke Google: hash SHA-256 heksadesimal; ke
- * Supabase: nonce mentah) dan penyamaran token pada `AuthUser.toString()`.
- */
 class GoogleNonceTest {
 
     @Test

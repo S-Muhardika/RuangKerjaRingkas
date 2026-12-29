@@ -20,19 +20,6 @@ import com.ruangkerja.companion.data.db.ScheduleEntry
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.ui.assets.*
 
-// [PECAH, 5 Des — audit SOLID SRP] Dipindah apa adanya dari CommonComponents.kt (isi dan komentar tidak diubah; modifier
-// `private` pada deklarasi tingkat atas menjadi `internal` karena kini beda berkas).
-
-// [PINDAH, 21 Nov — Kelompok A audit SOLID] JadwalEntryRow, scheduleEntryMinutes, dan
-// ScheduleEntryDialog TADINYA tinggal di WorkspaceListScreen.kt (diubah private → internal 18
-// Nov biar bisa dipakai ulang dari JadwalScreen.kt, lihat catatan lama di situ). Sekarang
-// dipindah ke sini SEMATA-MATA karena ketiganya genuinely dipakai BERSAMA oleh dua layar
-// (WorkspaceListScreen.kt via BerandaDashboard.kt, dan JadwalScreen.kt) — jadi lebih pas
-// tinggal di file komponen bersama ini daripada numpang di salah satu layar pemanggilnya.
-// Isi/logic/validasi DISALIN APA ADANYA, nol ubahan perilaku. JadwalScreen.kt &
-// WorkspaceListScreen.kt sama-sama sudah `import com.ruangkerja.companion.ui.components.*`,
-// jadi perpindahan ini TIDAK butuh perubahan import apa pun di kedua file pemanggil.
-// [TIDAK DIUJI DI COMPILER] sama kayak seluruh ronde Kelompok A — lihat CHANGELOG.
 @Composable
 internal fun JadwalEntryRow(entry: ScheduleEntry, onClick: () -> Unit) {
     Row(
@@ -53,8 +40,6 @@ internal fun JadwalEntryRow(entry: ScheduleEntry, onClick: () -> Unit) {
     }
 }
 
-/** "HH:mm" → menit sejak 00:00, buat ngurutin ScheduleEntry per jam. Parsing GAGAL AMAN (balik
- *  0, bukan crash) kalau user ngetik format aneh di field teks bebas jam mulai/selesai. */
 internal fun scheduleEntryMinutes(hhmm: String): Int {
     val parts = hhmm.split(":")
     val h = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: 0
@@ -62,10 +47,6 @@ internal fun scheduleEntryMinutes(hhmm: String): Int {
     return h.coerceIn(0, 23) * 60 + m.coerceIn(0, 59)
 }
 
-/** Dialog tambah/ubah ScheduleEntry. Jam mulai/selesai SENGAJA teks bebas (placeholder "08:00"),
- *  BUKAN TimePickerDialog Material3 — keputusan sadar buat ngejaga risiko perubahan tetap kecil
- *  di ronde ini (gak ada compiler buat verifikasi API time-picker yang belum pernah dipakai di
- *  manapun di codebase ini sebelumnya). Lihat CHANGELOG soal ini sebagai follow-up yang masuk akal. */
 @Composable
 internal fun ScheduleEntryDialog(
     initial: ScheduleEntry?,
@@ -91,21 +72,6 @@ internal fun ScheduleEntryDialog(
             Column { EyebrowLabel("Lokasi", modifier = Modifier.padding(bottom = 6.dp)); AppInputFlat(location, { location = it }, "Opsional", caps = TextCaps.Words) }
             Column {
                 EyebrowLabel("Hari", modifier = Modifier.padding(bottom = 6.dp))
-                // [FIX, 24 Nov — laporan William: di dialog "Jadwal Baru", chip hari "Min"
-                // (Minggu) gak kelihatan/gak kepencet] AKAR MASALAH: Row biasa TANPA
-                // horizontalScroll/wrap — begitu total lebar 7 chip (Sen..Min) lebih lebar dari
-                // lebar dialog (Dialog bawaan Compose nge-clamp lebar jendelanya sendiri,
-                // nggak selebar layar penuh), chip ke-7 (Min) KEPOTONG DI LUAR batas jendela
-                // dialog — bukan ketutup/ ketimpa apa pun, posisinya beneran di luar jendela
-                // yang bisa dirender, jadi SAMA SEKALI gak bisa dipilih. Ini bug beneran, bukan
-                // cuma kosmetik (Minggu gak pernah bisa jadi hari jadwal berulang selama ini).
-                // DIGANTI ke FlowRow (androidx.compose.foundation.layout, sudah tercakup wildcard
-                // import file ini, STABLE/non-experimental sejak lama — bukan API baru yang
-                // beresiko) — perilakunya identik Row kalau semua chip muat, tapi otomatis lanjut
-                // ke baris ke-2 kalau kepanjangan, jadi SEMUA 7 chip SELALU kelihatan & bisa
-                // dipencet di ukuran layar berapa pun, tanpa perlu digeser/scroll yang gak
-                // kelihatan ada indikatornya. Isi/logic tiap chip (warna terpilih, klik
-                // toggle) NOL diubah — cuma wadah barisnya yang diganti.
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

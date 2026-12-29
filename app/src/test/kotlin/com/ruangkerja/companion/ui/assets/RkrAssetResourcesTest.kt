@@ -6,12 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 6 Des — v2.2.112] Menjaga konvensi resource aset RKR (dibaca langsung dari src/main/res,
- * jadi tidak butuh perangkat): nama snake_case, tanpa duplikat nama beda format (PNG/WebP),
- * ikon bergaris putih (siap di-tint), ilustrasi hanya memakai 6 warna yang dipetakan palet,
- * Content Preview raster hanya di drawable-xhdpi dan hanya WebP.
- */
 class RkrAssetResourcesTest {
 
     private val res = File("src/main/res")

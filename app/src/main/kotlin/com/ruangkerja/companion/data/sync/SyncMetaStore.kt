@@ -9,15 +9,6 @@ import kotlinx.serialization.encodeToString
 import java.io.File
 import com.ruangkerja.companion.util.AppJson
 
-/**
- * Penyimpanan kecil khusus bookkeeping sinkronisasi (watermark terakhir sync, daftar
- * tombstone, timestamp per-chapter buat flashcard set) — SATU file (sync_meta.json).
- * Pola baca-ubah-tulis-seluruh-objek sama persis kayak LocalStorage.kt, tapi jauh lebih
- * sederhana karena cuma satu objek kecil, bukan beberapa list yang bisa gede.
- *
- * SENGAJA terpisah dari LocalStorage.kt yang udah ada — biar fitur sync ini seutuhnya
- * "nempel di atas" tanpa nyentuh sama sekali alur baca-tulis lokal yang udah jalan & teruji.
- */
 interface SyncMetaStore {
     suspend fun snapshot(): SyncMeta
     suspend fun update(transform: (SyncMeta) -> SyncMeta): SyncMeta
@@ -30,16 +21,8 @@ class FileSyncMetaStore(private val file: File) : SyncMetaStore {
 
     private val json = AppJson
 
-    // Lock biar dua pemanggil beruntun cepat (mis. saveFlashcards dipanggil berkali-kali saat
-    // regenerate banyak chapter) nggak baca-ubah-tulis bersamaan dan saling nimpa — pelajaran
-    // yang sama kayak race condition initJob yang pernah diperbaiki di LocalStorage.kt.
     private val mutex = Mutex()
 
-    // [FIX, 10 Des — audit keamanan D-07] Dulu berkas ditulis langsung (writeText) dan berkas yang gagal dibaca dianggap
-    // kosong lalu ditimpa pada penyimpanan berikutnya. Berkas terpotong (proses dimatikan, disk penuh) mengosongkan
-    // syncedAccountId sehingga pengaman akun-berbeda mati. Kini: tulis ke berkas sementara lalu rename (atomik, sama
-    // seperti JsonFileStore), dan berkas yang gagal dibaca dipindahkan ke "<nama>.corrupt-<waktu>" (maksimal 3 disimpan)
-    // alih-alih ditimpa.
     private suspend fun load(): SyncMeta = withContext(Dispatchers.IO) {
         if (!file.exists()) return@withContext SyncMeta()
         try {
@@ -77,9 +60,6 @@ class FileSyncMetaStore(private val file: File) : SyncMetaStore {
         const val MAX_QUARANTINED = 3
     }
 
-    /** Dipakai SyncManager di awal syncNow() — baca snapshot saat ini, di luar lock (aman,
-     * karena SEMUA perubahan selama satu sync cycle numpuk lewat update() di bawah, bukan lewat
-     * pemanggil lain yang nulis bersamaan di tengah-tengah satu sync berlangsung). */
     override suspend fun snapshot(): SyncMeta = load()
 
     override suspend fun update(transform: (SyncMeta) -> SyncMeta): SyncMeta = mutex.withLock {

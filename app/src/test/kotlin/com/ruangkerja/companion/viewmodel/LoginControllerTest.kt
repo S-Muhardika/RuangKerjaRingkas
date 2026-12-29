@@ -18,11 +18,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * [BARU, 8 Des — v2.2.118, login baru] LoginController diuji dengan pengganti `AuthSession` (tanpa Supabase dan jaringan).
- * Scope memakai Dispatchers.Unconfined seperti tes controller lain. Belum dijalankan di sandbox (tanpa compiler);
- * jalankan `./gradlew :app:testDebugUnitTest`.
- */
 class LoginControllerTest {
 
     private class FakeAuth : AuthSession {

@@ -8,22 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// ════════════════════════════════════════════════════════════════════════════════════════════
-// [BARU, 29 Nov — audit SOLID Kelompok C #10 (SRP), domain ke-3 setelah DraftSuggestionController
-// dan TaskController] Seluruh logic domain Jadwal ("Jadwal Hari Ini" di Beranda dan layar Jadwal:
-// daftar `scheduleEntries`, tambah, ubah, hapus) DIPOTONG-TEMPEL apa adanya dari AppViewModel.kt
-// (logic nol diubah). Perubahan mekanis saja: `viewModelScope` → parameter `scope` (diisi
-// AppViewModel dengan viewModelScope — umur sama).
-//
-// ScheduleEntry LOKAL-SAJA (tidak ikut sinkron, tanpa kalender/notifikasi) — alasannya di
-// Entities.kt/AppRepository.kt. Domain ini TIDAK punya hubungan dengan Tugas (Task) selain
-// sama-sama tampil di layar Jadwal.
-//
-// AppViewModel TETAP jadi pintu depan: nama publik lama (scheduleEntries, addScheduleEntry,
-// updateScheduleEntry, deleteScheduleEntry) dipertahankan sebagai delegasi satu-baris, jadi NOL
-// layar/UI yang perlu diubah. Kelas ini `internal` & TANPA blok init (kelas bug init-order
-// v2.2.63 tidak bisa terulang).
-// ════════════════════════════════════════════════════════════════════════════════════════════
 internal class ScheduleController(
     private val scheduleStore: ScheduleStore,
     private val scope: CoroutineScope

@@ -18,6 +18,7 @@ Catatan:
 - `docs/ARSITEKTUR.md` (keadaan arsitektur saat ini) dan `docs/KEPUTUSAN.md` (catatan keputusan arsitektur, K-01 sampai K-29).
 - `docs/audit/`: salinan laporan audit November 2026 beserta indeks, dan `docs/riwayat/`: arsip narasi lama changelog (Oktober dan November 2026) dengan jangkar per versi.
 ### Diubah
+- Seluruh komentar di berkas Kotlin dipindahkan ke `CATATAN_KODE.md`. Kode tidak berubah.
 - APK hasil GitHub Actions memakai konfigurasi dan kunci tanda tangan dari GitHub Secrets.
 - APK hasil GitHub Actions diunduh langsung sebagai berkas `.apk`, tanpa ZIP.
 - `CHANGELOG.md` ditulis ulang mengikuti Keep a Changelog 1.1.0: bagian `[Unreleased]`, tanggal ISO, kategori standar, satu entri per versi, bahasa formal, dan tautan ke arsip untuk versi lama.

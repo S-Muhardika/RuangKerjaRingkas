@@ -13,12 +13,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.io.File
 
-/**
- * [BARU, 10 Des — audit keamanan D-01 dan D-03] Dua perbaikan di lapis penyimpanan:
- * 1. Memasukkan materi atau tugas dengan id yang sudah ada harus mengganti, bukan menggandakan (jalur pemulihan cadangan).
- * 2. Mengosongkan seluruh data lokal saat ganti akun harus ikut mengosongkan saran draf.
- * Context di-mock seperti LocalStorageTest (LocalStorage hanya memakai `filesDir`).
- */
 class LocalStorageAuditFixTest {
 
     @get:Rule

@@ -35,21 +35,12 @@ import com.ruangkerja.companion.viewmodel.AiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/**
- * [BARU, 3 Des — audit SOLID ISP batch 3] Aksi menu kartu Bab (Duplikat, Ekspor Bab, Favorit) yang dipakai
- * [ChapterCardGrid] dan [ChapterRow]; keduanya tidak perlu mengenal aksi daftar Bab yang lain.
- */
 class BabMenuActions(
     val duplicate: (Chapter) -> Unit,
     val buildExportFile: suspend (chapterId: String) -> java.io.File?,
     val toggleFavorite: (Chapter) -> Unit
 )
 
-/**
- * [BARU, 3 Des — audit SOLID ISP batch 3] Seluruh yang dibutuhkan layar daftar Bab dari luar: lima aliran state,
- * delapan aksi daftar (tambah, tambah banyak, ubah, pindah, hapus, ganti tampilan, buat dari topik, buat dari teks),
- * dan [menu] untuk kartu. Dibuat dari AppViewModel di MainActivity; layar ini tidak mengenal AppViewModel.
- */
 class DaftarBabUi(
     val chapters: StateFlow<List<Chapter>>,
     val workspaces: StateFlow<List<Workspace>>,
@@ -67,14 +58,12 @@ class DaftarBabUi(
     val menu: BabMenuActions
 )
 
-/** [BARU, v2.2.157] Catatan yang berada langsung di Workspace (tidak di dalam Bagian). */
 class CatatanWorkspaceUi(
     val materials: StateFlow<List<Material>>,
     val open: (Material) -> Unit,
     val togglePin: (Material) -> Unit,
     val toggleFavorite: (Material) -> Unit,
     val delete: (Material) -> Unit,
-    /** Membuka Ringkasan, Mind Map, Flashcard, dan Diskusi untuk catatan langsung. */
     val openTools: (chapterId: String) -> Unit
 )
 
@@ -123,11 +112,9 @@ private fun CatatanRow(note: Material, ui: CatatanWorkspaceUi, onDelete: () -> U
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-// [UBAH, 3 Des — audit SOLID ISP batch 3] Dulu menerima AppViewModel utuh (16 anggota dipakai); kini [DaftarBabUi].
 fun WorkspaceDetailScreen(
     wsId: String,
     daftar: DaftarBabUi,
-    // [BARU, v2.2.149] Tambah Materi dan Tugas langsung dari Ruang Kerja.
     materi: TambahMateriUi,
     catatan: CatatanWorkspaceUi,
     tugas: TugasRuangKerjaUi,
@@ -135,7 +122,6 @@ fun WorkspaceDetailScreen(
     onBack: () -> Unit
 ) {
     val allSections by daftar.chapters.collectAsStateWithLifecycle()
-    // Penampung catatan langsung tidak tampil sebagai Bagian; isinya tampil sebagai daftar Catatan di bawah.
     val chapters = remember(allSections) { allSections.filterNot { it.isRootNotes } }
     val allNotes by catatan.materials.collectAsStateWithLifecycle()
     val roots = remember(allSections, wsId) { allSections.filter { it.workspaceId == wsId && it.isRootNotes } }
@@ -143,7 +129,6 @@ fun WorkspaceDetailScreen(
         val ids = roots.map { it.id }.toSet()
         allNotes.filter { it.chapterId in ids }.sortedWith(compareByDescending<Material> { it.pinned }.thenByDescending { it.updatedAt })
     }
-    // Alat AI dibuka pada penampung yang memang berisi catatan.
     val toolsId = remember(roots, notes) { notes.firstOrNull()?.chapterId }
     var confirmDelNote by remember { mutableStateOf<Material?>(null) }
     val workspaces by daftar.workspaces.collectAsStateWithLifecycle()
@@ -155,7 +140,6 @@ fun WorkspaceDetailScreen(
     var showBulkAdd by remember { mutableStateOf(false) }
     var showAiGenerate by remember { mutableStateOf(false) }
     var showScanChooser by remember { mutableStateOf(false) }
-    // rememberSaveable: pemilih foto/PDF bisa membuat Activity dibuat ulang; dialognya harus tetap ada untuk menerima hasil.
     var showAddMateri by rememberSaveable { mutableStateOf(false) }
     var showTasks by rememberSaveable { mutableStateOf(false) }
     val allTasks by tugas.tasks.collectAsStateWithLifecycle()
@@ -164,8 +148,6 @@ fun WorkspaceDetailScreen(
     var editChapter by remember { mutableStateOf<Chapter?>(null) }
     var moveChapterTarget by remember { mutableStateOf<Chapter?>(null) }
 
-    // ── Scan Daftar Isi: infrastruktur OCR/PDF sama persis kayak yang dipakai TabMateri,
-    // bedanya hasil teksnya dikirim ke daftar.generateFromText (bukan addMaterial).
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var ocrLoading by remember { mutableStateOf(false) }
@@ -198,10 +180,6 @@ fun WorkspaceDetailScreen(
         else ocrError = "Izin kamera diperlukan."
     }
 
-    // FAB dipindah dari slot `floatingActionButton` bawaan Scaffold (posisi default Material3)
-    // ke overlay manual dengan padding PERSIS sama kayak SpeedDialFab yang dipakai di halaman
-    // Materi (bottom=20dp, end=16dp) — biar tingginya konsisten pas pindah bab↔materi.
-    // FAB sendiri sekarang SpeedDialFab (4 opsi) bukan FAB tunggal — lihat catatan di bawah.
     Scaffold(
         containerColor = AppBg,
         topBar = {
@@ -266,8 +244,6 @@ fun WorkspaceDetailScreen(
                 }
             }
 
-            // Status pembuatan bab otomatis (scan OCR / AI dari topik) — overlay ngambang di atas,
-            // lepas dari state kosong/grid/daftar karena bisa kepicu dari kondisi mana pun.
             if (ocrLoading || chapterGenLoading || ocrError != null || chapterGenState.error != null) {
                 Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(Spacing.lg)) {
                     Column(
@@ -491,8 +467,6 @@ fun WorkspaceDetailScreen(
     }
 }
 
-// ── Aksi menu kartu Bab. [DIGABUNG, audit duplikasi 2 Okt] Dulu daftar aksi + fungsi ekspor bab ditulis
-// dua kali persis sama di ChapterCardGrid dan ChapterRow (grid vs daftar). Sekarang satu sumber. ──
 @Composable
 private fun chapterMenuActions(ch: Chapter, menu: BabMenuActions, onEdit: () -> Unit, onMove: () -> Unit, onDelete: () -> Unit): List<CardMenuAction> {
     val ctx = LocalContext.current
@@ -504,7 +478,6 @@ private fun chapterMenuActions(ch: Chapter, menu: BabMenuActions, onEdit: () -> 
         CardMenuAction("Ekspor Bagian", RkrIcon.Share.vector(), onClick = {
             launchExportShare(scope, ctx, "application/json", "Ekspor Bagian", "Gagal ekspor bagian.") { menu.buildExportFile(ch.id) }
         }),
-        // [BARU, 27 Nov] Lihat catatan di workspaceMenuActions (WorkspaceListScreen.kt).
         CardMenuAction(if (ch.favorited) "Hapus dari Favorit" else "Tambah ke Favorit", RkrIcon.Favorite.vector(), onClick = { menu.toggleFavorite(ch) }),
         CardMenuAction("Hapus", RkrIcon.Delete.vector(), danger = true, onClick = onDelete)
     )
@@ -516,10 +489,6 @@ private fun ChapterCardGrid(ch: Chapter, idx: Int, menu: BabMenuActions, onClick
     var menuExpanded by remember { mutableStateOf(false) }
 
 
-    // Samain gaya sama kartu Ruang Kerja di Beranda: TANPA fill/background, tapi dikasih
-    // outline 1dp tipis biar tetep ada batas antar tile bab. Angka bab TETAP tanpa kotak
-    // latar (teks polos). Ukuran font disamain persis sama ChapterRow (list) di bawah
-    // biar "ukurannya konsisten" walau tampilannya grid vs list.
     Column(
         Modifier
             .fillMaxWidth()
@@ -555,10 +524,6 @@ private fun ChapterRow(ch: Chapter, idx: Int, menu: BabMenuActions, onClick: () 
     var menuExpanded by remember { mutableStateOf(false) }
 
 
-    // TANPA AppCard & TANPA kotak latar di angka, tapi dikasih garis pembatas tipis di
-    // bawah tiap baris (sama kayak ChapterRow-nya Ruang Kerja) — polos total ternyata bikin
-    // batas antar bab nggak kerasa, apalagi di mode terang. Panah ">" di ujung kanan DIHAPUS
-    // — titik tiga (CardOverflowMenu) udah cukup jadi satu-satunya affordance.
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier

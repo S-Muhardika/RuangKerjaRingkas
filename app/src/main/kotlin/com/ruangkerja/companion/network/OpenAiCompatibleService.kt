@@ -14,31 +14,16 @@ import com.ruangkerja.companion.util.AppJson
 
 @Serializable data class OaMsg(val role: String, val content: String)
 @Serializable data class OaReq(val model: String, val messages: List<OaMsg>, val temperature: Float = 0.7f, val max_tokens: Int = 1500)
-// [FIX] DTO RESPONS dipisah dari OaMsg (request). Model reasoning (mis. gpt-oss di Groq/Cerebras) bisa
-// membalas `content: null` kalau token habis dipakai buat "berpikir" — dulu itu jadi kegagalan parse
-// generik ("respons tidak terbaca"). Sekarang content opsional + finish_reason dibaca buat pesan yang tepat.
 @Serializable data class OaRespMsg(val content: String? = null)
 @Serializable data class OaChoice(val message: OaRespMsg? = null, val finish_reason: String? = null)
 @Serializable data class OaErrorBody(val message: String = "")
 @Serializable data class OaResp(val choices: List<OaChoice>? = null, val error: OaErrorBody? = null)
 
-/**
- * Backend generik buat provider mana pun yang OpenAI-compatible (chat/completions,
- * auth Bearer di header) — Groq, Cerebras, atau endpoint custom yang user isi sendiri
- * di Settings > Lanjutan. Satu class ini yang bikin arsitektur AI di app nggak kebatas
- * cuma provider yang dikenal — asal OpenAI-compatible, tinggal pasang baseUrl-nya.
- *
- * Katalog model di tier gratis provider kayak gini dikenal gampang berubah (ada laporan
- * katalog Cerebras pernah menyusut drastis dalam hitungan bulan) — makanya kalau model
- * di posisi sekarang balikin 404, otomatis coba model berikutnya di daftar dulu sebelum
- * benar-benar menyerah.
- */
 class OpenAiCompatibleService(
     private val baseUrl: String,
     private val keys: List<String>,
     private val models: List<String>,
     private val providerLabel: String,
-    // [UBAH, 30 Nov — audit SOLID DIP] Klien HTTP disuntik lewat konstruktor (default: HttpClients.ai).
     private val client: OkHttpClient = HttpClients.ai
 ) : PromptedAiBackend() {
 
@@ -48,8 +33,6 @@ class OpenAiCompatibleService(
     private fun currentModel() = if (models.isEmpty()) "" else models[modelIdx.coerceIn(0, models.size - 1)]
 
     private val json = AppJson
-    // [UBAH, 9 Nov] Batas HTTP BYOK OpenAI-compatible disamakan dengan jalur Gemini (connect 30 s, read 75 s,
-    // seluruh panggilan 90 s); sejak 30 Nov nilainya hidup di HttpClients.ai.
 
     private suspend fun call(
         messages: List<Pair<String, String>>,
@@ -69,8 +52,6 @@ class OpenAiCompatibleService(
             max_tokens = maxTokens
         )
         val body = json.encodeToString(req).toRequestBody("application/json".toMediaType())
-        // [FIX] Base URL custom yang kosong/salah bikin Request.Builder.url() melempar
-        // IllegalArgumentException (bukan IOException) — dulu lolos jadi pesan mentah OkHttp.
         val httpReq = try {
             Request.Builder()
                 .url("$baseUrl/chat/completions")
@@ -89,9 +70,6 @@ class OpenAiCompatibleService(
         val respStr = resp.body?.string() ?: throw AiException(AiFailure.RESPONSE, "Respons kosong dari $providerLabel")
 
         if (code == 429) {
-            // [FIX] sama kayak bug di GeminiDirectBackend.call() — `retry` ke-pakai bareng buat rotasi
-            // model MAUPUN key, tapi dibandingkan ke `keys.size` doang. Kalau modelnya >1,
-            // budget abis sebelum semua key sempet dicoba. Budget yang bener: models×keys.
             val maxAttempts = models.size * keys.size
             if (retry + 1 >= maxAttempts) throw AiException(AiFailure.QUOTA, "$providerLabel sedang rate limit di semua model/key yang ada.")
             if (modelIdx < models.size - 1) modelIdx++ else { keyIdx.incrementAndGet(); modelIdx = 0 }
@@ -99,8 +77,6 @@ class OpenAiCompatibleService(
         }
         if (code == 401 || code == 403) throw AiException(AiFailure.AUTH, "API key $providerLabel tidak valid atau ditolak.")
         if (code == 404) {
-            // Kemungkinan besar nama model ini sudah dihentikan provider — coba model
-            // berikutnya di daftar dulu sebelum melempar error ke pemanggil.
             if (modelIdx < models.size - 1) { modelIdx++; return@withContext call(messages, sys, retry + 1, maxTokens) }
             throw AiException(AiFailure.MODEL, "Model \"$model\" di $providerLabel tidak ditemukan (mungkin sudah dihentikan). Cek nama model terbaru di dashboard $providerLabel.")
         }
@@ -122,17 +98,6 @@ class OpenAiCompatibleService(
         )
     }
 
-    /**
-     * Satu-satunya titik masuk fitur AI kelas induk [PromptedAiBackend] ke penyedia kompatibel-OpenAI ini.
-     * [UBAH, 25 Okt] Parameter `feature` ditambahkan di PromptedAiBackend buat kebutuhan ai-proxy (lihat
-     * AiEngine.kt/AiProxyClient.kt) — di sini SENGAJA tidak dipakai: jalur BYOK manggil provider asli
-     * LANGSUNG pakai key milik user sendiri, bukan lewat ai-proxy, jadi urutan provider per fitur yang
-     * diatur di situ tidak relevan buat jalur ini.
-     */
-    // [UBAH, 13 Nov] Signature bertambah `thinkingLevel` (lihat PromptedAiBackend.complete di
-    // AiEngine.kt) tapi SENGAJA diabaikan total di sini — Groq/Cerebras/Custom BYOK gak punya
-    // konsep "thinking level" Gemini, dan keputusan eksplisit William: fitur ini "reasoning
-    // effort 1 model" (Gemini), BUKAN pemilihan provider/model lain lewat parameter ini.
     override suspend fun complete(messages: List<Pair<String, String>>, sys: String, maxTokens: Int, feature: String, thinkingLevel: String?): String =
         call(messages, sys, maxTokens = maxTokens)
 

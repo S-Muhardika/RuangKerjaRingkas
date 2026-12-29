@@ -6,18 +6,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * [BARU, 13 Des — v2.2.129] Satu laporan galat (crash atau macet saat startup) yang dikirim ke fungsi
- * `submit_crash_report` di Supabase milik pengembang. Nama field `p_*` SAMA dengan nama parameter fungsi di server,
- * jadi hasil serialisasinya langsung menjadi isi permintaan RPC.
- *
- * Apa yang BOLEH masuk (dan hanya ini): jenis kejadian, versi aplikasi, versi Android, produsen + model HP,
- * waktu kejadian, ID acak khusus laporan galat, dan jejak berupa NAMA kelas serta baris tumpukan pemanggilan.
- * Pesan galat (`Throwable.message`) SENGAJA tidak ikut, karena pesan kadang memuat potongan teks pengguna.
- * Tidak ada ID akun, email, nama, materi, tugas, draf, atau percakapan.
- *
- * Kelas ini murni Kotlin (tanpa API Android) supaya bisa diuji unit.
- */
 @Serializable
 data class CrashReport(
     @SerialName("p_report_id") val reportId: String,
@@ -33,14 +21,12 @@ data class CrashReport(
         const val KIND_CRASH = "crash"
         const val KIND_HANG = "hang"
 
-        /** Batas di server 8000 karakter; di sini lebih ketat supaya selalu diterima. */
         const val MAX_TRACE_CHARS = 7500
         const val MAX_FRAMES = 40
         const val MAX_CAUSES = 4
         private const val MAX_DEVICE_CHARS = 120
         private const val MAX_THREAD_NAME_CHARS = 60
 
-        /** Jejak untuk exception: nama kelas + baris tumpukan, rantai penyebab dibatasi. TANPA pesan galat. */
         fun traceOf(throwable: Throwable, threadName: String?): String {
             val sb = StringBuilder()
             if (!threadName.isNullOrBlank()) sb.append("Thread: ").append(threadName.take(MAX_THREAD_NAME_CHARS)).append('\n')
@@ -56,7 +42,6 @@ data class CrashReport(
             return clip(sb.toString().trimEnd())
         }
 
-        /** Jejak untuk thread yang macet (tanpa exception): hanya baris tumpukannya. */
         fun traceOfFrames(title: String, frames: Array<StackTraceElement>): String {
             val sb = StringBuilder()
             sb.append(title).append('\n')
@@ -74,7 +59,6 @@ data class CrashReport(
             }
         }
 
-        /** Potong ke [MAX_TRACE_CHARS] pada batas baris, dengan penanda di akhir. */
         internal fun clip(text: String): String {
             if (text.length <= MAX_TRACE_CHARS) return text
             val marker = "\n    ... dipotong"
@@ -86,7 +70,6 @@ data class CrashReport(
         fun deviceName(manufacturer: String?, model: String?): String =
             "${manufacturer.orEmpty()} ${model.orEmpty()}".trim().ifBlank { "tidak diketahui" }.take(MAX_DEVICE_CHARS)
 
-        /** Teks yang dilihat pengguna pada "Contoh Laporan": persis field yang dikirim, dalam bentuk terbaca. */
         fun preview(report: CrashReport): String {
             val waktu = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(report.occurredAt))
             return buildString {
@@ -100,7 +83,6 @@ data class CrashReport(
             }
         }
 
-        /** Contoh laporan untuk dialog: data perangkat nyata, jejak karangan (bukan crash sungguhan). */
         fun sample(reportId: String, appVersion: String, versionCode: Int, sdk: Int, device: String, nowMs: Long): CrashReport =
             CrashReport(
                 reportId = reportId,
