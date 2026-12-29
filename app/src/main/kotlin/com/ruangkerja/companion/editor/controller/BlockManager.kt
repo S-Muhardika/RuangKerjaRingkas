@@ -1,14 +1,21 @@
 package com.ruangkerja.companion.editor.controller
 
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import com.mohamedrejeb.richeditor.model.RichTextState
 import com.ruangkerja.companion.editor.core.Block
 import com.ruangkerja.companion.editor.core.BlockId
 import com.ruangkerja.companion.editor.core.BlockType
-import com.ruangkerja.companion.editor.core.removeTextRangeWithStyles
+import com.ruangkerja.companion.editor.core.LOCAL_IMAGE_LINE
+import com.ruangkerja.companion.editor.core.moveFirstParagraphAbove
+import com.ruangkerja.companion.editor.core.moveLastParagraphBelow
+import com.ruangkerja.companion.editor.core.normalizeSlots
+import com.ruangkerja.companion.editor.core.splitMarkdownAtCursor
 import com.ruangkerja.companion.editor.core.NativeTextState
 import com.ruangkerja.companion.editor.core.newId
 import com.ruangkerja.companion.ui.components.buildTableMarkdown
@@ -78,57 +85,118 @@ internal class BlockManager(
         mutableStateListOf("isi", "isi")
     )
 
-    // ── Sisip tabel sebagai blok BARU setelah blok yang lagi fokus. ──
-    fun insertTableAtCursor() {
-        val insertAt = focusedTextBlockIndex()?.let { it + 1 } ?: blocks.size
-        blocks.add(insertAt, Block.Table(newId(), defaultTableRows()))
-        if (insertAt + 1 >= blocks.size) blocks.add(textBlock(""))
-        focusedBlockIndex = insertAt + 1
+    /** Blok yang baru disisipkan atau dipindah, supaya layar menggulir ke sana. */
+    var revealId: BlockId? by mutableStateOf(null)
+
+    /**
+     * [UBAH, v2.2.164] Sisipkan [block] di posisi kursor: blok teks yang fokus dibelah pada batas baris, sehingga
+     * tabel/gambar/kotak contoh bisa berada DI ANTARA dua paragraf. Bila yang fokus bukan blok teks, disisipkan
+     * sesudahnya. Fokus pindah ke blok teks setelah [block].
+     */
+    private fun insertBlockAtCursor(block: Block) {
+        val idx = focusedBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+        val target = blocks.getOrNull(idx)
+        if (target is Block.Text) {
+            val state = target.nativeState
+            val markdown = state.toMarkdown()
+            val pieces = splitMarkdownAtCursor(state.text, maxOf(state.selectionStart, state.selectionEnd), markdown)
+            when {
+                pieces.before.isEmpty() && pieces.after == markdown -> {
+                    state.moveCursor(0)
+                    blocks.add(idx, block)
+                }
+                pieces.after.isEmpty() && pieces.before == markdown -> blocks.add(idx + 1, block)
+                else -> {
+                    // Blok baru (bukan mengubah yang lama) supaya EditText dibuat ulang dengan gaya yang benar.
+                    val tail = textBlock(pieces.after)
+                    tail.nativeState.moveCursor(0)
+                    blocks[idx] = textBlock(pieces.before)
+                    blocks.add(idx + 1, block)
+                    blocks.add(idx + 2, tail)
+                }
+            }
+        } else {
+            blocks.add((idx + 1).coerceAtMost(blocks.size), block)
+        }
+        normalizeBlocks(blocks)
+        focusedBlockIndex = (blocks.indexOf(block) + 1).coerceIn(0, blocks.size - 1)
     }
 
-    /** Sisip kotak "Contoh" (blockquote) sebagai blok BARU setelah blok yang lagi fokus. Kalau
-     * ada teks TERPILIH di blok sumber (Text ATAU Quote), teks itu DIPINDAH (disalin ke Kotak
-     * Contoh, dihapus dari sumber) — dua jalur terpisah karena tipe state sumbernya beda. */
+    fun insertTableAtCursor() {
+        val table = Block.Table(newId(), defaultTableRows())
+        insertBlockAtCursor(table)
+        revealId = table.id
+    }
+
+    fun insertImageAtCursor(path: String) {
+        val image = Block.Image(newId(), "", path)
+        insertBlockAtCursor(image)
+        revealId = image.id
+    }
+
+    /** Sisip kotak "Contoh" (blockquote) di posisi kursor. Kalau ada teks TERPILIH di blok sumber (Text ATAU Quote),
+     * teks itu DIPINDAH ke Kotak Contoh — dua jalur terpisah karena tipe state sumbernya beda. */
     fun insertQuoteAtCursor() {
-        val focusedIdx = focusedTextBlockIndex()
-        val insertAt = focusedIdx?.let { it + 1 } ?: blocks.size
-        val sourceBlock = focusedIdx?.let { blocks.getOrNull(it) }
+        val idx = focusedBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+        val source = blocks.getOrNull(idx)
+        var selectedText: String? = null
+        if (source is Block.Text) {
+            val state = source.nativeState
+            val lo = minOf(state.selectionStart, state.selectionEnd)
+            val hi = maxOf(state.selectionStart, state.selectionEnd)
+            if (lo != hi) {
+                selectedText = state.text.substring(lo, hi)
+                state.replaceRange(lo, hi, "")
+                val fresh = textBlock(state.toMarkdown())
+                fresh.nativeState.moveCursor(lo)
+                blocks[idx] = fresh
+            }
+        } else if (source is Block.Quote) {
+            val sel = source.state.selection
+            if (!sel.collapsed) {
+                selectedText = source.state.annotatedString.text.substring(sel.min, sel.max)
+                source.state.removeTextRange(sel)
+            }
+        }
         val qState = RichTextState()
-        val selectedText: String? = when (sourceBlock) {
-            is Block.Text -> {
-                val s = sourceBlock.nativeState
-                val lo = minOf(s.selectionStart, s.selectionEnd); val hi = maxOf(s.selectionStart, s.selectionEnd)
-                if (lo != hi) s.text.substring(lo, hi) else null
-            }
-            is Block.Quote -> {
-                val sel = sourceBlock.state.selection
-                if (!sel.collapsed) sourceBlock.state.annotatedString.text.substring(sel.min, sel.max) else null
-            }
-            else -> null
-        }
         qState.setMarkdown(selectedText ?: "Contoh: ")
-        blocks.add(insertAt, Block.Quote(newId(), qState))
-        if (selectedText != null) {
-            when (sourceBlock) {
-                is Block.Text -> {
-                    val s = sourceBlock.nativeState
-                    val lo = minOf(s.selectionStart, s.selectionEnd); val hi = maxOf(s.selectionStart, s.selectionEnd)
-                    val (newText, newStyles) = removeTextRangeWithStyles(s.text, s.inlineStyles, lo, hi)
-                    s.applyStyled(newText, newStyles, lo, lo)
-                }
-                is Block.Quote -> sourceBlock.state.removeTextRange(sourceBlock.state.selection)
-                else -> {}
-            }
-        }
-        if (insertAt + 1 >= blocks.size) blocks.add(textBlock(""))
-        // Fokus ke blok SETELAH Kotak Contoh (bukan Kotak Contoh itu sendiri) — confirmed
-        // fix lama, LaunchedEffect(isFocused) kepicu sebelum layout stabil kalau diarahin ke
-        // blok yang baru dibuat.
-        focusedBlockIndex = insertAt + 1
+        // Fokus jatuh ke blok SETELAH Kotak Contoh (lihat insertBlockAtCursor) — perbaikan lama, fokus ke blok
+        // yang baru dibuat memicu LaunchedEffect sebelum tata letak stabil.
+        insertBlockAtCursor(Block.Quote(newId(), qState))
     }
 
     fun removeTableBlock(idx: Int) = removeAndMergeAdjacentText(idx)
     fun removeQuoteBlock(idx: Int) = removeAndMergeAdjacentText(idx)
+    fun removeImageBlock(image: Block.Image) {
+        val idx = blocks.indexOf(image)
+        if (idx != -1) removeAndMergeAdjacentText(idx)
+    }
+
+    /** Naikkan/turunkan gambar satu paragraf; bila di sebelahnya kosong, lompati tabel/kotak/gambar di seberangnya. */
+    fun moveImage(image: Block.Image, up: Boolean) {
+        val idx = blocks.indexOf(image)
+        if (idx == -1) return
+        val nearIdx = if (up) idx - 1 else idx + 1
+        val farIdx = if (up) idx + 1 else idx - 1
+        val near = blocks.getOrNull(nearIdx) as? Block.Text ?: return
+        val nearMarkdown = near.nativeState.toMarkdown()
+        if (nearMarkdown.isNotBlank()) {
+            val farMarkdown = (blocks.getOrNull(farIdx) as? Block.Text)?.nativeState?.toMarkdown() ?: return
+            val pieces = if (up) moveLastParagraphBelow(nearMarkdown, farMarkdown)
+                else moveFirstParagraphAbove(farMarkdown, nearMarkdown)
+            pieces ?: return
+            blocks[idx - 1] = textBlock(pieces.before)
+            blocks[idx + 1] = textBlock(pieces.after)
+        } else {
+            val target = if (up) idx - 2 else idx + 2
+            if (target < 0 || target >= blocks.size) return
+            blocks.removeAt(idx)
+            blocks.add(target, image)
+        }
+        normalizeBlocks(blocks)
+        focusedBlockIndex = (blocks.indexOf(image) + 1).coerceIn(0, blocks.size - 1)
+        revealId = image.id
+    }
 
     // ── [Migrasi Cascade Fase 1] 5 method — niru vocabulary operasi struktural EditorAction
     // Cascade. BELUM ada trigger UI buat kelimanya. ──
@@ -140,6 +208,8 @@ internal class BlockManager(
             BlockType.Text -> textBlock("")
             BlockType.Quote -> quoteBlock("")
             BlockType.Table -> Block.Table(newId(), defaultTableRows())
+            // Gambar butuh berkas; disisipkan lewat insertImageAtCursor().
+            BlockType.Image -> return
         }
         blocks.add(insertAt, newBlock)
     }
@@ -195,16 +265,40 @@ internal class BlockManager(
         val before = blocks.getOrNull(idx - 1) as? Block.Text
         val after = blocks.getOrNull(idx + 1) as? Block.Text
         if (before != null && after != null) {
-            val merged = textBlock(before.nativeState.toMarkdown() + "\n" + after.nativeState.toMarkdown())
-            blocks.removeAt(idx + 1); blocks.removeAt(idx); blocks.removeAt(idx - 1)
-            blocks.add(idx - 1, merged)
+            val first = before.nativeState.toMarkdown()
+            val second = after.nativeState.toMarkdown()
+            when {
+                second.isBlank() -> {
+                    blocks.removeAt(idx + 1); blocks.removeAt(idx)
+                }
+                first.isBlank() -> {
+                    after.nativeState.moveCursor(0)
+                    blocks.removeAt(idx); blocks.removeAt(idx - 1)
+                }
+                else -> {
+                    val merged = textBlock("$first\n\n$second")
+                    merged.nativeState.moveCursor(NativeTextState(first).text.length)
+                    blocks.removeAt(idx + 1); blocks.removeAt(idx); blocks.removeAt(idx - 1)
+                    blocks.add(idx - 1, merged)
+                }
+            }
             focusedBlockIndex = idx - 1
         } else {
             blocks.removeAt(idx)
             focusedBlockIndex = (idx - 1).coerceAtLeast(0)
         }
+        normalizeBlocks(blocks)
+        focusedBlockIndex = focusedBlockIndex.coerceIn(0, blocks.size - 1)
     }
 }
+
+/** Lihat [normalizeSlots]. Dipanggil saat catatan dibuka, sesudah urungkan/ulangi, dan sesudah tiap ubahan blok. */
+internal fun normalizeBlocks(blocks: MutableList<Block>) = normalizeSlots(
+    blocks,
+    isText = { it is Block.Text },
+    isBlankText = { it is Block.Text && it.nativeState.toMarkdown().isBlank() },
+    newText = { textBlock("") }
+)
 
 internal fun textBlock(markdown: String): Block.Text = Block.Text(newId(), NativeTextState(markdown))
 
@@ -242,12 +336,13 @@ private const val PARAGRAPH_SPLIT_THRESHOLD = 60_000
 // ada sebagai pengaman: applyLiveSpans() memindai seluruh isi blok tiap ketukan, jadi biayanya naik sebanding panjang
 // blok. Belum diukur di perangkat; bila mengetik di dokumen panjang terasa berat, turunkan angka ini.
 
-/** Pecah teks markdown mentah jadi urutan blok Teks/Quote/Tabel. Round-trip aman ke [blocksToText]. */
+/** Pecah teks markdown mentah jadi urutan blok Teks/Quote/Tabel/Gambar. Round-trip aman ke [blocksToText]. */
 internal fun parseBlocks(text: String): List<Block> {
     val lines = text.split("\n")
     val blocks = mutableListOf<Block>()
     val textLines = mutableListOf<String>()
     var pendingBlankLine = false
+    var inCodeFence = false
     fun flushText() {
         pendingBlankLine = false
         if (textLines.isEmpty()) return
@@ -296,6 +391,11 @@ internal fun parseBlocks(text: String): List<Block> {
                 blocks.add(textBlock(quoteLines.joinToString("\n") { l -> if (l.isBlank()) ">" else "> $l" }))
             }
             i = j
+        } else if (!inCodeFence && LOCAL_IMAGE_LINE.matches(line.trim())) {
+            flushText()
+            val (alt, path) = LOCAL_IMAGE_LINE.find(line.trim())!!.destructured
+            blocks.add(Block.Image(newId(), alt, path))
+            i++
         } else if (line.isBlank()) {
             if (textLines.isNotEmpty()) {
                 if (textLines.joinToString("\n").length >= PARAGRAPH_SPLIT_THRESHOLD) {
@@ -308,6 +408,7 @@ internal fun parseBlocks(text: String): List<Block> {
         } else {
             if (pendingBlankLine) { textLines.add(""); pendingBlankLine = false }
             textLines.add(line)
+            if (line.trimStart().startsWith("```")) inCodeFence = !inCodeFence
             i++
         }
     }
@@ -323,13 +424,15 @@ internal fun parseBlocks(text: String): List<Block> {
  *  disimpan — cuma teks polosnya doang yang nyangkut. Block.Quote di baris bawahnya udah
  *  BENER manggil .toMarkdown() dari awal; Block.Text sekarang disamain. */
 internal fun blocksToText(blocks: List<Block>): String =
-    blocks.joinToString("\n\n") { block ->
+    blocks.mapNotNull { block ->
         when (block) {
-            is Block.Text -> block.nativeState.toMarkdown()
+            // Blok teks kosong hanya tempat mengetik; tidak ikut disimpan supaya tidak menumpuk baris kosong.
+            is Block.Text -> block.nativeState.toMarkdown().takeIf { it.isNotBlank() }
             is Block.Quote -> block.state.toMarkdown().lines().joinToString("\n") { l -> addQuotePrefix(l) }
             is Block.Table -> buildTableMarkdown(block.rows.map { row -> row.toList() })
+            is Block.Image -> "![${block.alt}](${block.path})"
         }
-    }
+    }.joinToString("\n\n")
 
 private fun stripQuotePrefix(line: String): String = line.trimStart().removePrefix(">").removePrefix(" ")
 

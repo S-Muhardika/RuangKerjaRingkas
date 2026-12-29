@@ -10,7 +10,22 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.163 — Input catatan: kotak ikon, Bagikan, banyak foto (belum dibangun)
+## v2.2.164 — Blok gambar dan sisip di posisi kursor (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa (tiga berkas baru: `editor/core/BlockText.kt`, `ui/components/NoteImage.kt`, dan tes `BlockTextTest.kt`), lalu push.
+
+Tes (pakai catatan percobaan lebih dulu):
+
+1. Buka catatan lama yang berisi gambar: foto tampil di mode edit, bukan teks alamat berkas.
+2. Tulis dua paragraf, taruh kursor di ujung paragraf pertama, sisipkan Tabel: tabel berada di antara keduanya. Ulangi dengan Gambar (Galeri dan Kamera) dan Kotak Contoh.
+3. Pada gambar, coba naik, turun, dan hapus, lalu Urungkan dan Ulangi.
+4. Tutup catatan, buka lagi, periksa mode baca: urutan isi sama dan tidak ada baris kosong yang menumpuk.
+5. Hapus tabel di tengah: teks di atas dan di bawahnya tersambung.
+6. Ketik blok kode yang diapit ```, simpan, buka lagi: tiga tanda itu tetap utuh.
+7. Jalankan AI Tulis Ulang pada teks di dekat gambar: gambar tetap ada.
+
+Catatan: berkas gambar hanya ada di ponsel. Gambar belum ikut sinkron maupun cadangan.
+
+## v2.2.163 — Input catatan: kotak ikon, Bagikan, banyak foto (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa (dua berkas baru: `SharedInbox.kt`, `ui/screens/BagikanMasukDialog.kt`), lalu push.
 Tes: bagikan tautan dari Chrome, teks dari WhatsApp, 3 foto dari Galeri, dan PDF dari Drive, saat aplikasi tertutup dan saat terbuka; pilih 3 foto lewat Galeri; ketuk notifikasi saran draf saat aplikasi terbuka (harus ke Notifikasi); masuk dengan Google dan Facebook masih berhasil.
 

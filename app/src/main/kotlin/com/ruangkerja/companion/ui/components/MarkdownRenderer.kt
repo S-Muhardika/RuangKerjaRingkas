@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -183,7 +182,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
                 }
                 line.trimStart().startsWith("![") -> {
                     val path = IMAGE_TAG.find(line)?.groupValues?.get(1)
-                    if (path != null) MarkdownImage(path, onImageClick) else Text(line, color = AppTextDim, fontSize = 12.sp)
+                    if (path != null) NoteImage(path, Modifier.padding(vertical = 4.dp), onImageClick) else Text(line, color = AppTextDim, fontSize = 12.sp)
                     i++
                 }
                 line.isBlank() -> { Spacer(Modifier.height(4.dp)); i++ }
@@ -323,45 +322,6 @@ private fun MarkdownTable(rawRows: List<String>) {
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun MarkdownImage(path: String, onClick: ((String) -> Unit)?) {
-    var bitmap by remember(path) { mutableStateOf<android.graphics.Bitmap?>(null) }
-    var failed by remember(path) { mutableStateOf(false) }
-    LaunchedEffect(path) {
-        bitmap = try {
-            val f = java.io.File(path)
-            if (!f.exists()) null else {
-                // Jaga-jaga buat gambar lama yang sempet tersimpan mentah sebelum ada fix
-                // downsampling di copyImageToLocal — decode dengan batas ukuran juga di sini,
-                // bukan cuma pas nyimpen, biar dua-duanya aman dari risiko OutOfMemory.
-                val boundsOpts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                android.graphics.BitmapFactory.decodeFile(path, boundsOpts)
-                val maxDim = 1280
-                var sampleSize = 1
-                while (boundsOpts.outWidth / (sampleSize * 2) >= maxDim || boundsOpts.outHeight / (sampleSize * 2) >= maxDim) sampleSize *= 2
-                android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize })
-            }
-        } catch (_: Exception) { null }
-        failed = bitmap == null
-    }
-    when {
-        bitmap != null -> Image(
-            bitmap = bitmap!!.asImageBitmap(), contentDescription = null,
-            modifier = Modifier
-                .fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(Radius.card))
-                .then(if (onClick != null) Modifier.clickable { onClick(path) } else Modifier)
-                .padding(vertical = 4.dp),
-            contentScale = ContentScale.Crop
-        )
-        failed -> Box(Modifier.fillMaxWidth().height(100.dp).background(AppBgMuted, RoundedCornerShape(Radius.card)), contentAlignment = Alignment.Center) {
-            Icon(RkrIcon.ImageBroken.vector(), null, tint = AppTextDim, modifier = Modifier.size(22.dp))
-        }
-        else -> Box(Modifier.fillMaxWidth().height(100.dp).background(AppBgMuted, RoundedCornerShape(Radius.card)), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = AppAccent)
         }
     }
 }

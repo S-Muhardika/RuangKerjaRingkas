@@ -86,9 +86,11 @@ internal fun EditorToolbar(
     format: ToolbarFormatState,
     onCommand: (EditorCommand) -> Unit,
     onPickImage: () -> Unit,
+    onTakePhoto: () -> Unit,
     onAiAction: ((String) -> Unit)?
 ) {
     var aiMenuOpen by remember { mutableStateOf(false) }
+    var imageMenuOpen by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -110,7 +112,17 @@ internal fun EditorToolbar(
         ToolbarBtn(RkrIcon.ListNumbered.vector(), "Nomor", active = format.numbered) { onCommand(EditorCommand.ToggleNumberedList) }
         ToolbarBtn(RkrIcon.Code.vector(), "Kode", active = format.code) { onCommand(EditorCommand.ToggleCode) }
         Box(Modifier.width(1.dp).height(20.dp).background(AppBorder))
-        ToolbarBtn(RkrIcon.Image.vector(), "Gambar") { onPickImage() }
+        Box {
+            ToolbarBtn(RkrIcon.Image.vector(), "Gambar") { imageMenuOpen = true }
+            DropdownMenu(
+                expanded = imageMenuOpen, onDismissRequest = { imageMenuOpen = false },
+                containerColor = AppBgCard, shape = RoundedCornerShape(Radius.card),
+                modifier = Modifier.border(1.dp, AppBorder, RoundedCornerShape(Radius.card))
+            ) {
+                MenuItemRow("Galeri", RkrIcon.Image.vector()) { imageMenuOpen = false; onPickImage() }
+                MenuItemRow("Kamera", RkrIcon.Camera.vector()) { imageMenuOpen = false; onTakePhoto() }
+            }
+        }
         ToolbarBtn(RkrIcon.Table.vector(), "Tabel") { onCommand(EditorCommand.InsertTable) }
         ToolbarBtn(RkrIcon.Quote.vector(), "Kotak Contoh") { onCommand(EditorCommand.InsertCallout) }
         if (onAiAction != null) {
@@ -122,12 +134,12 @@ internal fun EditorToolbar(
                     containerColor = AppBgCard, shape = RoundedCornerShape(Radius.card),
                     modifier = Modifier.border(1.dp, AppBorder, RoundedCornerShape(Radius.card))
                 ) {
-                    AiMenuItem("Lanjutkan", RkrIcon.Sparkles.vector()) { aiMenuOpen = false; onAiAction("continue") }
-                    AiMenuItem("Tulis Ulang", RkrIcon.Sync.vector()) { aiMenuOpen = false; onAiAction("rewrite") }
-                    AiMenuItem("Perluas", RkrIcon.Expand.vector()) { aiMenuOpen = false; onAiAction("expand") }
-                    AiMenuItem("Persingkat", RkrIcon.Collapse.vector()) { aiMenuOpen = false; onAiAction("shorten") }
-                    AiMenuItem("Perbaiki", RkrIcon.Wand.vector()) { aiMenuOpen = false; onAiAction("improve") }
-                    AiMenuItem("Ubah Nada", RkrIcon.Mic.vector()) { aiMenuOpen = false; onAiAction("tone") }
+                    MenuItemRow("Lanjutkan", RkrIcon.Sparkles.vector()) { aiMenuOpen = false; onAiAction("continue") }
+                    MenuItemRow("Tulis Ulang", RkrIcon.Sync.vector()) { aiMenuOpen = false; onAiAction("rewrite") }
+                    MenuItemRow("Perluas", RkrIcon.Expand.vector()) { aiMenuOpen = false; onAiAction("expand") }
+                    MenuItemRow("Persingkat", RkrIcon.Collapse.vector()) { aiMenuOpen = false; onAiAction("shorten") }
+                    MenuItemRow("Perbaiki", RkrIcon.Wand.vector()) { aiMenuOpen = false; onAiAction("improve") }
+                    MenuItemRow("Ubah Nada", RkrIcon.Mic.vector()) { aiMenuOpen = false; onAiAction("tone") }
                 }
             }
         }
@@ -153,7 +165,7 @@ private fun StyleChip(label: String, isHeading: Boolean, big: Boolean = true, ac
 }
 
 @Composable
-private fun AiMenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
+private fun MenuItemRow(label: String, icon: ImageVector, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label, color = AppText, fontSize = 13.sp) },
         leadingIcon = { Icon(icon, null, tint = AppAccent, modifier = Modifier.size(16.dp)) },

@@ -36,8 +36,9 @@ import kotlinx.coroutines.withContext
 // blank, batas 60 karakter, fallback "Tanpa judul") TETAP SAMA.
 internal fun materialDisplayTitle(mat: Material): String {
     if (mat.title.isNotBlank()) return mat.title
-    val firstLine = mat.content.lineSequence().firstOrNull { it.isNotBlank() } ?: return "Tanpa judul"
-    return markdownToPlainPreview(firstLine).take(60).ifBlank { "Tanpa judul" }
+    // Baris yang pratinjaunya kosong (mis. hanya gambar atau tabel) dilewati.
+    val firstLine = mat.content.lineSequence().map { markdownToPlainPreview(it) }.firstOrNull { it.isNotBlank() }
+    return firstLine?.take(60) ?: "Tanpa judul"
 }
 
 // Foto kamera modern gampang 4000x3000px+ (puluhan MB kalau di-decode mentah-mentah).

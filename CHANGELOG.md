@@ -30,7 +30,22 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.163] - 2026-12-28 (BELUM DIKONFIRMASI BUILD)
+## [2.2.164] - 2026-12-29 (BELUM DIKONFIRMASI BUILD)
+
+### Ditambahkan
+- Gambar di catatan tampil sebagai foto saat mengedit, dengan tombol naik, turun, dan hapus.
+- Foto dapat diambil langsung dari kamera lewat tombol Gambar.
+
+### Diubah
+- Gambar, tabel, dan kotak contoh disisipkan di posisi kursor, sehingga bisa berada di antara dua paragraf.
+- Gambar ditampilkan utuh, tidak dipotong.
+
+### Diperbaiki
+- Blok kode (```) tidak lagi rusak setelah catatan disimpan.
+- Hasil AI yang tidak dapat diterapkan karena catatan sudah berubah kini disertai pemberitahuan.
+- Judul otomatis tidak lagi "Tanpa judul" bila catatan diawali gambar atau tabel.
+
+## [2.2.163] - 2026-12-28
 
 ### Ditambahkan
 - Bagikan ke Ruang Kerja Ringkas: teks, tautan, foto, dan PDF dari aplikasi lain langsung menjadi catatan.

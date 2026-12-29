@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -32,7 +33,8 @@ import com.ruangkerja.companion.editor.controller.CommandDispatcher
 import com.ruangkerja.companion.editor.controller.HistoryManager
 import com.ruangkerja.companion.editor.controller.parseBlocks
 import com.ruangkerja.companion.editor.controller.blocksToText
-import com.ruangkerja.companion.editor.controller.textBlock
+import com.ruangkerja.companion.editor.controller.normalizeBlocks
+import com.ruangkerja.companion.editor.core.LOCAL_IMAGE_LINE
 import com.ruangkerja.companion.editor.controller.AI_ACTION_MAX_CHARS
 import com.ruangkerja.companion.editor.controller.AI_ACTION_TOTAL_MAX_CHARS
 import com.ruangkerja.companion.editor.controller.AiPiece
@@ -41,7 +43,6 @@ import com.ruangkerja.companion.editor.controller.stripLinksForAi
 import com.ruangkerja.companion.editor.controller.focusedAiSource
 import com.ruangkerja.companion.editor.controller.writeAiResultToBlock
 import com.ruangkerja.companion.editor.controller.aiResultFailsValidation
-import com.ruangkerja.companion.editor.controller.appendImageMarkdownToFocusedBlock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.ruangkerja.companion.ui.assets.*
@@ -148,15 +149,8 @@ fun NotebookEditor(
 ) {
     var title by remember { mutableStateOf(initialTitle) }
     var readMode by remember { mutableStateOf(startInReadMode) }
-    val blocks = remember { parseBlocks(initialContent).toMutableStateList() }
-    // [FIX7] Kalau materi diakhiri Tabel/Kotak Contoh (bukan Teks), tambahin satu Block.Text
-    // kosong di akhir — LOKAL di sini doang, parseBlocks() di BlockManager.kt gak disentuh
-    // (dipakai di tempat lain juga, gak mau ubah kontraknya). Ini biar SELALU ada Block.Text
-    // asli di ujung buat "nyerap" tap di ruang kosong bawah layar lewat .heightIn(min=...)
-    // (lihat EditorBlockList) — bukan lewat requestFocus() terprogram yang IME-nya bisa nolak.
-    if (blocks.lastOrNull() !is Block.Text) {
-        blocks.add(textBlock(""))
-    }
+    // Selalu ada tempat mengetik di sekitar tabel/kotak contoh/gambar, dan di akhir dokumen (lihat normalizeBlocks).
+    val blocks = remember { parseBlocks(initialContent).toMutableStateList().also { normalizeBlocks(it) } }
     var liveText by remember { mutableStateOf(blocksToText(blocks)) }
     // [BARU, 15 Des] Isi yang TERAKHIR tersimpan. Dulu autosave menyimpan tanpa membandingkan, sehingga cukup membuka
     // materi (tanpa mengetik apa pun) sudah menaikkan updatedAt, memicu sinkron, dan mengirim ulang teks untuk indeks
@@ -183,8 +177,10 @@ fun NotebookEditor(
     var aiProgress by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
-    val wordCount = remember(liveText) { liveText.trim().let { t -> if (t.isBlank()) 0 else t.split(Regex("\\s+")).size } }
-    val charCount = liveText.length
+    // Baris gambar (alamat berkas) tidak ikut dihitung sebagai tulisan.
+    val writtenText = remember(liveText) { liveText.lineSequence().filterNot { LOCAL_IMAGE_LINE.matches(it.trim()) }.joinToString("\n") }
+    val wordCount = remember(writtenText) { writtenText.trim().let { t -> if (t.isBlank()) 0 else t.split(Regex("\\s+")).size } }
+    val charCount = writtenText.length
 
     // ── Undo/redo HYBRID custom — dibangun sendiri di luar library (persis kayak tabel),
     // biar nggak gantung ke API RichTextState yang nggak ketemu buktinya. Nyimpen snapshot
@@ -198,10 +194,11 @@ fun NotebookEditor(
         // Sebelumnya selalu lompat ke blok TERAKHIR abis undo/redo (makanya kerasa "geser-geser"
         // — posisi baca/scroll ketarik ke bawah tiap kali). Sekarang dipertahanin di INDEX yang
         // sama (di-clamp biar tetep valid), jadi nggak lompat kalau lagi ngedit di tengah dokumen.
-        val keepIndex = focusedBlockIndex.coerceIn(0, (fresh.size - 1).coerceAtLeast(0))
+        val keepIndex = focusedBlockIndex
         blocks.clear()
         blocks.addAll(fresh)
-        focusedBlockIndex = keepIndex
+        normalizeBlocks(blocks)
+        focusedBlockIndex = keepIndex.coerceIn(0, blocks.size - 1)
         liveText = snapshot
     }
     fun performUndo() {
@@ -342,24 +339,48 @@ fun NotebookEditor(
                 // diam-diam diterapkan seperti sebelumnya.
                 Toast.makeText(ctx, "Hasil AI tampak kehilangan banyak isi atau angka dari teks asli, tidak diterapkan. Coba lagi.", Toast.LENGTH_LONG).show()
             } else {
-                if (!writeAiResultToBlock(source, action, result)) {
+                // Blok asal bisa sudah diganti (sisip tabel/gambar atau urungkan selama AI bekerja).
+                if (blocks.none { it === source.block } || !writeAiResultToBlock(source, action, result)) {
                     Toast.makeText(ctx, "Teks berubah selama AI bekerja, hasil tidak diterapkan. Coba lagi.", Toast.LENGTH_LONG).show()
                 }
             }
         }
     }
 
-    // [PECAH, 23 Nov — sama seperti applyAIAction di atas] Logic sisip-gambar pindah ke
-    // appendImageMarkdownToFocusedBlock() (file yang sama) — nol ubahan perilaku.
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val path = onPickImage(uri)
-                if (path != null) {
-                    appendImageMarkdownToFocusedBlock(blockManager, path)
-                }
-            }
+    // [UBAH, v2.2.164] Foto dari galeri atau kamera disisipkan sebagai blok gambar di posisi kursor.
+    fun addImage(uri: Uri) {
+        scope.launch {
+            val path = onPickImage(uri)
+            if (path != null) blockManager.insertImageAtCursor(path)
+            else Toast.makeText(ctx, "Gambar tidak dapat dibaca.", Toast.LENGTH_SHORT).show()
         }
+    }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) addImage(uri)
+    }
+    var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = pendingCameraUri
+        pendingCameraUri = null
+        if (ok && uri != null) addImage(Uri.parse(uri))
+    }
+    fun launchCamera() {
+        try {
+            val uri = com.ruangkerja.companion.ocr.createCaptureUri(ctx)
+            pendingCameraUri = uri.toString()
+            cameraLauncher.launch(uri)
+        } catch (e: Exception) {
+            Toast.makeText(ctx, "Kamera tidak dapat dibuka.", Toast.LENGTH_SHORT).show()
+        }
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) launchCamera() else Toast.makeText(ctx, "Izin kamera diperlukan.", Toast.LENGTH_SHORT).show()
+    }
+    fun takePhoto() {
+        doSave()
+        val permission = android.Manifest.permission.CAMERA
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(ctx, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) launchCamera() else cameraPermission.launch(permission)
     }
 
     // ── PENTING (v84, fix cursor/seleksi berat): dua callback ini di-`remember` EKSPLISIT
@@ -430,7 +451,8 @@ fun NotebookEditor(
             EditorToolbar(
                 format = toolbarFormatStateOf(blockManager.focusedBlock()),
                 onCommand = { command -> dispatcher.dispatch(command) },
-                onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onPickImage = { doSave(); imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onTakePhoto = { takePhoto() },
                 onAiAction = if (onAIAction != null) runAiMenuAction else null
             )
             Box(Modifier.fillMaxWidth().height(1.dp).background(AppBorder))

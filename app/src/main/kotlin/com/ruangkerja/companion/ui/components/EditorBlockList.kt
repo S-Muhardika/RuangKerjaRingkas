@@ -222,7 +222,21 @@ internal fun EditorBlockList(
                                 }
                             }
                         }
-                        is Block.Table -> TableGrid(rows = block.rows, onDelete = { blockManager.removeTableBlock(idx) }, onFocus = { onFocusBlock(idx) })
+                        is Block.Table -> RevealWhen(blockManager.revealId == block.id, ready = true, onDone = { blockManager.revealId = null }) {
+                            TableGrid(rows = block.rows, onDelete = { blockManager.removeTableBlock(idx) }, onFocus = { onFocusBlock(idx) })
+                        }
+                        is Block.Image -> {
+                            var loaded by remember { mutableStateOf(false) }
+                            RevealWhen(blockManager.revealId == block.id, ready = loaded, onDone = { blockManager.revealId = null }) {
+                                EditorImageBlock(
+                                    path = block.path,
+                                    onMoveUp = { blockManager.moveImage(block, up = true) },
+                                    onMoveDown = { blockManager.moveImage(block, up = false) },
+                                    onDelete = { blockManager.removeImageBlock(block) },
+                                    onLoaded = { loaded = true }
+                                )
+                            }
+                        }
                     }
                 }
             }

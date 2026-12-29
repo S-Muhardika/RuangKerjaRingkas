@@ -5,7 +5,7 @@ import com.ruangkerja.companion.network.AiPrompts
 
 /**
  * [PECAH, 23 Nov — Kelompok B audit SOLID, item #2] Logic "ambil teks blok yang lagi fokus" +
- * "tulis balik hasil (AI atau gambar) ke blok itu" — TADINYA inline di dalam closure
+ * "tulis balik hasil AI ke blok itu" — TADINYA inline di dalam closure
  * applyAIAction()/imagePicker di NotebookEditor.kt (ui/components), dipisah ke sini murni biar
  * NotebookEditor fokus ke WIRING Compose (state `aiLoading`/Toast/`scope.launch`), bukan lagi
  * juga megang detail "baca/tulis isi blok yang dualitas Block.Text(NativeTextState)/
@@ -128,19 +128,5 @@ internal fun writeAiResultToBlock(source: AiSource, action: String, result: Stri
             return true
         }
         else -> return false
-    }
-}
-
-/**
- * Sisipkan markdown gambar `![]($path)` di akhir blok yang lagi fokus — APA ADANYA dari badan
- * `imagePicker` lama di NotebookEditor.kt (termasuk pemanggilan `.toMarkdown()` pada
- * `Block.Text.nativeState`, bukan `.text` — beda dari [focusedBlockSourceText] di atas, tapi itu
- * memang perilaku ASLI yang disalin apa adanya, bukan salah ketik yang "diperbaiki" di sini).
- */
-internal fun appendImageMarkdownToFocusedBlock(blockManager: BlockManager, path: String) {
-    when (val focused = blockManager.focusedBlock()) {
-        is Block.Text -> focused.nativeState.setMarkdown(focused.nativeState.toMarkdown().trimEnd() + "\n\n![]($path)\n")
-        is Block.Quote -> focused.state.setMarkdown(focused.state.toMarkdown().trimEnd() + "\n\n![]($path)\n")
-        else -> {}
     }
 }

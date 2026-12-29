@@ -43,6 +43,9 @@ internal sealed class Block(val id: BlockId) {
     class Text(id: BlockId, val nativeState: NativeTextState) : Block(id)
     class Quote(id: BlockId, val state: RichTextState) : Block(id)
     class Table(id: BlockId, val rows: SnapshotStateList<SnapshotStateList<String>>) : Block(id)
+
+    /** [BARU, v2.2.164] Foto di catatan. Disimpan sebagai baris `![alt](path)`, format yang sama dengan sebelumnya. */
+    class Image(id: BlockId, val alt: String, val path: String) : Block(id)
 }
 
 /** Identitas blok — value class (zero-cost wrapper), niru persis pola BlockId Cascade. */
@@ -58,10 +61,11 @@ internal fun newId(): BlockId = BlockId.generate()
 /** Tipe blok versi enum sederhana — vocabulary buat command baru (InsertBlock/
  * ConvertBlockType di EditorCommand.kt), BUKAN pengganti sealed class di atas. Computed dari
  * subclass asli tiap dipanggil, jadi gak mungkin desync dari kenyataan. */
-internal enum class BlockType { Text, Quote, Table }
+internal enum class BlockType { Text, Quote, Table, Image }
 
 internal val Block.type: BlockType get() = when (this) {
     is Block.Text -> BlockType.Text
     is Block.Quote -> BlockType.Quote
     is Block.Table -> BlockType.Table
+    is Block.Image -> BlockType.Image
 }

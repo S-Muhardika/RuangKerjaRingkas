@@ -55,6 +55,13 @@ internal class NativeTextState(initialMarkdown: String = "") {
         selectionEnd = selEnd
     }
 
+    /** Pindahkan kursor tanpa mengubah isi. */
+    fun moveCursor(position: Int) {
+        val p = position.coerceIn(0, text.length)
+        selectionStart = p
+        selectionEnd = p
+    }
+
     /** [FIX15] Toggle heading di SATU BARIS SPESIFIK doang ([lineStart]..[lineEnd], biasanya
      *  dari lineBoundsAt() di posisi kursor) — BUKAN seluruh blok lagi. Baris lain (paragraf
      *  atau heading lain) di blok yang sama SAMA SEKALI gak kesentuh. Toggle: kalau baris itu

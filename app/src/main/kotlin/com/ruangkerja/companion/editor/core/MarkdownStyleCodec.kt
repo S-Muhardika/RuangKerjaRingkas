@@ -59,6 +59,23 @@ internal data class StyledText(
     val headingLines: List<HeadingLineMarker> = emptyList()
 )
 
+/** Indeks baris yang termasuk blok kode ```: pagar pembuka, isi, dan penutupnya. Pagar tanpa penutup: baris itu saja. */
+private fun codeFenceLines(lines: List<String>): Set<Int> {
+    val result = HashSet<Int>()
+    var open = -1
+    lines.forEachIndexed { idx, line ->
+        if (!line.trimStart().startsWith("```")) return@forEachIndexed
+        if (open == -1) {
+            open = idx
+            result.add(idx)
+        } else {
+            for (k in open..idx) result.add(k)
+            open = -1
+        }
+    }
+    return result
+}
+
 /** Parser markdown → StyledText. [FIX15]: heading prefix di-strip PER BARIS dulu (bukan cuma
  * cek awal string), BARU inline-style di-scan di teks hasil-strip itu — dan scan inline-style
  * ini SEKALIAN nge-track offset awal tiap baris di OUTPUT (posisi HASIL AKHIR, setelah "**" dkk
@@ -67,8 +84,11 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
     val rawLines = markdownWithHeading.split("\n")
     val headingLevelByLineIndex = HashMap<Int, Int>()
     val headingRegex = Regex("^(#{1,3}) ")
+    // [FIX, v2.2.164] Baris pagar blok kode (```) dan isinya disalin apa adanya. Sebelumnya "```" terbaca sebagai gaya
+    // kode kosong, sehingga sesudah disimpan pagarnya tinggal satu "`" dan blok kodenya rusak.
+    val literalLines = codeFenceLines(rawLines)
     val strippedLines = rawLines.mapIndexed { idx, line ->
-        val m = headingRegex.find(line)
+        val m = if (idx in literalLines) null else headingRegex.find(line)
         if (m != null) {
             headingLevelByLineIndex[idx] = m.groupValues[1].length
             line.substring(m.range.last + 1)
@@ -92,6 +112,12 @@ internal fun markdownToStyledText(markdownWithHeading: String): StyledText {
     }
     var i = 0
     while (i < markdown.length) {
+        if (lineStartOffsets.size - 1 in literalLines && markdown[i] != '\n') {
+            val end = markdown.indexOf('\n', i).let { if (it == -1) markdown.length else it }
+            out.append(markdown, i, end)
+            i = end
+            continue
+        }
         when {
             markdown[i] == '\n' -> {
                 out.append('\n'); i++
