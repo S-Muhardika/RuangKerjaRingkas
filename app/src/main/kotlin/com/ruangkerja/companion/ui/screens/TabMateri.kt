@@ -44,12 +44,12 @@ internal fun materialDisplayTitle(mat: Material): String {
 // Foto kamera modern gampang 4000x3000px+ (puluhan MB kalau di-decode mentah-mentah).
 // Sebelum ini, gambar di-copy APA ADANYA tanpa dikecilin sama sekali — resiko OutOfMemory
 // pas ditampilkan dan boros storage. Sekarang: turunin resolusi ke maks ~1280px sisi
-// terpanjang + kompres JPEG, plus betulin rotasi EXIF (soalnya decode-ulang-lalu-compress
+// terpanjang + kompres WebP, plus betulin rotasi EXIF (soalnya decode-ulang-lalu-compress
 // nggak otomatis bawa metadata rotasi asli, jadi kalau di-skip foto bisa keliatan miring).
 private suspend fun copyImageToLocal(context: android.content.Context, uri: android.net.Uri): String? = withContext(Dispatchers.IO) {
     try {
         val dir = java.io.File(context.filesDir, "materi_images").apply { mkdirs() }
-        val outFile = java.io.File(dir, "${java.util.UUID.randomUUID()}.jpg")
+        val outFile = java.io.File(dir, "${java.util.UUID.randomUUID()}.webp")
 
         val boundsOpts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, boundsOpts) }
@@ -84,7 +84,11 @@ private suspend fun copyImageToLocal(context: android.content.Context, uri: andr
             bitmap = rotated
         }
 
-        outFile.outputStream().use { out -> bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out) }
+        // [v2.2.165] WebP lebih ringkas daripada JPEG pada mutu setara. Disandi langsung dari bitmap asli (tanpa JPEG antara).
+        @Suppress("DEPRECATION")
+        val format = if (android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Bitmap.CompressFormat.WEBP_LOSSY
+            else android.graphics.Bitmap.CompressFormat.WEBP
+        outFile.outputStream().use { out -> bitmap.compress(format, 85, out) }
         bitmap.recycle()
         outFile.absolutePath
     } catch (e: Exception) { null }

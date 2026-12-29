@@ -123,6 +123,7 @@ internal class AccountSyncController(
             is SyncResult.Success -> {
                 _lastSyncedAt.value = result.syncedAt
                 _accountMismatchEmail.value = null
+                result.imageProblem?.let { _syncError.value = it }
             }
             is SyncResult.Failure -> _syncError.value = result.message
             is SyncResult.AccountMismatch -> _accountMismatchEmail.value = result.previousEmail ?: "akun lain"

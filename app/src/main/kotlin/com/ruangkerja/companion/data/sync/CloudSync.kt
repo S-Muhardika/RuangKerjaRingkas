@@ -22,7 +22,8 @@ import java.io.File
 
 /** Hasil satu siklus sinkron. (Dulu bersarang di `SyncManager`.) */
 sealed class SyncResult {
-    data class Success(val syncedAt: Long) : SyncResult()
+    // `imageProblem` terisi bila teks sudah tersinkron tetapi ada foto yang belum.
+    data class Success(val syncedAt: Long, val imageProblem: String? = null) : SyncResult()
     data class Failure(val message: String) : SyncResult()
     // Akun yang sedang login BEDA dari akun yang terakhir disinkron di HP ini — push/pull TIDAK dijalankan.
     // `previousEmail` hanya untuk ditampilkan ke pengguna.

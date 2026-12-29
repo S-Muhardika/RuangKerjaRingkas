@@ -1,5 +1,7 @@
 package com.ruangkerja.companion.ui.components
 
+import androidx.compose.ui.platform.LocalContext
+import com.ruangkerja.companion.util.NoteImages
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,8 +47,14 @@ private suspend fun decodeNoteImage(path: String): android.graphics.Bitmap? = wi
 internal fun NoteImage(path: String, modifier: Modifier = Modifier, onClick: ((String) -> Unit)? = null, onLoaded: () -> Unit = {}) {
     var bitmap by remember(path) { mutableStateOf<android.graphics.Bitmap?>(null) }
     var failed by remember(path) { mutableStateOf(false) }
+    // [v2.2.165] Catatan dari perangkat lain menyimpan alamat folder perangkat itu; berkasnya ada di folder foto sini.
+    val filesDir = LocalContext.current.filesDir
+    val local = remember(path) {
+        if (java.io.File(path).exists()) path
+        else java.io.File(java.io.File(filesDir, NoteImages.DIR), java.io.File(path).name).path
+    }
     LaunchedEffect(path) {
-        bitmap = decodeNoteImage(path)
+        bitmap = decodeNoteImage(local)
         failed = bitmap == null
         onLoaded()
     }
@@ -55,7 +63,7 @@ internal fun NoteImage(path: String, modifier: Modifier = Modifier, onClick: ((S
     when {
         current != null -> Image(
             bitmap = current.asImageBitmap(), contentDescription = "Gambar catatan",
-            modifier = frame.heightIn(max = 320.dp).then(if (onClick != null) Modifier.clickable { onClick(path) } else Modifier),
+            modifier = frame.heightIn(max = 320.dp).then(if (onClick != null) Modifier.clickable { onClick(local) } else Modifier),
             contentScale = ContentScale.Fit
         )
         failed -> Column(frame.heightIn(min = 100.dp).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {

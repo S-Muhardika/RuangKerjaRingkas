@@ -6,6 +6,7 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -35,7 +36,9 @@ class SyncManager(
     private val auth: AuthSession,
     // Klien Supabase (Postgrest) diminta lewat fungsi supaya baru dibuat saat sinkron pertama dijalankan, bukan saat
     // SyncManager dibuat (pembuatannya berat; lihat perbaikan startup v2.2.94). Perakit mengirim `{ SupabaseAuthManager.client }`.
-    private val remote: () -> SupabaseClient
+    private val remote: () -> SupabaseClient,
+    // [BARU, v2.2.165] Sinkron berkas foto catatan; null = tanpa foto.
+    private val images: NoteImageSync? = null
 ) : CloudSync {
 
     private val client get() = remote()
@@ -96,9 +99,24 @@ class SyncManager(
                     syncedAccountId = userId, syncedAccountEmail = user.email
                 )
             }
-            SyncResult.Success(syncStartedAt)
+            // Foto menyusul sesudah teks tersimpan, jadi kegagalan foto tidak membatalkan sinkron catatan.
+            SyncResult.Success(syncStartedAt, syncImages(userId, user.accessToken))
         } catch (e: Exception) {
             SyncResult.Failure(e.message ?: "Sinkronisasi gagal karena kesalahan tidak diketahui.")
+        }
+    }
+
+    private suspend fun syncImages(userId: String, token: String): String? {
+        val sync = images ?: return null
+        return try {
+            val texts = repo.allMaterialsOnce().map { it.content } + repo.drafts().first().map { it.content } +
+                repo.allFlashcardSetsOnce().values.flatten().flatMap { listOf(it.front, it.back) }
+            val failed = sync.sync(userId, token, texts)
+            if (failed == 0) null else "Catatan tersinkron, tetapi $failed foto belum. Ketuk Sinkron lagi."
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            "Catatan tersinkron, tetapi foto belum: ${e.message ?: "kesalahan tidak diketahui"}"
         }
     }
 
@@ -150,7 +168,15 @@ class SyncManager(
      * tidak dihapus (milik akun Google pengguna, bukan data RKR).
      */
     override suspend fun deleteAccount(): Result<Unit> = withContext(Dispatchers.IO) {
-        if (auth.currentUser.value == null) return@withContext Result.failure(IllegalStateException("Belum login."))
+        val user = auth.currentUser.value ?: return@withContext Result.failure(IllegalStateException("Belum login."))
+        // [v2.2.165] Foto dihapus lebih dulu: sesudah akun hilang, tidak ada lagi yang berhak menghapusnya dari aplikasi.
+        try {
+            images?.deleteAll(user.id, user.accessToken)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return@withContext Result.failure(IllegalStateException("Foto di server belum bisa dihapus, jadi akun belum dihapus. Coba lagi.", e))
+        }
         try {
             client.postgrest.rpc("delete_my_account")
         } catch (e: CancellationException) {

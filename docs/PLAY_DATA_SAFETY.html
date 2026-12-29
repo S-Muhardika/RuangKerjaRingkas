@@ -55,8 +55,8 @@
 </tr>
 <tr class="even">
 <td>Sinkronisasi (setelah masuk)</td>
-<td>Ruang Kerja, Bab (termasuk ringkasan dan mind map, serta catatan bab dari versi lama bila ada), Materi, set flashcard, Tugas, Draf, beserta ID akun</td>
-<td>Supabase Postgres (hosted), dilindungi RLS per <code>user_id</code></td>
+<td>Ruang Kerja, Bab (termasuk ringkasan dan mind map, serta catatan bab dari versi lama bila ada), Materi beserta foto di dalamnya, set flashcard, Tugas, Draf, beserta ID akun</td>
+<td>Supabase Postgres dan Storage (hosted), dilindungi RLS per <code>user_id</code></td>
 <td>Opsional, aktif setelah masuk</td>
 </tr>
 <tr class="odd">
@@ -123,7 +123,7 @@
 </tr>
 <tr class="odd">
 <td>Foto dan video</td>
-<td>Tidak dikirim ke server pengembang; OCR berjalan di perangkat. Foto di catatan ikut dalam cadangan ke Google Drive milik pengguna hanya bila pengguna menekan tombol cadangkan <strong>[cek: apakah Play menganggap ini data "dikumpulkan"]</strong></td>
+<td>OCR berjalan di perangkat dan fotonya tidak dikirim. Foto yang dimasukkan ke catatan diunggah ke server pengembang (Supabase Storage) setelah pengguna masuk dan menyinkronkan, sehingga <strong>Foto perlu dinyatakan "dikumpulkan", opsional, untuk fungsi aplikasi</strong>; juga ikut cadangan ke Google Drive milik pengguna bila tombol cadangkan ditekan</td>
 <td>Tidak</td>
 <td>Kamera untuk memindai teks dan menambah foto ke catatan</td>
 </tr>

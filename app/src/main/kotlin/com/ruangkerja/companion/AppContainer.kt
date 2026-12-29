@@ -1,5 +1,8 @@
 package com.ruangkerja.companion
 
+import com.ruangkerja.companion.data.sync.NoteImageSync
+import com.ruangkerja.companion.network.NoteImageStore
+import com.ruangkerja.companion.util.NoteImages
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
@@ -54,7 +57,12 @@ class AppContainer(private val app: Application) {
     }
 
     /** Klien Supabase diminta lewat fungsi supaya baru dibuat saat sinkron pertama dijalankan (lihat `SyncManager`). */
-    val cloudSync: CloudSync by lazy { SyncManager(repository, syncMeta, authSession) { SupabaseAuthManager.client } }
+    val cloudSync: CloudSync by lazy {
+        val images = NoteImageSync(NoteImageStore(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)) {
+            java.io.File(app.filesDir, NoteImages.DIR)
+        }
+        SyncManager(repository, syncMeta, authSession, { SupabaseAuthManager.client }, images)
+    }
 
     // [BARU, 6 Des — v2.2.111, halaman Akun] Profil pengguna (nama tampilan dan foto): server, salinan di perangkat, dan
     // pengunduh foto. Klien Supabase juga diminta lewat fungsi (dibuat saat dipakai pertama kali).
