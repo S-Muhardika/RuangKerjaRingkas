@@ -221,7 +221,7 @@ private fun DriveCard(dataOps: SettingsData) {
         if (token != null) {
             SettingsDivider()
             Text(
-                "Tiap Workspace disimpan sebagai PDF yang bisa dibaca di Drive, beserta satu berkas .zip untuk memulihkan data. Aplikasi hanya dapat melihat berkas yang dibuatnya sendiri.",
+                "Tiap Workspace disimpan sebagai PDF yang bisa dibaca di Drive, beserta satu berkas .zip (termasuk foto catatan) untuk memulihkan data. Aplikasi hanya dapat melihat berkas yang dibuatnya sendiri.",
                 color = AppTextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(vertical = Spacing.md)
             )
             GhostBtn("Cadangkan Sekarang", {

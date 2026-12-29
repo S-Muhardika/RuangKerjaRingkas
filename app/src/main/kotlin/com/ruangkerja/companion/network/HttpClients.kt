@@ -35,6 +35,15 @@ internal object HttpClients {
             .build()
     }
 
+    /** Unggah/unduh berkas Google Drive: jeda baca/tulis lebih longgar untuk berkas berisi foto, tanpa batas seluruh panggilan. */
+    val drive: OkHttpClient by lazy {
+        root.newBuilder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .build()
+    }
+
     /** Foto profil (AvatarLoader): connect 15 s, read 20 s, seluruh panggilan 30 s; TIDAK mengikuti pengalihan https → http. */
     val image: OkHttpClient by lazy {
         root.newBuilder()

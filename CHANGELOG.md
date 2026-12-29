@@ -30,7 +30,14 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.164] - 2026-12-29 (BELUM DIKONFIRMASI BUILD)
+## [2.2.165] - 2026-12-29 (BELUM DIKONFIRMASI BUILD)
+### Diperbaiki
+- Foto di catatan ikut masuk cadangan (Ekspor Data dan Google Drive) dan dipulihkan bersama catatannya, termasuk di ponsel lain.
+- Flashcard dan draf ikut masuk cadangan; sebelumnya tidak ikut.
+- PDF laporan dan PDF di Google Drive menampilkan foto, bukan teks alamat berkas.
+- Unggahan Google Drive memakai cara unggah bertahap (resumable), sehingga berkas di atas 5 MB tidak ditolak.
+
+## [2.2.164] - 2026-12-29
 
 ### Ditambahkan
 - Gambar di catatan tampil sebagai foto saat mengedit, dengan tombol naik, turun, dan hapus.

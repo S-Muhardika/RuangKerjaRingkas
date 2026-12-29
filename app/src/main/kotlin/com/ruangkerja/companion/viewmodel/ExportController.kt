@@ -2,11 +2,13 @@ package com.ruangkerja.companion.viewmodel
 
 import android.app.Application
 import com.ruangkerja.companion.data.ChapterStore
+import com.ruangkerja.companion.data.DraftStore
 import com.ruangkerja.companion.data.FlashcardStore
 import com.ruangkerja.companion.data.MaterialStore
 import com.ruangkerja.companion.data.TaskStore
 import com.ruangkerja.companion.data.WorkspaceStore
 import com.ruangkerja.companion.data.db.Chapter
+import com.ruangkerja.companion.data.db.Draft
 import com.ruangkerja.companion.data.db.FlashcardData
 import com.ruangkerja.companion.data.db.Material
 import com.ruangkerja.companion.data.db.Task
@@ -17,6 +19,9 @@ import com.ruangkerja.companion.report.WorkspaceReportData
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.flow.first
+import com.ruangkerja.companion.util.BackupArchive
+import com.ruangkerja.companion.util.NoteImages
 import com.ruangkerja.companion.util.AppJson
 
 // ════════════════════════════════════════════════════════════════════════════════════════════
@@ -39,6 +44,7 @@ internal class ExportController(
     private val materialStore: MaterialStore,
     private val taskStore: TaskStore,
     private val flashcardStore: FlashcardStore,
+    private val draftStore: DraftStore,
     private val app: Application
 ) {
     @Serializable
@@ -47,55 +53,65 @@ internal class ExportController(
         val workspaces: List<Workspace>,
         val chapters: List<Chapter>,
         val materials: List<Material>,
-        val tasks: List<Task>
+        val tasks: List<Task>,
+        // [BARU, v2.2.165] Punya nilai bawaan supaya cadangan lama (tanpa keduanya) tetap terbaca.
+        val flashcards: Map<String, List<FlashcardData>> = emptyMap(),
+        val drafts: List<Draft> = emptyList()
     )
 
-    /** Kumpulin SEMUA data (lintas workspace) jadi satu file JSON, dibungkus jadi .zip (satu
-     *  entry: data.json) — biar konsisten sama restoreFromFile & lebih kecil ukurannya. */
+    private val imagesDir: java.io.File get() = java.io.File(app.filesDir, NoteImages.DIR)
+
+    private fun imageNames(bundle: ExportBundle): Set<String> = NoteImages.referencedNames(
+        bundle.materials.map { it.content } + bundle.drafts.map { it.content } +
+            bundle.flashcards.values.flatten().flatMap { listOf(it.front, it.back) }
+    )
+
+    /** Kumpulin SEMUA data (lintas workspace) jadi satu .zip: data.json ditambah foto yang dipakai catatan. */
     suspend fun buildExportFile(): java.io.File = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val chapters = chapterStore.allChaptersOnce()
         val bundle = ExportBundle(
             workspaces = workspaceStore.allWorkspacesOnce(),
-            chapters = chapterStore.allChaptersOnce(),
+            chapters = chapters,
             materials = materialStore.allMaterialsOnce(),
-            tasks = taskStore.allTasksOnce()
+            tasks = taskStore.allTasksOnce(),
+            flashcards = chapters.associate { it.id to flashcardStore.flashcards(it.id) }.filterValues { it.isNotEmpty() },
+            drafts = draftStore.drafts().first()
         )
         val dir = java.io.File(app.cacheDir, "exports").apply { mkdirs() }
         val file = java.io.File(dir, "ruangkerja_export_${System.currentTimeMillis()}.zip")
-        java.util.zip.ZipOutputStream(file.outputStream()).use { zos ->
-            zos.putNextEntry(java.util.zip.ZipEntry("data.json"))
-            zos.write(AppJson.encodeToString(bundle).toByteArray(Charsets.UTF_8))
-            zos.closeEntry()
-        }
+        BackupArchive.write(file.outputStream(), AppJson.encodeToString(bundle), imagesDir, imageNames(bundle))
         file
     }
 
     /** Kebalikan dari buildExportFile — baca file .zip (lewat SAF, jadi terima Uri bukan path
-     *  langsung) hasil "Ekspor Data", buka entry data.json di dalamnya, baru tulis ulang tiap
-     *  item lewat insertXxx yang SAMA dipakai alur normal (upsert by id — lihat catatan di
-     *  AppRepository.insertWorkspace). Artinya kalau ID-nya udah ada di HP ini, datanya KETIMPA
-     *  sama isi file backup, bukan dobel — konfirmasi soal ini ditampilkan di UI (SettingsScreen)
-     *  sebelum fungsi ini dipanggil. */
+     *  langsung) hasil "Ekspor Data", lalu tulis ulang tiap item lewat insertXxx yang SAMA dipakai
+     *  alur normal (upsert by id — lihat catatan di AppRepository.insertWorkspace). Artinya kalau
+     *  ID-nya udah ada di HP ini, datanya KETIMPA sama isi file backup, bukan dobel — konfirmasi soal
+     *  ini ditampilkan di UI (SettingsScreen) sebelum fungsi ini dipanggil. Foto disalin ke folder
+     *  foto perangkat ini, dan alamatnya di isi catatan disesuaikan. */
     suspend fun restoreFromFile(uri: android.net.Uri): Result<Int> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val staging = java.io.File(app.filesDir, "restore_staging")
         try {
+            staging.deleteRecursively()
             val input = app.contentResolver.openInputStream(uri)
                 ?: return@withContext Result.failure(java.io.IOException("File tidak bisa dibaca"))
-            var jsonText: String? = null
-            java.util.zip.ZipInputStream(input).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                    if (entry.name == "data.json") { jsonText = com.ruangkerja.companion.util.BoundedRead.readText(zis, com.ruangkerja.companion.util.BoundedRead.MAX_IMPORT_BYTES); break }
-                    entry = zis.nextEntry
-                }
-            }
-            val text = jsonText ?: return@withContext Result.failure(java.io.IOException("File zip tidak berisi data.json — pastikan ini hasil dari 'Ekspor Data'"))
+            val text = input.use { BackupArchive.read(it, staging) }
+                ?: return@withContext Result.failure(java.io.IOException("File zip tidak berisi data.json — pastikan ini hasil dari 'Ekspor Data'"))
             val bundle = AppJson.decodeFromString<ExportBundle>(text)
+            // Foto dipindahkan lebih dulu, supaya sudah ada saat catatannya muncul.
+            BackupArchive.adoptImages(staging, imagesDir, imageNames(bundle))
+            val dir = imagesDir.absolutePath
             bundle.workspaces.forEach { workspaceStore.insertWorkspace(it) }
             bundle.chapters.forEach { chapterStore.insertChapter(it) }
-            bundle.materials.forEach { materialStore.insertMaterial(it) }
+            bundle.materials.forEach { materialStore.insertMaterial(it.copy(content = NoteImages.relocate(it.content, dir))) }
             bundle.tasks.forEach { taskStore.insertTask(it) }
+            bundle.flashcards.forEach { (chId, cards) -> flashcardStore.saveFlashcards(chId, cards) }
+            bundle.drafts.forEach { draftStore.upsertDraft(it.copy(content = NoteImages.relocate(it.content, dir))) }
             Result.success(bundle.workspaces.size)
         } catch (e: Exception) {
             Result.failure(e)
+        } finally {
+            staging.deleteRecursively()
         }
     }
 

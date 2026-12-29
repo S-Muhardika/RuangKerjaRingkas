@@ -57,7 +57,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val preferencesController = PreferencesController(prefs, app)
     // [BARU, 29 Nov — audit SOLID, domain Ekspor/Backup] Controller ekspor/restore/laporan; tanpa state, jadi
     // urutan deklarasi tidak kritis, tetap ditaruh di sini bersama controller lain.
-    private val exportController = ExportController(repo, repo, repo, repo, repo, app)
+    private val exportController = ExportController(repo, repo, repo, repo, repo, repo, app)
     // [BARU, 29 Nov — audit SOLID, domain Akun & Sinkronisasi] Controller akun + sinkronisasi cloud; WAJIB di atas
     // properti delegasinya (bagian "Akun & Sinkronisasi" bawah) — urutan inisialisasi Kotlin, lihat v2.2.63.
     private val accountSyncController = AccountSyncController(container.cloudSync, container.authSession, viewModelScope, app)

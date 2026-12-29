@@ -10,7 +10,20 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.164 — Blok gambar dan sisip di posisi kursor (belum dibangun)
+## v2.2.165 — Foto ikut cadangan dan PDF (belum dibangun)
+Pasang: salin berkas dari zip ke path yang sama, timpa (dua berkas baru di `util/`: `NoteImages.kt` dan `BackupArchive.kt`, serta tes `NoteImagesTest.kt`), lalu push.
+
+Tes:
+
+1. Siapkan catatan berisi foto, satu set flashcard, dan satu draf.
+2. Pengaturan, Ekspor Data: simpan berkas zipnya. Di dalamnya ada `data.json` dan folder `images`.
+3. Cadangkan ke Google Drive, lalu buka PDF Workspace di Drive: foto tampil, bukan alamat berkas.
+4. Uji pulih yang sebenarnya, di ponsel kedua atau profil pengguna lain: pasang aplikasi tanpa data, impor zip tadi, buka catatannya. Foto, flashcard, dan draf harus ada. Jangan hapus data ponsel utama untuk tes ini.
+5. Cadangan lama (hanya `data.json`) masih bisa diimpor.
+
+Catatan: foto belum ikut sinkron akun antarponsel. Foto yang berkasnya sudah tidak ada di ponsel tidak bisa ikut dicadangkan.
+
+## v2.2.164 — Blok gambar dan sisip di posisi kursor (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa (tiga berkas baru: `editor/core/BlockText.kt`, `ui/components/NoteImage.kt`, dan tes `BlockTextTest.kt`), lalu push.
 
 Tes (pakai catatan percobaan lebih dulu):
@@ -23,7 +36,7 @@ Tes (pakai catatan percobaan lebih dulu):
 6. Ketik blok kode yang diapit ```, simpan, buka lagi: tiga tanda itu tetap utuh.
 7. Jalankan AI Tulis Ulang pada teks di dekat gambar: gambar tetap ada.
 
-Catatan: berkas gambar hanya ada di ponsel. Gambar belum ikut sinkron maupun cadangan.
+Catatan: di 2.2.164 gambar belum ikut sinkron maupun cadangan; cadangan diperbaiki di 2.2.165.
 
 ## v2.2.163 — Input catatan: kotak ikon, Bagikan, banyak foto (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa (dua berkas baru: `SharedInbox.kt`, `ui/screens/BagikanMasukDialog.kt`), lalu push.

@@ -10,7 +10,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -72,14 +71,23 @@ object GoogleDriveService {
         }
     }
 
+    private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
+
+    // [v2.2.165] Unggah "resumable": cara multipart/media hanya untuk berkas sampai 5 MB, sedangkan cadangan berisi foto
+    // bisa lebih besar. Langkah 1 mengirim keterangan berkas, Drive membalas alamat sesi; langkah 2 mengirim isinya.
+    private fun send(start: Request.Builder, token: String, file: File, type: String) {
+        val opening = start.header("X-Upload-Content-Type", type).header("X-Upload-Content-Length", file.length().toString()).build()
+        val session = HttpClients.drive.newCall(opening).execute().use { r ->
+            check(r)
+            r.header("Location") ?: throw IOException("Google Drive tidak memberi alamat unggah.")
+        }
+        HttpClients.drive.newCall(request(token, session).put(file.asRequestBody(type.toMediaType())).build()).execute().use { check(it) }
+    }
+
     private fun create(token: String, folderId: String, name: String, file: File, type: String) {
-        val body = MultipartBody.Builder()
-            .setType("multipart/related".toMediaType())
-            .addPart("{\"name\":${quote(name)},\"parents\":[${quote(folderId)}]}".toRequestBody("application/json; charset=UTF-8".toMediaType()))
-            .addPart(file.asRequestBody(type.toMediaType()))
-            .build()
-        val req = request(token, "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart").post(body).build()
-        HttpClients.calendar.newCall(req).execute().use { check(it) }
+        val metadata = "{\"name\":${quote(name)},\"parents\":[${quote(folderId)}]}"
+            .toRequestBody("application/json; charset=UTF-8".toMediaType())
+        send(request(token, "$UPLOAD?uploadType=resumable").post(metadata), token, file, type)
     }
 
     /** Cadangan untuk dipulihkan: selalu berkas baru. */
@@ -94,9 +102,8 @@ object GoogleDriveService {
         val existing = findId(token, "name='$escaped' and '$folderId' in parents")
         if (existing == null) create(token, folderId, file.name, file, "application/pdf")
         else {
-            val req = request(token, "https://www.googleapis.com/upload/drive/v3/files/$existing?uploadType=media")
-                .patch(file.asRequestBody("application/pdf".toMediaType())).build()
-            HttpClients.calendar.newCall(req).execute().use { check(it) }
+            val unchanged = "{}".toRequestBody("application/json; charset=UTF-8".toMediaType())
+            send(request(token, "$UPLOAD/$existing?uploadType=resumable").patch(unchanged), token, file, "application/pdf")
         }
     }
 
@@ -111,7 +118,7 @@ object GoogleDriveService {
     }
 
     suspend fun download(token: String, id: String, target: File): Unit = withContext(Dispatchers.IO) {
-        HttpClients.calendar.newCall(request(token, "$FILES/$id?alt=media").build()).execute().use { r ->
+        HttpClients.drive.newCall(request(token, "$FILES/$id?alt=media").build()).execute().use { r ->
             check(r)
             val source = r.body?.byteStream() ?: throw IOException("Berkas cadangan kosong.")
             target.outputStream().use { source.copyTo(it) }

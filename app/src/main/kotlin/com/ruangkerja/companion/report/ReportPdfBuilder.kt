@@ -4,8 +4,11 @@ import com.ruangkerja.companion.data.db.displayName
 import com.ruangkerja.companion.data.db.isRootNotes
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
@@ -20,6 +23,7 @@ import com.ruangkerja.companion.data.db.Task
 import com.ruangkerja.companion.data.db.Workspace
 import com.ruangkerja.companion.ui.components.parseTableLines
 import com.ruangkerja.companion.util.DateUtils
+import com.ruangkerja.companion.util.NoteImages
 import com.ruangkerja.companion.util.isQuoteLine
 import com.ruangkerja.companion.util.isTableRow
 import com.ruangkerja.companion.util.isTableSeparator
@@ -56,9 +60,23 @@ object ReportPdfBuilder {
     private const val QUOTE_PAD = 8f
     private const val QUOTE_BAR_W = 3f
     private const val TABLE_CELL_PAD = 6f
+    private const val IMAGE_MAX_H = 320f
+    private const val IMAGE_MAX_PX = 800
     private val TASK_STATUS_LABEL = arrayOf("Belum", "Dikerjakan", "Selesai")
 
-    private fun render(data: WorkspaceReportData): PdfDocument {
+    /** Foto catatan yang diperkecil agar PDF dan memori tetap ringan; null bila berkasnya tidak ada atau rusak. */
+    private fun loadImage(file: File): Bitmap? = try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > IMAGE_MAX_PX) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.RGB_565 }
+        if (bounds.outWidth <= 0) null else BitmapFactory.decodeFile(file.path, options)
+    } catch (e: OutOfMemoryError) {
+        null
+    }
+
+    private fun render(data: WorkspaceReportData, imagesDir: File): PdfDocument {
         val doc = PdfDocument()
         var pageNum = 1
         var page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNum).create())
@@ -177,6 +195,20 @@ object ReportPdfBuilder {
             y += spaceAfter
         }
 
+        fun drawImage(name: String, indent: Float = 32f, spaceAfter: Float = 8f) {
+            val bitmap = loadImage(File(imagesDir, name))
+            if (bitmap == null) {
+                drawParagraph("(foto tidak ada di perangkat ini)", 10f, Color.GRAY, indent = indent)
+                return
+            }
+            val scale = minOf((PAGE_W - 2 * MARGIN - indent) / bitmap.width, IMAGE_MAX_H / bitmap.height, 1f)
+            val width = bitmap.width * scale
+            val height = bitmap.height * scale
+            ensureSpace(height + spaceAfter)
+            canvas.drawBitmap(bitmap, null, RectF(MARGIN + indent, y, MARGIN + indent + width, y + height), Paint(Paint.FILTER_BITMAP_FLAG))
+            y += height + spaceAfter
+        }
+
         val ws = data.workspace
         val total = data.tasks.size
         val done = data.tasks.count { it.status == 2 }
@@ -268,6 +300,7 @@ object ReportPdfBuilder {
                                 }
                                 is MdLine.Table -> drawTable(line.rows)
                                 is MdLine.Quote -> drawQuoteBox(line.text)
+                                is MdLine.Image -> drawImage(line.name)
                             }
                         }
                     }
@@ -296,7 +329,7 @@ object ReportPdfBuilder {
     /** Perilaku LAMA — tulis ke cache internal, buat di-share sementara lewat FileProvider.
      * Dipertahanin apa adanya kalau suatu saat butuh alur share lagi. */
     fun build(context: Context, data: WorkspaceReportData): File {
-        val doc = render(data)
+        val doc = render(data, File(context.filesDir, NoteImages.DIR))
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val file = File(dir, safeFileName(data.workspace.name))
         file.outputStream().use { doc.writeTo(it) }
@@ -312,7 +345,7 @@ object ReportPdfBuilder {
      * WRITE_EXTERNAL_STORAGE, izin itu cuma buat modifikasi file MILIK APP LAIN. */
     fun buildToDocuments(context: Context, data: WorkspaceReportData): Uri? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        val doc = render(data)
+        val doc = render(data, File(context.filesDir, NoteImages.DIR))
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, safeFileName(data.workspace.name))
@@ -339,6 +372,7 @@ object ReportPdfBuilder {
         data class Bullet(val text: String, val ordered: Boolean) : MdLine()
         data class Table(val rows: List<List<String>>) : MdLine()
         data class Quote(val text: String) : MdLine()
+        data class Image(val name: String) : MdLine()
     }
 
     // Regex bullet — SAMA pola-nya kayak bulletRegex di util/MindMapParser.kt (dash, asterisk,
@@ -395,7 +429,13 @@ object ReportPdfBuilder {
             val line = lines[i].trim()
             val headingMatch = MD_HEADING_LINE.find(line)
             val isBulletLine = bulletRegexMd.containsMatchIn(line)
+            val imageName = NoteImages.nameIfImageLine(line)
             when {
+                imageName != null -> {
+                    flushBuf()
+                    result.add(MdLine.Image(imageName))
+                    i++
+                }
                 isTableRow(line) && i + 1 < lines.size && isTableSeparator(lines[i + 1]) -> {
                     flushBuf()
                     val tableLines = mutableListOf(line, lines[i + 1].trim())
@@ -451,7 +491,7 @@ object ReportPdfBuilder {
         return result
     }
 
-    private fun cleanInline(text: String): String = text
+    private fun cleanInline(text: String): String = NoteImages.hidePaths(text)
         .replace(MD_BOLD, "$1")
         .replace(MD_ITALIC_STAR, "$1")
         .replace(MD_ITALIC_UNDERSCORE, "$1")

@@ -28,4 +28,17 @@ object BoundedRead {
         }
         return out.toString(Charsets.UTF_8.name())
     }
+
+    /** Menyalin [input] ke [output] dan mengembalikan jumlah byte. Melempar [IOException] bila melebihi [maxBytes]. */
+    fun copy(input: InputStream, output: java.io.OutputStream, maxBytes: Long): Long {
+        val buffer = ByteArray(8 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) return total
+            total += n
+            if (total > maxBytes) throw IOException("Isi berkas melebihi batas ${maxBytes / (1024 * 1024)} MB; berkas ini tidak dapat dipulihkan.")
+            output.write(buffer, 0, n)
+        }
+    }
 }
