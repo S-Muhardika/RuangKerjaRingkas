@@ -10,7 +10,7 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.166 — Sinkron foto antarponsel (belum dibangun)
+## v2.2.166 — Sinkron foto antarponsel (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa (berkas baru: `data/sync/NoteImageSync.kt`, `network/NoteImageStore.kt`, `network/SupabaseUrl.kt`, `supabase/migrations/20261229_note_images_bucket.sql`, dan tes `NoteImageSyncTest.kt`), lalu push. Bucket Supabase sudah dibuat; SQL-nya tidak perlu dijalankan lagi.
 
 Tes:
