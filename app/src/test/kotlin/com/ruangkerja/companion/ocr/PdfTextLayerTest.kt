@@ -25,6 +25,12 @@ class PdfTextLayerTest {
     }
 
     @Test
+    fun pageNumberLinesAreDropped() {
+        assertEquals("BAB I\n9.000.000", PdfTextLayer.withoutPageNumber("1\nBAB I\n9.000.000\n 46 "))
+        assertEquals("", PdfTextLayer.withoutPageNumber("27"))
+    }
+
+    @Test
     fun richerTextWins() {
         assertEquals("abcdef", PdfTextLayer.better("abc", "abcdef"))
         assertEquals("abcdef", PdfTextLayer.better("abcdef", ""))

@@ -10,7 +10,16 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.167 — Teks PDF langsung, OCR foto miring, PDF lebih tajam (BELUM DIKONFIRMASI BUILD)
+## v2.2.168 — Perbaikan hasil impor PDF (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+Tes dengan PDF Pengantar Akuntansi:
+
+1. Halaman 3: nomor "3. Pemakai" dan "4. Bidang" sesuai aslinya.
+2. Halaman 14 (jurnal): "KAS" dan jumlahnya berada pada baris yang sama.
+3. Nomor halaman tidak muncul sendirian di antara paragraf.
+
+## v2.2.167 — Teks PDF langsung, OCR foto miring, PDF lebih tajam (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 Tes:

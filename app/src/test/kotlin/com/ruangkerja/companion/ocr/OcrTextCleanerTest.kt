@@ -1,7 +1,6 @@
 package com.ruangkerja.companion.ocr
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OcrTextCleanerTest {
@@ -25,12 +24,9 @@ class OcrTextCleanerTest {
     }
 
     @Test
-    fun `penomoran daftar isi hasil OCR yang berantakan ikut dirapikan`() {
-        val raw = "1. Bab Satu\n2. Bab Dua\n2. Bab Tiga"
-        val result = OcrTextCleaner.clean(raw)
-        assertTrue(result.contains("1. Bab Satu"))
-        assertTrue(result.contains("2. Bab Dua"))
-        assertTrue(result.contains("3. Bab Tiga"))
+    fun `nomor asli dokumen dipertahankan`() {
+        val raw = "2. Kegunaan\n3. Pemakai\n15. Modal awal"
+        assertEquals(raw, OcrTextCleaner.clean(raw))
     }
 
     @Test

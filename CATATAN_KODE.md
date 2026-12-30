@@ -6017,6 +6017,8 @@ Jumlah saran yang layak diberi notifikasi: draf sumbernya masih ada, sudah didia
 
 ## app/src/main/kotlin/com/ruangkerja/companion/ocr/OcrTextCleaner.kt
 
+2.2.168: jangan menomori ulang daftar di sini. Nomor dari dokumen asli (misalnya soal 15 sampai 28) harus utuh; penomoran ulang hanya untuk impor web. Catatan lama di bawah soal penomoran sudah tidak berlaku.
+
 **`object OcrTextCleaner {`**
 
 ```text

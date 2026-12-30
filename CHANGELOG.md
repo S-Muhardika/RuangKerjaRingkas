@@ -14,6 +14,7 @@ Catatan:
 
 ## [Unreleased]
 ### Ditambahkan
+- Deskripsi draf Release diisi dari bagian versi tersebut di `CHANGELOG.md`.
 - Workflow "Rilis APK": membangun APK rilis bertanda tangan dan menyimpannya sebagai draf GitHub Release.
 - `docs/ARSITEKTUR.md` (keadaan arsitektur saat ini) dan `docs/KEPUTUSAN.md` (catatan keputusan arsitektur, K-01 sampai K-29).
 - `docs/audit/`: salinan laporan audit November 2026 beserta indeks, dan `docs/riwayat/`: arsip narasi lama changelog (Oktober dan November 2026) dengan jangkar per versi.
@@ -32,7 +33,13 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.167] - 2026-12-29 (BELUM DIKONFIRMASI BUILD)
+## [2.2.168] - 2026-12-30 (BELUM DIKONFIRMASI BUILD)
+### Diperbaiki
+- Nomor daftar hasil impor PDF dan foto tidak lagi diubah menjadi urutan mulai dari 1.
+- Baris tabel pada PDF berteks dibaca menurut posisinya, sehingga nama akun dan jumlahnya tetap sebaris.
+- Nomor halaman PDF tidak ikut masuk ke catatan.
+
+## [2.2.167] - 2026-12-29
 ### Ditambahkan
 - Teks PDF dibaca langsung dari lapisan teksnya (PdfBox-Android). OCR hanya dipakai untuk halaman pindaian atau halaman yang teksnya sedikit atau rusak.
 ### Diubah

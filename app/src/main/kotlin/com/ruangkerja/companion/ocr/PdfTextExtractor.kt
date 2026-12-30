@@ -66,7 +66,8 @@ object PdfTextExtractor {
             onProgress(i + 1, pageCount)
             val layer = layers[i]
             val text = if (PdfTextLayer.isUsable(layer)) layer else PdfTextLayer.better(layer, ocrPage(renderer, i))
-            if (text.isNotBlank()) sb.append(text).append("\n\n")
+            val body = PdfTextLayer.withoutPageNumber(text)
+            if (body.isNotBlank()) sb.append(body).append("\n\n")
         }
         return sb.toString()
     }
@@ -77,6 +78,7 @@ object PdfTextExtractor {
             PDFBoxResourceLoader.init(context.applicationContext)
             PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { document ->
                 val stripper = PDFTextStripper()
+                stripper.sortByPosition = true
                 for (i in 0 until minOf(pageCount, document.numberOfPages)) {
                     coroutineContext.ensureActive()
                     stripper.startPage = i + 1

@@ -3,6 +3,14 @@ package com.ruangkerja.companion.ocr
 object PdfTextLayer {
     private const val MIN_LETTERS = 100
     private const val MAX_BROKEN_SHARE = 0.05
+    private val PAGE_NUMBER = Regex("\\d{1,3}")
+
+    fun withoutPageNumber(text: String): String {
+        val lines = text.trim().lines().toMutableList()
+        if (lines.isNotEmpty() && PAGE_NUMBER.matches(lines.first().trim())) lines.removeAt(0)
+        if (lines.isNotEmpty() && PAGE_NUMBER.matches(lines.last().trim())) lines.removeAt(lines.lastIndex)
+        return lines.joinToString("\n").trim()
+    }
 
     fun isUsable(text: String): Boolean {
         if (letterCount(text) < MIN_LETTERS) return false
