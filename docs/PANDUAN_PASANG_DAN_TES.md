@@ -10,7 +10,22 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.168 — Perbaikan hasil impor PDF (BELUM DIKONFIRMASI BUILD)
+## v2.2.170 — Tabel berkolom dari PDF (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Zip ini sudah termasuk v2.2.169.
+
+Tes: impor ulang PDF Pengantar Akuntansi ke catatan baru, lalu buka mode baca.
+
+1. Halaman 14 (jurnal) dan 24 (neraca saldo): jumlah berada di kolom Debet atau Kredit sesuai aslinya.
+2. Halaman 28 (neraca): Aktiva dan Pasiva berdampingan.
+3. Halaman 26 (kertas kerja): tabel dapat digeser ke samping.
+4. Bandingkan beberapa angka dengan PDF. Judul kolom bertingkat bisa terbagi tidak rapi, dan sebagian soal transaksi tetap berupa teks biasa.
+
+## v2.2.169 — Simbol poin PDF (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+Tes: impor ulang PDF Pengantar Akuntansi, lihat halaman 4 dan 5 ("Laporan laba-rugi", "Laporan arus kas"): tiap poin diawali "•".
+
+## v2.2.168 — Perbaikan hasil impor PDF (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 Tes dengan PDF Pengantar Akuntansi:

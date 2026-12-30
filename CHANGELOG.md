@@ -33,7 +33,17 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.168] - 2026-12-30 (BELUM DIKONFIRMASI BUILD)
+## [2.2.170] - 2026-12-30 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Tabel berisi angka pada PDF berteks (jurnal, neraca saldo, neraca, kertas kerja) diimpor sebagai tabel berkolom, sehingga kolom Debet dan Kredit tetap terpisah.
+### Diubah
+- Tabel dengan lebih dari empat kolom pada tampilan baca dapat digeser ke samping.
+
+## [2.2.169] - 2026-12-30 (BELUM DIKONFIRMASI BUILD)
+### Diperbaiki
+- Simbol poin dari PDF tampil sebagai "•", tidak lagi sebagai karakter yang tidak terbaca.
+
+## [2.2.168] - 2026-12-30
 ### Diperbaiki
 - Nomor daftar hasil impor PDF dan foto tidak lagi diubah menjadi urutan mulai dari 1.
 - Baris tabel pada PDF berteks dibaca menurut posisinya, sehingga nama akun dan jumlahnya tetap sebaris.

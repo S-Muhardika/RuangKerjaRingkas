@@ -10,6 +10,7 @@ import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
+import com.tom_roush.pdfbox.text.TextPosition
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -66,7 +67,7 @@ object PdfTextExtractor {
             onProgress(i + 1, pageCount)
             val layer = layers[i]
             val text = if (PdfTextLayer.isUsable(layer)) layer else PdfTextLayer.better(layer, ocrPage(renderer, i))
-            val body = PdfTextLayer.withoutPageNumber(text)
+            val body = PdfTextLayer.withReadableBullets(PdfTextLayer.withoutPageNumber(text))
             if (body.isNotBlank()) sb.append(body).append("\n\n")
         }
         return sb.toString()
@@ -77,13 +78,15 @@ object PdfTextExtractor {
         try {
             PDFBoxResourceLoader.init(context.applicationContext)
             PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { document ->
-                val stripper = PDFTextStripper()
+                val stripper = WordStripper()
                 stripper.sortByPosition = true
                 for (i in 0 until minOf(pageCount, document.numberOfPages)) {
                     coroutineContext.ensureActive()
                     stripper.startPage = i + 1
                     stripper.endPage = i + 1
-                    layers[i] = stripper.getText(document).trim()
+                    stripper.words.clear()
+                    val plain = stripper.getText(document).trim()
+                    layers[i] = PdfTableLayout.render(stripper.words) ?: plain
                 }
             }
         } catch (e: CancellationException) {
@@ -92,6 +95,37 @@ object PdfTextExtractor {
         } catch (_: OutOfMemoryError) {
         }
         return layers
+    }
+
+    private class WordStripper : PDFTextStripper() {
+        val words = mutableListOf<PdfWord>()
+
+        override fun writeString(text: String, textPositions: MutableList<TextPosition>) {
+            var run = mutableListOf<TextPosition>()
+            for (position in textPositions) {
+                if (position.unicode.isNullOrBlank()) {
+                    addWord(run)
+                    run = mutableListOf()
+                } else {
+                    run.add(position)
+                }
+            }
+            addWord(run)
+            super.writeString(text, textPositions)
+        }
+
+        private fun addWord(run: List<TextPosition>) {
+            if (run.isEmpty()) return
+            words.add(
+                PdfWord(
+                    text = run.joinToString("") { it.unicode },
+                    left = run.first().xDirAdj,
+                    right = run.last().xDirAdj + run.last().widthDirAdj,
+                    y = run.first().yDirAdj,
+                    size = run.first().fontSizeInPt
+                )
+            )
+        }
     }
 
     private suspend fun ocrPage(renderer: PdfRenderer, index: Int): String {

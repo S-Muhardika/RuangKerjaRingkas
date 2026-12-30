@@ -31,6 +31,11 @@ class PdfTextLayerTest {
     }
 
     @Test
+    fun symbolFontBulletsBecomeReadable() {
+        assertEquals("• Laporan arus kas\n  • Neraca", PdfTextLayer.withReadableBullets("\uF0B7 Laporan arus kas\n  \uF0D8 Neraca"))
+    }
+
+    @Test
     fun richerTextWins() {
         assertEquals("abcdef", PdfTextLayer.better("abc", "abcdef"))
         assertEquals("abcdef", PdfTextLayer.better("abcdef", ""))

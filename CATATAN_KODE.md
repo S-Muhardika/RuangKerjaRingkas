@@ -15444,3 +15444,12 @@ true = server menerima perintah tetapi tidak mengubah baris (mis. RLS menolak di
 [BARU, 1 Des — DIP langkah 2] Bukti bahwa controller kini dapat diuji tanpa LocalStorage/berkas:
 ScheduleController hanya bergantung pada antarmuka ScheduleStore, jadi cukup diberi implementasi palsu.
 ```
+
+## app/src/main/kotlin/com/ruangkerja/companion/ocr/PdfTableLayout.kt
+
+```
+Tabel dikenali dari posisi kata: minimal 3 baris bernominal dan 2 kolom angka (dikelompokkan menurut
+tepi kanan). Kalimat panjang atau daftar soal sengaja tidak dijadikan tabel. Ambang jarak dinyatakan
+sebagai kelipatan ukuran huruf. Diuji dengan koordinat pdfplumber; koordinat PdfBox di perangkat
+bisa sedikit berbeda.
+```
