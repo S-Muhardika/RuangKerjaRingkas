@@ -32,8 +32,8 @@ android {
         // yang kebaca di sini tiap kali dibump, BUKAN dicocokkan ke angka asli di device kamu
         // (gak ada akses ke situ dari sandbox ini) — cek & sesuaikan manual kalau devicenya udah
         // lebih tinggi.
-        versionCode 153
-        versionName '2.2.166'
+        versionCode 154
+        versionName '2.2.167'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         // [V2.0.1] Login opsional (Google via Supabase) — lihat auth/SupabaseAuthManager.kt
         buildConfigField "String", "SUPABASE_URL", "\"${supabaseUrl}\""
@@ -81,7 +81,7 @@ android {
     }
 
     packagingOptions {
-        resources { excludes += '/META-INF/{AL2.0,LGPL2.1}' }
+        resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF'] }
     }
 }
 
@@ -104,6 +104,7 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
 
     // [V2.0.1] Login opsional (Google) + Supabase Auth/Postgrest.
     // CEK VERSI TERBARU sebelum build pertama (nomor di bawah ini terverifikasi ADA & rilis,

@@ -6007,6 +6007,8 @@ Jumlah saran yang layak diberi notifikasi: draf sumbernya masih ada, sudah didia
 
 ## app/src/main/kotlin/com/ruangkerja/companion/ocr/OcrHelper.kt
 
+2.2.167: foto diperkecil hanya bila sisi terpanjang tetap minimal 2400 px; arah EXIF diberikan ke ML Kit, bitmap tidak diputar ulang.
+
 **`suspend fun recognizeAll(context: Context, uris: List<Uri>, onProgress: (Int, Int) -> Unit`**
 
 ```text
@@ -6049,6 +6051,10 @@ semua daftar bernomor hasil OCR kehilangan info tingkatnya dan jadi rata satu le
 ```
 
 ## app/src/main/kotlin/com/ruangkerja/companion/ocr/PdfTextExtractor.kt
+
+2.2.167: lapisan teks dibaca dulu untuk semua halaman (murah), jadi batas 50 halaman OCR ditolak sebelum OCR dimulai. Gagal membaca lewat PdfBox (termasuk kehabisan memori) berarti jatuh ke OCR. Teks di dalam gambar pada halaman yang sudah punya cukup teks tidak dibaca. Catatan lama di bawah soal PdfBox belum dikerjakan sudah tidak berlaku.
+
+2.2.167: halaman dirender ke sisi terpanjang 2400 px (skala maksimal 4) agar huruf kecil terbaca; catatan batas 3000 px di bawah sudah tidak berlaku.
 
 **`private const val MAX_DIMENSION_PX = 3000`**
 

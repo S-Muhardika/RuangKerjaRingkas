@@ -32,6 +32,15 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
+## [2.2.167] - 2026-12-29 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Teks PDF dibaca langsung dari lapisan teksnya (PdfBox-Android). OCR hanya dipakai untuk halaman pindaian atau halaman yang teksnya sedikit atau rusak.
+### Diubah
+- Batas PDF menjadi 200 halaman, dengan paling banyak 50 halaman yang perlu OCR (sebelumnya 50 halaman).
+### Diperbaiki
+- Foto yang diambil miring atau tegak dibaca OCR sesuai arah aslinya.
+- Halaman PDF dirender lebih tajam sebelum dibaca OCR (sisi terpanjang 2400 piksel, sebelumnya sekitar 1700).
+
 ## [2.2.166] - 2026-12-29
 ### Ditambahkan
 - Foto di catatan ikut sinkron akun antarperangkat, disimpan privat per akun. Menghapus akun ikut menghapus fotonya.

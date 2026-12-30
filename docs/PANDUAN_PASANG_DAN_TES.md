@@ -10,6 +10,17 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
+## v2.2.167 — Teks PDF langsung, OCR foto miring, PDF lebih tajam (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+Tes:
+
+1. Foto selembar tulisan dengan ponsel tegak, lalu mendatar, lewat impor kamera: teksnya terbaca benar di keduanya.
+2. Impor foto lama dari galeri yang tampil tegak: teks terbaca.
+3. Impor PDF berhuruf kecil (catatan kaki, tabel): bandingkan dengan versi lama. Prosesnya boleh sedikit lebih lambat.
+4. Impor PDF hasil ekspor Word (teksnya bisa diseleksi): cepat selesai dan ejaannya persis.
+5. Impor PDF berteks lebih dari 50 halaman: berhasil. PDF hasil pindaian tetap terbaca lewat OCR.
+
 ## v2.2.166 — Sinkron foto antarponsel (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa (berkas baru: `data/sync/NoteImageSync.kt`, `network/NoteImageStore.kt`, `network/SupabaseUrl.kt`, `supabase/migrations/20261229_note_images_bucket.sql`, dan tes `NoteImageSyncTest.kt`), lalu push. Bucket Supabase sudah dibuat; SQL-nya tidak perlu dijalankan lagi.
 
