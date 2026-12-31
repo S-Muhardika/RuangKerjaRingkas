@@ -15450,6 +15450,17 @@ ScheduleController hanya bergantung pada antarmuka ScheduleStore, jadi cukup dib
 ```
 Tabel dikenali dari posisi kata: minimal 3 baris bernominal dan 2 kolom angka (dikelompokkan menurut
 tepi kanan). Kalimat panjang atau daftar soal sengaja tidak dijadikan tabel. Ambang jarak dinyatakan
-sebagai kelipatan ukuran huruf. Diuji dengan koordinat pdfplumber; koordinat PdfBox di perangkat
+sebagai kelipatan ukuran huruf. Pengecualian: jurnal dua baris (debet lalu kredit) dan daftar
+bernomor berurutan minimal 8 baris. Diuji dengan koordinat pdfplumber; koordinat PdfBox di perangkat
 bisa sedikit berbeda.
+```
+
+## app/src/main/kotlin/com/ruangkerja/companion/ocr/PdfGridLayout.kt
+
+```
+Garis tabel Word berupa kotak isian tipis, jadi kotak tipis yang diisi dihitung sebagai garis. Bingkai
+tanpa pembagi kolom diabaikan. Tabel dibatalkan bila satu sel melintasi beberapa kolom dan diakhiri
+nominal: garis tegak yang ada diperpanjang ke bawah dulu; kalau tetap begitu, dibaca lewat
+PdfTableLayout. Baris judul dua sisi dikenali dari Debet/Kredit yang berselang-seling, supaya baris
+isi seperti "Debet Debet Kredit" tidak dianggap judul. Halaman berotasi tidak dibaca garisnya.
 ```

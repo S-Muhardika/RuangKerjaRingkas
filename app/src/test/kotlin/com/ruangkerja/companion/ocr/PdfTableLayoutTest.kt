@@ -47,4 +47,29 @@ class PdfTableLayoutTest {
         )
         assertNull(PdfTableLayout.render(words))
     }
+
+    @Test
+    fun joinsJournalDateAndKeepsNotesOutsideTheTable() {
+        val words = listOf(
+            word("Tanggal", 50f, 100f), word("Debet", 220f, 100f), word("Kredit", 300f, 100f),
+            word("JAN", 50f, 115f), word("Kas", 80f, 115f), amount("9.000.000", 260f, 115f),
+            word("1", 55f, 122f),
+            word("Modal", 80f, 130f), amount("9.000.000", 340f, 130f),
+            word("(catatan)", 50f, 145f),
+            word("Bank", 80f, 160f), amount("1.000.000", 260f, 160f)
+        )
+        val result = PdfTableLayout.render(words)!!.lines()
+        assertEquals("| JAN 1 Kas | 9.000.000 |  |", result[2])
+        assertEquals(1, result.count { it == "(catatan)" })
+        assertEquals(1, result.count { it == "|  |  |" })
+    }
+
+    @Test
+    fun keepsATwoLineJournalEntryAsATable() {
+        val words = listOf(
+            word("Kas", 50f, 100f), amount("1.000.000", 260f, 100f),
+            word("Modal", 80f, 115f), amount("1.000.000", 340f, 115f)
+        )
+        assertEquals(1, PdfTableLayout.render(words)!!.lines().count { it == "| --- | --- | --- |" })
+    }
 }

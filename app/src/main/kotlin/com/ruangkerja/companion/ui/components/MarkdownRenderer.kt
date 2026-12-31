@@ -244,17 +244,18 @@ private val WIDE_COLUMN = 96.dp
 private fun MarkdownTable(rawRows: List<String>) {
     val rows = rawRows.map { r -> r.trim().trim('|').split("|").map { it.trim() } }
     val isSeparator: (List<String>) -> Boolean = { r -> r.isNotEmpty() && r.all { it.isBlank() || TABLE_SEPARATOR_CELL.matches(it) } }
-    val dataRows = rows.filterIndexed { idx, r -> !(idx == 1 && isSeparator(r)) }
+    val hasHeader = rows.firstOrNull()?.any { it.isNotBlank() } == true
+    val dataRows = rows.filterIndexed { idx, r -> !(idx == 1 && isSeparator(r)) && (idx != 0 || hasHeader) }
     val wide = (dataRows.maxOfOrNull { it.size } ?: 0) > MAX_FITTED_COLUMNS
     val frame = if (wide) Modifier.horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()
     Column(frame.padding(vertical = 4.dp).clip(RoundedCornerShape(Radius.card)).border(1.dp, AppAccent.copy(alpha = 0.4f), RoundedCornerShape(Radius.card))) {
         dataRows.forEachIndexed { rIdx, row ->
             val rowWidth = if (wide) Modifier else Modifier.fillMaxWidth()
-            Row(rowWidth.height(IntrinsicSize.Min).then(if (rIdx == 0) Modifier.background(AppBgMuted) else Modifier)) {
+            Row(rowWidth.height(IntrinsicSize.Min).then(if (hasHeader && rIdx == 0) Modifier.background(AppBgMuted) else Modifier)) {
                 row.forEachIndexed { cIdx, cell ->
                     val size = if (!wide) Modifier.weight(1f) else Modifier.width(if (cIdx == 0) WIDE_FIRST_COLUMN else WIDE_COLUMN)
                     Box(size.fillMaxHeight().border(1.dp, AppAccent.copy(alpha = 0.25f)).padding(horizontal = 8.dp, vertical = 6.dp)) {
-                        Text(cell, color = AppText, fontSize = 12.sp, fontWeight = if (rIdx == 0) FontWeight.Bold else FontWeight.Normal)
+                        Text(cell, color = AppText, fontSize = 12.sp, fontWeight = if (hasHeader && rIdx == 0) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }

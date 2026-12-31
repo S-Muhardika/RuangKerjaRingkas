@@ -67,8 +67,8 @@ jobs:
           sha256sum "RKR-v$versi.apk" > "RKR-v$versi.apk.sha256"
 
           # Draf: belum terlihat publik sampai dipublikasikan manual.
-          awk -v judul="## [$versi]" '/^## \[/ { ambil = index($0, judul) == 1; next } ambil' CHANGELOG.md > catatan.md
-          [ -s catatan.md ] || echo "Lihat CHANGELOG.md untuk rincian perubahan." > catatan.md
+          awk -v judul="## [$versi]" '/^## \[/ { ambil = index($0, judul) == 1; next } ambil' CATATAN_RILIS.md > catatan.md
+          [ -s catatan.md ] || echo "Perbaikan dan penyempurnaan." > catatan.md
 
           gh release create "v$versi" "RKR-v$versi.apk" "RKR-v$versi.apk.sha256" \
             --draft --target "$GITHUB_SHA" --title "RKR v$versi" \

@@ -1,0 +1,18 @@
+# Catatan rilis
+
+Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
+
+## [2.2.172]
+- Tabel dari PDF jauh lebih sesuai aslinya.
+- Judul kolom dan daftar bernomor terbagi dengan benar.
+- Jurnal pendek juga menjadi tabel.
+- Kalimat keterangan tidak lagi masuk ke dalam tabel.
+
+## [2.2.171]
+- Tabel dari PDF lebih rapi.
+- Kalimat keterangan tidak lagi masuk ke dalam tabel.
+
+## [2.2.170]
+- Tabel pada PDF diimpor sebagai tabel yang rapi.
+- Tabel lebar bisa digeser ke samping.
+- Simbol poin dari PDF tampil dengan benar.

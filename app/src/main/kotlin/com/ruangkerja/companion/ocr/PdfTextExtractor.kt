@@ -3,12 +3,19 @@ package com.ruangkerja.companion.ocr
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.contentstream.PDFGraphicsStreamEngine
+import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImage
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import com.tom_roush.pdfbox.text.TextPosition
 import kotlinx.coroutines.CancellationException
@@ -24,6 +31,7 @@ object PdfTextExtractor {
 
     private const val MAX_PAGES = 200
     private const val MAX_OCR_PAGES = 50
+    private const val MAX_RULES = 5000
 
     suspend fun extractText(
         context: Context, uri: Uri,
@@ -86,7 +94,8 @@ object PdfTextExtractor {
                     stripper.endPage = i + 1
                     stripper.words.clear()
                     val plain = stripper.getText(document).trim()
-                    layers[i] = PdfTableLayout.render(stripper.words) ?: plain
+                    layers[i] = PdfGridLayout.render(stripper.words, rules(document.getPage(i)))
+                        ?: PdfTableLayout.render(stripper.words) ?: plain
                 }
             }
         } catch (e: CancellationException) {
@@ -95,6 +104,86 @@ object PdfTextExtractor {
         } catch (_: OutOfMemoryError) {
         }
         return layers
+    }
+
+    private fun rules(page: PDPage): List<PdfRule> {
+        if (page.rotation != 0) return emptyList()
+        return try {
+            RuleCollector(page).apply { processPage(page) }.rules
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private class RuleCollector(page: PDPage) : PDFGraphicsStreamEngine(page) {
+        val rules = mutableListOf<PdfRule>()
+        private val box: PDRectangle = page.cropBox
+        private val rectangles = mutableListOf<List<PointF>>()
+        private val segments = mutableListOf<Pair<PointF, PointF>>()
+        private val current = PointF()
+        private val start = PointF()
+
+        override fun appendRectangle(p0: PointF, p1: PointF, p2: PointF, p3: PointF) {
+            rectangles.add(listOf(p0, p1, p2, p3).map { PointF(it.x, it.y) })
+            current.set(p0.x, p0.y)
+        }
+
+        override fun moveTo(x: Float, y: Float) {
+            current.set(x, y)
+            start.set(x, y)
+        }
+
+        override fun lineTo(x: Float, y: Float) {
+            segments.add(PointF(current.x, current.y) to PointF(x, y))
+            current.set(x, y)
+        }
+
+        override fun curveTo(x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) {
+            current.set(x3, y3)
+        }
+
+        override fun closePath() {
+            segments.add(PointF(current.x, current.y) to PointF(start.x, start.y))
+            current.set(start.x, start.y)
+        }
+
+        override fun getCurrentPoint(): PointF = current
+
+        override fun strokePath() {
+            for (corners in rectangles) {
+                corners.indices.forEach { add(listOf(corners[it], corners[(it + 1) % corners.size])) }
+            }
+            for ((from, to) in segments) add(listOf(from, to))
+            endPath()
+        }
+
+        override fun fillPath(windingRule: Path.FillType) {
+            for (corners in rectangles) add(corners, thinOnly = true)
+            endPath()
+        }
+
+        override fun fillAndStrokePath(windingRule: Path.FillType) = strokePath()
+
+        override fun endPath() {
+            rectangles.clear()
+            segments.clear()
+        }
+
+        override fun clip(windingRule: Path.FillType) = Unit
+
+        override fun drawImage(pdImage: PDImage) = Unit
+
+        override fun shadingFill(shadingName: COSName) = Unit
+
+        private fun add(points: List<PointF>, thinOnly: Boolean = false) {
+            if (rules.size >= MAX_RULES) return
+            val left = points.minOf { it.x } - box.lowerLeftX
+            val right = points.maxOf { it.x } - box.lowerLeftX
+            val top = box.upperRightY - points.maxOf { it.y }
+            val bottom = box.upperRightY - points.minOf { it.y }
+            val rule = PdfRule(left, top, right, bottom)
+            if (!thinOnly || rule.isHorizontal || rule.isVertical) rules.add(rule)
+        }
     }
 
     private class WordStripper : PDFTextStripper() {
