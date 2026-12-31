@@ -82,7 +82,7 @@ private suspend fun copyImageToLocal(context: android.content.Context, uri: andr
 
 internal class MateriActions(
     val importFromUrl: suspend (chapterId: String, url: String) -> Unit,
-    val addMaterial: (chapterId: String, content: String) -> Unit,
+    val addMaterial: (chapterId: String, content: String, title: String) -> Unit,
     val openEditor: (materialId: String, chapterId: String, title: String, content: String, createdAt: Long) -> Unit,
     val togglePin: (Material) -> Unit,
     val toggleFavorite: (Material) -> Unit,
@@ -147,7 +147,10 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
             try {
                 val text = if (isPdf) com.ruangkerja.companion.ocr.PdfTextExtractor.extractText(context, uri) { p, t -> ocrProgress = "Halaman $p dari $t..." }
                 else { ocrProgress = "Membaca teks..."; com.ruangkerja.companion.ocr.OcrHelper.recognizeFromUri(context, uri) }
-                if (text.isBlank()) ocrError = "Tidak ada teks terdeteksi." else actions.addMaterial(ch.id, text)
+                if (text.isBlank()) ocrError = "Tidak ada teks terdeteksi." else {
+                    val title = if (isPdf) com.ruangkerja.companion.ocr.pdfTitle(context, uri, text) else com.ruangkerja.companion.ocr.NoteTitle.fromText(text)
+                    actions.addMaterial(ch.id, text, title)
+                }
             } catch (e: Exception) { ocrError = e.message }
             finally { ocrLoading = false; ocrProgress = "" }
         }
@@ -158,7 +161,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
         scope.launch {
             try {
                 val text = com.ruangkerja.companion.ocr.OcrHelper.recognizeAll(context, uris) { i, n -> ocrProgress = "Membaca foto $i dari $n..." }
-                if (text.isBlank()) ocrError = "Tidak ada teks terdeteksi." else actions.addMaterial(ch.id, text)
+                if (text.isBlank()) ocrError = "Tidak ada teks terdeteksi." else actions.addMaterial(ch.id, text, com.ruangkerja.companion.ocr.NoteTitle.fromText(text))
             } catch (e: Exception) { ocrError = e.message }
             finally { ocrLoading = false; ocrProgress = "" }
         }

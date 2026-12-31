@@ -25,7 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class TambahMateriUi(
-    val addMaterial: (chapterId: String, content: String) -> Unit,
+    val addMaterial: (chapterId: String, content: String, title: String) -> Unit,
     val importFromUrlInto: suspend (url: String, target: suspend () -> String) -> String,
     val ensureDefaultChapter: suspend (workspaceId: String) -> String,
     val openChapter: (chapterId: String) -> Unit,
@@ -86,8 +86,9 @@ fun TambahMateriHost(
             com.ruangkerja.companion.ocr.OcrHelper.recognizeFromUri(context, uri)
         }
         if (text.isBlank()) throw Exception("Tidak ada teks terdeteksi.")
+        val title = if (isPdf) com.ruangkerja.companion.ocr.pdfTitle(context, uri, text) else com.ruangkerja.companion.ocr.NoteTitle.fromText(text)
         val chId = resolveTarget()
-        actions.addMaterial(chId, text)
+        actions.addMaterial(chId, text, title)
         chId
     }
 
@@ -98,7 +99,7 @@ fun TambahMateriHost(
             }
             if (text.isBlank()) throw Exception("Tidak ada teks terdeteksi.")
             val chId = resolveTarget()
-            actions.addMaterial(chId, text)
+            actions.addMaterial(chId, text, com.ruangkerja.companion.ocr.NoteTitle.fromText(text))
             chId
         }
     }

@@ -55,7 +55,14 @@ fun BagikanMasukDialog(
                         else -> content.text
                     }
                     if (text.isBlank()) throw Exception("Tidak ada teks terdeteksi.")
-                    addMaterial(target(), text, content.title)
+                    val title = content.title.ifBlank {
+                        when {
+                            pdf != null -> com.ruangkerja.companion.ocr.pdfTitle(context, pdf, text)
+                            content.images.isNotEmpty() -> com.ruangkerja.companion.ocr.NoteTitle.fromText(text)
+                            else -> ""
+                        }
+                    }
+                    addMaterial(target(), text, title)
                 }
                 Toast.makeText(context, "Catatan disimpan di ${ws.name}.", Toast.LENGTH_SHORT).show()
                 onDone()

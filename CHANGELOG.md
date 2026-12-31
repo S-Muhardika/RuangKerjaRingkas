@@ -33,7 +33,11 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.172] - 2026-12-30 (BELUM DIKONFIRMASI BUILD)
+## [2.2.173] - 2026-12-31 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Judul catatan hasil impor terisi otomatis: PDF memakai nama berkas, foto dan kamera memakai baris pertama teks. Judul dari aplikasi yang membagikan tetap dipakai.
+
+## [2.2.172] - 2026-12-30
 ### Diubah
 - Tabel PDF yang bergaris dibaca dari garisnya (PdfBox), sehingga kolom, sel kosong, dan judul kolom mengikuti aslinya. Tabel tanpa garis tetap dikenali dari posisi teks.
 
@@ -45,7 +49,7 @@ Catatan:
 - Jurnal pendek dua baris menjadi tabel.
 - Tabel jurnal dengan garis yang tidak lengkap tetap terbaca.
 
-## [2.2.171] - 2026-12-30 (BELUM DIKONFIRMASI BUILD)
+## [2.2.171] - 2026-12-30
 ### Diperbaiki
 - Judul kolom tabel bertingkat digabung per kolom, tanpa kolom kosong tambahan.
 - Tanggal jurnal berada di baris akunnya.

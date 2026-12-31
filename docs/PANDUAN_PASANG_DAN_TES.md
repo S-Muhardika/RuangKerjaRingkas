@@ -10,7 +10,14 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.172 — Tabel dibaca dari garisnya (BELUM DIKONFIRMASI BUILD)
+## v2.2.173 — Judul otomatis (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+1. Impor PDF: judul catatan sama dengan nama berkas.
+2. Foto dari galeri atau kamera: judul diambil dari baris pertama teks.
+3. Bagikan PDF atau foto dari aplikasi lain ke RKR: judul juga terisi.
+
+## v2.2.172 — Tabel dibaca dari garisnya (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push. Zip ini sudah termasuk v2.2.171.
 
 Tes: impor ulang PDF Pengantar Akuntansi ke catatan baru, lalu buka mode baca.
@@ -23,7 +30,7 @@ Tes: impor ulang PDF Pengantar Akuntansi ke catatan baru, lalu buka mode baca.
 6. Halaman 39: kolom NO, PERKIRAAN, dan JUMLAH terpisah.
 7. Impor tidak terasa jauh lebih lama.
 
-## v2.2.171 — Perbaikan tabel PDF (BELUM DIKONFIRMASI BUILD)
+## v2.2.171 — Perbaikan tabel PDF (build berhasil)
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 Tes: impor ulang PDF Pengantar Akuntansi ke catatan baru, lalu buka mode baca.

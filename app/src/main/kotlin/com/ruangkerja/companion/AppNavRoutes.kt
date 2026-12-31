@@ -100,7 +100,7 @@ internal fun NavGraphBuilder.workspaceRoute(vm: AppViewModel, nav: NavHostContro
                     )
                 ),
                 materi = TambahMateriUi(
-                    addMaterial = { chId, content -> vm.addMaterial(chId, content) },
+                    addMaterial = { chId, content, title -> vm.addMaterial(chId, content, title) },
                     importFromUrlInto = { url, target -> vm.importFromUrlInto(url, target) },
                     ensureDefaultChapter = { wsId -> vm.ensureDefaultChapter(wsId) },
                     openChapter = { chId -> vm.clearTransientState(); vm.selectChapter(chId); nav.navigate("chapter/$chId") },
@@ -150,7 +150,7 @@ internal fun NavGraphBuilder.chapterRoute(vm: AppViewModel, nav: NavHostControll
                     materials = vm.materials,
                     materi = MateriActions(
                         importFromUrl = { chapterId, url -> vm.importFromUrl(chapterId, url) },
-                        addMaterial = { chapterId, content -> vm.addMaterial(chapterId, content) },
+                        addMaterial = { chapterId, content, title -> vm.addMaterial(chapterId, content, title) },
                         openEditor = { matId, chapterId, title, content, createdAt -> vm.openEditor(matId, chapterId, title, content, createdAt) },
                         togglePin = { mat -> vm.togglePinMaterial(mat) },
                         toggleFavorite = { mat -> vm.toggleFavoriteMaterial(mat) },

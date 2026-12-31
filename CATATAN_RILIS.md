@@ -2,6 +2,9 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.173]
+- Judul catatan hasil impor terisi otomatis.
+
 ## [2.2.172]
 - Tabel dari PDF jauh lebih sesuai aslinya.
 - Judul kolom dan daftar bernomor terbagi dengan benar.
