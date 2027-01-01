@@ -1,5 +1,7 @@
 package com.ruangkerja.companion.ui.screens
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.ruangkerja.companion.data.db.displayName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,7 +83,7 @@ fun FavoritScreen(
         }
     ) { padding ->
         if (totalFav == 0) {
-            Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(32.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     RkrIllustrationImage(RkrIllustration.EmptyFavorite)
                     Spacer(Modifier.height(10.dp))

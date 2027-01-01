@@ -10,7 +10,17 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.175 — Saringan pendaftaran (BELUM DIKONFIRMASI BUILD)
+## v2.2.176 — Tarik untuk muat ulang (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+1. Dalam keadaan masuk akun, tarik Beranda dari atas: muncul lingkaran putar, lalu hilang.
+2. Ubah atau tambah catatan di perangkat kedua, sinkronkan, lalu tarik di perangkat pertama: perubahan muncul.
+3. Ulangi di isi Ruang Kerja, Jadwal, Aktivitas, dan Favorit, termasuk saat daftarnya kosong.
+4. Matikan internet lalu tarik: muncul pesan kegagalan dan lingkaran putar berhenti.
+5. Keluar dari akun lalu tarik: tidak terjadi apa-apa.
+6. Gulir ke bawah lalu kembali ke atas: tidak memicu muat ulang tanpa ditarik lebih jauh.
+
+## v2.2.175 — Saringan pendaftaran
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 Server (sekali saja):

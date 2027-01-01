@@ -85,6 +85,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setNewPassword(password: String) = loginController.setNewPassword(password)
     fun dismissPasswordRecovery() = loginController.dismissRecovery()
     fun syncNow() { accountSyncController.syncNow(); profileController.refresh() }
+    suspend fun refreshFromCloud(): String? {
+        accountSyncController.syncNow().join()
+        syncLoading.first { !it }
+        profileController.refresh()
+        return syncError.value ?: accountMismatchEmail.value?.let { "Data di perangkat ini milik akun lain. Buka halaman Akun." }
+    }
     fun switchAccount() = accountSyncController.switchAccount().also { job ->
         job.invokeOnCompletion { viewModelScope.launch { resetStateBoundToAccount() } }
     }

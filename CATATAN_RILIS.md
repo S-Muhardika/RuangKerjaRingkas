@@ -2,6 +2,9 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.176]
+- Tarik layar dari atas untuk memuat ulang data dari cloud.
+
 ## [2.2.175]
 - Email sekali pakai tidak dapat dipakai untuk mendaftar.
 - Satu alamat Gmail tidak dapat dipakai untuk banyak akun.

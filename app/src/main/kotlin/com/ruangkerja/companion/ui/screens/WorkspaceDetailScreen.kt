@@ -1,5 +1,7 @@
 package com.ruangkerja.companion.ui.screens
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -199,7 +201,7 @@ fun WorkspaceDetailScreen(
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad)) {
             if (chapters.isEmpty() && notes.isEmpty()) {
-                Box(Modifier.fillMaxSize().padding(Spacing.lg), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg), contentAlignment = Alignment.Center) {
                     EmptyView(
                         RkrIcon.BookOpen.vector(),
                         "Belum ada catatan",

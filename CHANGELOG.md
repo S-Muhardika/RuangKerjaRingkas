@@ -33,7 +33,11 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.175] - 2027-01-01 (BELUM DIKONFIRMASI BUILD)
+## [2.2.176] - 2027-01-01 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Tarik layar dari atas untuk menyinkronkan data dari cloud di Beranda, isi Ruang Kerja, Jadwal, Aktivitas, dan Favorit. Hanya aktif bila sudah masuk akun. Kegagalan sinkron ditampilkan sebagai pesan singkat.
+
+## [2.2.175] - 2027-01-01
 ### Keamanan
 - Aturan pendaftaran di server (`hook_before_user_created` dan tabel `signup_blocked_domains`) menolak 12.730 domain email sekali pakai beserta subdomainnya, alamat bertanda +, dan variasi titik atau `googlemail.com` dari akun Gmail yang sudah ada. Daftar domain berasal dari proyek disposable-email-domains (CC0). Aturan baru berlaku sesudah diterapkan ke database dan diaktifkan di Supabase. Akun yang sudah ada tidak terpengaruh.
 

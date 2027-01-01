@@ -15476,3 +15476,6 @@ menolak lebih dari 100 teks dalam satu batch.
 
 ## Saringan pendaftaran (v2.2.175)
 Penolakan dilakukan di server lewat hook "Before User Created" karena pemeriksaan di aplikasi bisa dilewati. Aturan tanda + dan titik Gmail hanya untuk pendaftaran email; akun Google sudah diverifikasi Google. Daftar domain dipatok ke commit 5eb01f8 disposable-email-domains. Teks pesan hook dikenali `describeAuthError`, jadi keduanya harus diubah bersamaan.
+
+## Tarik untuk muat ulang (v2.2.176)
+`SyncRefreshBox` dipasang per rute, bukan di seluruh NavHost, supaya editor dan Diskusi tidak ikut tersinkron saat ditarik. Status putarnya dipegang sendiri, bukan dari `syncLoading`, agar sinkron otomatis tidak memunculkan lingkaran dan lingkaran tidak macet bila sinkron selesai seketika. Keadaan kosong diberi `verticalScroll` karena tarikan hanya terbaca dari isi yang bisa digulir.
