@@ -10,7 +10,23 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.174 — Jatah Diskusi per token (BELUM DIKONFIRMASI BUILD)
+## v2.2.175 — Saringan pendaftaran (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+Server (sekali saja):
+
+1. Terapkan `supabase/migrations/20270101_signup_guard.sql` ke database.
+2. Di dasbor Supabase buka Authentication, Hooks, Add hook, pilih "Before User Created", jenis Postgres, schema `public`, fungsi `hook_before_user_created`, lalu aktifkan.
+
+Tes (keluar dari akun dulu):
+
+1. Daftar dengan alamat `@mailinator.com`: ditolak dengan pesan email sekali pakai.
+2. Daftar dengan alamat Gmail Anda yang ditambah `+1`: ditolak.
+3. Daftar dengan alamat Gmail yang sudah terdaftar tetapi diberi titik di tengahnya: ditolak.
+4. Daftar dengan alamat baru yang normal: email konfirmasi masuk.
+5. Pada layar "Cek Email Anda", "Salah alamat? Ganti email" sejajar.
+
+## v2.2.174 — Jatah Diskusi per token
 
 Server (ai-proxy v64) dan database sudah terpasang. Yang perlu dibangun hanya aplikasinya.
 

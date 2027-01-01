@@ -92,4 +92,11 @@ class AuthInputTest {
         assertFalse(AuthLinks.isAuthLink("com.ruangkerja.companion://lain"))
         assertFalse(AuthLinks.isAuthLink(null))
     }
+
+    @Test
+    fun `signup guard messages are passed through`() {
+        assertTrue(describeAuthError("Email sekali pakai tidak dapat dipakai untuk mendaftar.").startsWith("Email sekali pakai"))
+        assertTrue(describeAuthError("Alamat dengan tanda + tidak dapat dipakai untuk mendaftar.").startsWith("Alamat dengan tanda +"))
+        assertTrue(describeAuthError("Alamat Gmail ini sudah terdaftar dengan penulisan lain. Silakan masuk.").startsWith("Alamat Gmail"))
+    }
 }

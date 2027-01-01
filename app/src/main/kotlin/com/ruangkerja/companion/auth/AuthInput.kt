@@ -23,6 +23,9 @@ fun passwordProblem(password: String): String? = when {
 fun describeAuthError(raw: String?): String {
     val m = raw?.lowercase().orEmpty()
     return when {
+        "email sekali pakai" in m -> "Email sekali pakai tidak dapat dipakai untuk mendaftar. Gunakan alamat email tetap."
+        "alamat dengan tanda +" in m -> "Alamat dengan tanda + tidak dapat dipakai untuk mendaftar."
+        "dengan penulisan lain" in m -> "Alamat Gmail ini sudah terdaftar dengan penulisan lain. Silakan masuk."
         "invalid login credentials" in m || "invalid_credentials" in m -> "Email atau kata sandi salah."
         "email not confirmed" in m || "email_not_confirmed" in m -> "Email belum dikonfirmasi. Buka tautan konfirmasi yang dikirim ke email Anda."
         "already registered" in m || "already been registered" in m || "user_already_exists" in m -> "Email ini sudah terdaftar. Silakan masuk, atau atur ulang kata sandi."

@@ -15473,3 +15473,6 @@ Diskusi dihitung per token, fitur AI lain tetap per permintaan. Angka batas ada 
 tetap jalan bila server dikembalikan ke v63. Embedding dikirim per 100 potongan karena Gemini
 menolak lebih dari 100 teks dalam satu batch.
 ```
+
+## Saringan pendaftaran (v2.2.175)
+Penolakan dilakukan di server lewat hook "Before User Created" karena pemeriksaan di aplikasi bisa dilewati. Aturan tanda + dan titik Gmail hanya untuk pendaftaran email; akun Google sudah diverifikasi Google. Daftar domain dipatok ke commit 5eb01f8 disposable-email-domains. Teks pesan hook dikenali `describeAuthError`, jadi keduanya harus diubah bersamaan.

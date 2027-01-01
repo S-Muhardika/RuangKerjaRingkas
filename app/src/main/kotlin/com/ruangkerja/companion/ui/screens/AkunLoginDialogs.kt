@@ -176,7 +176,11 @@ private fun ConfirmationSent(email: String, onSignIn: () -> Unit, onChangeEmail:
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary)
     ) { Text("Sudah Konfirmasi, Masuk", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-    Row(Modifier.fillMaxWidth().padding(top = Spacing.lg), horizontalArrangement = Arrangement.Center) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = Spacing.lg),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         SwitchModeLine("Salah alamat? ", "Ganti email", true, onChangeEmail)
     }
 }

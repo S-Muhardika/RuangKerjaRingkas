@@ -2,6 +2,11 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.175]
+- Email sekali pakai tidak dapat dipakai untuk mendaftar.
+- Satu alamat Gmail tidak dapat dipakai untuk banyak akun.
+- Perataan teks pada layar "Cek Email Anda" diperbaiki.
+
 ## [2.2.174]
 - Diskusi punya jatah harian sendiri, ditampilkan dalam persen.
 - Fitur AI lain tidak lagi berkurang saat berdiskusi.
