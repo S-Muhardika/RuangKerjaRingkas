@@ -73,6 +73,7 @@ internal fun EmailAuthSheet(masuk: MasukUi, onClose: () -> Unit) {
         }
     }
     val canSubmit = !loading && email.isNotBlank() && (mode == EmailMode.Reset || password.isNotEmpty())
+    val awaitingConfirmation = mode == EmailMode.SignUp && notice != null
 
     ModalBottomSheet(
         onDismissRequest = { if (!loading) close() },
@@ -85,67 +86,98 @@ internal fun EmailAuthSheet(masuk: MasukUi, onClose: () -> Unit) {
                 .padding(horizontal = Spacing.xxl).padding(bottom = Spacing.xl)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(mode.title, color = AppText, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(if (awaitingConfirmation) "Cek Email Anda" else mode.title, color = AppText, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = { if (!loading) close() }, enabled = !loading) {
                     Icon(RkrIcon.Close.vector(), "Tutup", tint = AppTextMuted, modifier = Modifier.size(22.dp))
                 }
             }
-            Text(mode.subtitle, color = AppTextMuted, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = Spacing.xs))
-            Spacer(Modifier.height(Spacing.xl))
-
-            AppInput(
-                value = email, onChange = { if (!loading) email = it }, placeholder = "Email Anda",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), caps = TextCaps.None,
-                shape = FieldShape,
-                leading = { Icon(RkrIcon.Mail.vector(), null, tint = AppTextMuted, modifier = Modifier.size(20.dp)) }
-            )
-            if (mode != EmailMode.Reset) {
-                Spacer(Modifier.height(Spacing.md))
-                PasswordField(password, { if (!loading) password = it }, if (mode == EmailMode.SignUp) "Kata sandi (minimal 8 karakter)" else "Kata sandi")
-            }
-
-            notice?.let {
-                Text(it, color = AppTextMuted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
-            }
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
-            }
-
-            if (mode == EmailMode.SignIn) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    TextButton(onClick = { switchTo(EmailMode.Reset) }, enabled = !loading) {
-                        Text("Lupa kata sandi?", color = AppAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
+            if (awaitingConfirmation) {
+                ConfirmationSent(email.trim(), onSignIn = { switchTo(EmailMode.SignIn) }, onChangeEmail = { masuk.clearMessages() })
             } else {
-                Spacer(Modifier.height(Spacing.sm))
-            }
-            Spacer(Modifier.height(Spacing.sm))
+                Text(mode.subtitle, color = AppTextMuted, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = Spacing.xs))
+                Spacer(Modifier.height(Spacing.xl))
 
-            Button(
-                onClick = { submit() }, enabled = canSubmit,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = AppAccent.copy(alpha = 0.3f), disabledContentColor = MaterialTheme.colorScheme.onPrimary
+                AppInput(
+                    value = email, onChange = { if (!loading) email = it }, placeholder = "Email Anda",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), caps = TextCaps.None,
+                    shape = FieldShape,
+                    leading = { Icon(RkrIcon.Mail.vector(), null, tint = AppTextMuted, modifier = Modifier.size(20.dp)) }
                 )
-            ) {
-                if (loading) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                    Spacer(Modifier.width(Spacing.sm))
+                if (mode != EmailMode.Reset) {
+                    Spacer(Modifier.height(Spacing.md))
+                    PasswordField(password, { if (!loading) password = it }, if (mode == EmailMode.SignUp) "Kata sandi (minimal 8 karakter)" else "Kata sandi")
                 }
-                Text(if (loading) "Memproses…" else mode.action, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
 
-            Row(Modifier.fillMaxWidth().padding(top = Spacing.lg), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                when (mode) {
-                    EmailMode.SignIn -> SwitchModeLine("Belum punya akun? ", "Daftar", !loading) { switchTo(EmailMode.SignUp) }
-                    EmailMode.SignUp -> SwitchModeLine("Sudah punya akun? ", "Masuk", !loading) { switchTo(EmailMode.SignIn) }
-                    EmailMode.Reset -> SwitchModeLine("", "Kembali ke Masuk", !loading) { switchTo(EmailMode.SignIn) }
+                notice?.let {
+                    Text(it, color = AppText, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = Spacing.sm))
+                }
+                error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = Spacing.sm))
+                }
+
+                if (mode == EmailMode.SignIn) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        TextButton(onClick = { switchTo(EmailMode.Reset) }, enabled = !loading) {
+                            Text("Lupa kata sandi?", color = AppAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.height(Spacing.sm))
+                }
+                Spacer(Modifier.height(Spacing.sm))
+
+                Button(
+                    onClick = { submit() }, enabled = canSubmit,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = AppAccent.copy(alpha = 0.3f), disabledContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    if (loading) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        Spacer(Modifier.width(Spacing.sm))
+                    }
+                    Text(if (loading) "Memproses…" else mode.action, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Row(Modifier.fillMaxWidth().padding(top = Spacing.lg), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    when (mode) {
+                        EmailMode.SignIn -> SwitchModeLine("Belum punya akun? ", "Daftar", !loading) { switchTo(EmailMode.SignUp) }
+                        EmailMode.SignUp -> SwitchModeLine("Sudah punya akun? ", "Masuk", !loading) { switchTo(EmailMode.SignIn) }
+                        EmailMode.Reset -> SwitchModeLine("", "Kembali ke Masuk", !loading) { switchTo(EmailMode.SignIn) }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ConfirmationSent(email: String, onSignIn: () -> Unit, onChangeEmail: () -> Unit) {
+    Spacer(Modifier.height(Spacing.md))
+    Text("Tautan konfirmasi sudah dikirim ke", color = AppTextMuted, fontSize = 16.sp)
+    Text(email, color = AppText, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = Spacing.xs))
+    Spacer(Modifier.height(Spacing.lg))
+    Text(
+        "Periksa Kotak Masuk dan folder Spam, lalu ketuk tautannya di ponsel ini.",
+        color = AppText, fontSize = 16.sp, lineHeight = 23.sp
+    )
+    Spacer(Modifier.height(Spacing.md))
+    Text(
+        "Tidak ada email? Bila alamat ini pernah didaftarkan, langsung masuk atau atur ulang kata sandi.",
+        color = AppTextMuted, fontSize = 14.sp, lineHeight = 21.sp
+    )
+    Spacer(Modifier.height(Spacing.xl))
+    Button(
+        onClick = onSignIn,
+        modifier = Modifier.fillMaxWidth().height(54.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = MaterialTheme.colorScheme.onPrimary)
+    ) { Text("Sudah Konfirmasi, Masuk", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+    Row(Modifier.fillMaxWidth().padding(top = Spacing.lg), horizontalArrangement = Arrangement.Center) {
+        SwitchModeLine("Salah alamat? ", "Ganti email", true, onChangeEmail)
     }
 }
 

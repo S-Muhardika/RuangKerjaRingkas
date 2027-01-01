@@ -2,6 +2,12 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.174]
+- Diskusi punya jatah harian sendiri, ditampilkan dalam persen.
+- Fitur AI lain tidak lagi berkurang saat berdiskusi.
+- Tampilan sesudah daftar dengan email lebih jelas.
+- Materi panjang tidak lagi gagal diproses untuk pencarian.
+
 ## [2.2.173]
 - Judul catatan hasil impor terisi otomatis.
 

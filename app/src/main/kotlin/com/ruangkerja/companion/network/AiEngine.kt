@@ -61,6 +61,8 @@ enum class AiProvider(val id: String, val label: String) {
 
 data class AiCustomConfig(val provider: AiProvider, val key: String, val baseUrl: String, val model: String)
 
+private const val EMBED_BATCH_SIZE = 100
+
 class AiEngine(private val context: Context, private val auth: AuthSession) :
     AiSummarizer, AiChapterGenerator, AiChatService, AiEmbedder, AiFlashcardGenerator,
     AiMindMapService, AiTextActions, AiSettings {
@@ -133,8 +135,11 @@ class AiEngine(private val context: Context, private val auth: AuthSession) :
     override suspend fun embed(texts: List<String>, taskType: String): List<List<Float>> {
         val cfg = customConfig()
         return when (embeddingRoute(cfg?.provider)) {
-            EmbeddingRoute.GEMINI_DIRECT -> GeminiDirectBackend(requireNotNull(cfg).key).embed(texts, taskType)
-            EmbeddingRoute.PROXY -> proxyClient.embed(texts, taskType)
+            EmbeddingRoute.GEMINI_DIRECT -> {
+                val backend = GeminiDirectBackend(requireNotNull(cfg).key)
+                texts.chunked(EMBED_BATCH_SIZE).flatMap { backend.embed(it, taskType) }
+            }
+            EmbeddingRoute.PROXY -> texts.chunked(EMBED_BATCH_SIZE).flatMap { proxyClient.embed(it, taskType) }
             EmbeddingRoute.NONE -> emptyList()
         }
     }

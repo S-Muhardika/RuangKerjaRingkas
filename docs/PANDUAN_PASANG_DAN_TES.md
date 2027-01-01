@@ -10,7 +10,17 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.173 — Judul otomatis (BELUM DIKONFIRMASI BUILD)
+## v2.2.174 — Jatah Diskusi per token (BELUM DIKONFIRMASI BUILD)
+
+Server (ai-proxy v64) dan database sudah terpasang. Yang perlu dibangun hanya aplikasinya.
+
+1. Buka Pengaturan, Penggunaan AI. Tampil "Sisa jatah Diskusi hari ini" dalam persen dan sisa permintaan fitur AI lain.
+2. Catat kedua angka, kirim satu pesan di Diskusi sampai jawabannya selesai, lalu tekan Muat Ulang. Persen Diskusi turun sedikit atau tetap; sisa permintaan fitur lain tidak berkurang.
+3. Buat ringkasan atau flashcard. Sisa permintaan fitur lain berkurang, persen Diskusi tetap.
+4. Tambahkan materi yang sangat panjang (lebih dari sekitar 80.000 karakter), lalu tanyakan isinya di Diskusi.
+5. Keluar dari akun, daftar dengan email baru. Tampil "Cek Email Anda"; tombol "Sudah Konfirmasi, Masuk" membuka formulir masuk.
+
+## v2.2.173 — Judul otomatis
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 1. Impor PDF: judul catatan sama dengan nama berkas.

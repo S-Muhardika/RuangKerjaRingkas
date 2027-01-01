@@ -62,7 +62,7 @@
 <tr class="odd">
 <td>Fitur AI bawaan (ringkas, flashcard, mind map, Diskusi, penamaan)</td>
 <td>Teks yang dikirim ke AI: isi Materi atau Bab terkait, pertanyaan, dan potongan riwayat Diskusi; khusus Diskusi, nama depan pengguna yang sudah masuk (v2.2.111, K-34); setelah masuk, potongan isi Materi juga dikirim otomatis saat materi disimpan, diimpor, atau diubah untuk membuat indeks pencarian (embedding), tanpa aksi AI dari pengguna (M2)</td>
-<td>Fungsi <code>ai-proxy</code> (Supabase Edge) lalu penyedia AI yang dipilih server (Gemini, Groq, OpenRouter, NVIDIA, Z.ai, Cohere, SiliconFlow, Cloudflare Workers AI, Aion Labs)</td>
+<td>Fungsi <code>ai-proxy</code> (Supabase Edge) lalu penyedia AI yang dipilih server (Gemini, Groq, OpenRouter, NVIDIA, Z.ai, Cohere, Cloudflare Workers AI, Aion Labs)</td>
 <td>Opsional, dimulai pengguna; butuh login</td>
 </tr>
 <tr class="even">
@@ -97,7 +97,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Data yang dicatat server selain konten pengguna (dari skema yang dicek 6 Desember 2026): <code>ai_usage_account_daily</code> (jumlah permintaan AI per hari per akun), <code>ai_usage_daily</code> (jumlah per hari, per ID perangkat acak per instalasi, per penyedia), dan <code>profiles</code> (nama tampilan dan URL avatar dari akun Google). Isi pertanyaan atau jawaban AI tidak disimpan di tabel mana pun di skema <code>public</code>. Log platform Supabase atau penyedia AI di luar kendali aplikasi <strong>[cek]</strong>.</p>
+<p>Data yang dicatat server selain konten pengguna (dari skema yang dicek 6 Desember 2026): <code>ai_usage_account_daily</code> (jumlah permintaan AI per hari per akun), <code>ai_usage_daily</code> (jumlah per hari, per ID perangkat acak per instalasi, per penyedia), <code>ai_token_daily</code> (perkiraan jumlah token Diskusi per hari per akun dan per ID perangkat acak), dan <code>profiles</code> (nama tampilan dan URL avatar dari akun Google). Isi pertanyaan atau jawaban AI tidak disimpan di tabel mana pun di skema <code>public</code>. Log platform Supabase atau penyedia AI di luar kendali aplikasi <strong>[cek]</strong>.</p>
 <h2 id="3-pemetaan-ke-kategori-data-safety">3. Pemetaan ke kategori Data Safety<a class="anchor" href="#3-pemetaan-ke-kategori-data-safety" aria-label="Tautan ke bagian ini">#</a></h2>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Tabel"><table>
 <thead>

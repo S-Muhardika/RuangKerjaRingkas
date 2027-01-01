@@ -26,8 +26,9 @@ import com.ruangkerja.companion.util.AppJson
 @Serializable data class EdgeChatResp(val text: String? = null, val error: String? = null)
 @Serializable data class AiQuota(val count: Int = 0, val cap: Int = 0) {
     val left: Int get() = (cap - count).coerceAtLeast(0)
+    val percentLeft: Int get() = if (cap <= 0 || left == 0) 0 else (left * 100L / cap).toInt().coerceIn(1, 100)
 }
-@Serializable data class AiUsage(val account: AiQuota, val device: AiQuota)
+@Serializable data class AiUsage(val account: AiQuota, val device: AiQuota, val diskusi: AiQuota? = null)
 @Serializable data class EdgeStatsReq(val action: String, val deviceId: String)
 @Serializable data class EdgeEmbedReq(val action: String, val texts: List<String>, val taskType: String, val deviceId: String)
 @Serializable data class EdgeEmbedResp(val embeddings: List<List<Float>>? = null, val error: String? = null)

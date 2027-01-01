@@ -33,7 +33,19 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.173] - 2026-12-31 (BELUM DIKONFIRMASI BUILD)
+## [2.2.174] - 2027-01-01 (BELUM DIKONFIRMASI BUILD)
+### Diubah
+- Diskusi memakai jatah token harian sendiri (300.000 per akun dan per perangkat, paling sedikit 1.000 per pesan) dan tidak lagi mengurangi 60 permintaan milik fitur AI lain. Token diperkirakan dari jumlah karakter. Berlaku di server (ai-proxy v64) sejak 31 Desember 2026, juga untuk aplikasi versi lama.
+- Halaman Penggunaan AI menampilkan sisa jatah Diskusi dalam persen.
+- Sesudah mendaftar dengan email, formulir berganti menjadi layar "Cek Email Anda" yang menyebut alamat tujuan dan folder Spam. Pesan pada formulir masuk diperbesar.
+
+### Ditambahkan
+- Tabel `ai_token_daily` serta fungsi `reserve_ai_tokens` dan `adjust_ai_tokens` di database.
+
+### Diperbaiki
+- Pemrosesan embedding untuk materi yang terbagi menjadi lebih dari 100 potongan gagal. Potongan kini dikirim per 100.
+
+## [2.2.173] - 2026-12-31
 ### Ditambahkan
 - Judul catatan hasil impor terisi otomatis: PDF memakai nama berkas, foto dan kamera memakai baris pertama teks. Judul dari aplikasi yang membagikan tetap dipakai.
 

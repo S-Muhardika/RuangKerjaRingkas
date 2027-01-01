@@ -60,7 +60,17 @@ internal fun PenggunaanGroup(ai: AiSettings) {
         when {
             data != null -> {
                 val quota = if (data.account.left <= data.device.left) data.account else data.device
-                Text("Sisa permintaan hari ini", color = AppTextMuted, fontSize = 12.sp)
+                data.diskusi?.let { diskusi ->
+                    Text("Sisa jatah Diskusi hari ini", color = AppTextMuted, fontSize = 12.sp)
+                    Text("${diskusi.percentLeft}%", color = AppText, fontWeight = FontWeight.Bold, fontSize = 32.sp)
+                    Spacer(Modifier.height(Spacing.sm))
+                    UsageProgress(diskusi)
+                    Spacer(Modifier.height(Spacing.lg))
+                }
+                Text(
+                    if (data.diskusi == null) "Sisa permintaan hari ini" else "Sisa permintaan fitur AI lain hari ini",
+                    color = AppTextMuted, fontSize = 12.sp
+                )
                 Text("${quota.left}", color = AppText, fontWeight = FontWeight.Bold, fontSize = 32.sp)
                 Spacer(Modifier.height(Spacing.sm))
                 QuotaBar(quota)
@@ -86,6 +96,11 @@ internal fun PenggunaanGroup(ai: AiSettings) {
 private fun QuotaBar(quota: AiQuota) {
     Text("${minOf(quota.count, quota.cap)} dari ${quota.cap} terpakai", color = AppTextMuted, fontSize = 12.sp)
     Spacer(Modifier.height(6.dp))
+    UsageProgress(quota)
+}
+
+@Composable
+private fun UsageProgress(quota: AiQuota) {
     LinearProgressIndicator(
         progress = { if (quota.cap > 0) (quota.count.toFloat() / quota.cap).coerceIn(0f, 1f) else 0f },
         modifier = Modifier.fillMaxWidth(), color = AppAccent, trackColor = AppBgMuted

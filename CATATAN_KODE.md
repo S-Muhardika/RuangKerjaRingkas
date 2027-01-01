@@ -15464,3 +15464,12 @@ nominal: garis tegak yang ada diperpanjang ke bawah dulu; kalau tetap begitu, di
 PdfTableLayout. Baris judul dua sisi dikenali dari Debet/Kredit yang berselang-seling, supaya baris
 isi seperti "Debet Debet Kredit" tidak dianggap judul. Halaman berotasi tidak dibaca garisnya.
 ```
+
+## Jatah token Diskusi (v2.2.174, ai-proxy v64)
+
+```
+Diskusi dihitung per token, fitur AI lain tetap per permintaan. Angka batas ada di server
+(usage/tokens.ts, DAILY_DISKUSI_TOKEN_CAP). Field stats "diskusi" boleh kosong supaya aplikasi
+tetap jalan bila server dikembalikan ke v63. Embedding dikirim per 100 potongan karena Gemini
+menolak lebih dari 100 teks dalam satu batch.
+```
