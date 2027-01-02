@@ -1,6 +1,7 @@
 package com.ruangkerja.companion.editor.controller
 
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -321,12 +322,15 @@ internal fun parseBlocks(text: String): List<Block> {
 internal fun blocksToText(blocks: List<Block>): String =
     blocks.mapNotNull { block ->
         when (block) {
-            is Block.Text -> block.nativeState.toMarkdown().takeIf { it.isNotBlank() }
+            is Block.Text -> cachedMarkdown(block) { block.nativeState.toMarkdown() }.takeIf { it.isNotBlank() }
             is Block.Quote -> block.state.toMarkdown().lines().joinToString("\n") { l -> addQuotePrefix(l) }
-            is Block.Table -> buildTableMarkdown(block.rows.map { row -> row.toList() })
+            is Block.Table -> cachedMarkdown(block) { buildTableMarkdown(block.rows.map { row -> row.toList() }) }
             is Block.Image -> "![${block.alt}](${block.path})"
         }
     }.joinToString("\n\n")
+
+private fun cachedMarkdown(block: Block, build: () -> String): String =
+    (block.markdownCache ?: derivedStateOf(build).also { block.markdownCache = it }).value
 
 private fun stripQuotePrefix(line: String): String = line.trimStart().removePrefix(">").removePrefix(" ")
 

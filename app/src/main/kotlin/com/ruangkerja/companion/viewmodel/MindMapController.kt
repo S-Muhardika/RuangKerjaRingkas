@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.viewmodel
 
+import com.ruangkerja.companion.util.pickNotes
 import com.ruangkerja.companion.util.userMessage
 import com.ruangkerja.companion.data.ChapterStore
 import com.ruangkerja.companion.data.MaterialStore
@@ -21,6 +22,7 @@ internal class MindMapController(
     private val materialStore: MaterialStore,
     private val scope: CoroutineScope,
     private val mindMapService: AiMindMapService,
+    private val selectedNotes: () -> Set<String>,
     private val chapterId: () -> String?
 ) {
     private val _mindMap = MutableStateFlow<MindMapData?>(null)
@@ -43,11 +45,14 @@ internal class MindMapController(
     private fun editMindMap(block: (MindMapData) -> MindMapData) { _mindMap.value?.let { updateMindMap(block(it)) } }
 
     fun generateMindMap(ch: Chapter) = scope.launch {
-        val summary = ch.summary ?: return@launch
+        val selected = selectedNotes()
         _mindMapLoading.value = true
         _mindMapState.value = AiState()
         try {
-            val source = MindMapSource.build(summary, materialStore.materialsOnce(ch.id).map { it.title to it.content })
+            val notes = materialStore.materialsOnce(ch.id)
+            val picked = pickNotes(notes, selected)
+            val summary = if (picked.size < notes.size) "" else ch.summary ?: return@launch
+            val source = MindMapSource.build(summary, picked.map { it.title to it.content })
             val parsed = MindMapCodec.decodeAi(mindMapService.mindMap(source))
             if (parsed == null) {
                 if (chapterId() == ch.id) _mindMapState.value = AiState(error = "Format respons tidak valid. Coba lagi.")

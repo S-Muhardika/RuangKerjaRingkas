@@ -2,14 +2,18 @@ package com.ruangkerja.companion.viewmodel
 
 import com.ruangkerja.companion.data.ChatStore
 import com.ruangkerja.companion.data.ChunkStore
+import com.ruangkerja.companion.data.MaterialStore
 import com.ruangkerja.companion.data.db.ChatMsg
 import com.ruangkerja.companion.data.db.ChatThread
+import com.ruangkerja.companion.data.db.MaterialChunk
 import com.ruangkerja.companion.network.AiChatService
 import com.ruangkerja.companion.network.AiEmbedder
 import com.ruangkerja.companion.network.ChatStreamEvent
 import com.ruangkerja.companion.rag.retrievalQuery
 import com.ruangkerja.companion.rag.retrieveChunks
+import com.ruangkerja.companion.util.TextCondenser
 import com.ruangkerja.companion.util.markdownToPlainPreview
+import com.ruangkerja.companion.util.pickNotes
 import com.ruangkerja.companion.util.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val STREAM_PERSIST_INTERVAL_MS = 700L
+private const val SELECTED_CONTEXT_CHARS = 6000
 
 private val SIMPLE_CHAT_PATTERNS = setOf(
     "hai", "halo", "hallo", "hi", "hey", "pagi", "siang", "sore", "malam",
@@ -49,11 +54,13 @@ internal fun isSimpleChatTurn(text: String): Boolean {
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DiskusiController(
     private val chunkStore: ChunkStore,
+    private val materialStore: MaterialStore,
     private val chatStore: ChatStore,
     private val scope: CoroutineScope,
     private val chatService: AiChatService,
     private val embedder: AiEmbedder,
     activeChapterId: StateFlow<String?>,
+    private val selectedNotes: () -> Set<String> = { emptySet() },
     private val userName: () -> String? = { null }
 ) {
     val chatThreads: StateFlow<List<ChatThread>> =
@@ -112,9 +119,7 @@ internal class DiskusiController(
                     .map { it.role to it.text }
                 val isSimple = isSimpleChatTurn(text)
                 val previousQuestion = priorMsgs.lastOrNull { it.role == "user" && !isSimpleChatTurn(it.text) }?.text
-                val rag = if (isSimple) null else buildRagContext(retrievalQuery(text, previousQuestion), chapterId)
-                val fallback = if (isSimple) null else fallbackCtx
-                val ctx = listOfNotNull(rag, fallback).joinToString("\n\n").ifBlank { null }
+                val ctx = if (isSimple) null else buildContext(retrievalQuery(text, previousQuestion), chapterId, fallbackCtx)
 
                 var current = ChatMsg(threadId = threadId, role = "assistant", text = "", status = "STREAMING")
                 assistantMsg = current
@@ -176,8 +181,23 @@ internal class DiskusiController(
         }
     }
 
-    private suspend fun buildRagContext(question: String, chapterId: String): String? {
+    private suspend fun buildContext(question: String, chapterId: String, summary: String?): String? {
+        val selected = selectedNotes()
+        val notes = if (selected.isEmpty()) emptyList() else materialStore.materialsOnce(chapterId)
+        val picked = pickNotes(notes, selected)
         val chunks = chunkStore.chunksForChapter(chapterId)
+        if (picked.size == notes.size) {
+            return listOfNotNull(buildRagContext(question, chunks), summary).joinToString("\n\n").ifBlank { null }
+        }
+        val ids = picked.map { it.id }.toSet()
+        val rag = buildRagContext(question, chunks.filter { it.materialId in ids })
+        val indexed = chunks.map { it.materialId }.toSet()
+        val missing = picked.filter { it.id !in indexed }.joinToString("\n\n") { it.content }
+        val room = (SELECTED_CONTEXT_CHARS - (rag?.length ?: 0)).coerceAtLeast(1000)
+        return listOfNotNull(rag, TextCondenser.fit(missing, room).ifBlank { null }).joinToString("\n\n").ifBlank { null }
+    }
+
+    private suspend fun buildRagContext(question: String, chunks: List<MaterialChunk>): String? {
         if (chunks.isEmpty()) return null
         val queryEmbedding = try { embedder.embed(listOf(question), "RETRIEVAL_QUERY").firstOrNull() } catch (_: Exception) { null }
         val top = retrieveChunks(question, queryEmbedding, chunks, k = 5)

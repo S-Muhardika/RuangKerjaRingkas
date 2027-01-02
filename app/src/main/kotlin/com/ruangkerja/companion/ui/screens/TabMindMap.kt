@@ -44,7 +44,7 @@ internal class MindMapUi(
 )
 
 @Composable
-internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
+internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi, partialNotes: Boolean, notePicker: @Composable (Modifier) -> Unit) {
     val mm by mindMapUi.mindMap.collectAsStateWithLifecycle()
     val mmState by mindMapUi.state.collectAsStateWithLifecycle()
     val loading by mindMapUi.loading.collectAsStateWithLifecycle()
@@ -108,9 +108,10 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
             }
             Text("Algoritma, tanpa AI — cocok untuk struktur dari buku panduan", color = AppTextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm))
 
+            notePicker(Modifier)
             OutlinedButton(
                 onClick = { mindMapUi.generate(ch) },
-                enabled = !loading && ch.summary != null,
+                enabled = !loading && (ch.summary != null || partialNotes),
                 shape = RoundedCornerShape(Radius.control), border = BorderStroke(1.dp, AppBorder),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTextMuted),
                 modifier = Modifier.fillMaxWidth(0.85f)
@@ -133,7 +134,7 @@ internal fun TabMindMap(ch: Chapter, mindMapUi: MindMapUi) {
                 modifier = Modifier.padding(top = 3.dp, bottom = Spacing.sm)
             )
 
-            if (ch.summary == null) {
+            if (ch.summary == null && !partialNotes) {
                 Spacer(Modifier.height(2.dp))
                 Text("Tips: buat ringkasan terlebih dahulu di tab Ringkasan supaya opsi otomatis & AI dapat digunakan.", color = AppTextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(Spacing.sm))

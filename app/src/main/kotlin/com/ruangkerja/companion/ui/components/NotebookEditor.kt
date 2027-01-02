@@ -314,7 +314,7 @@ fun NotebookEditor(
                 onFocusBlock = onFocusBlock,
                 focusRequestSeq = focusRequestSeq.intValue,
                 blockManager = blockManager,
-                liveText = liveText,
+                emptyNote = liveText.isBlank(),
                 aiLoading = aiLoading,
                 savedTick = savedTick,
                 modifier = Modifier.weight(1f).fillMaxWidth(),

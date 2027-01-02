@@ -152,6 +152,7 @@ internal fun NavGraphBuilder.chapterRoute(vm: AppViewModel, nav: NavHostControll
                 ChapterDetailUi(
                     chapter = vm.chapter,
                     materials = vm.materials,
+                    notes = NotesUi(selected = vm.selectedNotes, select = { ids -> vm.selectNotes(ids) }),
                     materi = MateriActions(
                         importFromUrl = { chapterId, url -> vm.importFromUrl(chapterId, url) },
                         addMaterial = { chapterId, content, title -> vm.addMaterial(chapterId, content, title) },

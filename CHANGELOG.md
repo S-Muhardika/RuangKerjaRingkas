@@ -33,7 +33,19 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.177] - 2027-01-02 (BELUM DIKONFIRMASI BUILD)
+## [2.2.178] - 2027-01-02 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Pilihan catatan untuk Diskusi, Ringkasan, dan Mind Map AI. Bawaannya semua catatan. Pilihan berlaku untuk ketiga tab selama Bagian yang sama dibuka, dan muncul bila Bagian berisi dua catatan atau lebih.
+### Diubah
+- Kolom pertanyaan Diskusi menjadi satu kartu: kolom ketik di atas, lalu tombol + (pilih catatan, percakapan baru), pilihan Thinking, dan tombol kirim. Pilihan Thinking dan catatan dipindahkan dari bagian atas layar ke kartu ini.
+- Sel tabel di editor tampil sebagai teks biasa; hanya sel yang diketuk yang menjadi kolom isian. Sebelumnya setiap sel adalah kolom isian, sehingga catatan dengan banyak tabel terasa berat.
+- Teks Markdown tiap blok dan tabel disimpan di cache, dan baru disusun ulang bila blok itu berubah. Sebelumnya seluruh catatan disusun ulang setiap 300 ms.
+- Daftar blok editor tidak lagi digambar ulang setiap kali teks berubah.
+- Indeks pencarian catatan disusun 10 detik setelah perubahan terakhir, dan hanya potongan yang berubah yang dikirim ke layanan embedding. Sebelumnya seluruh catatan diproses ulang pada setiap simpan otomatis, termasuk memakai kuota API key pengguna sendiri.
+### Diperbaiki
+- Teks di Diskusi dapat dipilih melintasi beberapa pesan. Sebelumnya pilihan berhenti di satu pesan.
+
+## [2.2.177] - 2027-01-02
 ### Ditambahkan
 - Di Diskusi, teks pesan dapat dipilih dan disalin, dan setiap jawaban memiliki tombol "Salin".
 - Kolom pertanyaan Diskusi menampung beberapa baris (hingga lima baris terlihat).

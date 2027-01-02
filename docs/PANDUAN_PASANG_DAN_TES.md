@@ -10,7 +10,20 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.177 — Pencarian Diskusi dan pesan galat (BELUM DIKONFIRMASI BUILD)
+## v2.2.178 — Pilih catatan, tabel di editor, dan pilih teks Diskusi (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+1. Buka catatan dengan banyak tabel: gulir dan ketik terasa lebih ringan daripada versi sebelumnya.
+2. Ketuk sebuah sel: papan ketik muncul dan kursor berada di akhir teks. Pindah ke sel lain, lalu ke paragraf di luar tabel.
+3. Ubah beberapa sel, tambah baris dan kolom, tutup catatan, lalu buka lagi: semua perubahan tersimpan.
+4. Ubah isi sel, ketuk Urungkan lalu Ulangi: isi sel ikut berubah.
+5. Di Diskusi, tekan lama satu pesan lalu tarik gagang pilihan ke pesan di bawahnya, kemudian salin: kedua pesan ikut tersalin.
+6. Pada Bagian dengan dua catatan atau lebih, ketuk "Semua catatan", pilih satu, lalu tanyakan isi catatan lain di Diskusi: AI tidak memakai catatan yang tidak dipilih (gunakan percakapan baru).
+7. Dengan satu catatan terpilih, buat Ringkasan dan Mind Map AI: hasilnya hanya memuat isi catatan itu. Hasil lama tergantikan.
+8. Pilih "Semua catatan" kembali, lalu keluar dari Bagian dan masuk lagi: pilihan kembali ke semua.
+9. Di Diskusi, periksa kartu pertanyaan: tombol + membuka "Pilih catatan" dan "Percakapan baru"; Thinking ada di kanan; kartu tetap di atas papan ketik dan melebar saat teks panjang.
+
+## v2.2.177 — Pencarian Diskusi dan pesan galat
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 1. Keluar akun, ketuk "Masuk dengan Google", lalu tutup pemilih akun: tertulis "Login dibatalkan.".

@@ -43,7 +43,7 @@ internal fun EditorBlockList(
     onFocusBlock: (Int) -> Unit,
     focusRequestSeq: Int,
     blockManager: BlockManager,
-    liveText: String,
+    emptyNote: Boolean,
     aiLoading: Boolean,
     savedTick: Boolean,
     modifier: Modifier = Modifier,
@@ -84,7 +84,7 @@ internal fun EditorBlockList(
                                 }
                             }
                             Box(Modifier.fillMaxWidth()) {
-                                if (liveText.isBlank() && blocks.size == 1) {
+                                if (emptyNote && blocks.size == 1) {
                                     Text("Mulai tulis di sini…", color = AppTextDim, fontSize = 12.sp)
                                 }
                                 NativeTextField(

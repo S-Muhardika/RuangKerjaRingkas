@@ -197,9 +197,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _chId: StateFlow<String?> = chapterDetail.chapterId
     val chapter: StateFlow<Chapter?> = chapterDetail.chapter
-    private val mindMapController = MindMapController(repo, repo, viewModelScope, ai) { _chId.value }
+    private val mindMapController = MindMapController(repo, repo, viewModelScope, ai, { chapterDetail.selectedNotes.value }) { _chId.value }
     private val flashcardController = FlashcardController(repo, viewModelScope, ai) { _chId.value }
-    private val diskusiController = DiskusiController(repo, repo, viewModelScope, ai, ai, _chId) { profileController.greetingName.value }
+    private val diskusiController = DiskusiController(repo, repo, repo, viewModelScope, ai, ai, _chId, { chapterDetail.selectedNotes.value }) { profileController.greetingName.value }
 
     fun selectChapter(id: String) {
         chapterDetail.open(id)
@@ -246,6 +246,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun saveSummary(ch: Chapter, summary: String) = chapterDetail.saveSummary(ch, summary)
 
     val sumState: StateFlow<AiState> = chapterDetail.sumState
+    val selectedNotes: StateFlow<Set<String>> = chapterDetail.selectedNotes
+    fun selectNotes(ids: Set<String>) = chapterDetail.selectNotes(ids)
+
     fun summarize(ch: Chapter, extra: String = "") = chapterDetail.summarize(ch, extra)
     fun clearSumError() = chapterDetail.clearSumError()
 

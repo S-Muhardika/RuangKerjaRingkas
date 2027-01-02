@@ -68,9 +68,15 @@ internal class FlashcardUi(
     val delete: (cardId: String) -> Unit
 )
 
+internal class NotesUi(
+    val selected: StateFlow<Set<String>>,
+    val select: (Set<String>) -> Unit
+)
+
 internal class ChapterDetailUi(
     val chapter: StateFlow<Chapter?>,
     val materials: StateFlow<List<Material>>,
+    val notes: NotesUi,
     val materi: MateriActions,
     val ringkasan: RingkasanUi,
     val mindMap: MindMapUi,
@@ -83,6 +89,9 @@ internal class ChapterDetailUi(
 internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -> Unit, onOpenEditor: () -> Unit) {
     val ch by ui.chapter.collectAsStateWithLifecycle()
     val mats by ui.materials.collectAsStateWithLifecycle()
+    val selected by ui.notes.selected.collectAsStateWithLifecycle()
+    val partial = mats.count { it.id in selected }.let { it in 1 until mats.size }
+    val notePicker: @Composable (Modifier) -> Unit = { modifier -> NotePickerChip(mats, selected, ui.notes.select, modifier) }
     val pagerState = rememberPagerState(pageCount = { TABS.size })
     val scope = rememberCoroutineScope()
 
@@ -106,14 +115,14 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
                 ) { page ->
                     when (page) {
                         0 -> TabMateri(chapter, mats, ui.materi, onOpenEditor)
-                        1 -> TabRingkasan(chapter, mats, ui.ringkasan.state, { ui.ringkasan.summarize(chapter) }, { ui.ringkasan.clearError() })
-                        2 -> TabMindMap(chapter, ui.mindMap)
+                        1 -> TabRingkasan(chapter, mats, ui.ringkasan.state, { ui.ringkasan.summarize(chapter) }, { ui.ringkasan.clearError() }, notePicker)
+                        2 -> TabMindMap(chapter, ui.mindMap, partial, notePicker)
                         3 -> TabFlashcard(
                             chapter, ui.flashcard.cards, ui.flashcard.loading, ui.flashcard.state,
                             { ui.flashcard.generate(chapter) }, { front, back -> ui.flashcard.add(front, back) },
                             { ui.flashcard.clearError() }, { cardId -> ui.flashcard.delete(cardId) }
                         )
-                        4 -> TabDiskusi(chapter, ui.diskusi)
+                        4 -> TabDiskusi(chapter, ui.diskusi, mats, selected, ui.notes.select)
                     }
                 }
                 AnimatedVisibility(

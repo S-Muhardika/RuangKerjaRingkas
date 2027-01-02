@@ -2,6 +2,13 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.178]
+- Kolom pertanyaan Diskusi tampil baru dengan tombol +.
+- Diskusi, Ringkasan, dan Mind Map bisa memakai catatan pilihan.
+- Catatan dengan banyak tabel lebih ringan saat diedit.
+- Pemakaian kuota AI saat menyimpan catatan jauh lebih hemat.
+- Teks Diskusi dapat dipilih melintasi beberapa pesan.
+
 ## [2.2.177]
 - Diskusi lebih tepat menemukan isi catatan, termasuk untuk pertanyaan lanjutan.
 - Jawaban Diskusi dapat disalin, dan pertanyaan bisa ditulis beberapa baris.

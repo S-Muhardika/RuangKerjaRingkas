@@ -23,10 +23,12 @@ internal fun TabRingkasan(
     mats: List<Material>,
     sumState: StateFlow<AiState>,
     onSummarize: () -> Unit,
-    onClearError: () -> Unit
+    onClearError: () -> Unit,
+    notePicker: @Composable (Modifier) -> Unit
 ) {
     val state by sumState.collectAsStateWithLifecycle()
     LazyColumn(contentPadding = PaddingValues(Spacing.lg, Spacing.md, Spacing.lg, 32.dp), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        if (mats.size >= 2) item { notePicker(Modifier) }
         if (ch.summary != null) {
             item {
                 Column(Modifier.fillMaxWidth().background(AppBgCard, RoundedCornerShape(Radius.card)).border(1.dp, AppBorder, RoundedCornerShape(Radius.card)).padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {

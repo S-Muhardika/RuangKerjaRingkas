@@ -15487,3 +15487,13 @@ Teks mentah pengecualian hanya ditulis ke Logcat (tag `RKRAuth`, `RKRSync`), tid
 Urutan dari kemiripan embedding dan dari kata kunci (BM25) digabung lewat reciprocal rank fusion, jadi kedua skor tidak perlu disamakan skalanya. Pertanyaan sebelumnya hanya ditempel bila pertanyaan baru terlihat sebagai lanjutan, supaya pergantian topik tidak tercemar.
 
 `userMessage` meneruskan pesan hanya bila mengandung kata Indonesia dan tidak ada tanda teks teknis. Pesan buatan sendiri yang baru harus memenuhi syarat itu.
+
+## Pilihan catatan dan indeks (v2.2.178)
+Pilihan kosong berarti semua. Bila hanya sebagian dipilih, ringkasan Bagian tidak ikut dikirim karena isinya bisa berasal dari catatan lain; catatan terpilih yang belum terindeks dikirim langsung. Flashcard tetap memakai ringkasan Bagian.
+
+Indeks ditunda karena editor menyimpan otomatis setiap jeda mengetik. Embedding potongan yang teksnya sama dipakai ulang.
+
+## Tabel editor dan cache Markdown (v2.2.178)
+Hanya sel aktif yang memakai `BasicTextField`; sisanya `Text`, karena ratusan kolom isian sekaligus adalah beban utama. `Block.markdownCache` memakai `derivedStateOf` hanya untuk blok Text dan Table yang seluruh isinya berupa state Compose. Blok Quote tidak di-cache karena `RichTextState` tidak menjamin setiap perubahan gaya terpantau.
+
+`SelectionContainer` Diskusi membungkus seluruh `LazyColumn`. Pesan yang sudah jauh di luar layar dilepas dari komposisi, jadi pilihan hanya andal untuk pesan di sekitar layar.

@@ -12,12 +12,18 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,14 +75,19 @@ internal class DiskusiUi(
 )
 
 @Composable
-internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
+internal fun TabDiskusi(
+    ch: Chapter,
+    diskusi: DiskusiUi,
+    notes: List<Material>,
+    selectedNotes: Set<String>,
+    onSelectNotes: (Set<String>) -> Unit
+) {
     val msgs by diskusi.messages.collectAsStateWithLifecycle()
     val loading by diskusi.loading.collectAsStateWithLifecycle()
     val threads by diskusi.threads.collectAsStateWithLifecycle()
     val activeThreadId by diskusi.activeThreadId.collectAsStateWithLifecycle()
     val thinkingLevel by diskusi.thinkingLevel.collectAsStateWithLifecycle()
     var showHistory by remember { mutableStateOf(false) }
-    var showThinkingMenu by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -96,8 +107,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
     Column(Modifier.fillMaxSize().imePadding()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box {
                 TextButton(onClick = { showHistory = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
@@ -106,7 +116,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                     Text(
                         threads.find { it.id == activeThreadId }?.title ?: "Percakapan baru",
                         color = AppTextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 130.dp)
+                        modifier = Modifier.widthIn(max = 240.dp)
                     )
                     Icon(RkrIcon.ChevronDown.vector(), null, modifier = Modifier.size(16.dp), tint = AppTextDim)
                 }
@@ -134,30 +144,6 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                     }
                 }
             }
-            Box {
-                AssistChip(
-                    onClick = { showThinkingMenu = true },
-                    label = { Text(thinkingLevelLabel(thinkingLevel), fontSize = 12.sp) },
-                    leadingIcon = { Icon(RkrIcon.Sparkles.vector(), null, modifier = Modifier.size(14.dp)) }
-                )
-                DropdownMenu(expanded = showThinkingMenu, onDismissRequest = { showThinkingMenu = false }) {
-                    listOf(null, "low", "medium", "high").forEach { lvl ->
-                        DropdownMenuItem(
-                            text = { Text(thinkingLevelLabel(lvl)) },
-                            onClick = { diskusi.onSetThinkingLevel(lvl); showThinkingMenu = false },
-                            trailingIcon = if (lvl == thinkingLevel) {
-                                { Icon(RkrIcon.Check.vector(), null, modifier = Modifier.size(15.dp), tint = AppAccent) }
-                            } else null
-                        )
-                    }
-                    HorizontalDivider()
-                    Text(
-                        "Berlaku utk Gemini. Mode bawaan (tanpa API key sendiri): menyusul, menunggu update server.",
-                        color = AppTextDim, fontSize = 12.sp, lineHeight = 16.sp,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 220.dp)
-                    )
-                }
-            }
         }
         HorizontalDivider(color = AppBorder)
         if (msgs.isEmpty()) {
@@ -172,57 +158,164 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                 }
             }
         } else {
-            LazyColumn(state = listState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(Spacing.md), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(msgs, key = { it.id }) { msg ->
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val bubbleMaxWidth = maxWidth * 0.85f
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = if (msg.role == "user") Arrangement.End else Arrangement.Start) {
-                            Column(
-                                Modifier.widthIn(max = bubbleMaxWidth)
-                                    .animateContentSize()
-                                    .clip(if (msg.role == "user") RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(4.dp, 16.dp, 16.dp, 16.dp))
-                                    .background(if (msg.role == "user") AppAccent else AppBgMuted)
-                                    .padding(Spacing.md)
-                            ) {
-                                if (msg.role == "assistant") {
-                                    val shown = rememberRevealedText(msg.text, msg.status == "STREAMING")
-                                    SelectionContainer { MarkdownText(shown) }
-                                } else {
-                                    SelectionContainer { Text(msg.text, color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, lineHeight = 20.sp) }
-                                }
-                                if (msg.status == "STREAMING") {
-                                    Spacer(Modifier.height(4.dp))
-                                    CircularProgressIndicator(Modifier.size(10.dp), strokeWidth = 2.dp, color = AppAccent)
-                                } else if (msg.role == "assistant" && msg.text.isNotBlank()) {
-                                    CopyAnswerButton(msg.text)
+            SelectionContainer(Modifier.weight(1f)) {
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(Spacing.md), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(msgs, key = { it.id }) { msg ->
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val bubbleMaxWidth = maxWidth * 0.85f
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (msg.role == "user") Arrangement.End else Arrangement.Start) {
+                                Column(
+                                    Modifier.widthIn(max = bubbleMaxWidth)
+                                        .animateContentSize()
+                                        .clip(if (msg.role == "user") RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(4.dp, 16.dp, 16.dp, 16.dp))
+                                        .background(if (msg.role == "user") AppAccent else AppBgMuted)
+                                        .padding(Spacing.md)
+                                ) {
+                                    if (msg.role == "assistant") {
+                                        val shown = rememberRevealedText(msg.text, msg.status == "STREAMING")
+                                        MarkdownText(shown)
+                                    } else {
+                                        Text(msg.text, color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, lineHeight = 20.sp)
+                                    }
+                                    if (msg.status == "STREAMING") {
+                                        Spacer(Modifier.height(4.dp))
+                                        CircularProgressIndicator(Modifier.size(10.dp), strokeWidth = 2.dp, color = AppAccent)
+                                    } else if (msg.role == "assistant" && msg.text.isNotBlank()) {
+                                        DisableSelection { CopyAnswerButton(msg.text) }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                if (loading && msgs.none { it.status == "STREAMING" }) {
-                    item {
-                        Row { Box(Modifier.clip(RoundedCornerShape(4.dp, 16.dp, 16.dp, 16.dp)).background(AppBgMuted).padding(Spacing.md)) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = AppAccent) } }
+                    if (loading && msgs.none { it.status == "STREAMING" }) {
+                        item {
+                            Row { Box(Modifier.clip(RoundedCornerShape(4.dp, 16.dp, 16.dp, 16.dp)).background(AppBgMuted).padding(Spacing.md)) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = AppAccent) } }
+                        }
                     }
                 }
             }
         }
-        HorizontalDivider(color = AppBorder)
-        Row(Modifier.fillMaxWidth().background(AppBg).padding(horizontal = Spacing.md, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            AppInput(input, { input = it }, "Tulis pertanyaan…", modifier = Modifier.weight(1f), singleLine = false, maxLines = 5)
+        Composer(
+            input = input,
+            onInput = { input = it },
+            loading = loading,
+            onSend = { diskusi.onSend(input.trim(), ch.id, ch.summary); input = "" },
+            onCancel = { diskusi.onCancel() },
+            onNewThread = { diskusi.onNewThread() },
+            thinkingLevel = thinkingLevel,
+            onSetThinkingLevel = diskusi.onSetThinkingLevel,
+            notes = notes,
+            selectedNotes = selectedNotes,
+            onSelectNotes = onSelectNotes
+        )
+    }
+}
+
+@Composable
+private fun Composer(
+    input: String,
+    onInput: (String) -> Unit,
+    loading: Boolean,
+    onSend: () -> Unit,
+    onCancel: () -> Unit,
+    onNewThread: () -> Unit,
+    thinkingLevel: String?,
+    onSetThinkingLevel: (String?) -> Unit,
+    notes: List<Material>,
+    selectedNotes: Set<String>,
+    onSelectNotes: (Set<String>) -> Unit
+) {
+    var showPlusMenu by remember { mutableStateOf(false) }
+    var showThinkingMenu by remember { mutableStateOf(false) }
+    var showNotePicker by remember { mutableStateOf(false) }
+    val picked = notes.count { it.id in selectedNotes }
+    val partial = picked in 1 until notes.size
+    val shape = RoundedCornerShape(24.dp)
+
+    if (showNotePicker) NotePickerDialog(notes, selectedNotes, onSelectNotes) { showNotePicker = false }
+
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = 8.dp)
+            .clip(shape).background(AppBgCard).border(1.dp, AppBorder, shape)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+    ) {
+        BasicTextField(
+            value = input,
+            onValueChange = onInput,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+            textStyle = TextStyle(color = AppText, fontSize = 15.sp, lineHeight = 21.sp),
+            cursorBrush = SolidColor(AppAccent),
+            maxLines = 5,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            decorationBox = { field ->
+                if (input.isEmpty()) Text("Tulis pertanyaan…", color = AppTextDim, fontSize = 15.sp, lineHeight = 21.sp)
+                field()
+            }
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                IconButton(onClick = { showPlusMenu = true }, modifier = Modifier.size(40.dp)) {
+                    Icon(RkrIcon.Add.vector(), "Pilihan lain", tint = AppTextMuted, modifier = Modifier.size(20.dp))
+                }
+                DropdownMenu(expanded = showPlusMenu, onDismissRequest = { showPlusMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(if (notes.size < 2) "Pilih catatan (perlu 2 catatan)" else "Pilih catatan") },
+                        enabled = notes.size >= 2,
+                        leadingIcon = { Icon(RkrIcon.ContentMateri.vector(), null, modifier = Modifier.size(16.dp)) },
+                        onClick = { showPlusMenu = false; showNotePicker = true }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Percakapan baru") },
+                        leadingIcon = { Icon(RkrIcon.ContentDiskusi.vector(), null, modifier = Modifier.size(16.dp)) },
+                        onClick = { showPlusMenu = false; onNewThread() }
+                    )
+                }
+            }
+            if (partial) {
+                AssistChip(
+                    onClick = { showNotePicker = true },
+                    label = { Text("$picked catatan", fontSize = 12.sp, maxLines = 1) },
+                    leadingIcon = { Icon(RkrIcon.ContentMateri.vector(), null, modifier = Modifier.size(14.dp)) }
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Box {
+                TextButton(onClick = { showThinkingMenu = true }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    Icon(RkrIcon.Sparkles.vector(), null, tint = AppTextMuted, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(thinkingLevelLabel(thinkingLevel).removePrefix("Thinking: "), color = AppTextMuted, fontSize = 13.sp)
+                    Icon(RkrIcon.ChevronDown.vector(), null, tint = AppTextDim, modifier = Modifier.size(16.dp))
+                }
+                DropdownMenu(expanded = showThinkingMenu, onDismissRequest = { showThinkingMenu = false }) {
+                    listOf(null, "low", "medium", "high").forEach { lvl ->
+                        DropdownMenuItem(
+                            text = { Text(thinkingLevelLabel(lvl)) },
+                            onClick = { onSetThinkingLevel(lvl); showThinkingMenu = false },
+                            trailingIcon = if (lvl == thinkingLevel) {
+                                { Icon(RkrIcon.Check.vector(), null, modifier = Modifier.size(15.dp), tint = AppAccent) }
+                            } else null
+                        )
+                    }
+                    HorizontalDivider()
+                    Text(
+                        "Berlaku utk Gemini. Mode bawaan (tanpa API key sendiri): menyusul, menunggu update server.",
+                        color = AppTextDim, fontSize = 12.sp, lineHeight = 16.sp,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 220.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.width(4.dp))
             if (loading) {
-                IconButton(
-                    onClick = { diskusi.onCancel() },
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(Radius.control)).background(AppBgMuted)
-                ) {
-                    Icon(RkrIcon.Stop.vector(), "Hentikan", tint = MaterialTheme.colorScheme.onSurface)
+                IconButton(onClick = onCancel, modifier = Modifier.size(40.dp).clip(CircleShape).background(AppBgMuted)) {
+                    Icon(RkrIcon.Stop.vector(), "Hentikan", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                 }
             } else {
+                val ready = input.isNotBlank()
                 IconButton(
-                    onClick = { if (input.isNotBlank()) { diskusi.onSend(input.trim(), ch.id, ch.summary); input = "" } },
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(Radius.control)).background(if (input.isNotBlank()) AppAccent else AppBgMuted)
+                    onClick = { if (ready) onSend() },
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(if (ready) AppAccent else AppBgMuted)
                 ) {
-                    Icon(RkrIcon.Send.vector(), "Kirim", tint = if (input.isNotBlank()) MaterialTheme.colorScheme.onPrimary else AppTextDim)
+                    Icon(RkrIcon.Send.vector(), "Kirim", tint = if (ready) MaterialTheme.colorScheme.onPrimary else AppTextDim, modifier = Modifier.size(18.dp))
                 }
             }
         }
