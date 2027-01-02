@@ -27,6 +27,7 @@ Format Markdown yang didukung editor app ini (JANGAN pakai di luar daftar ini):
 - Kode PENDEK dalam kalimat: `teks` — JANGAN pakai blok kode multi-baris (```), tidak dirender rapi
 - Daftar: "- item" (satu tingkat saja, JANGAN pakai sub-daftar/indentasi)
 - Daftar bernomor: "1. item" dst (nomornya otomatis dirapikan aplikasi)
+- JANGAN pakai LaTeX atau notasi matematika seperti \\[ \\], \\text{}, \\frac{}, atau $$ — tulis rumus sebagai teks biasa, contoh: Penyusutan per bulan = (Harga perolehan - Nilai sisa) / Umur dalam bulan
 - JANGAN pakai sintaks gambar markdown ![]() — gambar di app ini cuma bisa disisipkan lewat pengambil gambar bawaan, bukan dari teks AI
     """.trimIndent()
 

@@ -33,7 +33,16 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.178] - 2027-01-02 (BELUM DIKONFIRMASI BUILD)
+## [2.2.179] - 2027-01-02 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Tab di bagian bawah halaman Bagian dapat disembunyikan dengan tombol panah, dan ditampilkan lagi lewat panah ke atas: di Diskusi berada di dalam kartu pertanyaan, di tab lain berupa tombol bulat di kanan bawah. Saat tersembunyi, tab tidak menyisakan ruang. Pilihan ini diingat.
+- Tab bawah diperkecil dan jaraknya ke tepi dipersempit, sehingga isi halaman lebih tinggi.
+### Diubah
+- Riwayat percakapan Diskusi menjadi ikon di sebelah tombol + pada kartu pertanyaan. Baris judul percakapan di bagian atas dihapus.
+### Diperbaiki
+- AI diminta menulis rumus sebagai teks biasa. Sebelumnya rumus dapat tampil mentah dalam notasi LaTeX.
+
+## [2.2.178] - 2027-01-02
 ### Ditambahkan
 - Pilihan catatan untuk Diskusi, Ringkasan, dan Mind Map AI. Bawaannya semua catatan. Pilihan berlaku untuk ketiga tab selama Bagian yang sama dibuka, dan muncul bila Bagian berisi dua catatan atau lebih.
 ### Diubah

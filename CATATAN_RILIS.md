@@ -2,6 +2,11 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.179]
+- Tab bawah lebih kecil dan bisa disembunyikan.
+- Riwayat percakapan pindah ke kartu pertanyaan.
+- Rumus pada jawaban AI ditulis sebagai teks biasa.
+
 ## [2.2.178]
 - Kolom pertanyaan Diskusi tampil baru dengan tombol +.
 - Diskusi, Ringkasan, dan Mind Map bisa memakai catatan pilihan.

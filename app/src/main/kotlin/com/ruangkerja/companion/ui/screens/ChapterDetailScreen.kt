@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import android.content.Context
 import com.ruangkerja.companion.data.db.displayName
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -13,6 +14,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -20,10 +22,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -50,7 +54,9 @@ private val TABS = listOf(
 
 private const val MINDMAP_PAGE = 2
 
-private val FloatingTabBarSpace = 80.dp
+private val FloatingTabBarSpace = 56.dp
+private const val DISKUSI_PAGE = 4
+private const val TAB_BAR_HIDDEN = "tab_bagian_disembunyikan"
 
 internal class RingkasanUi(
     val state: StateFlow<AiState>,
@@ -107,7 +113,15 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
                 }
             } else {
                 val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-                val reserve by animateDpAsState(if (imeVisible) 0.dp else FloatingTabBarSpace, label = "tabBarReserve")
+                val context = LocalContext.current
+                val uiPrefs = remember { context.getSharedPreferences("tampilan", Context.MODE_PRIVATE) }
+                var tabBarHidden by rememberSaveable { mutableStateOf(uiPrefs.getBoolean(TAB_BAR_HIDDEN, false)) }
+                val setTabBarHidden: (Boolean) -> Unit = { hidden ->
+                    tabBarHidden = hidden
+                    uiPrefs.edit().putBoolean(TAB_BAR_HIDDEN, hidden).apply()
+                }
+                val space = if (tabBarHidden) 0.dp else FloatingTabBarSpace
+                val reserve by animateDpAsState(if (imeVisible) 0.dp else space, label = "tabBarReserve")
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize().padding(bottom = reserve),
@@ -122,19 +136,32 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
                             { ui.flashcard.generate(chapter) }, { front, back -> ui.flashcard.add(front, back) },
                             { ui.flashcard.clearError() }, { cardId -> ui.flashcard.delete(cardId) }
                         )
-                        4 -> TabDiskusi(chapter, ui.diskusi, mats, selected, ui.notes.select)
+                        DISKUSI_PAGE -> TabDiskusi(
+                            chapter, ui.diskusi, mats, selected, ui.notes.select,
+                            onShowTabs = if (tabBarHidden && !imeVisible) ({ setTabBarHidden(false) }) else null
+                        )
                     }
                 }
                 AnimatedVisibility(
                     visible = !imeVisible,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                    modifier = Modifier
+                        .align(if (tabBarHidden) Alignment.BottomEnd else Alignment.BottomCenter)
+                        .padding(
+                            end = if (tabBarHidden) 12.dp else 0.dp,
+                            bottom = if (!tabBarHidden) 6.dp else if (pagerState.currentPage == MINDMAP_PAGE) 128.dp else 12.dp
+                        ),
                     enter = fadeIn() + slideInVertically { it / 2 },
                     exit = fadeOut() + slideOutVertically { it / 2 }
                 ) {
-                    FloatingTabBar(
-                        selected = pagerState.currentPage,
-                        onSelect = { i -> scope.launch { pagerState.animateScrollToPage(i) } }
-                    )
+                    if (tabBarHidden) {
+                        if (pagerState.currentPage != DISKUSI_PAGE) ShowTabBarButton { setTabBarHidden(false) }
+                    } else {
+                        FloatingTabBar(
+                            selected = pagerState.currentPage,
+                            onSelect = { i -> scope.launch { pagerState.animateScrollToPage(i) } },
+                            onHide = { setTabBarHidden(true) }
+                        )
+                    }
                 }
             }
         }
@@ -142,7 +169,7 @@ internal fun ChapterDetailScreen(chId: String, ui: ChapterDetailUi, onBack: () -
 }
 
 @Composable
-private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, onHide: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -151,7 +178,7 @@ private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Mod
         border = BorderStroke(1.dp, AppBorder)
     ) {
         Row(
-            Modifier.padding(4.dp),
+            Modifier.padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -160,17 +187,17 @@ private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Mod
                 val bg by animateColorAsState(if (isSelected) AppAccentSoft else Color.Transparent, label = "tabBarItemBg")
                 Row(
                     Modifier
-                        .height(48.dp)
+                        .height(40.dp)
                         .clip(CircleShape)
                         .background(bg)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(i) })
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         icon.vector(),
                         contentDescription = if (isSelected) null else label,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                         tint = if (isSelected) AppAccent else AppTextDim
                     )
                     AnimatedVisibility(
@@ -189,6 +216,27 @@ private fun FloatingTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Mod
                     }
                 }
             }
+            Box(
+                Modifier.size(width = 36.dp, height = 40.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onHide),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(RkrIcon.ChevronDown.vector(), "Sembunyikan tab", modifier = Modifier.size(18.dp), tint = AppTextDim)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShowTabBarButton(onShow: () -> Unit) {
+    Surface(
+        modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onShow),
+        shape = CircleShape,
+        color = AppBgCard,
+        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, AppBorder)
+    ) {
+        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+            Icon(RkrIcon.ChevronUp.vector(), "Tampilkan tab", modifier = Modifier.size(18.dp), tint = AppTextMuted)
         }
     }
 }

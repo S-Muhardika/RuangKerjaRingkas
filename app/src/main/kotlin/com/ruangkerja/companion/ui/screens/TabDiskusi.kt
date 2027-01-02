@@ -80,14 +80,14 @@ internal fun TabDiskusi(
     diskusi: DiskusiUi,
     notes: List<Material>,
     selectedNotes: Set<String>,
-    onSelectNotes: (Set<String>) -> Unit
+    onSelectNotes: (Set<String>) -> Unit,
+    onShowTabs: (() -> Unit)?
 ) {
     val msgs by diskusi.messages.collectAsStateWithLifecycle()
     val loading by diskusi.loading.collectAsStateWithLifecycle()
     val threads by diskusi.threads.collectAsStateWithLifecycle()
     val activeThreadId by diskusi.activeThreadId.collectAsStateWithLifecycle()
     val thinkingLevel by diskusi.thinkingLevel.collectAsStateWithLifecycle()
-    var showHistory by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -105,47 +105,6 @@ internal fun TabDiskusi(
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box {
-                TextButton(onClick = { showHistory = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-                    Icon(RkrIcon.Activity.vector(), null, modifier = Modifier.size(15.dp), tint = AppTextMuted)
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        threads.find { it.id == activeThreadId }?.title ?: "Percakapan baru",
-                        color = AppTextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 240.dp)
-                    )
-                    Icon(RkrIcon.ChevronDown.vector(), null, modifier = Modifier.size(16.dp), tint = AppTextDim)
-                }
-                DropdownMenu(expanded = showHistory, onDismissRequest = { showHistory = false }) {
-                    DropdownMenuItem(
-                        text = { Text("+ Percakapan baru") },
-                        onClick = { diskusi.onNewThread(); showHistory = false }
-                    )
-                    if (threads.isNotEmpty()) HorizontalDivider()
-                    threads.forEach { t ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    t.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    fontWeight = if (t.id == activeThreadId) FontWeight.SemiBold else FontWeight.Normal
-                                )
-                            },
-                            onClick = { diskusi.onSelectThread(t.id); showHistory = false },
-                            trailingIcon = {
-                                IconButton(onClick = { diskusi.onDeleteThread(t.id) }, modifier = Modifier.size(40.dp)) {
-                                    Icon(RkrIcon.Delete.vector(), "Hapus percakapan", modifier = Modifier.size(15.dp), tint = AppTextDim)
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-        HorizontalDivider(color = AppBorder)
         if (msgs.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp).emptyEntrance()) {
@@ -201,12 +160,17 @@ internal fun TabDiskusi(
             loading = loading,
             onSend = { diskusi.onSend(input.trim(), ch.id, ch.summary); input = "" },
             onCancel = { diskusi.onCancel() },
+            threads = threads,
+            activeThreadId = activeThreadId,
             onNewThread = { diskusi.onNewThread() },
+            onSelectThread = diskusi.onSelectThread,
+            onDeleteThread = diskusi.onDeleteThread,
             thinkingLevel = thinkingLevel,
             onSetThinkingLevel = diskusi.onSetThinkingLevel,
             notes = notes,
             selectedNotes = selectedNotes,
-            onSelectNotes = onSelectNotes
+            onSelectNotes = onSelectNotes,
+            onShowTabs = onShowTabs
         )
     }
 }
@@ -218,15 +182,21 @@ private fun Composer(
     loading: Boolean,
     onSend: () -> Unit,
     onCancel: () -> Unit,
+    threads: List<ChatThread>,
+    activeThreadId: String?,
     onNewThread: () -> Unit,
+    onSelectThread: (String) -> Unit,
+    onDeleteThread: (String) -> Unit,
     thinkingLevel: String?,
     onSetThinkingLevel: (String?) -> Unit,
     notes: List<Material>,
     selectedNotes: Set<String>,
-    onSelectNotes: (Set<String>) -> Unit
+    onSelectNotes: (Set<String>) -> Unit,
+    onShowTabs: (() -> Unit)?
 ) {
     var showPlusMenu by remember { mutableStateOf(false) }
     var showThinkingMenu by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
     var showNotePicker by remember { mutableStateOf(false) }
     val picked = notes.count { it.id in selectedNotes }
     val partial = picked in 1 until notes.size
@@ -254,7 +224,7 @@ private fun Composer(
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box {
-                IconButton(onClick = { showPlusMenu = true }, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = { showPlusMenu = true }, modifier = Modifier.size(36.dp)) {
                     Icon(RkrIcon.Add.vector(), "Pilihan lain", tint = AppTextMuted, modifier = Modifier.size(20.dp))
                 }
                 DropdownMenu(expanded = showPlusMenu, onDismissRequest = { showPlusMenu = false }) {
@@ -271,10 +241,44 @@ private fun Composer(
                     )
                 }
             }
+            Box {
+                IconButton(onClick = { showHistory = true }, modifier = Modifier.size(36.dp)) {
+                    Icon(RkrIcon.Activity.vector(), "Riwayat percakapan", tint = AppTextMuted, modifier = Modifier.size(19.dp))
+                }
+                DropdownMenu(expanded = showHistory, onDismissRequest = { showHistory = false }, modifier = Modifier.widthIn(max = 280.dp).heightIn(max = 360.dp)) {
+                    DropdownMenuItem(
+                        text = { Text("+ Percakapan baru") },
+                        onClick = { onNewThread(); showHistory = false }
+                    )
+                    if (threads.isNotEmpty()) HorizontalDivider()
+                    threads.forEach { t ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    t.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    fontWeight = if (t.id == activeThreadId) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (t.id == activeThreadId) AppAccent else AppText
+                                )
+                            },
+                            onClick = { onSelectThread(t.id); showHistory = false },
+                            trailingIcon = {
+                                IconButton(onClick = { onDeleteThread(t.id) }, modifier = Modifier.size(40.dp)) {
+                                    Icon(RkrIcon.Delete.vector(), "Hapus percakapan", modifier = Modifier.size(15.dp), tint = AppTextDim)
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+            if (onShowTabs != null) {
+                IconButton(onClick = onShowTabs, modifier = Modifier.size(36.dp)) {
+                    Icon(RkrIcon.ChevronUp.vector(), "Tampilkan tab", tint = AppTextMuted, modifier = Modifier.size(19.dp))
+                }
+            }
             if (partial) {
                 AssistChip(
                     onClick = { showNotePicker = true },
-                    label = { Text("$picked catatan", fontSize = 12.sp, maxLines = 1) },
+                    label = { Text("$picked", fontSize = 12.sp, maxLines = 1) },
                     leadingIcon = { Icon(RkrIcon.ContentMateri.vector(), null, modifier = Modifier.size(14.dp)) }
                 )
             }

@@ -10,7 +10,16 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.178 — Pilih catatan, tabel di editor, dan pilih teks Diskusi (BELUM DIKONFIRMASI BUILD)
+## v2.2.179 — Tab bisa disembunyikan dan riwayat di kartu (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+1. Periksa tab bawah: lebih pendek, mudah diketuk, dan tidak menutupi kartu pertanyaan Diskusi.
+   Di halaman Bagian, ketuk panah di ujung tab bawah: tab hilang dan isi halaman sampai ke bawah. Di Diskusi panah ke atas ada di dalam kartu; di tab lain ada tombol bulat di kanan bawah (di Mind Map berada di atas tombol zoom). Ketuk panah itu: tab kembali.
+2. Sembunyikan tab, keluar dari Bagian, lalu masuk lagi: tab tetap tersembunyi.
+3. Di Diskusi, ketuk ikon jam di sebelah +: pilih percakapan lain, hapus satu, dan buat percakapan baru.
+4. Tanyakan rumus penyusutan: jawabannya tanpa `\[` atau `\frac`.
+
+## v2.2.178 — Pilih catatan, tabel di editor, dan pilih teks Diskusi
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 1. Buka catatan dengan banyak tabel: gulir dan ketik terasa lebih ringan daripada versi sebelumnya.
