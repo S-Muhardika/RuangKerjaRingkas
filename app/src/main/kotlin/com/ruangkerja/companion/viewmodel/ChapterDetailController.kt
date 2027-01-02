@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.viewmodel
 
+import com.ruangkerja.companion.util.userMessage
 import com.ruangkerja.companion.data.ChapterStore
 import com.ruangkerja.companion.data.MaterialStore
 import com.ruangkerja.companion.data.db.Chapter
@@ -49,7 +50,7 @@ internal class ChapterDetailController(
             if (text.isBlank()) { _sumState.value = AiState(error = "Tambahkan catatan dulu."); return@launch }
             saveSummary(ch, summarizer.summarize(text))
             _sumState.value = AiState()
-        } catch (e: Exception) { _sumState.value = AiState(error = e.message) }
+        } catch (e: Exception) { _sumState.value = AiState(error = userMessage(e, "Ringkasan gagal dibuat. Coba lagi.")) }
     }
     fun clearSumError() { _sumState.value = AiState() }
 }

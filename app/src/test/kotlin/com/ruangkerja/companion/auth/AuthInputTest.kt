@@ -53,7 +53,7 @@ class AuthInputTest {
 
     @Test
     fun `describeAuthError tidak membuang pesan yang tidak dikenal`() {
-        assertEquals("Gagal: sesuatu yang aneh", describeAuthError("sesuatu yang aneh"))
+        assertEquals("Terjadi kesalahan. Coba lagi.", describeAuthError("sesuatu yang aneh"))
         assertTrue(describeAuthError(null).contains("tidak diketahui"))
         assertTrue(describeAuthError("  ").contains("tidak diketahui"))
     }

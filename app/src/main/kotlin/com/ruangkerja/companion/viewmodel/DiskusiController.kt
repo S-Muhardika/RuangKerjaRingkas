@@ -7,8 +7,10 @@ import com.ruangkerja.companion.data.db.ChatThread
 import com.ruangkerja.companion.network.AiChatService
 import com.ruangkerja.companion.network.AiEmbedder
 import com.ruangkerja.companion.network.ChatStreamEvent
-import com.ruangkerja.companion.rag.topKSimilar
+import com.ruangkerja.companion.rag.retrievalQuery
+import com.ruangkerja.companion.rag.retrieveChunks
 import com.ruangkerja.companion.util.markdownToPlainPreview
+import com.ruangkerja.companion.util.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -109,7 +111,8 @@ internal class DiskusiController(
                 val history = (priorMsgs.filter { it.role == "user" || it.status == "COMPLETED" } + userMsg)
                     .map { it.role to it.text }
                 val isSimple = isSimpleChatTurn(text)
-                val rag = if (isSimple) null else buildRagContext(text, chapterId)
+                val previousQuestion = priorMsgs.lastOrNull { it.role == "user" && !isSimpleChatTurn(it.text) }?.text
+                val rag = if (isSimple) null else buildRagContext(retrievalQuery(text, previousQuestion), chapterId)
                 val fallback = if (isSimple) null else fallbackCtx
                 val ctx = listOfNotNull(rag, fallback).joinToString("\n\n").ifBlank { null }
 
@@ -159,7 +162,7 @@ internal class DiskusiController(
                 throw e
             } catch (e: Exception) {
                 val base = assistantMsg
-                val errText = "Error: ${e.message}"
+                val errText = userMessage(e, "Jawaban gagal dibuat. Coba lagi.")
                 if (base != null) {
                     chatStore.updateChatMessage(base.copy(text = acc.toString().ifBlank { errText }, status = "FAILED"))
                 } else {
@@ -177,8 +180,7 @@ internal class DiskusiController(
         val chunks = chunkStore.chunksForChapter(chapterId)
         if (chunks.isEmpty()) return null
         val queryEmbedding = try { embedder.embed(listOf(question), "RETRIEVAL_QUERY").firstOrNull() } catch (_: Exception) { null }
-        if (queryEmbedding.isNullOrEmpty()) return null
-        val top = topKSimilar(queryEmbedding, chunks, k = 5)
+        val top = retrieveChunks(question, queryEmbedding, chunks, k = 5)
         if (top.isEmpty()) return null
         return "Kutipan relevan dari catatan:\n" + top.joinToString("\n---\n") { it.text }
     }

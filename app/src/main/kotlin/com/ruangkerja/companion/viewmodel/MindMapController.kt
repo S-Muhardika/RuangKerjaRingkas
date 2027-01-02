@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.viewmodel
 
+import com.ruangkerja.companion.util.userMessage
 import com.ruangkerja.companion.data.ChapterStore
 import com.ruangkerja.companion.data.MaterialStore
 import com.ruangkerja.companion.data.db.Chapter
@@ -55,7 +56,7 @@ internal class MindMapController(
             } else {
                 persistMindMapFor(ch.id, parsed)
             }
-        } catch (e: Exception) { if (chapterId() == ch.id) _mindMapState.value = AiState(error = e.message) }
+        } catch (e: Exception) { if (chapterId() == ch.id) _mindMapState.value = AiState(error = userMessage(e, "Mind map gagal dibuat. Coba lagi.")) }
         finally { _mindMapLoading.value = false }
     }
 
@@ -72,7 +73,7 @@ internal class MindMapController(
             } else {
                 _mindMapState.value = AiState(error = "Hasil AI tidak dapat dibaca. Coba lagi.")
             }
-        } catch (e: Exception) { _mindMapState.value = AiState(error = e.message ?: "Gagal melengkapi mind map.") }
+        } catch (e: Exception) { _mindMapState.value = AiState(error = userMessage(e, "Gagal melengkapi mind map.")) }
         finally { _mindMapLoading.value = false }
     }
 

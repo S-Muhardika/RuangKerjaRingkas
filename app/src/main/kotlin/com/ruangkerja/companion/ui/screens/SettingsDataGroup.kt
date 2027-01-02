@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.util.userMessage
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,7 +45,7 @@ internal fun DataGroup(dataOps: SettingsData) {
             val result = dataOps.restoreFromFile(uri)
             importing = false
             result.onSuccess { n -> Toast.makeText(context, strings.importSuccess(n), Toast.LENGTH_LONG).show() }
-                .onFailure { e -> Toast.makeText(context, strings.importError(e.message ?: "?"), Toast.LENGTH_LONG).show() }
+                .onFailure { e -> Toast.makeText(context, strings.importError(userMessage(e, "Berkas tidak dapat dibaca.")), Toast.LENGTH_LONG).show() }
         }
     }
 
@@ -58,7 +59,7 @@ internal fun DataGroup(dataOps: SettingsData) {
                             val file = dataOps.buildExportFile()
                             shareExportFile(context, file, "application/zip", "Ekspor Data Ruang Kerja Ringkas")
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Gagal mengekspor data: ${e.message}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, userMessage(e, "Gagal mengekspor data. Coba lagi."), Toast.LENGTH_SHORT).show()
                         } finally {
                             exporting = false
                         }

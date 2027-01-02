@@ -33,7 +33,22 @@ Catatan:
 - Situs `docs/` memakai tampilan baru yang dibangun dari berkas markdown lewat `docs/_build/build.py`, dengan gaya di `docs/assets/site.css`.
 - `docs/privasi.html` (berlaku sejak 13 Desember 2026) dan `docs/PLAY_DATA_SAFETY.md` diselaraskan dengan perilaku kode: Auto Backup Android, berkas diagnostik crash di folder Unduhan, pengiriman otomatis potongan Materi untuk indeks pencarian (termasuk pengecualian kunci sendiri non-Gemini), nama depan pada Diskusi untuk kunci sendiri, URL impor beserta parameter, dan token Google Kalender yang tidak disimpan aplikasi. Tiga keputusan perilaku (N-1, N-9, N-5) dicatat sebagai terbuka di bagian 6 Data Safety.
 
-## [2.2.176] - 2027-01-01 (BELUM DIKONFIRMASI BUILD)
+## [2.2.177] - 2027-01-02 (BELUM DIKONFIRMASI BUILD)
+### Ditambahkan
+- Di Diskusi, teks pesan dapat dipilih dan disalin, dan setiap jawaban memiliki tombol "Salin".
+- Kolom pertanyaan Diskusi menampung beberapa baris (hingga lima baris terlihat).
+
+### Diubah
+- Diskusi mencari isi catatan dengan menggabungkan pencarian makna dan pencarian kata kunci. Bila pencarian makna gagal, kata kunci tetap dipakai.
+
+### Diperbaiki
+- Pertanyaan lanjutan di Diskusi (misalnya "contohnya?") kini dicari bersama pertanyaan sebelumnya.
+- Pesan galat ekspor, impor, pemindaian, AI, kalender, dan profil tidak lagi menampilkan teks mentah.
+- Tanda `**` di dalam tabel dan tanda `####` pada subjudul tampil apa adanya.
+- Membatalkan login Google menampilkan kode galat teknis. Kini tertulis "Login dibatalkan.".
+- Pesan galat login Google, izin Google Kalender dan Drive, serta sinkronisasi menampilkan keterangan berbahasa Indonesia, bukan teks mentah dari sistem atau server.
+
+## [2.2.176] - 2027-01-01
 ### Ditambahkan
 - Tarik layar dari atas untuk menyinkronkan data dari cloud di Beranda, isi Ruang Kerja, Jadwal, Aktivitas, dan Favorit. Hanya aktif bila sudah masuk akun. Kegagalan sinkron ditampilkan sebagai pesan singkat.
 

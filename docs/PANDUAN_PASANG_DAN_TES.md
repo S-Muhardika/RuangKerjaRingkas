@@ -10,7 +10,20 @@ Urutan pasang, langkah migrasi, dan daftar tes di perangkat. Riwayat perubahan a
 | [Akun, sinkron, dan keamanan](panduan/akun-dan-keamanan.md) | v2.2.111 sampai v2.2.124 |
 | [Struktur kode dan fondasi](panduan/struktur-kode.md) | v2.2.65 sampai v2.2.110 |
 
-## v2.2.176 — Tarik untuk muat ulang (BELUM DIKONFIRMASI BUILD)
+## v2.2.177 — Pencarian Diskusi dan pesan galat (BELUM DIKONFIRMASI BUILD)
+Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
+
+1. Keluar akun, ketuk "Masuk dengan Google", lalu tutup pemilih akun: tertulis "Login dibatalkan.".
+2. Matikan internet, masuk dengan email: tertulis pesan tidak dapat terhubung.
+3. Sambungkan Google Kalender atau Drive, lalu batalkan di layar izin: pesan singkat, tanpa kode.
+4. Dalam keadaan masuk, matikan internet lalu tarik Beranda: pesan tidak dapat terhubung.
+5. Di Diskusi, tanyakan satu istilah yang ada di catatan panjang: jawabannya memakai isi catatan itu.
+6. Lanjutkan dengan "contohnya?": jawabannya masih tentang istilah yang sama.
+7. Matikan internet lalu buat ringkasan atau ekspor ke Drive: pesan berbahasa Indonesia tanpa kode.
+8. Di Diskusi, tekan lama jawaban lalu pilih teks; ketuk "Salin" dan tempel di catatan: tanpa tanda `**` atau `#`.
+9. Ketik pertanyaan panjang: kolomnya melebar ke bawah. Tabel dan subjudul di jawaban tidak menampilkan tanda mentah.
+
+## v2.2.176 — Tarik untuk muat ulang
 Pasang: salin berkas dari zip ke path yang sama, timpa, lalu push.
 
 1. Dalam keadaan masuk akun, tarik Beranda dari atas: muncul lingkaran putar, lalu hilang.

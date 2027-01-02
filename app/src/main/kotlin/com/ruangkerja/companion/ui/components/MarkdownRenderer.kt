@@ -30,6 +30,7 @@ import com.ruangkerja.companion.editor.core.underscoreCanOpen
 import com.ruangkerja.companion.ui.theme.*
 import com.ruangkerja.companion.ui.assets.*
 
+private val DEEP_HEADING = Regex("^#{4,6}\\s+")
 private val ALIGN_TAG = Regex("^<(center|right)>(.*)</\\1>$")
 private val CHECKLIST_MARKER = Regex("^-\\s\\[[ xX]]\\s")
 private val NUMBERED_MARKER = Regex("^(\\d+)\\.\\s")
@@ -85,6 +86,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, onImageClick: ((St
                     i++
                 }
                 line.startsWith("### ") -> { Text(mdInline(line.drop(4)), color = AppText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)); i++ }
+                DEEP_HEADING.containsMatchIn(line) -> { Text(mdInline(line.replaceFirst(DEEP_HEADING, "")), color = AppText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)); i++ }
                 line.startsWith("> ") -> {
                     val quoteLines = mutableListOf(line.drop(2))
                     i++
@@ -255,7 +257,7 @@ private fun MarkdownTable(rawRows: List<String>) {
                 row.forEachIndexed { cIdx, cell ->
                     val size = if (!wide) Modifier.weight(1f) else Modifier.width(if (cIdx == 0) WIDE_FIRST_COLUMN else WIDE_COLUMN)
                     Box(size.fillMaxHeight().border(1.dp, AppAccent.copy(alpha = 0.25f)).padding(horizontal = 8.dp, vertical = 6.dp)) {
-                        Text(cell, color = AppText, fontSize = 12.sp, fontWeight = if (hasHeader && rIdx == 0) FontWeight.Bold else FontWeight.Normal)
+                        Text(mdInline(cell), color = AppText, fontSize = 12.sp, fontWeight = if (hasHeader && rIdx == 0) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }

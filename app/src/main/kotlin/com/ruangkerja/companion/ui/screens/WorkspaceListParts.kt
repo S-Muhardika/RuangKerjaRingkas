@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.util.userMessage
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -113,7 +114,7 @@ internal fun workspaceMenuActions(ws: Workspace, menu: WorkspaceMenuActions, onR
                     val uri = menu.buildReportPdf(ws.id)
                     if (uri == null) { Toast.makeText(ctx, "Gagal membuat laporan (perlu Android 10 ke atas).", Toast.LENGTH_LONG).show(); return@launch }
                     Toast.makeText(ctx, "Laporan tersimpan di Documents/Ruang Kerja", Toast.LENGTH_LONG).show()
-                } catch (e: Exception) { Toast.makeText(ctx, "Gagal membuat laporan: ${e.message}", Toast.LENGTH_SHORT).show() }
+                } catch (e: Exception) { Toast.makeText(ctx, userMessage(e, "Gagal membuat laporan. Coba lagi."), Toast.LENGTH_SHORT).show() }
             }
         }),
         CardMenuAction(if (ws.pinned) "Lepas Pin" else "Pin ke atas", RkrIcon.Pin.vector(), onClick = { menu.togglePin(ws) }),

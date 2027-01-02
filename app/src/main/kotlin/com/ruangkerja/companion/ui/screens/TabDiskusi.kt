@@ -1,5 +1,9 @@
 package com.ruangkerja.companion.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -8,10 +12,12 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -20,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruangkerja.companion.data.db.*
 import com.ruangkerja.companion.ui.components.*
 import com.ruangkerja.companion.ui.theme.*
+import com.ruangkerja.companion.util.plainCopyText
 import kotlinx.coroutines.flow.StateFlow
 import com.ruangkerja.companion.ui.assets.*
 
@@ -179,13 +186,15 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                             ) {
                                 if (msg.role == "assistant") {
                                     val shown = rememberRevealedText(msg.text, msg.status == "STREAMING")
-                                    MarkdownText(shown)
+                                    SelectionContainer { MarkdownText(shown) }
                                 } else {
-                                    Text(msg.text, color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, lineHeight = 20.sp)
+                                    SelectionContainer { Text(msg.text, color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, lineHeight = 20.sp) }
                                 }
                                 if (msg.status == "STREAMING") {
                                     Spacer(Modifier.height(4.dp))
                                     CircularProgressIndicator(Modifier.size(10.dp), strokeWidth = 2.dp, color = AppAccent)
+                                } else if (msg.role == "assistant" && msg.text.isNotBlank()) {
+                                    CopyAnswerButton(msg.text)
                                 }
                             }
                         }
@@ -200,7 +209,7 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
         }
         HorizontalDivider(color = AppBorder)
         Row(Modifier.fillMaxWidth().background(AppBg).padding(horizontal = Spacing.md, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            AppInput(input, { input = it }, "Tulis pertanyaan…", modifier = Modifier.weight(1f))
+            AppInput(input, { input = it }, "Tulis pertanyaan…", modifier = Modifier.weight(1f), singleLine = false, maxLines = 5)
             if (loading) {
                 IconButton(
                     onClick = { diskusi.onCancel() },
@@ -217,5 +226,22 @@ internal fun TabDiskusi(ch: Chapter, diskusi: DiskusiUi) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CopyAnswerButton(markdown: String) {
+    val context = LocalContext.current
+    TextButton(
+        onClick = {
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(ClipData.newPlainText("Jawaban", plainCopyText(markdown)))
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, "Disalin", Toast.LENGTH_SHORT).show()
+        },
+        contentPadding = PaddingValues(horizontal = 4.dp)
+    ) {
+        Icon(RkrIcon.Copy.vector(), null, tint = AppTextMuted, modifier = Modifier.size(15.dp))
+        Spacer(Modifier.width(6.dp))
+        Text("Salin", color = AppTextMuted, fontSize = 13.sp)
     }
 }

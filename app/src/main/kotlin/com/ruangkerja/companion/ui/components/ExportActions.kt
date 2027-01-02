@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.components
 
+import com.ruangkerja.companion.util.userMessage
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -27,6 +28,6 @@ internal fun launchExportShare(
             val file = build()
             if (file == null) { Toast.makeText(ctx, emptyMessage, Toast.LENGTH_SHORT).show(); return@launch }
             shareExportFile(ctx, file, mime, chooserTitle)
-        } catch (e: Exception) { Toast.makeText(ctx, "Gagal ekspor: ${e.message}", Toast.LENGTH_SHORT).show() }
+        } catch (e: Exception) { Toast.makeText(ctx, userMessage(e, "Gagal ekspor. Coba lagi."), Toast.LENGTH_SHORT).show() }
     }
 }

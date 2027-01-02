@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.util.userMessage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,7 +72,7 @@ fun TambahMateriHost(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Gagal menambahkan catatan."
+                error = userMessage(e, "Gagal menambahkan catatan.")
                 progress = null
             }
         }

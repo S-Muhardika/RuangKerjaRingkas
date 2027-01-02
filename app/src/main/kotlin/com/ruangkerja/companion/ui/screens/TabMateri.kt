@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.util.userMessage
 import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -131,7 +132,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                 try {
                                     actions.importFromUrl(ch.id, urlInput.trim())
                                     showUrlDialog = false; urlInput = ""
-                                } catch (e: Exception) { ocrError = "Gagal: ${e.message}"; showUrlDialog = false }
+                                } catch (e: Exception) { ocrError = userMessage(e, "Gagal mengambil isi tautan."); showUrlDialog = false }
                                 finally { urlLoading = false }
                             }
                         }
@@ -151,7 +152,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                     val title = if (isPdf) com.ruangkerja.companion.ocr.pdfTitle(context, uri, text) else com.ruangkerja.companion.ocr.NoteTitle.fromText(text)
                     actions.addMaterial(ch.id, text, title)
                 }
-            } catch (e: Exception) { ocrError = e.message }
+            } catch (e: Exception) { ocrError = userMessage(e, "Gagal membaca teks. Coba lagi.") }
             finally { ocrLoading = false; ocrProgress = "" }
         }
     }
@@ -162,7 +163,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
             try {
                 val text = com.ruangkerja.companion.ocr.OcrHelper.recognizeAll(context, uris) { i, n -> ocrProgress = "Membaca foto $i dari $n..." }
                 if (text.isBlank()) ocrError = "Tidak ada teks terdeteksi." else actions.addMaterial(ch.id, text, com.ruangkerja.companion.ocr.NoteTitle.fromText(text))
-            } catch (e: Exception) { ocrError = e.message }
+            } catch (e: Exception) { ocrError = userMessage(e, "Gagal membaca teks. Coba lagi.") }
             finally { ocrLoading = false; ocrProgress = "" }
         }
     }
@@ -341,7 +342,7 @@ internal fun TabMateri(ch: Chapter, mats: List<Material>, actions: MateriActions
                                     }
                                     context.startActivity(android.content.Intent.createChooser(intent, "Ekspor Catatan"))
                                     selectionMode = false; selectedIds = emptySet()
-                                } catch (e: Exception) { Toast.makeText(context, "Gagal ekspor: ${e.message}", Toast.LENGTH_SHORT).show() }
+                                } catch (e: Exception) { Toast.makeText(context, userMessage(e, "Gagal ekspor. Coba lagi."), Toast.LENGTH_SHORT).show() }
                             }
                         }) { Icon(RkrIcon.Download.vector(), "Ekspor Markdown", tint = AppTextDim, modifier = Modifier.size(20.dp)) }
                         IconButton(onClick = {

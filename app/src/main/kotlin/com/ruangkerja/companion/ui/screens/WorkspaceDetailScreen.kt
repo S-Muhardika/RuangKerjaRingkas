@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.util.userMessage
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -170,7 +171,7 @@ fun WorkspaceDetailScreen(
                 ocrLoading = false
                 if (text.isBlank()) { ocrError = "Tidak ada teks terdeteksi dari pemindaian ini."; return@launch }
                 daftar.generateFromText(wsId, text)
-            } catch (e: Exception) { ocrError = e.message; ocrLoading = false }
+            } catch (e: Exception) { ocrError = userMessage(e, "Gagal membaca teks. Coba lagi."); ocrLoading = false }
         }
     }
 

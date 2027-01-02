@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.viewmodel
 
+import com.ruangkerja.companion.util.userMessage
 import android.app.Application
 import com.ruangkerja.companion.data.TaskStore
 import com.ruangkerja.companion.data.db.Task
@@ -47,7 +48,7 @@ internal class TaskController(
                     task = task.copy(calendarEventId = eventId)
                 }
             } catch (e: Exception) {
-                _taskError.value = "Todo disimpan, tapi gagal sinkron ke kalender: ${e.message}"
+                _taskError.value = "Todo disimpan, tapi gagal sinkron ke kalender. ${userMessage(e, "Coba lagi.")}"
             }
         }
         taskStore.insertTask(task)
@@ -100,7 +101,7 @@ internal class TaskController(
                     val eventId = DeviceCalendarService.addTask(app, t.title, t.description, t.deadline, t.deadlineTime)
                     taskStore.updateTask(t.copy(calendarEventId = eventId))
                 }
-            } catch (e: Exception) { _taskError.value = "Gagal sinkron ke kalender: ${e.message}" }
+            } catch (e: Exception) { _taskError.value = "Gagal sinkron ke kalender. ${userMessage(e, "Coba lagi.")}" }
         }
     }
 

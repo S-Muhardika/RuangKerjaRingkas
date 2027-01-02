@@ -33,7 +33,7 @@ object GoogleDriveAuth {
                     cont.resume(if (token != null) AuthOutcome.Authorized(token) else AuthOutcome.Failed("Google tidak mengirim access token."))
                 }
             }
-            .addOnFailureListener { e -> cont.resume(AuthOutcome.Failed(e.message ?: "Otorisasi Google Drive gagal.")) }
+            .addOnFailureListener { e -> cont.resume(AuthOutcome.Failed(describeGoogleApiError(e, "Otorisasi Google Drive gagal. Coba lagi."))) }
     }
 
     fun resultFromIntent(context: Context, data: Intent?): AuthOutcome {
@@ -42,7 +42,7 @@ object GoogleDriveAuth {
             val token = Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data).accessToken
             if (token != null) AuthOutcome.Authorized(token) else AuthOutcome.Failed("Izin Google Drive ditolak atau tidak lengkap.")
         } catch (e: Exception) {
-            AuthOutcome.Failed(e.message ?: "Gagal membaca hasil izin Google.")
+            AuthOutcome.Failed(describeGoogleApiError(e, "Gagal membaca hasil izin Google. Coba lagi."))
         }
     }
 }

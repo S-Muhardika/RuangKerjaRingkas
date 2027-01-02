@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.components
 
+import com.ruangkerja.companion.util.userMessage
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -188,7 +189,8 @@ fun NotebookEditor(
                 aiProgress = ""
                 throw e
             } catch (e: Exception) {
-                failure = if (pieces.size > 1) "${e.message ?: "AI tidak dapat memproses teks ini."} Tidak ada yang diubah." else (e.message ?: "AI tidak dapat memproses teks ini. Coba lagi.")
+                val reason = userMessage(e, "AI tidak dapat memproses teks ini. Coba lagi.")
+                failure = if (pieces.size > 1) "$reason Tidak ada yang diubah." else reason
                 result = null
             }
             aiLoading = false

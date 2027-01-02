@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.data.sync
 
+import com.ruangkerja.companion.auth.describeSyncError
 import com.ruangkerja.companion.auth.AuthSession
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
@@ -51,7 +52,8 @@ class SyncManager(
             }
             SyncResult.Success(syncStartedAt, syncImages(userId, user.accessToken))
         } catch (e: Exception) {
-            SyncResult.Failure(e.message ?: "Sinkronisasi gagal karena kesalahan tidak diketahui.")
+            runCatching { android.util.Log.w("RKRSync", e) }
+            SyncResult.Failure(describeSyncError(e.message))
         }
     }
 
@@ -65,7 +67,8 @@ class SyncManager(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            "Catatan tersinkron, tetapi foto belum: ${e.message ?: "kesalahan tidak diketahui"}"
+            runCatching { android.util.Log.w("RKRSync", e) }
+            "Catatan tersinkron, tetapi foto belum. Ketuk Sinkron lagi."
         }
     }
 
@@ -80,7 +83,8 @@ class SyncManager(
             syncMeta.update { SyncMeta() }
             syncNow()
         } catch (e: Exception) {
-            SyncResult.Failure("Gagal pindah akun: ${e.message ?: "kesalahan tidak diketahui"}. Data lokal TIDAK jadi dihapus.")
+            runCatching { android.util.Log.w("RKRSync", e) }
+            SyncResult.Failure("Gagal pindah akun. Data lokal TIDAK jadi dihapus. Coba lagi.")
         }
     }
 

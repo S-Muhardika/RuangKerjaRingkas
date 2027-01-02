@@ -2,6 +2,12 @@
 
 Isi deskripsi GitHub Release: poin singkat per versi. Rincian ada di `CHANGELOG.md`.
 
+## [2.2.177]
+- Diskusi lebih tepat menemukan isi catatan, termasuk untuk pertanyaan lanjutan.
+- Jawaban Diskusi dapat disalin, dan pertanyaan bisa ditulis beberapa baris.
+- Tampilan tabel dan subjudul pada jawaban diperbaiki.
+- Pesan kesalahan kini mudah dipahami.
+
 ## [2.2.176]
 - Tarik layar dari atas untuk memuat ulang data dari cloud.
 

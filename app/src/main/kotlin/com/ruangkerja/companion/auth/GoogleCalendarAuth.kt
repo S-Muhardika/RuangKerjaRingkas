@@ -33,7 +33,7 @@ object GoogleCalendarAuth {
                     cont.resume(if (token != null) AuthOutcome.Authorized(token) else AuthOutcome.Failed("Google tidak mengirim access token."))
                 }
             }
-            .addOnFailureListener { e -> cont.resume(AuthOutcome.Failed(e.message ?: "Otorisasi Google Calendar gagal.")) }
+            .addOnFailureListener { e -> cont.resume(AuthOutcome.Failed(describeGoogleApiError(e, "Otorisasi Google Calendar gagal. Coba lagi."))) }
     }
 
     fun resultFromIntent(context: Context, data: Intent?): AuthOutcome {
@@ -43,7 +43,7 @@ object GoogleCalendarAuth {
             val token = result.accessToken
             if (token != null) AuthOutcome.Authorized(token) else AuthOutcome.Failed("Izin Google Calendar ditolak atau tidak lengkap.")
         } catch (e: Exception) {
-            AuthOutcome.Failed(e.message ?: "Gagal membaca hasil izin Google.")
+            AuthOutcome.Failed(describeGoogleApiError(e, "Gagal membaca hasil izin Google. Coba lagi."))
         }
     }
 

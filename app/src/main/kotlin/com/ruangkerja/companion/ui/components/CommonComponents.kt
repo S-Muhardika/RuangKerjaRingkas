@@ -192,13 +192,14 @@ fun AppInput(
     trailing: (@Composable () -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(Radius.control),
-    caps: TextCaps = TextCaps.Sentences
+    caps: TextCaps = TextCaps.Sentences,
+    maxLines: Int = Int.MAX_VALUE
 ) {
     OutlinedTextField(
         value = value, onValueChange = onChange,
         modifier = modifier.fillMaxWidth(),
         placeholder = { Text(placeholder, color = AppTextDim, fontSize = 14.sp) },
-        singleLine = singleLine, minLines = minLines,
+        singleLine = singleLine, minLines = minLines, maxLines = if (singleLine) 1 else maxLines,
         keyboardOptions = keyboardOptions.copy(capitalization = caps.toKeyboard()), visualTransformation = visualTransformation, trailingIcon = trailing, leadingIcon = leading,
         shape = shape,
         textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = AppText),

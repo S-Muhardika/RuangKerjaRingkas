@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.ui.screens
 
+import com.ruangkerja.companion.util.userMessage
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,7 +49,7 @@ internal fun PenggunaanGroup(ai: AiSettings) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: AiException) {
-            error = e.message
+            error = userMessage(e, "Data penggunaan tidak dapat dimuat.")
         } catch (e: Exception) {
             error = "Data pemakaian tidak dapat dimuat."
         }
@@ -196,7 +197,7 @@ private fun DriveCard(dataOps: SettingsData) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                status = e.message ?: "Gagal menghubungi Google Drive."
+                status = userMessage(e, "Gagal menghubungi Google Drive.")
             } finally {
                 busy = false
             }

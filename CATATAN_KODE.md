@@ -15479,3 +15479,11 @@ Penolakan dilakukan di server lewat hook "Before User Created" karena pemeriksaa
 
 ## Tarik untuk muat ulang (v2.2.176)
 `SyncRefreshBox` dipasang per rute, bukan di seluruh NavHost, supaya editor dan Diskusi tidak ikut tersinkron saat ditarik. Status putarnya dipegang sendiri, bukan dari `syncLoading`, agar sinkron otomatis tidak memunculkan lingkaran dan lingkaran tidak macet bila sinkron selesai seketika. Keadaan kosong diberi `verticalScroll` karena tarikan hanya terbaca dari isi yang bisa digulir.
+
+## Pesan galat (v2.2.177)
+Teks mentah pengecualian hanya ditulis ke Logcat (tag `RKRAuth`, `RKRSync`), tidak ke layar. Kode `[16]` dari Google berjenis pembatalan tetapi sebenarnya penolakan akun, jadi diperiksa lebih dulu. Penyebab galat yang belum dikenali dilihat di Logcat.
+
+## Pencarian Diskusi (v2.2.177)
+Urutan dari kemiripan embedding dan dari kata kunci (BM25) digabung lewat reciprocal rank fusion, jadi kedua skor tidak perlu disamakan skalanya. Pertanyaan sebelumnya hanya ditempel bila pertanyaan baru terlihat sebagai lanjutan, supaya pergantian topik tidak tercemar.
+
+`userMessage` meneruskan pesan hanya bila mengandung kata Indonesia dan tidak ada tanda teks teknis. Pesan buatan sendiri yang baru harus memenuhi syarat itu.

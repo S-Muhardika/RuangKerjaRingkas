@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.viewmodel
 
+import com.ruangkerja.companion.util.userMessage
 import com.ruangkerja.companion.network.AiChapterGenerator
 import com.ruangkerja.companion.util.extractJsonSpan
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +35,7 @@ internal class ChapterGenerationController(
             val arr = parseChapterJsonArray(request())
             if (arr.isEmpty()) _chapterGenState.value = AiState(error = emptyMessage)
             else chapters.insertChaptersBulk(wsId, arr.map { it.title to it.description })
-        } catch (e: Exception) { _chapterGenState.value = AiState(error = e.message ?: "Gagal membuat bagian.") }
+        } catch (e: Exception) { _chapterGenState.value = AiState(error = userMessage(e, "Gagal membuat bagian.")) }
         finally { _chapterGenLoading.value = false; onDone() }
     }
 

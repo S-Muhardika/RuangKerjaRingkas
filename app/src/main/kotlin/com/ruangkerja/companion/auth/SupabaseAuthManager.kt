@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -85,11 +87,18 @@ object SupabaseAuthManager {
         } catch (e: GetCredentialException) {
             val chain = generateSequence(e as Throwable) { it.cause }
                 .joinToString(" <- ") { it.message ?: it::class.simpleName ?: "?" }
-            Result.failure(Exception("Login gagal (${e.type}): $chain"))
+            android.util.Log.w("RKRAuth", "${e.type}: $chain")
+            val text = when {
+                "[16]" in chain -> "Google menolak akun ini. Periksa akun Google di Pengaturan HP, lalu coba lagi."
+                e is GetCredentialCancellationException -> "Login dibatalkan."
+                e is NoCredentialException -> "Belum ada akun Google di perangkat ini. Tambahkan akun lewat Pengaturan HP, lalu coba lagi."
+                else -> "Login Google gagal. Coba lagi."
+            }
+            Result.failure(Exception(text))
         } catch (e: GoogleIdTokenParsingException) {
             Result.failure(Exception("Gagal membaca token dari Google. Coba update Google Play Services lalu ulangi."))
         } catch (e: Exception) {
-            Result.failure(Exception("Login gagal: ${e.message ?: "kesalahan tidak diketahui"}."))
+            Result.failure(Exception(describeAuthError(e.message)))
         }
     }
 

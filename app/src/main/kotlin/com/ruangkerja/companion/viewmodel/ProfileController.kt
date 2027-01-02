@@ -1,5 +1,6 @@
 package com.ruangkerja.companion.viewmodel
 
+import com.ruangkerja.companion.util.userMessage
 import android.graphics.Bitmap
 import com.ruangkerja.companion.auth.AuthUser
 import com.ruangkerja.companion.data.profile.AvatarSource
@@ -102,7 +103,7 @@ internal class ProfileController(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _error.value = "Nama belum tersimpan: ${e.message ?: "periksa koneksi internet lalu coba lagi."}"
+                _error.value = "Nama belum tersimpan. ${userMessage(e, "Periksa koneksi internet lalu coba lagi.")}"
             } finally {
                 _saving.value = false
             }

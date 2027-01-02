@@ -35,7 +35,17 @@ fun describeAuthError(raw: String?): String {
         "unable to resolve host" in m || "timeout" in m || "timed out" in m || "failed to connect" in m || "network" in m -> "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi."
         "provider is not enabled" in m || "unsupported provider" in m -> "Metode masuk ini belum diaktifkan di server."
         raw.isNullOrBlank() -> "Terjadi kesalahan yang tidak diketahui."
-        else -> "Gagal: $raw"
+        else -> "Terjadi kesalahan. Coba lagi."
+    }
+}
+
+fun describeSyncError(raw: String?): String {
+    val m = raw?.lowercase().orEmpty()
+    return when {
+        "unable to resolve host" in m || "timeout" in m || "timed out" in m || "failed to connect" in m || "network" in m || "connection" in m ->
+            "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi."
+        "jwt" in m || "401" in m -> "Sesi masuk sudah berakhir. Keluar lalu masuk lagi."
+        else -> "Sinkronisasi gagal. Coba lagi."
     }
 }
 
